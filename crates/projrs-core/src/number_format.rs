@@ -103,3 +103,38 @@ fn round_up(figures: &str, exponent: i32) -> (String, i32) {
         }
     }
 }
+
+/// Reads a whole text as a number, as upstream does. Spaces may only come first.
+#[must_use]
+pub fn parse_number(text: &str) -> Option<f64> {
+    let text = text.trim_ascii_start();
+    let number = text.strip_prefix('+').unwrap_or(text);
+    let is_number = number.bytes().any(|byte| byte.is_ascii_digit())
+        && number
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || matches!(byte, b'+' | b'-' | b'.' | b'e' | b'E'));
+    if is_number && !number.starts_with('+') {
+        number.parse().ok().filter(|value: &f64| value.is_finite())
+    } else {
+        None
+    }
+}
+
+/// Removes rounding noise from a year with up to three decimals.
+pub(crate) fn round_epoch(year: f64) -> f64 {
+    let thousandths = 1000.0 * year;
+    if (thousandths - thousandths.round()).abs() <= 1e-3 {
+        thousandths.round() / 1000.0
+    } else {
+        year
+    }
+}
+
+/// Reads the integer at the start of a text, as `std::stoi` in C++ does.
+pub(crate) fn leading_integer(text: &str) -> Option<i32> {
+    let text = text.trim_ascii_start();
+    let sign = usize::from(text.starts_with(['+', '-']));
+    let digits = text.bytes().skip(sign);
+    let count = digits.take_while(u8::is_ascii_digit).count();
+    text.get(..sign + count)?.parse().ok()
+}

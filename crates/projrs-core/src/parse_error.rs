@@ -4,6 +4,8 @@ use std::fmt;
 
 use thiserror::Error;
 
+use crate::CoreError;
+
 /// The text format that failed to parse.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum TextFormat {
@@ -23,7 +25,7 @@ impl fmt::Display for TextFormat {
 }
 
 /// Why a text format could not be read.
-#[derive(Clone, Copy, Debug, Eq, Error, PartialEq)]
+#[derive(Clone, Copy, Debug, Error, PartialEq)]
 #[non_exhaustive]
 pub enum ParseErrorKind {
     /// More than 16 levels of nodes were nested.
@@ -47,10 +49,70 @@ pub enum ParseErrorKind {
     /// `step` appeared before `proj=pipeline`.
     #[error("+step found outside pipeline")]
     StepOutsidePipeline,
+    /// The keyword does not name an object that can be read.
+    #[error("unknown keyword")]
+    UnknownKeyword,
+    /// A node has too few children.
+    #[error("not enough children")]
+    NotEnoughChildren,
+    /// A node has a wrong number of children.
+    #[error("wrong number of children")]
+    WrongChildCount,
+    /// A node has no child of a necessary kind.
+    #[error("missing {keyword} node")]
+    MissingNode {
+        /// The keyword of the missing node.
+        keyword: &'static str,
+    },
+    /// A node holds something that does not fit there.
+    #[error("unexpected content")]
+    UnexpectedContent,
+    /// A text is not a number.
+    #[error("not a number")]
+    InvalidNumber,
+    /// A text is none of the allowed values.
+    #[error("not an allowed value")]
+    InvalidValue,
+    /// The number of an axis differs from its place.
+    #[error("the axes are not in order")]
+    WrongAxisOrder,
+    /// The coordinate system announces another number of axes.
+    #[error("wrong number of axes")]
+    WrongAxisCount,
+    /// The kind of the coordinate system does not fit the CRS.
+    #[error("the coordinate system does not fit the CRS")]
+    UnsuitableCoordinateSystem,
+    /// No unit is given.
+    #[error("missing unit")]
+    MissingUnit,
+    /// The axes of a Cartesian coordinate system have different units.
+    #[error("the axes have different units")]
+    DifferentAxisUnits,
+    /// The definition gives no scale factor.
+    #[error("missing scale factor")]
+    MissingScaleFactor,
+    /// More text follows the object.
+    #[error("unexpected text after the end")]
+    TrailingText,
+    /// A datum ensemble has no members.
+    #[error("the datum ensemble has no members")]
+    EmptyEnsemble,
+    /// The parts of an object do not fit together.
+    #[error("{0}")]
+    Object(CoreError),
+}
+
+/// A value, with the problems that were found and could be ignored.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Outcome<T> {
+    /// The value.
+    pub value: T,
+    /// The problems.
+    pub warnings: Vec<ParseError>,
 }
 
 /// A failure to read WKT or a PROJ string.
-#[derive(Clone, Debug, Eq, Error, PartialEq)]
+#[derive(Clone, Debug, Error, PartialEq)]
 #[error("{format} parse error at byte {position}: {kind}")]
 pub struct ParseError {
     format: TextFormat,

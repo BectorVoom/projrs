@@ -118,6 +118,60 @@ pub enum CoreError {
         /// The kind of CRS.
         crs: CrsKind,
     },
+    /// The text format cannot hold the object.
+    #[error("cannot write this object: {problem}")]
+    CannotExport {
+        /// The reason.
+        problem: ExportProblem,
+    },
+}
+
+/// Why a text format cannot hold an object.
+#[derive(Clone, Copy, Debug, Eq, Error, PartialEq)]
+#[non_exhaustive]
+pub enum ExportProblem {
+    /// WKT 1 has no such objects.
+    #[error("it needs WKT 2")]
+    NeedsWkt2,
+    /// WKT 2 has had such objects only since 2019.
+    #[error("it needs WKT 2 from 2019")]
+    NeedsWkt2_2019,
+    /// WKT 1 has no geographic 3D CRS.
+    #[error("WKT 1 has no geographic 3D CRS")]
+    Geographic3d,
+    /// WKT has had projected 3D CRSs only since 2019.
+    #[error("a projected 3D CRS needs WKT 2 from 2019")]
+    Projected3d,
+    /// The WKT of Esri has no geocentric CRS.
+    #[error("the WKT of Esri has no geocentric CRS")]
+    GeocentricInEsriWkt,
+    /// WKT 1 allows only transformations to WGS 84.
+    #[error("WKT 1 needs WGS 84 as the hub")]
+    UnsuitableHub,
+    /// The transformation has no parameters for `TOWGS84`.
+    #[error("the transformation does not fit TOWGS84")]
+    NoTowgs84,
+    /// The projection method has no name in WKT 1.
+    #[error("WKT 1 has no name for the method {name}")]
+    UnsupportedMethod {
+        /// The name of the method in WKT 2.
+        name: &'static str,
+    },
+    /// WKT 1 needs 0 as the latitude of natural origin of this method.
+    #[error("the latitude of natural origin must be 0")]
+    LatitudeOfOrigin,
+    /// A unit has no conversion factor.
+    #[error("a unit has no conversion factor")]
+    UnitWithoutFactor,
+    /// WKT has no values for yes or no.
+    #[error("a parameter is yes or no")]
+    BooleanParameter,
+}
+
+impl From<ExportProblem> for CoreError {
+    fn from(problem: ExportProblem) -> Self {
+        Self::CannotExport { problem }
+    }
 }
 
 /// Errors from transforming one coordinate.

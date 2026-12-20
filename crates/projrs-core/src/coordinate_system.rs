@@ -517,7 +517,7 @@ impl CoordinateSystem {
     }
 
     /// For the functions below, which always use a correct number of axes.
-    fn unnamed(kind: CoordinateSystemKind, axes: Vec<Axis>) -> Self {
+    pub(crate) fn unnamed(kind: CoordinateSystemKind, axes: Vec<Axis>) -> Self {
         Self {
             kind,
             properties: ObjectProperties::default(),

@@ -15,6 +15,7 @@ mod other_method;
 mod parameter;
 mod transformation;
 
+pub(crate) use mapping::are_equivalent_parameters;
 pub use mapping::{
     EsriMethod, EsriParameter, EsriValue, MethodMapping, ParameterMapping, method_name,
     parameter_name,

@@ -554,6 +554,7 @@ dependencies = [
  "libm",
  "proptest",
  "serde_json",
+ "sha2",
  "thiserror",
 ]
 

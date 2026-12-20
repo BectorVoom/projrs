@@ -3,6 +3,11 @@
 //! Reading a PROJ string into its steps and parameters.
 
 mod steps;
+mod web_mercator;
+
+pub(crate) use web_mercator::web_mercator_text;
+
+use crate::number_format::format_number;
 
 /// A parsed PROJ string.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
@@ -47,4 +52,14 @@ pub struct Parameter {
     pub key: String,
     /// The text after the first `=`, or `None` when the parameter has no `=`.
     pub value: Option<String>,
+}
+
+/// Writes the value of a parameter. Rounding noise after one decimal is removed.
+fn format_parameter(value: f64) -> String {
+    let tenths = value * 10.0;
+    format_number(if (tenths - tenths.round()).abs() < 1e-8 {
+        tenths.round() / 10.0
+    } else {
+        value
+    })
 }

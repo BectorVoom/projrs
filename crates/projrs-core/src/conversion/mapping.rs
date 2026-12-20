@@ -258,7 +258,7 @@ const EQUIVALENT_PARAMETERS: [&[&str]; 12] = [
 ];
 
 /// Returns whether two different names mean the same parameter.
-pub(super) fn are_equivalent_parameters(a: &str, b: &str) -> bool {
+pub(crate) fn are_equivalent_parameters(a: &str, b: &str) -> bool {
     let (a, b) = (canonicalize_name(a), canonicalize_name(b));
     a != b
         && EQUIVALENT_PARAMETERS.iter().any(|names| {

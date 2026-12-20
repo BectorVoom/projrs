@@ -50,6 +50,17 @@
     "reference/tmerc-sphere.forward.txt": "27c6a36c757c42d283053b6c35f1e4ee593be22b1a62e5646a290e7f9d60edea",
     "reference/tmerc-sphere.inverse.txt": "5446cc1011a955d5f04491f84da5cd2f21448f585e41c09ae07fe633355359e4",
     "reference/tmerc-wgs84.forward.txt": "4800ded337b9d75ed289d5fc4d53ec996b8e68044c4160b47d3d785ed1ce99fc",
-    "reference/tmerc-wgs84.inverse.txt": "ba990b522072abbba4e3c9f0f0ce4adf7e8248baf060ee809fe01d218061da76"
+    "reference/tmerc-wgs84.inverse.txt": "ba990b522072abbba4e3c9f0f0ce4adf7e8248baf060ee809fe01d218061da76",
+    "reference/wkt/gie_self_tests.txt": "5601bc2810abee67da9de8c41b047ff75726021ec486fb6ca678468d89133523",
+    "reference/wkt/test_c_api.txt": "6e47814f369899b7638f8d70120e9a1bfd348ee7fdceb30338bc0a5fe5782a1d",
+    "reference/wkt/test_crs.txt": "2fead5fc4083e61e1a6ed729a4c09fd6ed5e8922923cd04e0b685be7673119c6",
+    "reference/wkt/test_datum.txt": "de1ffe997f8939c36e1bbd6c020cf334ef22663e92fae71a4c918320de736827",
+    "reference/wkt/test_factory.txt": "db3acd3419dab2ca84a79f4458118990f101b967c7c1d3daa121ba574c286136",
+    "reference/wkt/test_io.txt": "6fcfaf2093c16000bd53f44ee8ffd3907eaaa1885fd5c33db89b0e38af4de3fa",
+    "reference/wkt/test_metadata.txt": "c6daa2ed5d6d9bbfe1e495699f843a36cffba7a9f1442f92b6d79de36d76fad6",
+    "reference/wkt/test_operation.txt": "6891e3fa6aba3466cc1542e04a673712c0c8449c835152ca646680d1d80a48ea",
+    "reference/wkt/test_operationfactory.txt": "3569b9297d03f058602b3aa80e89890abb13258518b6f6986fc1a263111961dc",
+    "reference/wkt/test_projinfo_lib.txt": "7946d07ef727e8670e121f336eaef2f6eeeaf50249fdf2bedc502e337dc0e969",
+    "reference/wkt/wkt_samples.txt": "ece31ee201ce7116fd5872997f8d9c468cf32095884b969ecf7423280f947aa9"
   }
 }

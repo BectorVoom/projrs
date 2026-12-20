@@ -1,0 +1,63 @@
+# WKT from upstream's unit tests, and what upstream makes of it.
+# Each sample has three lines: the tests, or - for other functions, the text, and
+# the results.
+# In the text, \n is a new line and \\ is a backslash.
+# The results are 1 if the strict reader accepts the text, else 0, then the start
+# of the SHA-256 of WKT2:2015, its simplified form, WKT2:2019, its simplified
+# form, WKT1 of GDAL, and WKT1 of Esri. They are - if upstream cannot write it.
+
+datum.datum_with_ANCHOR
+DATUM["WGS_1984 with anchor",\n    ELLIPSOID["WGS 84",6378137,298.257223563,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",7030]],\n    ANCHOR["My anchor"]]
+1 27f113261e678c58 7774344ea2de04bc 27f113261e678c58 7774344ea2de04bc d21609cbe433e0ee c48584890998edc9
+
+datum.datum_with_ANCHOREPOCH
+DATUM["my_datum",\n    ELLIPSOID["WGS 84",6378137,298.257223563,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",7030]],\n    ANCHOREPOCH[2002.5]]
+1 8bb51c9773d74be7 2e3f48a8e1924a0c cf2529b33d236d00 b13ca6e02385c5b8 9262861b066f1e2f ad457429d0ad8597
+
+datum.dynamic_geodetic_reference_frame
+DATUM["test",\n    ELLIPSOID["WGS 84",6378137,298.257223563,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",7030]],\n    ANCHOR["My anchor"]]
+1 1c34e5daa65e13d1 a5ffdafcc3ab13d1 1c34e5daa65e13d1 a5ffdafcc3ab13d1 65809a791b01a833 31d0391a5a7b5cfe
+
+datum.dynamic_geodetic_reference_frame
+DYNAMIC[\n    FRAMEEPOCH[2018.5],\n    MODEL["My model"]],\nDATUM["test",\n    ELLIPSOID["WGS 84",6378137,298.257223563,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",7030]],\n    ANCHOR["My anchor"]]
+0 - - - - - -
+
+datum.temporal_datum_WKT2
+TDATUM["Gregorian calendar",\n    TIMEORIGIN[0000-01-01]]
+1 fe3b114cb2b1009d fe3b114cb2b1009d a4b3e39c54ec261e a4b3e39c54ec261e - -
+
+datum.temporal_datum_time_origin_non_ISO8601
+TDATUM["Gregorian calendar",\n    TIMEORIGIN["0001 January 1st"]]
+1 8000cbac3774295f 8000cbac3774295f 6924aa57a3dd3f54 6924aa57a3dd3f54 - -
+
+datum.temporal_datum_WKT2_2019
+TDATUM["Gregorian calendar",\n    CALENDAR["proleptic Gregorian"],\n    TIMEORIGIN[0000-01-01]]
+1 fe3b114cb2b1009d fe3b114cb2b1009d a4b3e39c54ec261e a4b3e39c54ec261e - -
+
+datum.dynamic_vertical_reference_frame
+VDATUM["test",\n    ANCHOR["My anchor"]]
+1 5f79c3b2630fde67 5f79c3b2630fde67 5f79c3b2630fde67 5f79c3b2630fde67 11f95e21c81e821e f854ebd1eba5b78a
+
+datum.dynamic_vertical_reference_frame
+DYNAMIC[\n    FRAMEEPOCH[2018.5],\n    MODEL["My model"]],\nVDATUM["test",\n    ANCHOR["My anchor"]]
+0 - - - - - -
+
+datum.datum_ensemble
+ENSEMBLE["test",\n    MEMBER["World Geodetic System 1984",\n        ID["EPSG",6326]],\n    MEMBER["other datum"],\n    ELLIPSOID["WGS 84",6378137,298.257223563,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",7030]],\n    ENSEMBLEACCURACY[100]]
+1 aacd35e9165bcca9 a5127a68b180df91 182aeceec8d25083 4020d20862a29e34 65809a791b01a833 31d0391a5a7b5cfe
+
+datum.datum_ensemble
+DATUM["test",\n    ELLIPSOID["WGS 84",6378137,298.257223563,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",7030]]]
+1 aacd35e9165bcca9 a5127a68b180df91 aacd35e9165bcca9 a5127a68b180df91 65809a791b01a833 31d0391a5a7b5cfe
+
+datum.datum_ensemble_vertical
+ENSEMBLE["unnamed",\n    MEMBER["vdatum1"],\n    MEMBER["vdatum2"],\n    ENSEMBLEACCURACY[100]]
+1 7ae3fcae0f418baf 7ae3fcae0f418baf a808ffa3f8694556 a808ffa3f8694556 c802d6b0007f8d7d 7ae3fcae0f418baf
+
+datum.edatum
+EDATUM["Engineering datum",\n    ANCHOR["my anchor"]]
+1 6e3644b07857858d 6e3644b07857858d 6e3644b07857858d 6e3644b07857858d 513ae89e817fc8ab 513ae89e817fc8ab
+
+datum.pdatum
+PDATUM["Parametric datum",\n    ANCHOR["my anchor"]]
+1 da5431e0448cc07e da5431e0448cc07e da5431e0448cc07e da5431e0448cc07e - -

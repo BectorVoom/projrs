@@ -50,7 +50,7 @@ pub const METHOD_POSITION_VECTOR_GEOCENTRIC: i32 = 1033;
 /// `Position Vector transformation (geog2D domain)`.
 pub const METHOD_POSITION_VECTOR_GEOGRAPHIC_2D: i32 = 9606;
 
-/// `EPSG code for Horizontal CRS`.
+/// `Position Vector transformation (geog3D domain)`.
 pub const METHOD_POSITION_VECTOR_GEOGRAPHIC_3D: i32 = 1037;
 
 /// `Coordinate Frame rotation (geocentric domain)`.
@@ -142,3 +142,75 @@ pub const PARAMETER_SCALE_DIFFERENCE: i32 = 8611;
 
 /// `Latitude and longitude difference file`.
 pub const PARAMETER_LATITUDE_LONGITUDE_DIFFERENCE_FILE: i32 = 8656;
+
+/// `Mercator (Spherical)`.
+pub const METHOD_MERCATOR_SPHERICAL: i32 = 1026;
+
+/// `Popular Visualisation Pseudo Mercator`.
+pub const METHOD_POPULAR_VISUALISATION_PSEUDO_MERCATOR: i32 = 1024;
+
+/// `Vertical Perspective`.
+pub const METHOD_VERTICAL_PERSPECTIVE: i32 = 9838;
+
+/// `Transverse Mercator (South Orientated)`.
+pub const METHOD_TRANSVERSE_MERCATOR_SOUTH_ORIENTATED: i32 = 9808;
+
+/// `Hotine Oblique Mercator (variant A)`.
+pub const METHOD_HOTINE_OBLIQUE_MERCATOR_VARIANT_A: i32 = 9812;
+
+/// `Hotine Oblique Mercator (variant B)`.
+pub const METHOD_HOTINE_OBLIQUE_MERCATOR_VARIANT_B: i32 = 9815;
+
+/// `Polar Stereographic (variant A)`.
+pub const METHOD_POLAR_STEREOGRAPHIC_VARIANT_A: i32 = 9810;
+
+/// `Polar Stereographic (variant B)`.
+pub const METHOD_POLAR_STEREOGRAPHIC_VARIANT_B: i32 = 9829;
+
+/// `Krovak`.
+pub const METHOD_KROVAK: i32 = 9819;
+
+/// `Krovak (North Orientated)`.
+pub const METHOD_KROVAK_NORTH_ORIENTED: i32 = 1041;
+
+/// `Lambert Conic Conformal (2SP Michigan)`.
+pub const METHOD_LAMBERT_CONIC_CONFORMAL_2SP_MICHIGAN: i32 = 1051;
+
+/// `NADCON`.
+pub const METHOD_NADCON: i32 = 9613;
+
+/// `Vertical Offset and Slope`.
+pub const METHOD_VERTICAL_OFFSET_AND_SLOPE: i32 = 1046;
+
+/// `Change of Vertical Unit`.
+pub const METHOD_CHANGE_VERTICAL_UNIT: i32 = 1069;
+
+/// `Change of Vertical Unit`.
+pub const METHOD_CHANGE_VERTICAL_UNIT_NO_CONV_FACTOR: i32 = 1104;
+
+/// `Height Depth Reversal`.
+pub const METHOD_HEIGHT_DEPTH_REVERSAL: i32 = 1068;
+
+/// `Time-dependent Position Vector tfm (geocentric)`.
+pub const METHOD_TIME_DEPENDENT_POSITION_VECTOR_GEOCENTRIC: i32 = 1053;
+
+/// `Time-dependent Coordinate Frame rotation  geocen)`.
+pub const METHOD_TIME_DEPENDENT_COORDINATE_FRAME_GEOCENTRIC: i32 = 1056;
+
+/// `Latitude of standard parallel`.
+pub const PARAMETER_LATITUDE_STD_PARALLEL: i32 = 8832;
+
+/// `Geoid (height correction) model file`.
+pub const PARAMETER_GEOID_CORRECTION_FILENAME: i32 = 8666;
+
+/// `Latitude difference file`.
+pub const PARAMETER_LATITUDE_DIFFERENCE_FILE: i32 = 8657;
+
+/// `Longitude difference file`.
+pub const PARAMETER_LONGITUDE_DIFFERENCE_FILE: i32 = 8658;
+
+/// `EPSG code for Interpolation CRS`.
+pub const PARAMETER_EPSG_CODE_FOR_INTERPOLATION_CRS: i32 = 1048;
+
+/// `EPSG code for Horizontal CRS`.
+pub const PARAMETER_EPSG_CODE_FOR_HORIZONTAL_CRS: i32 = 1037;

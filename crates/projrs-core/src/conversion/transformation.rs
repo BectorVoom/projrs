@@ -2,6 +2,7 @@
 
 use std::sync::Arc;
 
+use super::mapping::starts_with_ignore_case;
 use super::{
     Conversion, OperationMethod, OperationParameter, OperationParameterValue, ParameterValue, codes,
 };
@@ -10,6 +11,33 @@ use crate::crs::{Crs, CrsSource, GeodeticCrs};
 use crate::metadata::PositionalAccuracy;
 use crate::object::{Criterion, ObjectDomain, ObjectProperties};
 use crate::unit::{Measure, UnitOfMeasure};
+
+/// Upstream's name for the method that adds the height of the geoid.
+const HEIGHT_TO_GEOGRAPHIC_3D: &str = "GravityRelatedHeight to Geographic3D";
+
+/// EPSG codes of the methods from a height above the ellipsoid to another height
+/// or depth.
+const GEOGRAPHIC_3D_TO_HEIGHT_CODES: [&str; 42] = [
+    "1025", "1030", "1045", "1047", "1048", "1050", "1059", "1088", "1060", "1072", "1073", "1081",
+    "1083", "1089", "1090", "1091", "1092", "1093", "1094", "1095", "1096", "1097", "1098", "1100",
+    "1103", "1105", "1109", "1110", "1115", "1118", "1122", "1124", "1126", "1127", "1128", "1135",
+    "9661", "9662", "9663", "9664", "9665", "9635",
+];
+
+/// Returns whether a method changes a height above the ellipsoid to another one.
+pub(crate) fn is_geographic_3d_to_height(method: &OperationMethod, allows_inverse: bool) -> bool {
+    const NAME: &str = "Geographic3D to GravityRelatedHeight";
+    let properties = method.properties();
+    let name = properties.name();
+    starts_with_ignore_case(name, NAME)
+        || allows_inverse && starts_with_ignore_case(name, &format!("Inverse of {NAME}"))
+        || properties.identifiers().iter().any(|id| {
+            let space = id.code_space().unwrap_or("");
+            (space.eq_ignore_ascii_case("EPSG")
+                || allows_inverse && space.eq_ignore_ascii_case("INVERSE(EPSG)"))
+                && GEOGRAPHIC_3D_TO_HEIGHT_CODES.contains(&id.code())
+        })
+}
 
 /// The sign of the rotations in a Helmert transformation.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
@@ -53,6 +81,7 @@ pub struct Transformation {
     target: Arc<Crs>,
     interpolation: Option<Arc<Crs>>,
     accuracies: Vec<PositionalAccuracy>,
+    version: Option<String>,
 }
 
 impl Transformation {
@@ -71,6 +100,7 @@ impl Transformation {
             target,
             interpolation: None,
             accuracies: Vec::new(),
+            version: None,
         }
     }
 
@@ -194,6 +224,13 @@ impl Transformation {
         self
     }
 
+    /// Sets the version of the operation.
+    #[must_use]
+    pub fn with_version(mut self, version: impl Into<String>) -> Self {
+        self.version = Some(version.into());
+        self
+    }
+
     /// Adds a use of the transformation.
     #[must_use]
     pub fn with_domain(mut self, domain: ObjectDomain) -> Self {
@@ -253,6 +290,93 @@ impl Transformation {
     #[must_use]
     pub fn accuracies(&self) -> &[PositionalAccuracy] {
         &self.accuracies
+    }
+
+    /// The version of the operation.
+    #[must_use]
+    pub fn version(&self) -> Option<&str> {
+        self.version.as_deref()
+    }
+
+    /// The horizontal grids, if PROJ strings can name them with `nadgrids`.
+    #[must_use]
+    pub fn nadgrids(&self) -> Option<&str> {
+        let file = |code| match self.value(code) {
+            Some(ParameterValue::FileName(name)) if !name.is_empty() => Some(name.as_str()),
+            _ => None,
+        };
+        let name = self.method().properties().name();
+        if self.method().epsg_code() == Some(codes::METHOD_NADCON) {
+            return file(codes::PARAMETER_LONGITUDE_DIFFERENCE_FILE)
+                .and_then(|_| file(codes::PARAMETER_LATITUDE_DIFFERENCE_FILE));
+        }
+        if self.method().epsg_code() == Some(codes::METHOD_NTV2)
+            || name.eq_ignore_ascii_case("HORIZONTAL_SHIFT_GTIFF")
+        {
+            return file(codes::PARAMETER_LATITUDE_LONGITUDE_DIFFERENCE_FILE);
+        }
+        None
+    }
+
+    /// The grid with the height of the geoid, if the method is a transformation
+    /// between heights above the geoid and above the ellipsoid.
+    #[must_use]
+    pub fn geoid_grids(&self) -> Option<&str> {
+        let is_height_to_ellipsoid = self
+            .method()
+            .properties()
+            .name()
+            .eq_ignore_ascii_case(HEIGHT_TO_GEOGRAPHIC_3D);
+        if !is_height_to_ellipsoid && !is_geographic_3d_to_height(self.method(), false) {
+            return None;
+        }
+        match self.value(codes::PARAMETER_GEOID_CORRECTION_FILENAME) {
+            Some(ParameterValue::FileName(name)) if !name.is_empty() => Some(name),
+            _ => None,
+        }
+    }
+
+    /// Creates the transformation from heights above the geoid to heights above
+    /// the ellipsoid with a grid.
+    #[must_use]
+    pub fn height_to_geographic_3d(
+        properties: ObjectProperties,
+        source: Arc<Crs>,
+        target: Arc<Crs>,
+        file_name: impl Into<String>,
+    ) -> Self {
+        let file = known_parameter(
+            codes::PARAMETER_GEOID_CORRECTION_FILENAME,
+            ParameterValue::FileName(file_name.into()),
+        );
+        Self::new(
+            properties,
+            source,
+            target,
+            OperationMethod::new(ObjectProperties::new(HEIGHT_TO_GEOGRAPHIC_3D)),
+            file.into_iter().collect(),
+        )
+    }
+
+    /// The transformation in the direction from a height to the ellipsoid, if it
+    /// was written in the other direction.
+    pub(crate) fn with_height_to_ellipsoid(&self) -> Option<Self> {
+        let is_suitable = matches!(*self.source, Crs::Vertical(_))
+            && matches!(&*self.target, Crs::Geodetic(crs) if crs.is_geographic())
+            && is_geographic_3d_to_height(self.method(), true);
+        match self.value(codes::PARAMETER_GEOID_CORRECTION_FILENAME) {
+            Some(ParameterValue::FileName(file)) if is_suitable => {
+                let mut result = Self::height_to_geographic_3d(
+                    self.properties().clone(),
+                    Arc::clone(&self.source),
+                    Arc::clone(&self.target),
+                    file,
+                );
+                result.interpolation.clone_from(&self.interpolation);
+                Some(result)
+            }
+            _ => None,
+        }
     }
 
     /// The parameters as `TOWGS84` in WKT 1: translations in metres, rotations of

@@ -95,6 +95,16 @@ fn children_are_found_without_case() {
     );
     assert!(node.child("PRIMEM").is_none());
     assert_eq!(node.children_named("id").count(), 2);
+    assert_eq!(node.count_children_named("id"), 2);
+    assert_eq!(node.count_children_named("PRIMEM"), 0);
+}
+
+#[test]
+fn nodes_are_built_from_parts() {
+    let mut node = WktNode::new("ID");
+    node.add_child(WktNode::quoted("a \"b\""));
+    node.add_child(WktNode::new("1"));
+    assert_eq!(node.to_string(), "ID[\"a \"\"b\"\"\",1]");
 }
 
 fn any_node() -> impl Strategy<Value = String> {

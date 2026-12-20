@@ -17,11 +17,23 @@ const MAX_DEPTH: usize = 16;
 ///
 /// `value` keeps the quotes around a quoted string, as upstream does. The
 /// quotes inside the value have already been unescaped by the parser.
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct WktNode {
     value: String,
     children: Vec<WktNode>,
+    /// The byte where the node starts in the text it was read from, or 0.
+    position: usize,
 }
+
+/// Nodes are equal if they have the same contents. Their position in the text
+/// does not matter.
+impl PartialEq for WktNode {
+    fn eq(&self, other: &Self) -> bool {
+        self.value == other.value && self.children == other.children
+    }
+}
+
+impl Eq for WktNode {}
 
 impl WktNode {
     /// Creates a node from its stored value.
@@ -30,6 +42,7 @@ impl WktNode {
         Self {
             value: value.into(),
             children: Vec::new(),
+            position: 0,
         }
     }
 
@@ -45,6 +58,7 @@ impl WktNode {
         Self {
             value,
             children: Vec::new(),
+            position: 0,
         }
     }
 
@@ -120,7 +134,33 @@ impl WktNode {
     /// # Errors
     /// Returns an error with the byte position where reading stopped.
     pub fn parse_with_end(text: &str) -> Result<(Self, usize), ParseError> {
-        parse_node(text.as_bytes(), 0, 0)
+        Self::parse_at(text, 0)
+    }
+
+    /// As [`Self::parse_with_end`], but starts after some bytes.
+    pub(super) fn parse_at(text: &str, start: usize) -> Result<(Self, usize), ParseError> {
+        parse_node(text.as_bytes(), start, 0)
+    }
+
+    pub(super) const fn position(&self) -> usize {
+        self.position
+    }
+
+    /// The first child with one of some names, ignoring ASCII case.
+    pub(super) fn child_of(&self, names: &[&str]) -> Option<&Self> {
+        self.children.iter().find(|child| child.is_one_of(names))
+    }
+
+    /// Whether the value is one of some names, ignoring ASCII case.
+    pub(super) fn is_one_of(&self, names: &[&str]) -> bool {
+        names
+            .iter()
+            .any(|name| self.value.eq_ignore_ascii_case(name))
+    }
+
+    /// The value without its quotes, if it has any.
+    pub(super) fn text(&self) -> &str {
+        self.quoted_text().unwrap_or(&self.value)
     }
 }
 
@@ -201,6 +241,7 @@ fn parse_node(
         return Err(ParseError::wkt(index, ParseErrorKind::WhitespaceOnly));
     }
 
+    let position = index;
     let mut in_string = false;
     let mut printed_closing = false;
     let mut value = Vec::new();
@@ -265,6 +306,7 @@ fn parse_node(
     let mut node = WktNode {
         value: bytes_to_string(value),
         children: Vec::new(),
+        position,
     };
 
     if index_start > 0 {

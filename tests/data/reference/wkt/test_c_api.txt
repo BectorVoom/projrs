@@ -1,0 +1,159 @@
+# WKT from upstream's unit tests, and what upstream makes of it.
+# Each sample has three lines: the tests, or - for other functions, the text, and
+# the results.
+# In the text, \n is a new line and \\ is a backslash.
+# The results are 1 if the strict reader accepts the text, else 0, then the start
+# of the SHA-256 of WKT2:2015, its simplified form, WKT2:2019, its simplified
+# form, WKT1 of GDAL, and WKT1 of Esri. They are - if upstream cannot write it.
+
+-
+GEOGCS["WGS 84",\n    DATUM["WGS_1984",\n        SPHEROID["WGS 84",6378137,298.257223563,"unused"]],\n    PRIMEM["Greenwich",0],\n    UNIT["degree",0.0174532925199433]]
+0 cd751dd984464c0a aabc0cb6a9677353 dd6ceefd61554e72 53b1f95c00dd8a80 1ab696cf081edd54 a02a27b1d1982c85
+
+-
+PROJCS["Merchich / Nord Maroc",    GEOGCS["Merchich",        DATUM["Merchich",            SPHEROID["Clarke 1880 (IGN)",6378249.2,293.466021293627]],        PRIMEM["Greenwich",0],        UNIT["grad",0.015707963267949,            AUTHORITY["EPSG","9105"]],        AUTHORITY["EPSG","4261"]],    PROJECTION["Lambert_Conformal_Conic_1SP"],    PARAMETER["latitude_of_origin",37],    PARAMETER["central_meridian",-6],    PARAMETER["scale_factor",0.999625769],    PARAMETER["false_easting",500000],    PARAMETER["false_northing",300000],    UNIT["metre",1,        AUTHORITY["EPSG","9001"]],    AXIS["Easting",EAST],    AXIS["Northing",NORTH]]
+1 896d6f8dff81ad2b bff80de7d1b9257d 465bef5573e6aaec bc4f1ec0bb4baa27 6e51e11d477ecbff 4195cca312684068
+
+-
+PROJCS["test",\n  GEOGCS["WGS 84",\n    DATUM["WGS_1984",\n        SPHEROID["WGS 84",6378137,298.257223563]],\n    PRIMEM["Greenwich",0],\n    UNIT["degree",0.0174532925199433]],\n  PROJECTION["Transverse_Mercator"],\n  PARAMETER["latitude_of_origin",31],\n  UNIT["metre",1]]
+0 33bff6dc28de72f7 054fd41ee027af03 24c36bfa8775ef06 f17cc3f696179fe2 a85abb0caf277b2a 56c62de00bdcc450
+
+-
+GEOGCS["test",\n    DATUM["test",\n        SPHEROID["test",0,298.257223563,"unused"]],\n    PRIMEM["Greenwich",0],\n    UNIT["degree",0.0174532925199433]]
+0 2f475394c9250012 bf062d7e6cc038af da2447873b45fee4 3de3c16d4e28047c cd8407abb16fa7f6 d17b6c5c99d42992
+
+-
+GEOGCS["test",\n    DATUM["test",\n        SPHEROID["test",6378137,-1,"unused"]],\n    PRIMEM["Greenwich",0],\n    UNIT["degree",0.0174532925199433]]
+0 624a04aa00ba8536 95393fba9abad1f1 90db54e7ab24b73c daf20ce534279216 bfc9a0e32c3dd8e1 24146a2a1fe1c958
+
+-
+GEOGCRS[
+0 - - - - - -
+
+-
+ANGULARUNIT[
+0 - - - - - -
+
+-
+GEODCRS[
+0 - - - - - -
+
+-
+GEOGCS["WGS 84"
+0 - - - - - -
+
+-
+GEOGCS["GCS_WGS_1984"
+0 - - - - - -
+
+-
+COMPD_CS["WGS 84 + Ellipsoid (metre)"
+0 - - - - - -
+
+-
+GEOGCS["AGD66",DATUM["Australian_Geodetic_Datum_1966",SPHEROID["Australian National Spheroid",6378160,298.25]],PRIMEM["Greenwich",0],UNIT["degree",0.0174532925199433]]
+1 a87c68b329ef2799 8b8eee7ad7550b55 57cf2f407b552570 e56df3e91512e52d cf38b0dba721bd3a fe986f682c0a1254
+
+-
+GEOGCS["GCS_Australian_1966",DATUM["D_Australian_1966",SPHEROID["Australian",6378160.0,298.25]],PRIMEM["Greenwich",0.0],UNIT["Degree",0.0174532925199433]]
+1 02e1b51ee37f3b04 be70872d6033e35c 924c31a470b14e5b 0787009f1c02dd83 2779ede182bf97eb f7e246b4338a5097
+
+-
+TDATUM["Gregorian calendar",\n     CALENDAR["proleptic Gregorian"],\n     TIMEORIGIN[0000-01-01]]
+1 fe3b114cb2b1009d fe3b114cb2b1009d a4b3e39c54ec261e a4b3e39c54ec261e - -
+
+-
+ENGINEERINGDATUM["Engineering datum"]
+1 adde1329eb12ba60 adde1329eb12ba60 adde1329eb12ba60 adde1329eb12ba60 513ae89e817fc8ab 513ae89e817fc8ab
+
+-
+PDATUM["Mean Sea Level",ANCHOR["1013.25 hPa at 15°C"]]
+1 4829d69de7bdc6c9 4829d69de7bdc6c9 4829d69de7bdc6c9 4829d69de7bdc6c9 - -
+
+-
+AUTHORITY["EPSG", 4326]
+0 8e4a5c106d984801 8e4a5c106d984801 8e4a5c106d984801 8e4a5c106d984801 251f289eafe4df9d 251f289eafe4df9d
+
+-
+ELLIPSOID["WGS 84",6378137,298.257223563]
+1 b76c8fed64ccbc13 652e3539fc6449f3 b76c8fed64ccbc13 652e3539fc6449f3 40e723eddce9e957 af65650695781633
+
+-
+LOCAL_CS["foo"]
+1 637e08890d5a12b0 941f5f5a98f073c8 637e08890d5a12b0 941f5f5a98f073c8 bf1db78dee1fc5dd 2239e478dea531ad
+
+-
+GEOGCS["GCS_WGS_1984",DATUM["D_WGS_1984",SPHEROID["WGS_1984",6378137.0,298.257223563]],PRIMEM["Greenwich",0.0],UNIT["Degree",0.0174532925199433]]
+1 69d6fee025dd9554 677989831aed1c7f a38c73380f15d7c2 fd2bbca45cb5752b 53e3ff728d0f33db a02a27b1d1982c85
+
+-
+ \n	rGEOGCRS["WGS 84",\n    DATUM["World Geodetic System 1984",\n        ELLIPSOID["WGS 84",6378137,298.257223563]],\n    CS[ellipsoidal,2],\n        AXIS["geodetic latitude (Lat)",north],\n        AXIS["geodetic longitude (Lon)",east],\n        UNIT["degree",0.0174532925199433]]
+0 - - - - - -
+
+-
+GEODCRS["WGS 84",\n    DATUM["World Geodetic System 1984",\n        ELLIPSOID["WGS 84",6378137,298.257223563]],\n    CS[ellipsoidal,2],\n        AXIS["geodetic latitude (Lat)",north],\n        AXIS["geodetic longitude (Lon)",east],\n        UNIT["degree",0.0174532925199433]]
+1 a65ca6644181892b 54b9b37808a5fe59 851dd35fe4a520d7 9c83c5e9dbf84f66 c6eb9d886210721b a02a27b1d1982c85
+
+-
+LOCAL_CS["name",\n    UNIT["metre",1,\n        AUTHORITY["EPSG","9001"]],\n    AXIS["Easting",EAST],\n    AXIS["Northing",NORTH]]
+0 8c2b08d7cd194f5a eb2f0630843fefe3 8c2b08d7cd194f5a eb2f0630843fefe3 f1f5ffa7b8071fc6 f4a001d59e1f72ae
+
+-
+METHOD["Similarity transformation",ID["EPSG",9621]],PARAMETER["Ordinate 1 of evaluation point in target CRS",478000,LENGTHUNIT["metre",1],ID["EPSG",8621]],PARAMETER["Ordinate 2 of evaluation point in target CRS",1078000,LENGTHUNIT["metre",1],ID["EPSG",8622]],PARAMETER["Scale factor for source CRS axes",1,SCALEUNIT["unity",1],ID["EPSG",1061]],PARAMETER["Rotation angle of source CRS axes",
+0 - - - - - -
+
+-
+METHOD["Cartesian Grid Offsets",ID["EPSG",9656]],PARAMETER["Easting offset",
+0 - - - - - -
+
+-
+COORDINATEOPERATION["test",SOURCECRS[
+0 - - - - - -
+
+-
+GEOGCRS["my rotated CRS",\n    BASEGEOGCRS["WGS 84",\n        ENSEMBLE["World Geodetic System 1984 ensemble",\n            MEMBER["World Geodetic System 1984 (Transit)"],\n            MEMBER["World Geodetic System 1984 (G730)"],\n            MEMBER["World Geodetic System 1984 (G873)"],\n            MEMBER["World Geodetic System 1984 (G1150)"],\n            MEMBER["World Geodetic System 1984 (G1674)"],\n            MEMBER["World Geodetic System 1984 (G1762)"],\n            MEMBER["World Geodetic System 1984 (G2139)"],\n            MEMBER["World Geodetic System 1984 (G2296)"],\n            ELLIPSOID["WGS 84",6378137,298.257223563,\n                LENGTHUNIT["metre",1]],\n            ENSEMBLEACCURACY[2.0]],\n        PRIMEM["Greenwich",0,\n            ANGLEUNIT["degree",0.0174532925199433]],\n        ID["EPSG",4326]],\n    DERIVINGCONVERSION["Pole rotation (GRIB convention)",\n        METHOD["Pole rotation (GRIB convention)"],\n        PARAMETER["Latitude of the southern pole (GRIB convention)",2,\n            ANGLEUNIT["degree",0.0174532925199433,\n                ID["EPSG",9122]]],\n        PARAMETER["Longitude of the southern pole (GRIB convention)",3,\n            ANGLEUNIT["degree",0.0174532925199433,\n                ID["EPSG",9122]]],\n        PARAMETER["Axis rotation (GRIB convention)",4,\n            ANGLEUNIT["degree",0.0174532925199433,\n                ID["EPSG",9122]]]],\n    CS[ellipsoidal,2],\n        AXIS["geodetic latitude (Lat)",north,\n            ORDER[1],\n            ANGLEUNIT["degree",0.0174532925199433,\n                ID["EPSG",9122]]],\n        AXIS["geodetic longitude (Lon)",east,\n            ORDER[2],\n            ANGLEUNIT["degree",0.0174532925199433,\n                ID["EPSG",9122]]]]
+1 fc87659463b5da18 3aea3602947c4e4a d4b2c0713f3dde30 9f398164093441b0 - -
+
+-
+GEOGCRS["my rotated CRS",\n    BASEGEOGCRS["Unknown datum based upon the GRS 1980 ellipsoid",\n        DATUM["Not specified (based on GRS 1980 ellipsoid)",\n            ELLIPSOID["GRS 1980",6378137,298.257222101,\n                LENGTHUNIT["metre",1]]],\n        PRIMEM["Greenwich",0,\n            ANGLEUNIT["degree",0.0174532925199433]],\n        ID["EPSG",4019]],\n    DERIVINGCONVERSION["Pole rotation (netCDF CF convention)",\n        METHOD["Pole rotation (netCDF CF convention)"],\n        PARAMETER["Grid north pole latitude (netCDF CF convention)",2,\n            ANGLEUNIT["degree",0.0174532925199433,\n                ID["EPSG",9122]]],\n        PARAMETER["Grid north pole longitude (netCDF CF convention)",3,\n            ANGLEUNIT["degree",0.0174532925199433,\n                ID["EPSG",9122]]],\n        PARAMETER["North pole grid longitude (netCDF CF convention)",4,\n            ANGLEUNIT["degree",0.0174532925199433,\n                ID["EPSG",9122]]]],\n    CS[ellipsoidal,2],\n        AXIS["geodetic latitude (Lat)",north,\n            ORDER[1],\n            ANGLEUNIT["degree",0.0174532925199433,\n                ID["EPSG",9122]]],\n        AXIS["geodetic longitude (Lon)",east,\n            ORDER[2],\n            ANGLEUNIT["degree",0.0174532925199433,\n                ID["EPSG",9122]]]]
+1 e573a44b6d635165 4f057c49a4a14033 506f278047aa2b21 7a942e5cae58dc1c - -
+
+-
+GEOGCRS["GDA2020",\n    DATUM["GDA2020",\n        ELLIPSOID["GRS_1980",6378137,298.257222101,\n            LENGTHUNIT["metre",1]]],\n    PRIMEM["Greenwich",0,\n        ANGLEUNIT["Degree",0.0174532925199433]],\n    CS[ellipsoidal,2],\n        AXIS["geodetic latitude (Lat)",north,\n            ORDER[1],\n            ANGLEUNIT["degree",0.0174532925199433]],\n        AXIS["geodetic longitude (Lon)",east,\n            ORDER[2],\n            ANGLEUNIT["degree",0.0174532925199433]]]
+1 c17d0ba061f152eb 4249e666f1cb2026 c3dceea45c1e48a3 07f453942117cf76 beb8410553ae877c 83f12778448a6d7b
+
+-
+GEOGCRS["ETRS89",    ENSEMBLE["European Terrestrial Reference System 1989 ensemble",        MEMBER["European Terrestrial Reference Frame 1989"],        MEMBER["European Terrestrial Reference Frame 1990"],        MEMBER["European Terrestrial Reference Frame 1991"],        MEMBER["European Terrestrial Reference Frame 1992"],        MEMBER["European Terrestrial Reference Frame 1993"],        MEMBER["European Terrestrial Reference Frame 1994"],        MEMBER["European Terrestrial Reference Frame 1996"],        MEMBER["European Terrestrial Reference Frame 1997"],        MEMBER["European Terrestrial Reference Frame 2000"],        MEMBER["European Terrestrial Reference Frame 2005"],        MEMBER["European Terrestrial Reference Frame 2014"],        ELLIPSOID["GRS 1980",6378137,298.257222101,            LENGTHUNIT["metre",1]],        ENSEMBLEACCURACY[0.1]],    PRIMEM["Greenwich",0,        ANGLEUNIT["degree",0.0174532925199433]],    CS[ellipsoidal,2],        AXIS["geodetic latitude (Lat)",north,            ORDER[1],            ANGLEUNIT["degree",0.0174532925199433]],        AXIS["geodetic longitude (Lon)",east,            ORDER[2],            ANGLEUNIT["degree",0.0174532925199433]]]
+1 dbf4f98552d6425c 586fe9f910a65d13 cf7dd69d495fc699 a640d91cd0bfef7b b333f933281b8016 e725ee03b4adb486
+
+-
+GEOGCRS["myGDA2020",\n    DATUM["GDA2020",\n        ELLIPSOID["GRS_1980",6378137,298.257222101,\n            LENGTHUNIT["metre",1]]],\n    PRIMEM["Greenwich",0,\n        ANGLEUNIT["Degree",0.0174532925199433]],\n    CS[ellipsoidal,2],\n        AXIS["geodetic latitude (Lat)",north,\n            ORDER[1],\n            ANGLEUNIT["degree",0.0174532925199433]],\n        AXIS["geodetic longitude (Lon)",east,\n            ORDER[2],\n            ANGLEUNIT["degree",0.0174532925199433]]]
+1 295e070f1b0ea482 613155d0670f6c9c 902365b13ba2015e 3a6d1259ad8b8cc3 6473800fe9767bef ac8dfeb6c03ecf30
+
+-
+PROJCS["Interrupted_Goode_Homolosine",GEOGCS["GCS_unnamed ellipse",DATUM["D_unknown",SPHEROID["Unknown",6378137,298.257223563]],PRIMEM["Greenwich",0],UNIT["Degree",0.0174532925199433]],PROJECTION["Interrupted_Goode_Homolosine"],UNIT["metre",1,AUTHORITY["EPSG","9001"]],AXIS["Easting",EAST],AXIS["Northing",NORTH]]
+1 086138330440ca05 8cfc95269c424c36 9f612450962b4d9d 6051d32b14a357c4 6e66eef871009d2a 75ff34cfdc6295e3
+
+-
+CONVERSION["unnamed",\n    METHOD["Affine parametric transformation",\n        ID["EPSG",9624]],\n    PARAMETER["A0",1.1,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8623]],\n    PARAMETER["A1",2.1,\n        SCALEUNIT["unity",1],\n        ID["EPSG",8624]],\n    PARAMETER["A2",3.1,\n        SCALEUNIT["unity",1],\n        ID["EPSG",8625]],\n    PARAMETER["B0",4.1,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8639]],\n    PARAMETER["B1",5.1,\n        SCALEUNIT["unity",1],\n        ID["EPSG",8640]],\n    PARAMETER["B2",6.1,\n        SCALEUNIT["unity",1],\n        ID["EPSG",8641]]]
+1 fb0a2a5696633bdb 6b818bda44bbc913 fb0a2a5696633bdb 6b818bda44bbc913 ed553cad36ce84e8 ed553cad36ce84e8
+
+-
+CONVERSION["conversion name",\n    METHOD["Affine parametric transformation",\n        ID["EPSG",9624]],\n    PARAMETER["A0",1.1,\n        LENGTHUNIT["my unit1",0.11],\n        ID["EPSG",8623]],\n    PARAMETER["A1",2.1,\n        SCALEUNIT["my unit2",0.12],\n        ID["EPSG",8624]],\n    PARAMETER["A2",3.1,\n        SCALEUNIT["my unit3",0.13],\n        ID["EPSG",8625]],\n    PARAMETER["B0",4.1,\n        LENGTHUNIT["my unit4",0.14],\n        ID["EPSG",8639]],\n    PARAMETER["B1",5.1,\n        SCALEUNIT["my unit5",0.15],\n        ID["EPSG",8640]],\n    PARAMETER["B2",6.1,\n        SCALEUNIT["my unit6",0.16],\n        ID["EPSG",8641]]]
+1 813a8589c23e58ab a25cb18009f9627a 813a8589c23e58ab a25cb18009f9627a 518ab2e5dbfaf34e 518ab2e5dbfaf34e
+
+-
+CONVERSION["unnamed",\n    METHOD["3D Affine parametric transformation"],\n    PARAMETER["A0",1.1,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8623]],\n    PARAMETER["A1",2.1,\n        SCALEUNIT["unity",1],\n        ID["EPSG",8624]],\n    PARAMETER["A2",3.1,\n        SCALEUNIT["unity",1],\n        ID["EPSG",8625]],\n    PARAMETER["A3",4.1,\n        SCALEUNIT["unity",1,\n            ID["EPSG",9201]]],\n    PARAMETER["B0",5.1,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8639]],\n    PARAMETER["B1",6.1,\n        SCALEUNIT["unity",1],\n        ID["EPSG",8640]],\n    PARAMETER["B2",7.1,\n        SCALEUNIT["unity",1],\n        ID["EPSG",8641]],\n    PARAMETER["B3",8.1,\n        SCALEUNIT["unity",1,\n            ID["EPSG",9201]]],\n    PARAMETER["C0",9.1,\n        LENGTHUNIT["metre",1,\n            ID["EPSG",9001]]],\n    PARAMETER["C1",10.1,\n        SCALEUNIT["unity",1,\n            ID["EPSG",9201]]],\n    PARAMETER["C2",11.1,\n        SCALEUNIT["unity",1,\n            ID["EPSG",9201]]],\n    PARAMETER["C3",12.1,\n        SCALEUNIT["unity",1,\n            ID["EPSG",9201]]]]
+1 76d4a152ce782968 16d9f5dca47fff24 76d4a152ce782968 16d9f5dca47fff24 bc6fae2bf042f2e3 bc6fae2bf042f2e3
+
+-
+DERIVEDPROJCRS["my derived crs",\n    BASEPROJCRS["WGS 84 / UTM zone 31N",\n        BASEGEOGCRS["WGS 84",\n            ENSEMBLE["World Geodetic System 1984 ensemble",\n                MEMBER["World Geodetic System 1984 (Transit)"],\n                MEMBER["World Geodetic System 1984 (G730)"],\n                MEMBER["World Geodetic System 1984 (G873)"],\n                MEMBER["World Geodetic System 1984 (G1150)"],\n                MEMBER["World Geodetic System 1984 (G1674)"],\n                MEMBER["World Geodetic System 1984 (G1762)"],\n                MEMBER["World Geodetic System 1984 (G2139)"],\n                MEMBER["World Geodetic System 1984 (G2296)"],\n                ELLIPSOID["WGS 84",6378137,298.257223563,\n                    LENGTHUNIT["metre",1]],\n                ENSEMBLEACCURACY[2.0]],\n            PRIMEM["Greenwich",0,\n                ANGLEUNIT["degree",0.0174532925199433]]],\n        CONVERSION["UTM zone 31N",\n            METHOD["Transverse Mercator",\n                ID["EPSG",9807]],\n            PARAMETER["Latitude of natural origin",0,\n                ANGLEUNIT["degree",0.0174532925199433],\n                ID["EPSG",8801]],\n            PARAMETER["Longitude of natural origin",3,\n                ANGLEUNIT["degree",0.0174532925199433],\n                ID["EPSG",8802]],\n            PARAMETER["Scale factor at natural origin",0.9996,\n                SCALEUNIT["unity",1],\n                ID["EPSG",8805]],\n            PARAMETER["False easting",500000,\n                LENGTHUNIT["metre",1],\n                ID["EPSG",8806]],\n            PARAMETER["False northing",0,\n                LENGTHUNIT["metre",1],\n                ID["EPSG",8807]]],\n        ID["EPSG",32631]],\n    DERIVINGCONVERSION["unnamed",\n        METHOD["Affine parametric transformation",\n            ID["EPSG",9624]],\n        PARAMETER["A0",1.1,\n            LENGTHUNIT["metre",1],\n            ID["EPSG",8623]],\n        PARAMETER["A1",2.1,\n            SCALEUNIT["unity",1],\n            ID["EPSG",8624]],\n        PARAMETER["A2",3.1,\n            SCALEUNIT["unity",1],\n            ID["EPSG",8625]],\n        PARAMETER["B0",4.1,\n            LENGTHUNIT["metre",1],\n            ID["EPSG",8639]],\n        PARAMETER["B1",5.1,\n            SCALEUNIT["unity",1],\n            ID["EPSG",8640]],\n        PARAMETER["B2",6.1,\n            SCALEUNIT["unity",1],\n            ID["EPSG",8641]]],\n    CS[Cartesian,2],\n        AXIS["(E)",east,\n            ORDER[1],\n            LENGTHUNIT["metre",1,\n                ID["EPSG",9001]]],\n        AXIS["(N)",north,\n            ORDER[2],\n            LENGTHUNIT["metre",1,\n                ID["EPSG",9001]]]]
+1 - - 168635b15ac71610 768c5359b57b7864 - -
+
+-
+COMPOUNDCRS["my derived crs + EGM2008 height",\n    DERIVEDPROJCRS["my derived crs",\n        BASEPROJCRS["WGS 84 / UTM zone 31N",\n            BASEGEOGCRS["WGS 84",\n                ENSEMBLE["World Geodetic System 1984 ensemble",\n                    MEMBER["World Geodetic System 1984 (Transit)"],\n                    MEMBER["World Geodetic System 1984 (G730)"],\n                    MEMBER["World Geodetic System 1984 (G873)"],\n                    MEMBER["World Geodetic System 1984 (G1150)"],\n                    MEMBER["World Geodetic System 1984 (G1674)"],\n                    MEMBER["World Geodetic System 1984 (G1762)"],\n                    MEMBER["World Geodetic System 1984 (G2139)"],\n                    MEMBER["World Geodetic System 1984 (G2296)"],\n                    ELLIPSOID["WGS 84",6378137,298.257223563,\n                        LENGTHUNIT["metre",1]],\n                    ENSEMBLEACCURACY[2.0]],\n                PRIMEM["Greenwich",0,\n                    ANGLEUNIT["degree",0.0174532925199433]]],\n            CONVERSION["UTM zone 31N",\n                METHOD["Transverse Mercator",\n                    ID["EPSG",9807]],\n                PARAMETER["Latitude of natural origin",0,\n                    ANGLEUNIT["degree",0.0174532925199433],\n                    ID["EPSG",8801]],\n                PARAMETER["Longitude of natural origin",3,\n                    ANGLEUNIT["degree",0.0174532925199433],\n                    ID["EPSG",8802]],\n                PARAMETER["Scale factor at natural origin",0.9996,\n                    SCALEUNIT["unity",1],\n                    ID["EPSG",8805]],\n                PARAMETER["False easting",500000,\n                    LENGTHUNIT["metre",1],\n                    ID["EPSG",8806]],\n                PARAMETER["False northing",0,\n                    LENGTHUNIT["metre",1],\n                    ID["EPSG",8807]]],\n            ID["EPSG",32631]],\n        DERIVINGCONVERSION["unnamed",\n            METHOD["Affine parametric transformation",\n                ID["EPSG",9624]],\n            PARAMETER["A0",1.1,\n                LENGTHUNIT["metre",1],\n                ID["EPSG",8623]],\n            PARAMETER["A1",2.1,\n                SCALEUNIT["unity",1],\n                ID["EPSG",8624]],\n            PARAMETER["A2",3.1,\n                SCALEUNIT["unity",1],\n                ID["EPSG",8625]],\n            PARAMETER["B0",4.1,\n                LENGTHUNIT["metre",1],\n                ID["EPSG",8639]],\n            PARAMETER["B1",5.1,\n                SCALEUNIT["unity",1],\n                ID["EPSG",8640]],\n            PARAMETER["B2",6.1,\n                SCALEUNIT["unity",1],\n                ID["EPSG",8641]]],\n        CS[Cartesian,2],\n            AXIS["(E)",east,\n                ORDER[1],\n                LENGTHUNIT["metre",1,\n                    ID["EPSG",9001]]],\n            AXIS["(N)",north,\n                ORDER[2],\n                LENGTHUNIT["metre",1,\n                    ID["EPSG",9001]]]],\n    VERTCRS["EGM2008 height",\n        VDATUM["EGM2008 geoid"],\n        CS[vertical,1],\n            AXIS["gravity-related height (H)",up,\n                LENGTHUNIT["metre",1]],\n        USAGE[\n            SCOPE["Geodesy."],\n            AREA["World."],\n            BBOX[-90,-180,90,180]],\n        ID["EPSG",3855]]]
+1 - - 098816ea871d41d1 b530b094e7438b07 - -
+
+-
+BOUNDCRS[\n    SOURCECRS[\n        DERIVEDPROJCRS["my derived crs",\n            BASEPROJCRS["unknown",\n                BASEGEOGCRS["unknown",\n                    DATUM["Unknown based on GRS 1980 ellipsoid using towgs84=0,0,0",\n                        ELLIPSOID["GRS 1980",6378137,298.257222101,\n                            LENGTHUNIT["metre",1],\n                            ID["EPSG",7019]]],\n                    PRIMEM["Greenwich",0,\n                        ANGLEUNIT["degree",0.0174532925199433],\n                        ID["EPSG",8901]]],\n                CONVERSION["UTM zone 31N",\n                    METHOD["Transverse Mercator",\n                        ID["EPSG",9807]],\n                    PARAMETER["Latitude of natural origin",0,\n                        ANGLEUNIT["degree",0.0174532925199433],\n                        ID["EPSG",8801]],\n                    PARAMETER["Longitude of natural origin",3,\n                        ANGLEUNIT["degree",0.0174532925199433],\n                        ID["EPSG",8802]],\n                    PARAMETER["Scale factor at natural origin",0.9996,\n                        SCALEUNIT["unity",1],\n                        ID["EPSG",8805]],\n                    PARAMETER["False easting",500000,\n                        LENGTHUNIT["metre",1],\n                        ID["EPSG",8806]],\n                    PARAMETER["False northing",0,\n                        LENGTHUNIT["metre",1],\n                        ID["EPSG",8807]],\n                    ID["EPSG",16031]]],\n            DERIVINGCONVERSION["unnamed",\n                METHOD["Affine parametric transformation",\n                    ID["EPSG",9624]],\n                PARAMETER["A0",1.1,\n                    LENGTHUNIT["metre",1],\n                    ID["EPSG",8623]],\n                PARAMETER["A1",2.1,\n                    SCALEUNIT["unity",1],\n                    ID["EPSG",8624]],\n                PARAMETER["A2",3.1,\n                    SCALEUNIT["unity",1],\n                    ID["EPSG",8625]],\n                PARAMETER["B0",4.1,\n                    LENGTHUNIT["metre",1],\n                    ID["EPSG",8639]],\n                PARAMETER["B1",5.1,\n                    SCALEUNIT["unity",1],\n                    ID["EPSG",8640]],\n                PARAMETER["B2",6.1,\n                    SCALEUNIT["unity",1],\n                    ID["EPSG",8641]]],\n            CS[Cartesian,2],\n                AXIS["(E)",east,\n                    ORDER[1],\n                    LENGTHUNIT["metre",1,\n                        ID["EPSG",9001]]],\n                AXIS["(N)",north,\n                    ORDER[2],\n                    LENGTHUNIT["metre",1,\n                        ID["EPSG",9001]]]]],\n    TARGETCRS[\n        GEOGCRS["WGS 84",\n            DATUM["World Geodetic System 1984",\n                ELLIPSOID["WGS 84",6378137,298.257223563,\n                    LENGTHUNIT["metre",1]]],\n            PRIMEM["Greenwich",0,\n                ANGLEUNIT["degree",0.0174532925199433]],\n            CS[ellipsoidal,2],\n                AXIS["latitude",north,\n                    ORDER[1],\n                    ANGLEUNIT["degree",0.0174532925199433]],\n                AXIS["longitude",east,\n                    ORDER[2],\n                    ANGLEUNIT["degree",0.0174532925199433]],\n            ID["EPSG",4326]]],\n    ABRIDGEDTRANSFORMATION["Transformation from unknown to WGS84",\n        METHOD["Geocentric translations (geog2D domain)",\n            ID["EPSG",9603]],\n        PARAMETER["X-axis translation",0,\n            ID["EPSG",8605]],\n        PARAMETER["Y-axis translation",0,\n            ID["EPSG",8606]],\n        PARAMETER["Z-axis translation",0,\n            ID["EPSG",8607]]]]
+1 - - d7b011c32d7ca60b e9db96db9a54822f - -

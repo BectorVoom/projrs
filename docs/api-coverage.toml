@@ -521,7 +521,7 @@ finished_phase = 0
 "DatabaseContext::suggestsCodeFor" = { phase = 1, status = "planned" }
 "IJSONExportable::exportToJSON" = { phase = 1, status = "planned" }
 "IPROJStringExportable::exportToPROJString" = { phase = 1, status = "planned" }
-"IWKTExportable::exportToWKT" = { phase = 1, status = "planned" }
+"IWKTExportable::exportToWKT" = { phase = 1, rust = "projrs_core::wkt::WktExport::to_wkt", status = "done", test = "known_geographic_crs_are_written" }
 "JSONFormatter::create" = { phase = 1, status = "planned" }
 "JSONFormatter::setIndentationWidth" = { phase = 1, status = "planned" }
 "JSONFormatter::setMultiLine" = { phase = 1, status = "planned" }
@@ -540,33 +540,33 @@ finished_phase = 0
 "PROJStringParser::createFromPROJString" = { phase = 1, status = "planned" }
 "PROJStringParser::setUsePROJ4InitRules" = { phase = 1, status = "planned" }
 "PROJStringParser::warningList" = { phase = 1, status = "planned" }
-"WKTFormatter::create" = { phase = 1, status = "planned" }
-"WKTFormatter::isAllowedEllipsoidalHeightAsVerticalCRS" = { phase = 1, status = "planned" }
-"WKTFormatter::isAllowedLINUNITNode" = { phase = 1, status = "planned" }
-"WKTFormatter::isStrict" = { phase = 1, status = "planned" }
-"WKTFormatter::setAllowEllipsoidalHeightAsVerticalCRS" = { phase = 1, status = "planned" }
-"WKTFormatter::setAllowLINUNITNode" = { phase = 1, status = "planned" }
-"WKTFormatter::setIndentationWidth" = { phase = 1, status = "planned" }
-"WKTFormatter::setMultiLine" = { phase = 1, status = "planned" }
-"WKTFormatter::setOutputAxis" = { phase = 1, status = "planned" }
-"WKTFormatter::setStrict" = { phase = 1, status = "planned" }
-"WKTFormatter::toString" = { phase = 1, status = "planned" }
-"WKTNode::WKTNode" = { phase = 1, status = "planned" }
-"WKTNode::addChild" = { phase = 1, status = "planned" }
-"WKTNode::children" = { phase = 1, status = "planned" }
-"WKTNode::countChildrenOfName" = { phase = 1, status = "planned" }
-"WKTNode::createFrom" = { phase = 1, status = "planned" }
-"WKTNode::lookForChild" = { phase = 1, status = "planned" }
-"WKTNode::toString" = { phase = 1, status = "planned" }
-"WKTNode::value" = { phase = 1, status = "planned" }
-"WKTParser::WKTParser" = { phase = 1, status = "planned" }
+"WKTFormatter::create" = { phase = 1, rust = "projrs_core::wkt::WktOptions::new", status = "done", test = "options_change_the_text" }
+"WKTFormatter::isAllowedEllipsoidalHeightAsVerticalCRS" = { phase = 1, rust = "projrs_core::wkt::WktOptions::allows_ellipsoidal_height_as_vertical_crs", status = "done", test = "options_can_be_read" }
+"WKTFormatter::isAllowedLINUNITNode" = { phase = 1, rust = "projrs_core::wkt::WktOptions::allows_linear_unit_node", status = "done", test = "options_can_be_read" }
+"WKTFormatter::isStrict" = { phase = 1, rust = "projrs_core::wkt::WktOptions::is_strict", status = "done", test = "options_can_be_read" }
+"WKTFormatter::setAllowEllipsoidalHeightAsVerticalCRS" = { phase = 1, rust = "projrs_core::wkt::WktOptions::with_ellipsoidal_height_as_vertical_crs", status = "done", test = "options_change_the_text" }
+"WKTFormatter::setAllowLINUNITNode" = { phase = 1, rust = "projrs_core::wkt::WktOptions::with_linear_unit_node", status = "done", test = "options_change_the_text" }
+"WKTFormatter::setIndentationWidth" = { phase = 1, rust = "projrs_core::wkt::WktOptions::with_indentation", status = "done", test = "options_change_the_text" }
+"WKTFormatter::setMultiLine" = { phase = 1, rust = "projrs_core::wkt::WktOptions::with_multi_line", status = "done", test = "options_change_the_text" }
+"WKTFormatter::setOutputAxis" = { phase = 1, rust = "projrs_core::wkt::WktOptions::with_axis_rule", status = "done", test = "options_change_the_text" }
+"WKTFormatter::setStrict" = { phase = 1, rust = "projrs_core::wkt::WktOptions::with_strict", status = "done", test = "options_change_the_text" }
+"WKTFormatter::toString" = { phase = 1, rust = "projrs_core::wkt::WktExport::to_wkt", status = "done", test = "known_geographic_crs_are_written" }
+"WKTNode::WKTNode" = { phase = 1, rust = "projrs_core::wkt::WktNode::new", status = "done", test = "nodes_are_built_from_parts" }
+"WKTNode::addChild" = { phase = 1, rust = "projrs_core::wkt::WktNode::add_child", status = "done", test = "nodes_are_built_from_parts" }
+"WKTNode::children" = { phase = 1, rust = "projrs_core::wkt::WktNode::children", status = "done", test = "nodes_and_children" }
+"WKTNode::countChildrenOfName" = { phase = 1, rust = "projrs_core::wkt::WktNode::count_children_named", status = "done", test = "children_are_found_without_case" }
+"WKTNode::createFrom" = { phase = 1, rust = "projrs_core::wkt::WktNode::parse", status = "done", test = "nodes_and_children" }
+"WKTNode::lookForChild" = { phase = 1, rust = "projrs_core::wkt::WktNode::child", status = "done", test = "children_are_found_without_case" }
+"WKTNode::toString" = { phase = 1, reason = "`Display`", status = "language" }
+"WKTNode::value" = { phase = 1, rust = "projrs_core::wkt::WktNode::value", status = "done", test = "nodes_and_children" }
+"WKTParser::WKTParser" = { phase = 1, rust = "projrs_core::wkt::WktReader::new", status = "done", test = "small_problems_are_warnings_unless_the_reader_is_strict" }
 "WKTParser::attachDatabaseContext" = { phase = 1, status = "planned" }
-"WKTParser::createFromWKT" = { phase = 1, status = "planned" }
-"WKTParser::grammarErrorList" = { phase = 1, status = "planned" }
-"WKTParser::guessDialect" = { phase = 1, status = "planned" }
-"WKTParser::setStrict" = { phase = 1, status = "planned" }
+"WKTParser::createFromWKT" = { phase = 1, rust = "projrs_core::wkt::WktReader::read", status = "done", test = "small_problems_are_warnings_unless_the_reader_is_strict" }
+"WKTParser::grammarErrorList" = { phase = 1, reason = "`Outcome::warnings`: there is no separate grammar check", status = "language" }
+"WKTParser::guessDialect" = { phase = 1, rust = "projrs_core::wkt::WktDialect::guess", status = "done", test = "dialects_are_guessed" }
+"WKTParser::setStrict" = { phase = 1, rust = "projrs_core::wkt::WktReader::with_strict", status = "done", test = "small_problems_are_warnings_unless_the_reader_is_strict" }
 "WKTParser::setUnsetIdentifiersIfIncompatibleDef" = { phase = 1, status = "planned" }
-"WKTParser::warningList" = { phase = 1, status = "planned" }
+"WKTParser::warningList" = { phase = 1, reason = "`Outcome::warnings`", status = "language" }
 "createFromUserInput" = { phase = 1, status = "planned" }
 
 [headers."include/proj/metadata.hpp"]

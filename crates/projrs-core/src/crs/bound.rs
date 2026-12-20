@@ -70,7 +70,8 @@ impl BoundCrs {
         let base = base.into();
         let source = match base.geographic_crs() {
             Some(crs) if crs.prime_meridian().longitude().si_value() != 0.0 => {
-                Arc::new(with_greenwich(crs).into())
+                let system = CoordinateSystem::latitude_longitude(UnitOfMeasure::DEGREE);
+                Arc::new(with_greenwich(crs, system).into())
             }
             Some(crs) => Arc::new(crs.clone().into()),
             None => Arc::clone(&base),
@@ -115,6 +116,23 @@ impl BoundCrs {
         &self.transformation
     }
 
+    /// Returns whether the hub has a name. Case does not matter.
+    pub(crate) fn is_hub_named(&self, name: &str) -> bool {
+        self.hub.properties().name().eq_ignore_ascii_case(name)
+    }
+
+    /// The grid with the height of the geoid, if the hub is WGS 84 or
+    /// `geographic`, the horizontal part of the same compound CRS.
+    pub(crate) fn vertical_grids(&self, geographic: Option<&GeodeticCrs>) -> Option<&str> {
+        let is_known_hub = self.is_hub_named("WGS 84")
+            || geographic.is_some_and(|crs| self.is_hub_named(crs.properties().name()));
+        if is_known_hub && matches!(*self.base, Crs::Vertical(_)) {
+            self.transformation.geoid_grids()
+        } else {
+            None
+        }
+    }
+
     /// The same hub and transformation for another base. The result is named
     /// after it.
     pub(super) fn with_base(&self, base: Crs) -> Self {
@@ -127,7 +145,10 @@ impl BoundCrs {
     }
 }
 
-fn with_greenwich(crs: &GeodeticCrs) -> GeodeticCrs {
+pub(crate) fn with_greenwich(
+    crs: &GeodeticCrs,
+    coordinate_system: CoordinateSystem,
+) -> GeodeticCrs {
     let name =
         |name: &str| ObjectProperties::new(format!("{name} (with Greenwich prime meridian)"));
     let datum = crs.single_datum();
@@ -138,6 +159,6 @@ fn with_greenwich(crs: &GeodeticCrs) -> GeodeticCrs {
             datum.ellipsoid().clone(),
             PrimeMeridian::greenwich(),
         ),
-        CoordinateSystem::latitude_longitude(UnitOfMeasure::DEGREE),
+        coordinate_system,
     )
 }

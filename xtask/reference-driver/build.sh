@@ -13,3 +13,6 @@ for driver in driver crs_driver; do
   gcc $flags -std=c11 -Wall -Wextra -Werror -I/src/src -c "/driver/$driver.c" -o "/build/$driver.o"
   g++ "/build/$driver.o" "$(find /build/proj -name libproj.a)" -lsqlite3 -lpthread -ldl -lm -o "/build/$driver"
 done
+g++ $flags -std=c++17 -Wall -Wextra -Werror -isystem /src/include -isystem /src/src \
+  /driver/wkt_driver.cpp "$(find /build/proj -name libproj.a)" \
+  -lsqlite3 -lpthread -ldl -lm -o /build/wkt_driver

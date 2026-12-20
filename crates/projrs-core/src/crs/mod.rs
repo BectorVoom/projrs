@@ -14,6 +14,11 @@ macro_rules! common_methods {
             &self.common.properties
         }
 
+        #[allow(dead_code)] // Not every kind of CRS needs it.
+        pub(crate) const fn common(&self) -> &Common {
+            &self.common
+        }
+
         /// What the CRS is used for, and where.
         #[must_use]
         pub fn domains(&self) -> &[ObjectDomain] {
@@ -68,6 +73,7 @@ mod vertical;
 use std::sync::Arc;
 
 pub use bound::BoundCrs;
+pub(crate) use bound::with_greenwich;
 pub use compound::CompoundCrs;
 pub use geodetic::GeodeticCrs;
 pub use other::{EngineeringCrs, ParametricCrs, TemporalCrs};
@@ -350,7 +356,7 @@ impl Crs {
 
 /// Properties that all CRSs have.
 #[derive(Clone, Debug, PartialEq)]
-struct Common {
+pub(crate) struct Common {
     properties: ObjectProperties,
     domains: Vec<ObjectDomain>,
     proj_extension: String,
@@ -359,9 +365,9 @@ struct Common {
     /// The PROJ string has `+over`: longitudes are not wrapped.
     has_over: bool,
     /// WKT 1 may describe a 3D CRS in a way that its standard does not allow.
-    allows_nonconformant_wkt1: bool,
+    pub(crate) allows_nonconformant_wkt1: bool,
     /// The compound CRS that was merged into this 3D CRS.
-    original_compound: Option<Arc<CompoundCrs>>,
+    pub(crate) original_compound: Option<Arc<CompoundCrs>>,
     canonical_bound: Option<Arc<BoundCrs>>,
 }
 
