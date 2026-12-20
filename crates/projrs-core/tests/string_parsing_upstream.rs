@@ -117,3 +117,59 @@ fn shrink_normalizes_definition() {
         Some("")
     );
 }
+
+// The expected results of the next two tests are the output of upstream's
+// `WKTNode::createFrom` and `pj_trim_argv` for the same text.
+#[test]
+fn unusual_wkt_matches_upstream() {
+    for (text, value, written) in [
+        ("R[\"\"\"\"]", "\"\"\"", "R[\"\"\"\"]"),
+        ("R[,)", "", "R[]"),
+        ("R[,]", "", "R[]"),
+    ] {
+        let node = WktNode::parse(text).unwrap();
+        assert_eq!(node.children().len(), 1, "{text}");
+        assert_eq!(node.children()[0].value(), value, "{text}");
+        assert_eq!(node.to_string(), written, "{text}");
+    }
+    // Plain and printed quotes do not close each other.
+    for text in ["A[\"”)", "R[\"”]", "[“\"]", "R[“\"]"] {
+        assert!(WktNode::parse(text).is_err(), "{text}");
+    }
+}
+
+#[test]
+fn unusual_tokens_match_upstream() {
+    for (text, key, value) in [
+        ("b+", "b+", None),
+        ("=+", "", Some("+")),
+        ("a\u{b},", "a,", None),
+        ("\";,", "\",", None),
+        ("b\t,", "b,", None),
+        ("b;", "b", None),
+        ("\";", "\"", None),
+        ("=\"", "", Some("\"")),
+        // Only plus signs after a space are removed.
+        ("a=1.23e+08", "a", Some("1.23e+08")),
+    ] {
+        let string = ProjString::parse(text).unwrap();
+        let expected = Parameter {
+            key: key.to_owned(),
+            value: value.map(str::to_owned),
+        };
+        assert_eq!(string.global_parameters, [expected], "{text:?}");
+    }
+}
+
+#[test]
+fn names_and_titles_follow_the_upstream_order_of_rules() {
+    // With `init`, a `proj` is an ordinary parameter, also when it comes first.
+    let string = ProjString::parse("+proj=longlat +init=epsg:4326").unwrap();
+    assert_eq!(string.steps[0].name, "epsg:4326");
+    assert_eq!(string.steps[0].parameters[0].key, "proj");
+
+    // A title counts only before the pipeline starts.
+    let string = ProjString::parse("+title=a +proj=pipeline +title=b +step +proj=cart").unwrap();
+    assert_eq!(string.title, "a");
+    assert_eq!(string.global_parameters[0].key, "title");
+}
