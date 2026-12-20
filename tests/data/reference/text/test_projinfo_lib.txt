@@ -1,15 +1,16 @@
-# WKT from upstream's unit tests, and what upstream makes of it.
+# WKT and PROJJSON from upstream's unit tests, and what upstream makes of it.
 # Each sample has three lines: the tests, or - for other functions, the text, and
 # the results.
 # In the text, \n is a new line and \\ is a backslash.
 # The results are 1 if the strict reader accepts the text, else 0, then the start
 # of the SHA-256 of WKT2:2015, its simplified form, WKT2:2019, its simplified
-# form, WKT1 of GDAL, and WKT1 of Esri. They are - if upstream cannot write it.
+# form, WKT1 of GDAL, WKT1 of Esri, and PROJJSON. They are - if upstream cannot
+# write it.
 
 projinfo_lib.simple
 PROJCS["ETRS89 / UTM zone 32N"
-0 - - - - - -
+0 - - - - - - -
 
 projinfo_lib.use_ctx
 PROJCS["ETRS89 / UTM zone 3
-0 - - - - - -
+0 - - - - - - -

@@ -400,7 +400,7 @@
 "datum.ellipsoid_non_earth" = { phase = 1, status = "done", tests = ["sphere"] }
 "datum.ellipsoid_to_PROJString" = { phase = 1, status = "planned" }
 "datum.pdatum" = { phase = 1, status = "done", tests = ["other_datums_are_written"] }
-"datum.prime_meridian_to_JSON" = { phase = 1, status = "planned" }
+"datum.prime_meridian_to_JSON" = { phase = 1, status = "done", tests = ["prime_meridians_are_written"] }
 "datum.prime_meridian_to_PROJString" = { phase = 1, status = "planned" }
 "datum.temporal_datum_WKT2" = { phase = 1, status = "done", tests = ["other_datums_are_written"] }
 "datum.temporal_datum_WKT2_2019" = { phase = 1, status = "done", tests = ["other_datums_are_written"] }
@@ -676,76 +676,76 @@
 "io.wkt_parsing_with_double_quotes_inside" = { phase = 1, status = "done", tests = ["doubled_quotes"] }
 "io.wkt_parsing_with_parenthesis" = { phase = 1, status = "done", tests = ["parentheses_work_like_brackets"] }
 "io.wkt_parsing_with_printed_quotes" = { phase = 1, status = "done", tests = ["printed_quotes"] }
-"json_export.coordinate_system_id" = { phase = 1, status = "planned" }
+"json_export.coordinate_system_id" = { phase = 1, status = "done", tests = ["coordinate_systems_are_written_with_their_identifier"] }
 "json_import.PointMotionOperation" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"json_import.axis_with_invalid_maximum_value" = { phase = 1, status = "planned" }
-"json_import.axis_with_invalid_minimum_value" = { phase = 1, status = "planned" }
-"json_import.axis_with_invalid_range_meaning_number" = { phase = 1, status = "planned" }
-"json_import.axis_with_invalid_range_meaning_str" = { phase = 1, status = "planned" }
-"json_import.axis_with_meridian" = { phase = 1, status = "planned" }
-"json_import.axis_with_meridian_with_unit" = { phase = 1, status = "planned" }
-"json_import.axis_with_minimum_value_maximum_value_range_meaning" = { phase = 1, status = "planned" }
-"json_import.bound_crs" = { phase = 1, status = "planned" }
-"json_import.bound_crs_with_name_and_usage" = { phase = 1, status = "planned" }
-"json_import.bound_crs_with_source_crs_in_transformation" = { phase = 1, status = "planned" }
-"json_import.compound_crs" = { phase = 1, status = "planned" }
+"json_import.axis_with_invalid_maximum_value" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.axis_with_invalid_minimum_value" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.axis_with_invalid_range_meaning_number" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.axis_with_invalid_range_meaning_str" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.axis_with_meridian" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.axis_with_meridian_with_unit" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.axis_with_minimum_value_maximum_value_range_meaning" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.bound_crs" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.bound_crs_with_name_and_usage" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.bound_crs_with_source_crs_in_transformation" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.compound_crs" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "json_import.concatenated_operation" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"json_import.conversion_utm_zone_south_wrong_id" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"json_import.datum_ensemble_without_ellipsoid" = { phase = 1, status = "planned" }
-"json_import.derived_engineering_crs" = { phase = 1, status = "planned" }
-"json_import.derived_geodetic_crs" = { phase = 1, status = "planned" }
-"json_import.derived_geographic_crs" = { phase = 1, status = "planned" }
-"json_import.derived_parametric_crs" = { phase = 1, status = "planned" }
-"json_import.derived_projected_crs" = { phase = 1, status = "planned" }
-"json_import.derived_temporal_crs" = { phase = 1, status = "planned" }
-"json_import.derived_vertical_crs" = { phase = 1, status = "planned" }
-"json_import.derived_vertical_crs_EPSG_code_for_horizontal_CRS" = { phase = 1, status = "planned" }
-"json_import.dynamic_geodetic_reference_frame_with_implicit_prime_meridian" = { phase = 1, status = "planned" }
-"json_import.dynamic_vertical_reference_frame" = { phase = 1, status = "planned" }
-"json_import.ellipsoid_errors" = { phase = 1, status = "planned" }
-"json_import.ellipsoid_flattened_sphere" = { phase = 1, status = "planned" }
-"json_import.ellipsoid_major_minor_custom_unit" = { phase = 1, status = "planned" }
-"json_import.ellipsoid_sphere" = { phase = 1, status = "planned" }
-"json_import.engineering_crs" = { phase = 1, status = "planned" }
-"json_import.engineering_crs_affine_CS" = { phase = 1, status = "planned" }
+"json_import.conversion_utm_zone_south_wrong_id" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.datum_ensemble_without_ellipsoid" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.derived_engineering_crs" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.derived_geodetic_crs" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.derived_geographic_crs" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.derived_parametric_crs" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.derived_projected_crs" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.derived_temporal_crs" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.derived_vertical_crs" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.derived_vertical_crs_EPSG_code_for_horizontal_CRS" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.dynamic_geodetic_reference_frame_with_implicit_prime_meridian" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.dynamic_vertical_reference_frame" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.ellipsoid_errors" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.ellipsoid_flattened_sphere" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.ellipsoid_major_minor_custom_unit" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.ellipsoid_sphere" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.engineering_crs" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.engineering_crs_affine_CS" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "json_import.ensemble_without_members" = { phase = 1, status = "planned" }
-"json_import.ensemble_without_members_no_db" = { phase = 1, status = "planned" }
+"json_import.ensemble_without_members_no_db" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "json_import.ensemble_without_members_unknown_name" = { phase = 1, status = "planned" }
-"json_import.geocentric_crs" = { phase = 1, status = "planned" }
-"json_import.geodetic_reference_frame_errors" = { phase = 1, status = "planned" }
-"json_import.geodetic_reference_frame_with_anchor_epoch" = { phase = 1, status = "planned" }
-"json_import.geodetic_reference_frame_with_explicit_prime_meridian" = { phase = 1, status = "planned" }
-"json_import.geodetic_reference_frame_with_implicit_prime_meridian" = { phase = 1, status = "planned" }
-"json_import.geodetic_reference_frame_with_invalid_anchor_epoch" = { phase = 1, status = "planned" }
-"json_import.geographic_crs" = { phase = 1, status = "planned" }
-"json_import.geographic_crs_errors" = { phase = 1, status = "planned" }
-"json_import.geographic_crs_with_datum_ensemble" = { phase = 1, status = "planned" }
-"json_import.geographic_crs_with_deformation_models" = { phase = 1, status = "planned" }
-"json_import.id" = { phase = 1, status = "planned" }
-"json_import.id_code_string_version_double" = { phase = 1, status = "planned" }
-"json_import.id_code_string_version_string" = { phase = 1, status = "planned" }
+"json_import.geocentric_crs" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.geodetic_reference_frame_errors" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.geodetic_reference_frame_with_anchor_epoch" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.geodetic_reference_frame_with_explicit_prime_meridian" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.geodetic_reference_frame_with_implicit_prime_meridian" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.geodetic_reference_frame_with_invalid_anchor_epoch" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.geographic_crs" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.geographic_crs_errors" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.geographic_crs_with_datum_ensemble" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.geographic_crs_with_deformation_models" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.id" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.id_code_string_version_double" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.id_code_string_version_string" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "json_import.invalid_CoordinateMetadata" = { phase = 1, status = "planned" }
-"json_import.invalid_bbox" = { phase = 1, status = "planned" }
-"json_import.multiple_ids" = { phase = 1, status = "planned" }
-"json_import.parametric_crs" = { phase = 1, status = "planned" }
-"json_import.prime_meridian" = { phase = 1, status = "planned" }
-"json_import.prime_meridian_errors" = { phase = 1, status = "planned" }
-"json_import.projected_crs" = { phase = 1, status = "planned" }
-"json_import.projected_crs_with_geocentric_base" = { phase = 1, status = "planned" }
-"json_import.several_usages" = { phase = 1, status = "planned" }
-"json_import.spherical_planetocentric" = { phase = 1, status = "planned" }
-"json_import.temporal_crs" = { phase = 1, status = "planned" }
-"json_import.temporal_extent" = { phase = 1, status = "planned" }
-"json_import.transformation" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"json_import.vertical_crs" = { phase = 1, status = "planned" }
-"json_import.vertical_crs_with_datum_ensemble" = { phase = 1, status = "planned" }
-"json_import.vertical_crs_with_deformation_models" = { phase = 1, status = "planned" }
-"json_import.vertical_crs_with_geoid_model" = { phase = 1, status = "planned" }
-"json_import.vertical_crs_with_geoid_model_and_interpolation_crs" = { phase = 1, status = "planned" }
-"json_import.vertical_crs_with_geoid_models" = { phase = 1, status = "planned" }
-"json_import.vertical_extent" = { phase = 1, status = "planned" }
-"json_import.vertical_extent_with_unit" = { phase = 1, status = "planned" }
-"json_import.vertical_reference_frame_with_anchor_epoch" = { phase = 1, status = "planned" }
+"json_import.invalid_bbox" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.multiple_ids" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.parametric_crs" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.prime_meridian" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.prime_meridian_errors" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.projected_crs" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.projected_crs_with_geocentric_base" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.several_usages" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.spherical_planetocentric" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.temporal_crs" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.temporal_extent" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.transformation" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.vertical_crs" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.vertical_crs_with_datum_ensemble" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.vertical_crs_with_deformation_models" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.vertical_crs_with_geoid_model" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.vertical_crs_with_geoid_model_and_interpolation_crs" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.vertical_crs_with_geoid_models" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.vertical_extent" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.vertical_extent_with_unit" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"json_import.vertical_reference_frame_with_anchor_epoch" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "proj_export.wkt2_hotine_oblique_mercator_without_rectified_grid_angle" = { phase = 1, status = "planned" }
 "wkt_export.invalid_angular_unit" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "wkt_export.invalid_linear_unit" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }

@@ -1,647 +1,648 @@
-# WKT from upstream's unit tests, and what upstream makes of it.
+# WKT and PROJJSON from upstream's unit tests, and what upstream makes of it.
 # Each sample has three lines: the tests, or - for other functions, the text, and
 # the results.
 # In the text, \n is a new line and \\ is a backslash.
 # The results are 1 if the strict reader accepts the text, else 0, then the start
 # of the SHA-256 of WKT2:2015, its simplified form, WKT2:2019, its simplified
-# form, WKT1 of GDAL, and WKT1 of Esri. They are - if upstream cannot write it.
+# form, WKT1 of GDAL, WKT1 of Esri, and PROJJSON. They are - if upstream cannot
+# write it.
 
 operation.transformation_to_wkt
 COORDINATEOPERATION["transformationName",\n    SOURCECRS[
-0 - - - - - -
+0 - - - - - - -
 
 operation.concatenated_operation
 CONCATENATEDOPERATION["name",\n    SOURCECRS[
-0 - - - - - -
+0 - - - - - - -
 
 operation.transformation_createPositionVector
 ID["EPSG",9606]]
-0 47d37528e4a6bf2f 47d37528e4a6bf2f 47d37528e4a6bf2f 47d37528e4a6bf2f 9735066d9e948d92 9735066d9e948d92
+0 47d37528e4a6bf2f 47d37528e4a6bf2f 47d37528e4a6bf2f 47d37528e4a6bf2f 9735066d9e948d92 9735066d9e948d92 e6bcb2c497c052d9
 
 operation.transformation_createCoordinateFrameRotation
 ID["EPSG",9607]]
-0 675b48d7f5144939 675b48d7f5144939 675b48d7f5144939 675b48d7f5144939 b3abb42646c031a3 b3abb42646c031a3
+0 675b48d7f5144939 675b48d7f5144939 675b48d7f5144939 675b48d7f5144939 b3abb42646c031a3 b3abb42646c031a3 0c5994dc885def29
 
 operation.transformation_createTimeDependentPositionVector
 ID["EPSG",1054]]
-0 ae5235dfa4f297b9 ae5235dfa4f297b9 ae5235dfa4f297b9 ae5235dfa4f297b9 ef73e785854283c5 ef73e785854283c5
+0 ae5235dfa4f297b9 ae5235dfa4f297b9 ae5235dfa4f297b9 ae5235dfa4f297b9 ef73e785854283c5 ef73e785854283c5 d5d0150b8f3d4f10
 
 operation.transformation_createTimeDependentCoordinateFrameRotation
 ID["EPSG",1057]]
-0 c25e171566f85ede c25e171566f85ede c25e171566f85ede c25e171566f85ede 4cb20a4265e72a99 4cb20a4265e72a99
+0 c25e171566f85ede c25e171566f85ede c25e171566f85ede c25e171566f85ede 4cb20a4265e72a99 4cb20a4265e72a99 bed2010a2a6d7937
 
 operation.transformation_createMolodensky
 METHOD["Molodensky",ID["EPSG",9604]]
-0 - - - - - -
+0 - - - - - - -
 
 operation.transformation_createAbridgedMolodensky
 METHOD["Abridged Molodensky",ID["EPSG",9605]]
-0 - - - - - -
+0 - - - - - - -
 
 operation.transformation_inverse
 COORDINATEOPERATION["Inverse of my transformation",\n    SOURCECRS[\n        GEODCRS["NAD83",\n            DATUM["North American Datum 1983",\n                ELLIPSOID["GRS 1980",6378137,298.257222101,\n                    LENGTHUNIT["metre",1]]],\n            PRIMEM["Greenwich",0,\n                ANGLEUNIT["degree",0.0174532925199433]],\n            CS[ellipsoidal,2],\n                AXIS["latitude",north,\n                    ORDER[1],\n                    ANGLEUNIT["degree",0.0174532925199433]],\n                AXIS["longitude",east,\n                    ORDER[2],\n                    ANGLEUNIT["degree",0.0174532925199433]]]],\n    TARGETCRS[\n        GEODCRS["WGS 84",\n            DATUM["World Geodetic System 1984",\n                ELLIPSOID["WGS 84",6378137,298.257223563,\n                    LENGTHUNIT["metre",1]]],\n            PRIMEM["Greenwich",0,\n                ANGLEUNIT["degree",0.0174532925199433]],\n            CS[ellipsoidal,2],\n                AXIS["latitude",north,\n                    ORDER[1],\n                    ANGLEUNIT["degree",0.0174532925199433]],\n                AXIS["longitude",east,\n                    ORDER[2],\n                    ANGLEUNIT["degree",0.0174532925199433]]]],\n    METHOD["Inverse of my operation",\n        ID["INVERSE(my codeSpace)","my code"]],\n    PARAMETERFILE["paramName","foo.bin"],\n    OPERATIONACCURACY[0.1],\n    ID["INVERSE(my codeSpace)","my code"]]
-1 bcc8937bc9b1cfdf 62bfb6525e168296 3db36637fd488e54 b745248d921f88eb - -
+1 bcc8937bc9b1cfdf 62bfb6525e168296 3db36637fd488e54 b745248d921f88eb - - c941660daf3c96d1
 
 operation.utm_export
 CONVERSION["UTM zone 1S",\n    METHOD["Transverse Mercator",\n        ID["EPSG",9807]],\n    PARAMETER["Latitude of natural origin",0,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8801]],\n    PARAMETER["Longitude of natural origin",-177,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["Scale factor at natural origin",0.9996,\n        SCALEUNIT["unity",1],\n        ID["EPSG",8805]],\n    PARAMETER["False easting",500000,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",10000000,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]],\n    ID["EPSG",16101]]
-1 6db95a922d8453f8 cde2cc6b648a2e8c 6db95a922d8453f8 cde2cc6b648a2e8c 132dbe0b96ab3511 5bb4a845a3986671
+1 6db95a922d8453f8 cde2cc6b648a2e8c 6db95a922d8453f8 cde2cc6b648a2e8c 132dbe0b96ab3511 5bb4a845a3986671 73f6edad1ebf8925
 
 operation.utm_export
 PROJECTION["Transverse_Mercator"],\nPARAMETER["latitude_of_origin",0],\nPARAMETER["central_meridian",-177],\nPARAMETER["scale_factor",0.9996],\nPARAMETER["false_easting",500000],\nPARAMETER["false_northing",10000000]
-0 - - - - - -
+0 - - - - - - -
 
 operation.tmerc_export
 CONVERSION["Transverse Mercator",\n    METHOD["Transverse Mercator",\n        ID["EPSG",9807]],\n    PARAMETER["Latitude of natural origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8801]],\n    PARAMETER["Longitude of natural origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["Scale factor at natural origin",3,\n        SCALEUNIT["unity",1],\n        ID["EPSG",8805]],\n    PARAMETER["False easting",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",5,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 6cf75116ef42dee7 0d18b5d0ac4e77d9 6cf75116ef42dee7 0d18b5d0ac4e77d9 0c8989232f05eecf 47e973093f446332
+1 6cf75116ef42dee7 0d18b5d0ac4e77d9 6cf75116ef42dee7 0d18b5d0ac4e77d9 0c8989232f05eecf 47e973093f446332 f54e106803763a1f
 
 operation.tmerc_export
 PROJECTION["Transverse_Mercator"],\nPARAMETER["latitude_of_origin",1],\nPARAMETER["central_meridian",2],\nPARAMETER["scale_factor",3],\nPARAMETER["false_easting",4],\nPARAMETER["false_northing",5]
-0 - - - - - -
+0 - - - - - - -
 
 operation.gstmerc_export
 CONVERSION["Gauss Schreiber Transverse Mercator",\n    METHOD["Gauss Schreiber Transverse Mercator"],\n    PARAMETER["Latitude of natural origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8801]],\n    PARAMETER["Longitude of natural origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["Scale factor at natural origin",3,\n        SCALEUNIT["unity",1],\n        ID["EPSG",8805]],\n    PARAMETER["False easting",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",5,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 f6ee23c3384de4b6 85968e1039374b8a f6ee23c3384de4b6 85968e1039374b8a e799f4777e4029b0 1ca9be07b2f0cdf1
+1 f6ee23c3384de4b6 85968e1039374b8a f6ee23c3384de4b6 85968e1039374b8a e799f4777e4029b0 1ca9be07b2f0cdf1 d800b179aeba1332
 
 operation.gstmerc_export
 PROJECTION["Gauss_Schreiber_Transverse_Mercator"],\nPARAMETER["latitude_of_origin",1],\nPARAMETER["central_meridian",2],\nPARAMETER["scale_factor",3],\nPARAMETER["false_easting",4],\nPARAMETER["false_northing",5]
-0 - - - - - -
+0 - - - - - - -
 
 operation.tmerc_south_oriented_export
 CONVERSION["Transverse Mercator (South Orientated)",\n    METHOD["Transverse Mercator (South Orientated)",\n        ID["EPSG",9808]],\n    PARAMETER["Latitude of natural origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8801]],\n    PARAMETER["Longitude of natural origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["Scale factor at natural origin",3,\n        SCALEUNIT["unity",1],\n        ID["EPSG",8805]],\n    PARAMETER["False easting",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",5,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 066e94970ddd4326 27bcadfd144bc887 066e94970ddd4326 27bcadfd144bc887 b2504187ffc279f9 5931c74324e10428
+1 066e94970ddd4326 27bcadfd144bc887 066e94970ddd4326 27bcadfd144bc887 b2504187ffc279f9 5931c74324e10428 9b06a366b982bde8
 
 operation.tmerc_south_oriented_export
 PROJECTION["Transverse_Mercator_South_Orientated"],\nPARAMETER["latitude_of_origin",1],\nPARAMETER["central_meridian",2],\nPARAMETER["scale_factor",3],\nPARAMETER["false_easting",4],\nPARAMETER["false_northing",5]
-0 - - - - - -
+0 - - - - - - -
 
 operation.tmerc_south_oriented_export
 PROJCRS["Hartebeesthoek94 / Lo29",  BASEGEODCRS["Hartebeesthoek94",    DATUM["Hartebeesthoek94",      ELLIPSOID["WGS 84",6378137,298.257223563,LENGTHUNIT["metre",1.0]]]],  CONVERSION["South African Survey Grid zone 29",    METHOD["Transverse Mercator (South Orientated)",ID["EPSG",9808]],    PARAMETER["Latitude of natural origin",0,ANGLEUNIT["degree",0.01745329252]],    PARAMETER["Longitude of natural origin",29,ANGLEUNIT["degree",0.01745329252]],    PARAMETER["Scale factor at natural origin",1,SCALEUNIT["unity",1.0]],    PARAMETER["False easting",0,LENGTHUNIT["metre",1.0]],    PARAMETER["False northing",0,LENGTHUNIT["metre",1.0]]],  CS[cartesian,2],    AXIS["westing (Y)",west,ORDER[1]],    AXIS["southing (X)",south,ORDER[2]],    LENGTHUNIT["metre",1.0],  ID["EPSG",2053]]
-1 38c69fdd4f9f62ef a49767ec846d4e5f 87ac1c559a26b3ba 9104416afb2f22c4 032ee19480ac63c1 add45d95a4c7ac48
+1 38c69fdd4f9f62ef a49767ec846d4e5f 87ac1c559a26b3ba 9104416afb2f22c4 032ee19480ac63c1 add45d95a4c7ac48 e5e8e6361dac23f3
 
 operation.tmerc_south_oriented_export_esri_102470
 PROJCS["Cape_Lo15",GEOGCS["GCS_Cape",DATUM["D_Cape",SPHEROID["Clarke_1880_Arc",6378249.145,293.4663077]],PRIMEM["Greenwich",0.0],UNIT["Degree",0.0174532925199433]],PROJECTION["Transverse_Mercator"],PARAMETER["False_Easting",0.0],PARAMETER["False_Northing",0.0],PARAMETER["Central_Meridian",15.0],PARAMETER["Scale_Factor",-1.0],PARAMETER["Latitude_Of_Origin",0.0],UNIT["Meter",1.0]]
-1 94ba893ade2bccdc d0f33107dbd81ee0 91a65b3cc9b2865d 56c2ce1e2c4796ce 652d5035223e6c52 a73b476ca41e5422
+1 94ba893ade2bccdc d0f33107dbd81ee0 91a65b3cc9b2865d 56c2ce1e2c4796ce 652d5035223e6c52 a73b476ca41e5422 664c0bf3b577093a
 
 operation.tped_export
 CONVERSION["Two Point Equidistant",\n    METHOD["Two Point Equidistant"],\n    PARAMETER["Latitude of 1st point",1,\n        ANGLEUNIT["degree",0.0174532925199433]],\n    PARAMETER["Longitude of 1st point",2,\n        ANGLEUNIT["degree",0.0174532925199433]],\n    PARAMETER["Latitude of 2nd point",3,\n        ANGLEUNIT["degree",0.0174532925199433]],\n    PARAMETER["Longitude of 2nd point",4,\n        ANGLEUNIT["degree",0.0174532925199433]],\n    PARAMETER["False easting",5,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",6,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 319e2a8552ed5d9c cd971a79835de0ed 319e2a8552ed5d9c cd971a79835de0ed 659008e705938a38 0ce9c5d89f8d20a8
+1 319e2a8552ed5d9c cd971a79835de0ed 319e2a8552ed5d9c cd971a79835de0ed 659008e705938a38 0ce9c5d89f8d20a8 77abe1452a70929e
 
 operation.tped_export
 PROJECTION["Two_Point_Equidistant"],\nPARAMETER["Latitude_Of_1st_Point",1],\nPARAMETER["Longitude_Of_1st_Point",2],\nPARAMETER["Latitude_Of_2nd_Point",3],\nPARAMETER["Longitude_Of_2nd_Point",4],\nPARAMETER["false_easting",5],\nPARAMETER["false_northing",6]
-0 - - - - - -
+0 - - - - - - -
 
 operation.tmg_export
 CONVERSION["Tunisia Mining Grid",\n    METHOD["Tunisia Mining Grid",\n        ID["EPSG",9816]],\n    PARAMETER["Latitude of false origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8821]],\n    PARAMETER["Longitude of false origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8822]],\n    PARAMETER["Easting at false origin",3,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8826]],\n    PARAMETER["Northing at false origin",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8827]]]
-1 5678ab81b6ea1da9 cf13140ef158af2f 5678ab81b6ea1da9 cf13140ef158af2f bfa707a490b42560 0360f3b5165eaff9
+1 5678ab81b6ea1da9 cf13140ef158af2f 5678ab81b6ea1da9 cf13140ef158af2f bfa707a490b42560 0360f3b5165eaff9 3f0d8110bf7d4dee
 
 operation.tmg_export
 PROJECTION["Tunisia_Mining_Grid"],\nPARAMETER["latitude_of_origin",1],\nPARAMETER["central_meridian",2],\nPARAMETER["false_easting",3],\nPARAMETER["false_northing",4]
-0 - - - - - -
+0 - - - - - - -
 
 operation.aea_export
 CONVERSION["Albers Equal Area",\n    METHOD["Albers Equal Area",\n        ID["EPSG",9822]],\n    PARAMETER["Latitude of false origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8821]],\n    PARAMETER["Longitude of false origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8822]],\n    PARAMETER["Latitude of 1st standard parallel",3,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8823]],\n    PARAMETER["Latitude of 2nd standard parallel",4,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8824]],\n    PARAMETER["Easting at false origin",5,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8826]],\n    PARAMETER["Northing at false origin",6,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8827]]]
-1 266c40c9056a2a66 ff0f9acdab9317c2 266c40c9056a2a66 ff0f9acdab9317c2 3a613fea77aff4be 906ac9efe448bc9a
+1 266c40c9056a2a66 ff0f9acdab9317c2 266c40c9056a2a66 ff0f9acdab9317c2 3a613fea77aff4be 906ac9efe448bc9a 1341792e948c2779
 
 operation.aea_export
 PROJECTION["Albers_Conic_Equal_Area"],\nPARAMETER["latitude_of_center",1],\nPARAMETER["longitude_of_center",2],\nPARAMETER["standard_parallel_1",3],\nPARAMETER["standard_parallel_2",4],\nPARAMETER["false_easting",5],\nPARAMETER["false_northing",6]
-0 - - - - - -
+0 - - - - - - -
 
 operation.azimuthal_equidistant_export
 CONVERSION["Azimuthal Equidistant",\n    METHOD["Azimuthal Equidistant",\n        ID["EPSG",1125]],\n    PARAMETER["Latitude of natural origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8801]],\n    PARAMETER["Longitude of natural origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["False easting",3,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 dd2b16430ae0102c be1beca1c40b0250 dd2b16430ae0102c be1beca1c40b0250 30124499fcb5e9b3 f5f426279af22d0c
+1 dd2b16430ae0102c be1beca1c40b0250 dd2b16430ae0102c be1beca1c40b0250 30124499fcb5e9b3 f5f426279af22d0c f108771d77730f9a
 
 operation.azimuthal_equidistant_export
 PROJECTION["Azimuthal_Equidistant"],\nPARAMETER["latitude_of_center",1],\nPARAMETER["longitude_of_center",2],\nPARAMETER["false_easting",3],\nPARAMETER["false_northing",4]
-0 - - - - - -
+0 - - - - - - -
 
 operation.guam_projection_export
 CONVERSION["Guam Projection",\n    METHOD["Guam Projection",\n        ID["EPSG",9831]],\n    PARAMETER["Latitude of natural origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8801]],\n    PARAMETER["Longitude of natural origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["False easting",3,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 d18f45e554f3d054 e832d7b92500bacb d18f45e554f3d054 e832d7b92500bacb - -
+1 d18f45e554f3d054 e832d7b92500bacb d18f45e554f3d054 e832d7b92500bacb - - c69b633361b1afe5
 
 operation.bonne_export
 CONVERSION["Bonne",\n    METHOD["Bonne",\n        ID["EPSG",9827]],\n    PARAMETER["Latitude of natural origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8801]],\n    PARAMETER["Longitude of natural origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["False easting",3,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 ec979ec81145024c aed74d6ab4146a1c ec979ec81145024c aed74d6ab4146a1c 3ce6fb00bedba7f8 9ba00fad5e2f12a5
+1 ec979ec81145024c aed74d6ab4146a1c ec979ec81145024c aed74d6ab4146a1c 3ce6fb00bedba7f8 9ba00fad5e2f12a5 abef3da6084971f3
 
 operation.bonne_export
 PROJECTION["Bonne"],\nPARAMETER["standard_parallel_1",1],\nPARAMETER["central_meridian",2],\nPARAMETER["false_easting",3],\nPARAMETER["false_northing",4]
-0 - - - - - -
+0 - - - - - - -
 
 operation.bonne_export
 PROJCS["unnamed",GEOGCS["unnamed ellipse",    DATUM["unknown",        SPHEROID["unnamed",6378137,298.257223563]],    PRIMEM["Greenwich",0],    UNIT["degree",0.0174532925199433]],PROJECTION["Bonne"],PARAMETER["standard_parallel_1",1],PARAMETER["central_meridian",2],PARAMETER["false_easting",3],PARAMETER["false_northing",4],UNIT["metre",1]]
-1 9207751c605d615a 6c5af697f00fa58d 4be5d64b54c7a372 d951df696cd96526 a8f995dddf7d3538 dddce4d60586fe71
+1 9207751c605d615a 6c5af697f00fa58d 4be5d64b54c7a372 d951df696cd96526 a8f995dddf7d3538 dddce4d60586fe71 aea2342f9671a5b7
 
 operation.lambert_cylindrical_equal_area_spherical_export
 CONVERSION["Lambert Cylindrical Equal Area (Spherical)",\n    METHOD["Lambert Cylindrical Equal Area (Spherical)",\n        ID["EPSG",9834]],\n    PARAMETER["Latitude of 1st standard parallel",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8823]],\n    PARAMETER["Longitude of natural origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["False easting",3,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 f8a1186d51d8051d 4c7fbd5499d293ba f8a1186d51d8051d 4c7fbd5499d293ba 51cee5cb8d0a4a55 a1964d6b79103202
+1 f8a1186d51d8051d 4c7fbd5499d293ba f8a1186d51d8051d 4c7fbd5499d293ba 51cee5cb8d0a4a55 a1964d6b79103202 144471e086b07180
 
 operation.lambert_cylindrical_equal_area_spherical_export operation.lambert_cylindrical_equal_area_export
 PROJECTION["Cylindrical_Equal_Area"],\nPARAMETER["standard_parallel_1",1],\nPARAMETER["central_meridian",2],\nPARAMETER["false_easting",3],\nPARAMETER["false_northing",4]
-0 - - - - - -
+0 - - - - - - -
 
 operation.lambert_cylindrical_equal_area_export
 CONVERSION["Lambert Cylindrical Equal Area",\n    METHOD["Lambert Cylindrical Equal Area",\n        ID["EPSG",9835]],\n    PARAMETER["Latitude of 1st standard parallel",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8823]],\n    PARAMETER["Longitude of natural origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["False easting",3,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 cbce51ff7d8b4ca8 41e4ea65cb5b444d cbce51ff7d8b4ca8 41e4ea65cb5b444d 51cee5cb8d0a4a55 a1964d6b79103202
+1 cbce51ff7d8b4ca8 41e4ea65cb5b444d cbce51ff7d8b4ca8 41e4ea65cb5b444d 51cee5cb8d0a4a55 a1964d6b79103202 07a600904ab9691d
 
 operation.lcc1sp_export
 CONVERSION["Lambert Conic Conformal (1SP)",\n    METHOD["Lambert Conic Conformal (1SP)",\n        ID["EPSG",9801]],\n    PARAMETER["Latitude of natural origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8801]],\n    PARAMETER["Longitude of natural origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["Scale factor at natural origin",3,\n        SCALEUNIT["unity",1],\n        ID["EPSG",8805]],\n    PARAMETER["False easting",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",5,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 5cc1d2f78fe2afa5 a35bab842f5a55f7 5cc1d2f78fe2afa5 a35bab842f5a55f7 0e44af20834e6445 d7811e64b703cd1d
+1 5cc1d2f78fe2afa5 a35bab842f5a55f7 5cc1d2f78fe2afa5 a35bab842f5a55f7 0e44af20834e6445 d7811e64b703cd1d f562323591a69f0d
 
 operation.lcc1sp_export
 PROJECTION["Lambert_Conformal_Conic_1SP"],\nPARAMETER["latitude_of_origin",1],\nPARAMETER["central_meridian",2],\nPARAMETER["scale_factor",3],\nPARAMETER["false_easting",4],\nPARAMETER["false_northing",5]
-0 - - - - - -
+0 - - - - - - -
 
 operation.lcc1sp_variant_b_export
 CONVERSION["Lambert Conic Conformal (1SP variant B)",\n    METHOD["Lambert Conic Conformal (1SP variant B)",\n        ID["EPSG",1102]],\n    PARAMETER["Latitude of natural origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8801]],\n    PARAMETER["Scale factor at natural origin",2,\n        SCALEUNIT["unity",1],\n        ID["EPSG",8805]],\n    PARAMETER["Latitude of false origin",3,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8821]],\n    PARAMETER["Longitude of false origin",4,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8822]],\n    PARAMETER["Easting at false origin",5,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8826]],\n    PARAMETER["Northing at false origin",6,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8827]]]
-1 754193222f00a785 14fedf65babed6ec 754193222f00a785 14fedf65babed6ec - -
+1 754193222f00a785 14fedf65babed6ec 754193222f00a785 14fedf65babed6ec - - 05515d654a6c9102
 
 operation.lcc2sp_export
 CONVERSION["Lambert Conic Conformal (2SP)",\n    METHOD["Lambert Conic Conformal (2SP)",\n        ID["EPSG",9802]],\n    PARAMETER["Latitude of false origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8821]],\n    PARAMETER["Longitude of false origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8822]],\n    PARAMETER["Latitude of 1st standard parallel",3,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8823]],\n    PARAMETER["Latitude of 2nd standard parallel",4,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8824]],\n    PARAMETER["Easting at false origin",5,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8826]],\n    PARAMETER["Northing at false origin",6,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8827]]]
-1 ed36c11a9c2ac162 d81419d53587a5e8 ed36c11a9c2ac162 d81419d53587a5e8 e661cec0e2e2bc19 90371620ed7cbe3b
+1 ed36c11a9c2ac162 d81419d53587a5e8 ed36c11a9c2ac162 d81419d53587a5e8 e661cec0e2e2bc19 90371620ed7cbe3b 949d8b11fdbe741f
 
 operation.lcc2sp_export
 PROJECTION["Lambert_Conformal_Conic_2SP"],\nPARAMETER["latitude_of_origin",1],\nPARAMETER["central_meridian",2],\nPARAMETER["standard_parallel_1",3],\nPARAMETER["standard_parallel_2",4],\nPARAMETER["false_easting",5],\nPARAMETER["false_northing",6]
-0 - - - - - -
+0 - - - - - - -
 
 operation.lcc2sp_michigan_export
 CONVERSION["Lambert Conic Conformal (2SP Michigan)",\n    METHOD["Lambert Conic Conformal (2SP Michigan)",\n        ID["EPSG",1051]],\n    PARAMETER["Latitude of false origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8821]],\n    PARAMETER["Longitude of false origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8822]],\n    PARAMETER["Latitude of 1st standard parallel",3,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8823]],\n    PARAMETER["Latitude of 2nd standard parallel",4,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8824]],\n    PARAMETER["Easting at false origin",5,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8826]],\n    PARAMETER["Northing at false origin",6,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8827]],\n    PARAMETER["Ellipsoid scaling factor",7,\n        SCALEUNIT["unity",1],\n        ID["EPSG",1038]]]
-1 d05ddc7856427ff2 4609964234e5620a d05ddc7856427ff2 4609964234e5620a - b34a4f87dad963bc
+1 d05ddc7856427ff2 4609964234e5620a d05ddc7856427ff2 4609964234e5620a - b34a4f87dad963bc 267ed253bc5b2090
 
 operation.lcc2sp_belgium_export
 CONVERSION["Lambert Conic Conformal (2SP Belgium)",\n    METHOD["Lambert Conic Conformal (2SP Belgium)",\n        ID["EPSG",9803]],\n    PARAMETER["Latitude of false origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8821]],\n    PARAMETER["Longitude of false origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8822]],\n    PARAMETER["Latitude of 1st standard parallel",3,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8823]],\n    PARAMETER["Latitude of 2nd standard parallel",4,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8824]],\n    PARAMETER["Easting at false origin",5,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8826]],\n    PARAMETER["Northing at false origin",6,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8827]]]
-1 7065ec7ddf0020b2 84f7d68381f177d8 7065ec7ddf0020b2 84f7d68381f177d8 4338a7ba43d7b6b0 18b418772ef7ed70
+1 7065ec7ddf0020b2 84f7d68381f177d8 7065ec7ddf0020b2 84f7d68381f177d8 4338a7ba43d7b6b0 18b418772ef7ed70 57e243fa02e0d044
 
 operation.lcc2sp_belgium_export
 PROJECTION["Lambert_Conformal_Conic_2SP_Belgium"],\nPARAMETER["latitude_of_origin",1],\nPARAMETER["central_meridian",2],\nPARAMETER["standard_parallel_1",3],\nPARAMETER["standard_parallel_2",4],\nPARAMETER["false_easting",5],\nPARAMETER["false_northing",6]
-0 - - - - - -
+0 - - - - - - -
 
 operation.cassini_soldner_export
 CONVERSION["Cassini-Soldner",\n    METHOD["Cassini-Soldner",\n        ID["EPSG",9806]],\n    PARAMETER["Latitude of natural origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8801]],\n    PARAMETER["Longitude of natural origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["False easting",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",5,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 f8907c4257c3bbf7 beceeb5e4cf7c1ab f8907c4257c3bbf7 beceeb5e4cf7c1ab 76bb7fadf1ad09cd b9397d2adba654d2
+1 f8907c4257c3bbf7 beceeb5e4cf7c1ab f8907c4257c3bbf7 beceeb5e4cf7c1ab 76bb7fadf1ad09cd b9397d2adba654d2 f6cc99cf8004f921
 
 operation.cassini_soldner_export
 PROJECTION["Cassini_Soldner"],\nPARAMETER["latitude_of_origin",1],\nPARAMETER["central_meridian",2],\nPARAMETER["false_easting",4],\nPARAMETER["false_northing",5]
-0 - - - - - -
+0 - - - - - - -
 
 operation.equidistant_conic_export
 CONVERSION["Equidistant Conic",\n    METHOD["Equidistant Conic",\n        ID["EPSG",1119]],\n    PARAMETER["Latitude of false origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8821]],\n    PARAMETER["Longitude of false origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8822]],\n    PARAMETER["Latitude of 1st standard parallel",3,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8823]],\n    PARAMETER["Latitude of 2nd standard parallel",4,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8824]],\n    PARAMETER["Easting at false origin",5,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8826]],\n    PARAMETER["Northing at false origin",6,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8827]]]
-1 c96d5341ac3ca7b6 1f2ef9c5efbf5f91 c96d5341ac3ca7b6 1f2ef9c5efbf5f91 1b685de67f4c07ba db2f0a604d86494e
+1 c96d5341ac3ca7b6 1f2ef9c5efbf5f91 c96d5341ac3ca7b6 1f2ef9c5efbf5f91 1b685de67f4c07ba db2f0a604d86494e 832bee071e1a66ca
 
 operation.equidistant_conic_export
 PROJECTION["Equidistant_Conic"],\nPARAMETER["latitude_of_center",1],\nPARAMETER["longitude_of_center",2],\nPARAMETER["standard_parallel_1",3],\nPARAMETER["standard_parallel_2",4],\nPARAMETER["false_easting",5],\nPARAMETER["false_northing",6]
-0 - - - - - -
+0 - - - - - - -
 
 operation.eckert_export
 CONVERSION["Eckert 
-0 - - - - - -
+0 - - - - - - -
 
 operation.eckert_export
 PROJECTION["Eckert_
-0 - - - - - -
+0 - - - - - - -
 
 operation.createEquidistantCylindrical
 CONVERSION["Equidistant Cylindrical",\n    METHOD["Equidistant Cylindrical",\n        ID["EPSG",1028]],\n    PARAMETER["Latitude of 1st standard parallel",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8823]],\n    PARAMETER["Longitude of natural origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["False easting",3,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 ecb50ff2af60c5f1 abf0000bc6f4a317 ecb50ff2af60c5f1 abf0000bc6f4a317 da3708d8ac0aab6d eede4ebbfaed2c7d
+1 ecb50ff2af60c5f1 abf0000bc6f4a317 ecb50ff2af60c5f1 abf0000bc6f4a317 da3708d8ac0aab6d eede4ebbfaed2c7d d983ab8e85c4f13d
 
 operation.createEquidistantCylindrical operation.createEquidistantCylindricalSpherical
 PROJECTION["Equirectangular"],\nPARAMETER["standard_parallel_1",1],\nPARAMETER["central_meridian",2],\nPARAMETER["false_easting",3],\nPARAMETER["false_northing",4]
-0 - - - - - -
+0 - - - - - - -
 
 operation.createEquidistantCylindricalSpherical
 CONVERSION["Equidistant Cylindrical (Spherical)",\n    METHOD["Equidistant Cylindrical (Spherical)",\n        ID["EPSG",1029]],\n    PARAMETER["Latitude of 1st standard parallel",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8823]],\n    PARAMETER["Longitude of natural origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["False easting",3,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 cc11a75410b27005 e5ed7e913024b2b8 cc11a75410b27005 e5ed7e913024b2b8 da3708d8ac0aab6d eede4ebbfaed2c7d
+1 cc11a75410b27005 e5ed7e913024b2b8 cc11a75410b27005 e5ed7e913024b2b8 da3708d8ac0aab6d eede4ebbfaed2c7d ae59a2e196694d22
 
 operation.equidistant_cylindrical_lat_0
 PARAMETER["Latitude of natural origin",-2
-0 - - - - - -
+0 - - - - - - -
 
 operation.gall_export
 CONVERSION["Gall Stereographic",\n    METHOD["Gall Stereographic"],\n    PARAMETER["Longitude of natural origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["False easting",2,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",3,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 94ae34c8a1903f14 cbd308df982e537c 94ae34c8a1903f14 cbd308df982e537c 286156ce9c785823 5abecc4158fd7501
+1 94ae34c8a1903f14 cbd308df982e537c 94ae34c8a1903f14 cbd308df982e537c 286156ce9c785823 5abecc4158fd7501 2b4fa464988749e1
 
 operation.gall_export
 PROJECTION["Gall_Stereographic"],\nPARAMETER["central_meridian",1],\nPARAMETER["false_easting",2],\nPARAMETER["false_northing",3]
-0 - - - - - -
+0 - - - - - - -
 
 operation.goode_homolosine_export
 CONVERSION["Goode Homolosine",\n    METHOD["Goode Homolosine"],\n    PARAMETER["Longitude of natural origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["False easting",2,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",3,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 709ab1641d35eec7 cf710ab2b3724d66 709ab1641d35eec7 cf710ab2b3724d66 2468db8c14583d92 ede5ca504db4f60b
+1 709ab1641d35eec7 cf710ab2b3724d66 709ab1641d35eec7 cf710ab2b3724d66 2468db8c14583d92 ede5ca504db4f60b 0d530f9e5b7db374
 
 operation.goode_homolosine_export
 PROJECTION["Goode_Homolosine"],\nPARAMETER["central_meridian",1],\nPARAMETER["false_easting",2],\nPARAMETER["false_northing",3]
-0 - - - - - -
+0 - - - - - - -
 
 operation.interrupted_goode_homolosine_export
 CONVERSION["Interrupted Goode Homolosine",\n    METHOD["Interrupted Goode Homolosine"],\n    PARAMETER["Longitude of natural origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["False easting",2,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",3,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 b4ae77848446c4e6 0eff964a0259922f b4ae77848446c4e6 0eff964a0259922f 3f48117184496fdf b006ac757fd6ac54
+1 b4ae77848446c4e6 0eff964a0259922f b4ae77848446c4e6 0eff964a0259922f 3f48117184496fdf b006ac757fd6ac54 6176c60a18a254ad
 
 operation.interrupted_goode_homolosine_export
 PROJECTION["Interrupted_Goode_Homolosine"],\nPARAMETER["central_meridian",1],\nPARAMETER["false_easting",2],\nPARAMETER["false_northing",3]
-0 - - - - - -
+0 - - - - - - -
 
 operation.geostationary_satellite_sweep_x_export
 CONVERSION["Geostationary Satellite (Sweep X)",\n    METHOD["Geostationary Satellite (Sweep X)"],\n    PARAMETER["Longitude of natural origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["Satellite Height",2,\n        LENGTHUNIT["metre",1,\n            ID["EPSG",9001]]],\n    PARAMETER["False easting",3,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 4c3e9d7e645969ab a9935090ef63c680 4c3e9d7e645969ab a9935090ef63c680 9c8c5b944bc91c04 d1b38f41eb99ecdf
+1 4c3e9d7e645969ab a9935090ef63c680 4c3e9d7e645969ab a9935090ef63c680 9c8c5b944bc91c04 d1b38f41eb99ecdf 2fe63cbd24023954
 
 operation.geostationary_satellite_sweep_x_export
 PROJECTION["Geostationary_Satellite"]
-0 - - - - - -
+0 - - - - - - -
 
 operation.geostationary_satellite_sweep_x_export
 EXTENSION["PROJ4","+proj=geos +sweep=x +lon_0=1 +h=2 +x_0=3 +y_0=4 +datum=WGS84 +units=m +no_defs"]]
-0 - - - - - -
+0 - - - - - - -
 
 operation.geostationary_satellite_sweep_y_export
 CONVERSION["Geostationary Satellite (Sweep Y)",\n    METHOD["Geostationary Satellite (Sweep Y)"],\n    PARAMETER["Longitude of natural origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["Satellite Height",2,\n        LENGTHUNIT["metre",1,\n            ID["EPSG",9001]]],\n    PARAMETER["False easting",3,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 b42c3183ef341604 a152485a1d82671e b42c3183ef341604 a152485a1d82671e 9c8c5b944bc91c04 2b074d2ea60c235a
+1 b42c3183ef341604 a152485a1d82671e b42c3183ef341604 a152485a1d82671e 9c8c5b944bc91c04 2b074d2ea60c235a b1b9b4cf98dd9669
 
 operation.geostationary_satellite_sweep_y_export
 PROJECTION["Geostationary_Satellite"],\nPARAMETER["central_meridian",1],\nPARAMETER["satellite_height",2],\nPARAMETER["false_easting",3],\nPARAMETER["false_northing",4]
-0 - - - - - -
+0 - - - - - - -
 
 operation.gnomonic_export
 CONVERSION["Gnomonic",\n    METHOD["Gnomonic"],\n    PARAMETER["Latitude of natural origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8801]],\n    PARAMETER["Longitude of natural origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["False easting",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",5,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 4332ee2fe28a731d ef2dc49945cebb9e 4332ee2fe28a731d ef2dc49945cebb9e ae3c56a0ffa9840f 027b538cd015be5c
+1 4332ee2fe28a731d ef2dc49945cebb9e 4332ee2fe28a731d ef2dc49945cebb9e ae3c56a0ffa9840f 027b538cd015be5c 12e8d15a634837b5
 
 operation.gnomonic_export
 PROJECTION["Gnomonic"],\nPARAMETER["latitude_of_origin",1],\nPARAMETER["central_meridian",2],\nPARAMETER["false_easting",4],\nPARAMETER["false_northing",5]
-0 - - - - - -
+0 - - - - - - -
 
 operation.hotine_oblique_mercator_variant_A_export
 CONVERSION["Hotine Oblique Mercator (variant A)",\n    METHOD["Hotine Oblique Mercator (variant A)",\n        ID["EPSG",9812]],\n    PARAMETER["Latitude of projection centre",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8811]],\n    PARAMETER["Longitude of projection centre",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8812]],\n    PARAMETER["Azimuth at projection centre",3,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8813]],\n    PARAMETER["Angle from Rectified to Skew Grid",4,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8814]],\n    PARAMETER["Scale factor at projection centre",5,\n        SCALEUNIT["unity",1],\n        ID["EPSG",8815]],\n    PARAMETER["False easting",6,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",7,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 30cbd31a020ffce9 db1e4376aa4b8e6f 30cbd31a020ffce9 db1e4376aa4b8e6f abecaa8625607ff1 96be5eabb71c544f
+1 30cbd31a020ffce9 db1e4376aa4b8e6f 30cbd31a020ffce9 db1e4376aa4b8e6f abecaa8625607ff1 96be5eabb71c544f 831081964b167e44
 
 operation.hotine_oblique_mercator_variant_A_export
 PROJECTION["Hotine_Oblique_Mercator"],\nPARAMETER["latitude_of_center",1],\nPARAMETER["longitude_of_center",2],\nPARAMETER["azimuth",3],\nPARAMETER["rectified_grid_angle",4],\nPARAMETER["scale_factor",5],\nPARAMETER["false_easting",6],\nPARAMETER["false_northing",7]
-0 - - - - - -
+0 - - - - - - -
 
 operation.hotine_oblique_mercator_variant_B_export
 CONVERSION["Hotine Oblique Mercator (variant B)",\n    METHOD["Hotine Oblique Mercator (variant B)",\n        ID["EPSG",9815]],\n    PARAMETER["Latitude of projection centre",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8811]],\n    PARAMETER["Longitude of projection centre",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8812]],\n    PARAMETER["Azimuth at projection centre",3,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8813]],\n    PARAMETER["Angle from Rectified to Skew Grid",4,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8814]],\n    PARAMETER["Scale factor at projection centre",5,\n        SCALEUNIT["unity",1],\n        ID["EPSG",8815]],\n    PARAMETER["Easting at projection centre",6,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8816]],\n    PARAMETER["Northing at projection centre",7,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8817]]]
-1 ae5484fe834f341e beb0c5dca4347a7a ae5484fe834f341e beb0c5dca4347a7a 549056b5f0c75ac2 fd0256c42163b1e0
+1 ae5484fe834f341e beb0c5dca4347a7a ae5484fe834f341e beb0c5dca4347a7a 549056b5f0c75ac2 fd0256c42163b1e0 eca54b65a941e0f5
 
 operation.hotine_oblique_mercator_variant_B_export
 PROJECTION["Hotine_Oblique_Mercator_Azimuth_Center"],\nPARAMETER["latitude_of_center",1],\nPARAMETER["longitude_of_center",2],\nPARAMETER["azimuth",3],\nPARAMETER["rectified_grid_angle",4],\nPARAMETER["scale_factor",5],\nPARAMETER["false_easting",6],\nPARAMETER["false_northing",7]
-0 - - - - - -
+0 - - - - - - -
 
 operation.hotine_oblique_mercator_two_point_natural_origin_export
 CONVERSION["Hotine Oblique Mercator Two Point Natural Origin",\n    METHOD["Hotine Oblique Mercator Two Point Natural Origin"],\n    PARAMETER["Latitude of projection centre",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8811]],\n    PARAMETER["Latitude of 1st point",2,\n        ANGLEUNIT["degree",0.0174532925199433]],\n    PARAMETER["Longitude of 1st point",3,\n        ANGLEUNIT["degree",0.0174532925199433]],\n    PARAMETER["Latitude of 2nd point",4,\n        ANGLEUNIT["degree",0.0174532925199433]],\n    PARAMETER["Longitude of 2nd point",5,\n        ANGLEUNIT["degree",0.0174532925199433]],\n    PARAMETER["Scale factor at projection centre",6,\n        SCALEUNIT["unity",1],\n        ID["EPSG",8815]],\n    PARAMETER["Easting at projection centre",7,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8816]],\n    PARAMETER["Northing at projection centre",8,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8817]]]
-1 156685a8e2114669 13bcfd64125dc926 156685a8e2114669 13bcfd64125dc926 255c64a3dd821c6a 0332b7e1efb418df
+1 156685a8e2114669 13bcfd64125dc926 156685a8e2114669 13bcfd64125dc926 255c64a3dd821c6a 0332b7e1efb418df 67edcda7baf64f8b
 
 operation.hotine_oblique_mercator_two_point_natural_origin_export
 PROJECTION["Hotine_Oblique_Mercator_Two_Point_Natural_Origin"],\nPARAMETER["latitude_of_center",1],\nPARAMETER["latitude_of_point_1",2],\nPARAMETER["longitude_of_point_1",3],\nPARAMETER["latitude_of_point_2",4],\nPARAMETER["longitude_of_point_2",5],\nPARAMETER["scale_factor",6],\nPARAMETER["false_easting",7],\nPARAMETER["false_northing",8]
-0 - - - - - -
+0 - - - - - - -
 
 operation.laborde_oblique_mercator_export
 CONVERSION["Laborde Oblique Mercator",\n    METHOD["Laborde Oblique Mercator",\n        ID["EPSG",9813]],\n    PARAMETER["Latitude of projection centre",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8811]],\n    PARAMETER["Longitude of projection centre",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8812]],\n    PARAMETER["Azimuth at projection centre",3,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8813]],\n    PARAMETER["Scale factor at projection centre",4,\n        SCALEUNIT["unity",1],\n        ID["EPSG",8815]],\n    PARAMETER["False easting",5,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",6,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 a008c2acc7f88399 792741e478bbadc2 a008c2acc7f88399 792741e478bbadc2 24a2a0782f69dc68 707bd3bae2ad2231
+1 a008c2acc7f88399 792741e478bbadc2 a008c2acc7f88399 792741e478bbadc2 24a2a0782f69dc68 707bd3bae2ad2231 ec6a0d76e892cb65
 
 operation.laborde_oblique_mercator_export
 PROJECTION["Laborde_Oblique_Mercator"],\nPARAMETER["latitude_of_center",1],\nPARAMETER["longitude_of_center",2],\nPARAMETER["azimuth",3],\nPARAMETER["scale_factor",4],\nPARAMETER["false_easting",5],\nPARAMETER["false_northing",6]
-0 - - - - - -
+0 - - - - - - -
 
 operation.imw_polyconic_export
 CONVERSION["International Map of the World Polyconic",\n    METHOD["International Map of the World Polyconic"],\n    PARAMETER["Longitude of natural origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["Latitude of 1st point",3,\n        ANGLEUNIT["degree",0.0174532925199433,\n            ID["EPSG",9122]]],\n    PARAMETER["Latitude of 2nd point",4,\n        ANGLEUNIT["degree",0.0174532925199433,\n            ID["EPSG",9122]]],\n    PARAMETER["False easting",5,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",6,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 5ba7d1580c8122bd 1975be4b96c921d7 5ba7d1580c8122bd 1975be4b96c921d7 345ed6ddc0b16674 8c304662c2a7d7b4
+1 5ba7d1580c8122bd 1975be4b96c921d7 5ba7d1580c8122bd 1975be4b96c921d7 345ed6ddc0b16674 8c304662c2a7d7b4 dcb1d2277595978e
 
 operation.imw_polyconic_export
 PROJECTION["International_Map_of_the_World_Polyconic"],\nPARAMETER["central_meridian",1],\nPARAMETER["Latitude_Of_1st_Point",3],\nPARAMETER["Latitude_Of_2nd_Point",4],\nPARAMETER["false_easting",5],\nPARAMETER["false_northing",6]
-0 - - - - - -
+0 - - - - - - -
 
 operation.krovak_north_oriented_export
 CONVERSION["Krovak (North Orientated)",\n    METHOD["Krovak (North Orientated)",\n        ID["EPSG",1041]],\n    PARAMETER["Latitude of projection centre",49.5,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8811]],\n    PARAMETER["Longitude of origin",42.5,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8833]],\n    PARAMETER["Co-latitude of cone axis",30.2881397527778,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",1036]],\n    PARAMETER["Latitude of pseudo standard parallel",78.5,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8818]],\n    PARAMETER["Scale factor on pseudo standard parallel",0.9999,\n        SCALEUNIT["unity",1],\n        ID["EPSG",8819]],\n    PARAMETER["False easting",5,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",6,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 5be6151ff56b9704 a6a59d4927daf3d5 5be6151ff56b9704 a6a59d4927daf3d5 824f558debe76f52 42d3e16cf50322fb
+1 5be6151ff56b9704 a6a59d4927daf3d5 5be6151ff56b9704 a6a59d4927daf3d5 824f558debe76f52 42d3e16cf50322fb ca6d8fe2d92c5609
 
 operation.krovak_north_oriented_export operation.krovak_export
 PROJECTION["Krovak"],\nPARAMETER["latitude_of_center",49.5],\nPARAMETER["longitude_of_center",42.5],\nPARAMETER["azimuth",30.2881397527778],\nPARAMETER["pseudo_standard_parallel_1",78.5],\nPARAMETER["scale_factor",0.9999],\nPARAMETER["false_easting",5],\nPARAMETER["false_northing",6]
-0 - - - - - -
+0 - - - - - - -
 
 operation.krovak_export
 CONVERSION["Krovak",\n    METHOD["Krovak",\n        ID["EPSG",9819]],\n    PARAMETER["Latitude of projection centre",49.5,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8811]],\n    PARAMETER["Longitude of origin",42.5,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8833]],\n    PARAMETER["Co-latitude of cone axis",30.2881397527778,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",1036]],\n    PARAMETER["Latitude of pseudo standard parallel",78.5,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8818]],\n    PARAMETER["Scale factor on pseudo standard parallel",0.9999,\n        SCALEUNIT["unity",1],\n        ID["EPSG",8819]],\n    PARAMETER["False easting",5,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",6,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 49f90dbfa88fafa9 31c48916e67f4982 49f90dbfa88fafa9 31c48916e67f4982 824f558debe76f52 ced6be58166b3650
+1 49f90dbfa88fafa9 31c48916e67f4982 49f90dbfa88fafa9 31c48916e67f4982 824f558debe76f52 ced6be58166b3650 2bd93149acd80c3d
 
 operation.lambert_azimuthal_equal_area_export
 CONVERSION["Lambert Azimuthal Equal Area",\n    METHOD["Lambert Azimuthal Equal Area",\n        ID["EPSG",9820]],\n    PARAMETER["Latitude of natural origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8801]],\n    PARAMETER["Longitude of natural origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["False easting",3,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 294933b5b0364b3e 86f655cc11d7d96c 294933b5b0364b3e 86f655cc11d7d96c adce759976287f9a 49cef21cf7861a0c
+1 294933b5b0364b3e 86f655cc11d7d96c 294933b5b0364b3e 86f655cc11d7d96c adce759976287f9a 49cef21cf7861a0c 89930c0cfb42c6cc
 
 operation.lambert_azimuthal_equal_area_export
 PROJECTION["Lambert_Azimuthal_Equal_Area"],\nPARAMETER["latitude_of_center",1],\nPARAMETER["longitude_of_center",2],\nPARAMETER["false_easting",3],\nPARAMETER["false_northing",4]
-0 - - - - - -
+0 - - - - - - -
 
 operation.miller_cylindrical_export
 CONVERSION["Miller Cylindrical",\n    METHOD["Miller Cylindrical"],\n    PARAMETER["Longitude of natural origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["False easting",3,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 99cbd61b0bc80ada 0789b717d1b88d68 99cbd61b0bc80ada 0789b717d1b88d68 9d8a284e4bf4b5b8 71e4d5ba31be8ca6
+1 99cbd61b0bc80ada 0789b717d1b88d68 99cbd61b0bc80ada 0789b717d1b88d68 9d8a284e4bf4b5b8 71e4d5ba31be8ca6 1e826494e4a2ae5c
 
 operation.miller_cylindrical_export
 PROJECTION["Miller_Cylindrical"],\nPARAMETER["longitude_of_center",2],\nPARAMETER["false_easting",3],\nPARAMETER["false_northing",4]
-0 - - - - - -
+0 - - - - - - -
 
 operation.mercator_variant_A_export
 CONVERSION["Mercator (variant A)",\n    METHOD["Mercator (variant A)",\n        ID["EPSG",9804]],\n    PARAMETER["Latitude of natural origin",0,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8801]],\n    PARAMETER["Longitude of natural origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["Scale factor at natural origin",2,\n        SCALEUNIT["unity",1],\n        ID["EPSG",8805]],\n    PARAMETER["False easting",3,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 d6fca06dfa71ff88 23a77e78b5077909 d6fca06dfa71ff88 23a77e78b5077909 689519bc38c5030d b55c6fa278208b85
+1 d6fca06dfa71ff88 23a77e78b5077909 d6fca06dfa71ff88 23a77e78b5077909 689519bc38c5030d b55c6fa278208b85 81e85e3a9fc4cb39
 
 operation.mercator_variant_A_export
 PROJECTION["Mercator_1SP"],\nPARAMETER["central_meridian",1],\nPARAMETER["scale_factor",2],\nPARAMETER["false_easting",3],\nPARAMETER["false_northing",4]
-0 - - - - - -
+0 - - - - - - -
 
 operation.wkt1_import_mercator_variant_A
 PROJCS["test",\n    GEOGCS["WGS 84",\n        DATUM["WGS 1984",\n            SPHEROID["WGS 84",6378137,298.257223563]],\n        PRIMEM["Greenwich",0],\n        UNIT["degree",0.0174532925199433]],\n    PROJECTION["Mercator_1SP"],\n    PARAMETER["central_meridian",1],\n    PARAMETER["scale_factor",2],\n    PARAMETER["false_easting",3],\n    PARAMETER["false_northing",4],\n    UNIT["metre",1]]
-1 61e1f6a0c0cf45eb e3992e8655b410bb e374e60881d63d3a c496d5891fd40ebf d44bb65419d33bea 1ed7ddca7aed0697
+1 61e1f6a0c0cf45eb e3992e8655b410bb e374e60881d63d3a c496d5891fd40ebf d44bb65419d33bea 1ed7ddca7aed0697 c633f972bee70375
 
 operation.wkt1_import_mercator_variant_A_that_is_variant_B operation.conversion_missing_parameter_scale
 PROJCS["test",\n    GEOGCS["WGS 84",\n        DATUM["WGS 1984",\n            SPHEROID["WGS 84",6378137,298.257223563]],\n        PRIMEM["Greenwich",0],\n        UNIT["degree",0.0174532925199433]],\n    PROJECTION["Mercator_1SP"],\n    PARAMETER["latitude_of_origin",-1],\n    PARAMETER["central_meridian",2],\n    PARAMETER["scale_factor",1],\n    PARAMETER["false_easting",3],\n    PARAMETER["false_northing",4],\n    UNIT["metre",1]]
-1 90b61d97fb0eabc0 f6de6c69d8122d26 195a0b6e79169f1e 101271af47572301 9caaa33167e38b7d a9711a4c5c17663a
+1 90b61d97fb0eabc0 f6de6c69d8122d26 195a0b6e79169f1e 101271af47572301 9caaa33167e38b7d a9711a4c5c17663a 4442fc47f18dff80
 
 operation.mercator_variant_B_export
 CONVERSION["Mercator (variant B)",\n    METHOD["Mercator (variant B)",\n        ID["EPSG",9805]],\n    PARAMETER["Latitude of 1st standard parallel",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8823]],\n    PARAMETER["Longitude of natural origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["False easting",3,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 4a8b42851f0d4354 84e454ca6d2e2c9b 4a8b42851f0d4354 84e454ca6d2e2c9b 33e09dc8eabd1b3f c0d30be3c368e08f
+1 4a8b42851f0d4354 84e454ca6d2e2c9b 4a8b42851f0d4354 84e454ca6d2e2c9b 33e09dc8eabd1b3f c0d30be3c368e08f dfee04e85daf3b27
 
 operation.mercator_variant_B_export
 PROJECTION["Mercator_2SP"],\nPARAMETER["standard_parallel_1",1],\nPARAMETER["central_meridian",2],\nPARAMETER["false_easting",3],\nPARAMETER["false_northing",4]
-0 - - - - - -
+0 - - - - - - -
 
 operation.odd_mercator_1sp_with_non_null_latitude
 PROJCS["unnamed",\n    GEOGCS["WGS 84",\n        DATUM["WGS_1984",\n            SPHEROID["WGS 84",6378137,298.257223563,\n                AUTHORITY["EPSG","7030"]],\n            AUTHORITY["EPSG","6326"]],\n        PRIMEM["Greenwich",0,\n            AUTHORITY["EPSG","8901"]],\n        UNIT["degree",0.0174532925199433,\n            AUTHORITY["EPSG","9122"]],\n        AUTHORITY["EPSG","4326"]],\n    PROJECTION["Mercator_1SP"],\n    PARAMETER["latitude_of_origin",30],\n    PARAMETER["central_meridian",0],\n    PARAMETER["scale_factor",0.99],\n    PARAMETER["false_easting",0],\n    PARAMETER["false_northing",0],\n    UNIT["metre",1],\n    AXIS["Easting",EAST],\n    AXIS["Northing",NORTH]]
-1 16ed94d7474df2ab afc067336928d635 504ead91ab2b10d3 45b073c90773b4a2 72ad17fbd2698325 870d3122f27bcf6f
+1 16ed94d7474df2ab afc067336928d635 504ead91ab2b10d3 45b073c90773b4a2 72ad17fbd2698325 870d3122f27bcf6f e518042f956bd3bc
 
 operation.odd_mercator_2sp_with_latitude_of_origin
 PROJCS["unnamed",\n    GEOGCS["WGS 84",\n        DATUM["WGS_1984",\n            SPHEROID["WGS 84",6378137,298.257223563,\n                AUTHORITY["EPSG","7030"]],\n            AUTHORITY["EPSG","6326"]],\n        PRIMEM["Greenwich",0,\n            AUTHORITY["EPSG","8901"]],\n        UNIT["degree",0.0174532925199433,\n            AUTHORITY["EPSG","9122"]],\n        AUTHORITY["EPSG","4326"]],\n    PROJECTION["Mercator_2SP"],\n    PARAMETER["standard_parallel_1",30],\n    PARAMETER["latitude_of_origin",40],\n    PARAMETER["central_meridian",0],\n    PARAMETER["false_easting",0],\n    PARAMETER["false_northing",0],\n    UNIT["metre",1],\n    AXIS["Easting",EAST],\n    AXIS["Northing",NORTH]]
-1 cdeb69a1f51dd400 6862159b1d076e87 fd7f428c83c14919 3966f358c64f46c1 478dd5a87173988f 870d3122f27bcf6f
+1 cdeb69a1f51dd400 6862159b1d076e87 fd7f428c83c14919 3966f358c64f46c1 478dd5a87173988f 870d3122f27bcf6f 03bdcb52e1bc6ccc
 
 operation.webmerc_export
 CONVERSION["Popular Visualisation Pseudo Mercator",\n    METHOD["Popular Visualisation Pseudo Mercator",\n        ID["EPSG",1024]],\n    PARAMETER["Latitude of natural origin",0,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8801]],\n    PARAMETER["Longitude of natural origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["False easting",3,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 eb4e53eea28db336 5d1d7a6470b03706 eb4e53eea28db336 5d1d7a6470b03706 22227da870ef72fe 2296714865812414
+1 eb4e53eea28db336 5d1d7a6470b03706 eb4e53eea28db336 5d1d7a6470b03706 22227da870ef72fe 2296714865812414 d20e2e33ed655395
 
 operation.webmerc_export
 PROJCS["Pseudo-Mercator",\n    GEOGCS["WGS 84",\n        DATUM["WGS_1984",\n            SPHEROID["WGS 84",6378137,298.257223563,\n                AUTHORITY["EPSG","7030"]],\n            AUTHORITY["EPSG","6326"]],\n        PRIMEM["Greenwich",0,\n            AUTHORITY["EPSG","8901"]],\n        UNIT["degree",0.0174532925199433,\n            AUTHORITY["EPSG","9122"]],\n        AUTHORITY["EPSG","4326"]],\n    PROJECTION["Mercator_1SP"],\n    PARAMETER["central_meridian",2],\n    PARAMETER["scale_factor",1],\n    PARAMETER["false_easting",3],\n    PARAMETER["false_northing",4],\n    UNIT["metre",1,\n        AUTHORITY["EPSG","9001"]],\n    AXIS["Easting",EAST],\n    AXIS["Northing",NORTH],\n    EXTENSION["PROJ4","+proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=2 +x_0=3 +y_0=4 +k=1 +units=m +nadgrids=@null +wktext +no_defs"]]
-1 90a31e50cf6e8f1b c14173e2145f93a2 fc228428a5b269bf 6295b9c6590232d6 27a5b3cdf6070405 825b8c75005cc982
+1 90a31e50cf6e8f1b c14173e2145f93a2 fc228428a5b269bf 6295b9c6590232d6 27a5b3cdf6070405 825b8c75005cc982 36eace854f008f86
 
 operation.webmerc_import_from_GDAL_wkt1 operation.webmerc_import_from_GDAL_wkt1_EPSG_3785_deprecated operation.webmerc_import_from_broken_esri_WGS_84_Pseudo_Mercator
 CONVERSION["unknown",\n    METHOD["Popular Visualisation Pseudo Mercator",\n        ID["EPSG",1024]],\n    PARAMETER["Latitude of natural origin",0,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8801]],\n    PARAMETER["Longitude of natural origin",0,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["False easting",0,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",0,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 0c6e5f9a140768a7 b860985b613b2399 0c6e5f9a140768a7 b860985b613b2399 f44c7f7d79526760 a1b1f31d5ab6c8ad
+1 0c6e5f9a140768a7 b860985b613b2399 0c6e5f9a140768a7 b860985b613b2399 f44c7f7d79526760 a1b1f31d5ab6c8ad f679b7904c6a2958
 
 operation.webmerc_import_from_GDAL_wkt1_EPSG_3785_deprecated
 PROJCS["Popular Visualisation CRS / Mercator (deprecated)",    GEOGCS["Popular Visualisation CRS",        DATUM["Popular_Visualisation_Datum",            SPHEROID["Popular Visualisation Sphere",6378137,0,                AUTHORITY["EPSG","7059"]],            TOWGS84[0,0,0,0,0,0,0],            AUTHORITY["EPSG","6055"]],        PRIMEM["Greenwich",0,            AUTHORITY["EPSG","8901"]],        UNIT["degree",0.0174532925199433,            AUTHORITY["EPSG","9122"]],        AUTHORITY["EPSG","4055"]],    PROJECTION["Mercator_1SP"],    PARAMETER["central_meridian",0],    PARAMETER["scale_factor",1],    PARAMETER["false_easting",0],    PARAMETER["false_northing",0],    UNIT["metre",1,        AUTHORITY["EPSG","9001"]],    AXIS["X",EAST],    AXIS["Y",NORTH],    EXTENSION["PROJ4","+proj=merc +a=6378137 +b=6378137 +lat_ts=0.0 +lon_0=0.0 +x_0=0.0 +y_0=0 +k=1.0 +units=m +nadgrids=@null +wktext  +no_defs"]]
-1 80eaf692e1615968 c99004f4a5b08ac9 765cd7e47f85a2f3 edb27694406d40b8 30d7a9e0484bd78f d541c3f4fdc2f7c7
+1 80eaf692e1615968 c99004f4a5b08ac9 765cd7e47f85a2f3 edb27694406d40b8 30d7a9e0484bd78f d541c3f4fdc2f7c7 11a04acf30d43420
 
 operation.webmerc_import_from_WKT2_EPSG_3785_deprecated
 PROJCRS["Popular Visualisation CRS / Mercator",\n    BASEGEODCRS["Popular Visualisation CRS",\n        DATUM["Popular Visualisation Datum",\n            ELLIPSOID["Popular Visualisation Sphere",6378137,0,\n                LENGTHUNIT["metre",1]]],\n        PRIMEM["Greenwich",0,\n            ANGLEUNIT["degree",0.0174532925199433]]],\n    CONVERSION["Popular Visualisation Mercator",\n        METHOD["Mercator (1SP) (Spherical)",\n            ID["EPSG",9841]],\n        PARAMETER["Latitude of natural origin",0,\n            ANGLEUNIT["degree",0.0174532925199433],\n            ID["EPSG",8801]],\n        PARAMETER["Longitude of natural origin",0,\n            ANGLEUNIT["degree",0.0174532925199433],\n            ID["EPSG",8802]],\n        PARAMETER["Scale factor at natural origin",1,\n            SCALEUNIT["unity",1],\n            ID["EPSG",8805]],\n        PARAMETER["False easting",0,\n            LENGTHUNIT["metre",1],\n            ID["EPSG",8806]],\n        PARAMETER["False northing",0,\n            LENGTHUNIT["metre",1],\n            ID["EPSG",8807]]],\n    CS[Cartesian,2],\n        AXIS["easting (X)",east,\n            ORDER[1],\n            LENGTHUNIT["metre",1]],\n        AXIS["northing (Y)",north,\n            ORDER[2],\n            LENGTHUNIT["metre",1]]]
-1 94ab3588b7f78a5e 058cf6727540fc9f 2ac53a9e3e60bc96 5109a01e4e0ccf73 a7ced77a51a87721 4a4c7c726737e988
+1 94ab3588b7f78a5e 058cf6727540fc9f 2ac53a9e3e60bc96 5109a01e4e0ccf73 a7ced77a51a87721 4a4c7c726737e988 48c116344ab936d3
 
 operation.webmerc_import_from_WKT2_EPSG_3785_deprecated
 PROJCS["Popular Visualisation CRS / Mercator",\n    GEOGCS["Popular Visualisation CRS",\n        DATUM["Popular_Visualisation_Datum",\n            SPHEROID["Popular Visualisation Sphere",6378137,0],\n            TOWGS84[0,0,0,0,0,0,0]],\n        PRIMEM["Greenwich",0],\n        UNIT["degree",0.0174532925199433]],\n    PROJECTION["Mercator_1SP"],\n    PARAMETER["central_meridian",0],\n    PARAMETER["scale_factor",1],\n    PARAMETER["false_easting",0],\n    PARAMETER["false_northing",0],\n    UNIT["metre",1],\n    AXIS["Easting",EAST],\n    AXIS["Northing",NORTH],\n    EXTENSION["PROJ4","+proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null +wktext +no_defs"]]
-1 797d0c9da549dd0f bc4537007c214bb5 fe49de4a01f69ac7 94782255d09e23c9 928acf201d821d8d d541c3f4fdc2f7c7
+1 797d0c9da549dd0f bc4537007c214bb5 fe49de4a01f69ac7 94782255d09e23c9 928acf201d821d8d d541c3f4fdc2f7c7 83035dfd2f763939
 
 operation.webmerc_import_from_broken_esri_WGS_84_Pseudo_Mercator
 PROJCS["WGS_84_Pseudo_Mercator",GEOGCS["GCS_WGS_1984",DATUM["D_WGS_1984",SPHEROID["WGS_1984",6378137,298.257223563]],PRIMEM["Greenwich",0],UNIT["Degree",0.017453292519943295]],PROJECTION["Mercator"],PARAMETER["central_meridian",0],PARAMETER["false_easting",0],PARAMETER["false_northing",0],UNIT["Meter",1],PARAMETER["standard_parallel_1",0.0]]
-0 d34e8e14a5fbd6f0 db4e006b3eebe4df a43b706b348045f0 564d8e379c76d555 44cb73e0a3af7514 df5c21cf7e2dd139
+0 d34e8e14a5fbd6f0 db4e006b3eebe4df a43b706b348045f0 564d8e379c76d555 44cb73e0a3af7514 df5c21cf7e2dd139 fd3d12b6a95b1adc
 
 operation.mercator_spherical_export
 CONVERSION["Mercator (Spherical)",\n    METHOD["Mercator (Spherical)",\n        ID["EPSG",1026]],\n    PARAMETER["Latitude of natural origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8801]],\n    PARAMETER["Longitude of natural origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["False easting",3,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 6ea50903089d7c29 4eca13951e6d5234 6ea50903089d7c29 4eca13951e6d5234 - -
+1 6ea50903089d7c29 4eca13951e6d5234 6ea50903089d7c29 4eca13951e6d5234 - - 7a87b479ec612620
 
 operation.mercator_spherical_import
 PROJCRS["unknown",\n    BASEGEOGCRS["unknown",\n        DATUM["World Geodetic System 1984",\n            ELLIPSOID["WGS 84",6378137,298.257223563,\n                LENGTHUNIT["metre",1]],\n            ID["EPSG",6326]],\n        PRIMEM["Greenwich",0,\n            ANGLEUNIT["degree",0.0174532925199433],\n            ID["EPSG",8901]]],\n    CONVERSION["unknown",\n        METHOD["Mercator (Spherical)",\n            ID["EPSG",1026]],\n        PARAMETER["Latitude of natural origin",0,\n            ANGLEUNIT["degree",0.0174532925199433],\n            ID["EPSG",8801]],\n        PARAMETER["Longitude of natural origin",0,\n            ANGLEUNIT["degree",0.0174532925199433],\n            ID["EPSG",8802]],\n        PARAMETER["False easting",0,\n            LENGTHUNIT["metre",1],\n            ID["EPSG",8806]],\n        PARAMETER["False northing",0,\n            LENGTHUNIT["metre",1],\n            ID["EPSG",8807]]],\n    CS[Cartesian,2],\n        AXIS["(E)",east,\n            ORDER[1],\n            LENGTHUNIT["metre",1,\n                ID["EPSG",9001]]],\n        AXIS["(N)",north,\n            ORDER[2],\n            LENGTHUNIT["metre",1,\n                ID["EPSG",9001]]]]
-1 a0a12fdce00780ac c55652bbb0c3efb1 306d1ac4232a9e40 b6cb0bc0410a0bcf - -
+1 a0a12fdce00780ac c55652bbb0c3efb1 306d1ac4232a9e40 b6cb0bc0410a0bcf - - 1a13629d06dd5ce8
 
 operation.mollweide_export
 CONVERSION["Mollweide",\n    METHOD["Mollweide"],\n    PARAMETER["Longitude of natural origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["False easting",2,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",3,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 7af56175393ab4ff d2e0c8dfa0e1b35e 7af56175393ab4ff d2e0c8dfa0e1b35e 9615259abb76aa0c b1e963ff96064098
+1 7af56175393ab4ff d2e0c8dfa0e1b35e 7af56175393ab4ff d2e0c8dfa0e1b35e 9615259abb76aa0c b1e963ff96064098 a030809745076353
 
 operation.mollweide_export
 PROJECTION["Mollweide"],\nPARAMETER["central_meridian",1],\nPARAMETER["false_easting",2],\nPARAMETER["false_northing",3]
-0 - - - - - -
+0 - - - - - - -
 
 operation.nzmg_export
 CONVERSION["New Zealand Map Grid",\n    METHOD["New Zealand Map Grid",\n        ID["EPSG",9811]],\n    PARAMETER["Latitude of natural origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8801]],\n    PARAMETER["Longitude of natural origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["False easting",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",5,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 b27a4797c36b2e8b cd96a0b779fc0125 b27a4797c36b2e8b cd96a0b779fc0125 9de022712a554356 85ed80692515c4b7
+1 b27a4797c36b2e8b cd96a0b779fc0125 b27a4797c36b2e8b cd96a0b779fc0125 9de022712a554356 85ed80692515c4b7 4107f5dbba6a7797
 
 operation.nzmg_export
 PROJECTION["New_Zealand_Map_Grid"],\nPARAMETER["latitude_of_origin",1],\nPARAMETER["central_meridian",2],\nPARAMETER["false_easting",4],\nPARAMETER["false_northing",5]
-0 - - - - - -
+0 - - - - - - -
 
 operation.oblique_stereographic_export
 CONVERSION["Oblique Stereographic",\n    METHOD["Oblique Stereographic",\n        ID["EPSG",9809]],\n    PARAMETER["Latitude of natural origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8801]],\n    PARAMETER["Longitude of natural origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["Scale factor at natural origin",3,\n        SCALEUNIT["unity",1],\n        ID["EPSG",8805]],\n    PARAMETER["False easting",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",5,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 a1a4054f8f05ff08 ece9bcf6d758dbd3 a1a4054f8f05ff08 ece9bcf6d758dbd3 923a3e129e1d9dfa 8feb6cddde31881a
+1 a1a4054f8f05ff08 ece9bcf6d758dbd3 a1a4054f8f05ff08 ece9bcf6d758dbd3 923a3e129e1d9dfa 8feb6cddde31881a 62052b67d3cdd73c
 
 operation.oblique_stereographic_export
 PROJECTION["Oblique_Stereographic"],\nPARAMETER["latitude_of_origin",1],\nPARAMETER["central_meridian",2],\nPARAMETER["scale_factor",3],\nPARAMETER["false_easting",4],\nPARAMETER["false_northing",5]
-0 - - - - - -
+0 - - - - - - -
 
 operation.orthographic_export
 CONVERSION["Orthographic",\n    METHOD["Orthographic",\n        ID["EPSG",9840]],\n    PARAMETER["Latitude of natural origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8801]],\n    PARAMETER["Longitude of natural origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["False easting",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",5,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 b2ab797c0609d990 d77f47f3c70ba737 b2ab797c0609d990 d77f47f3c70ba737 ff390a62de43bdb1 6d914622cc3661f4
+1 b2ab797c0609d990 d77f47f3c70ba737 b2ab797c0609d990 d77f47f3c70ba737 ff390a62de43bdb1 6d914622cc3661f4 f3a2279fc42c28d8
 
 operation.orthographic_export
 PROJECTION["Orthographic"],\nPARAMETER["latitude_of_origin",1],\nPARAMETER["central_meridian",2],\nPARAMETER["false_easting",4],\nPARAMETER["false_northing",5]
-0 - - - - - -
+0 - - - - - - -
 
 operation.local_orthographic_export
 CONVERSION["Local Orthographic",\n    METHOD["Local Orthographic",\n        ID["EPSG",1130]],\n    PARAMETER["Latitude of projection centre",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8811]],\n    PARAMETER["Longitude of projection centre",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8812]],\n    PARAMETER["Azimuth at projection centre",3,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8813]],\n    PARAMETER["Scale factor at projection centre",1.25,\n        SCALEUNIT["unity",1],\n        ID["EPSG",8815]],\n    PARAMETER["Easting at projection centre",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8816]],\n    PARAMETER["Northing at projection centre",5,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8817]]]
-1 8c148a95b8f2740f 3fb3ca26bead3e8a 8c148a95b8f2740f 3fb3ca26bead3e8a b557694ae4a90f23 e79be6bc73bbafc3
+1 8c148a95b8f2740f 3fb3ca26bead3e8a 8c148a95b8f2740f 3fb3ca26bead3e8a b557694ae4a90f23 e79be6bc73bbafc3 22114844b7eb2159
 
 operation.local_orthographic_export
 PROJECTION["Local Orthographic"],\nPARAMETER["latitude_of_center",1],\nPARAMETER["longitude_of_center",2],\nPARAMETER["azimuth",3],\nPARAMETER["scale_factor",1.25],\nPARAMETER["false_easting",4],\nPARAMETER["false_northing",5]
-0 - - - - - -
+0 - - - - - - -
 
 operation.american_polyconic_export
 CONVERSION["American Polyconic",\n    METHOD["American Polyconic",\n        ID["EPSG",9818]],\n    PARAMETER["Latitude of natural origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8801]],\n    PARAMETER["Longitude of natural origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["False easting",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",5,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 85e109985ac3a5b5 fff8f790fe842838 85e109985ac3a5b5 fff8f790fe842838 42845b3c4740151b f6941a61595b59cf
+1 85e109985ac3a5b5 fff8f790fe842838 85e109985ac3a5b5 fff8f790fe842838 42845b3c4740151b f6941a61595b59cf 2d8bfd37a1793352
 
 operation.american_polyconic_export
 PROJECTION["Polyconic"],\nPARAMETER["latitude_of_origin",1],\nPARAMETER["central_meridian",2],\nPARAMETER["false_easting",4],\nPARAMETER["false_northing",5]
-0 - - - - - -
+0 - - - - - - -
 
 operation.polar_stereographic_variant_A_export
 CONVERSION["Polar Stereographic (variant A)",\n    METHOD["Polar Stereographic (variant A)",\n        ID["EPSG",9810]],\n    PARAMETER["Latitude of natural origin",90,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8801]],\n    PARAMETER["Longitude of natural origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["Scale factor at natural origin",3,\n        SCALEUNIT["unity",1],\n        ID["EPSG",8805]],\n    PARAMETER["False easting",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",5,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 451456b4f8de845e eb153c03d9c2277c 451456b4f8de845e eb153c03d9c2277c e4bd3218231cf366 78ef366c0077ca1b
+1 451456b4f8de845e eb153c03d9c2277c 451456b4f8de845e eb153c03d9c2277c e4bd3218231cf366 78ef366c0077ca1b 5c79b8f38fef105e
 
 operation.polar_stereographic_variant_A_export
 PROJECTION["Polar_Stereographic"],\nPARAMETER["latitude_of_origin",90],\nPARAMETER["central_meridian",2],\nPARAMETER["scale_factor",3],\nPARAMETER["false_easting",4],\nPARAMETER["false_northing",5]
-0 - - - - - -
+0 - - - - - - -
 
 operation.polar_stereographic_variant_B_export_positive_lat
 CONVERSION["Polar Stereographic (variant B)",\n    METHOD["Polar Stereographic (variant B)",\n        ID["EPSG",9829]],\n    PARAMETER["Latitude of standard parallel",70,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8832]],\n    PARAMETER["Longitude of origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8833]],\n    PARAMETER["False easting",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",5,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 1df557835c26a544 6ea00d6e396078df 1df557835c26a544 6ea00d6e396078df 528fd6c0063bae71 f24d3aba80db4d9b
+1 1df557835c26a544 6ea00d6e396078df 1df557835c26a544 6ea00d6e396078df 528fd6c0063bae71 f24d3aba80db4d9b bbd69d29d5f668f2
 
 operation.polar_stereographic_variant_B_export_positive_lat
 PROJECTION["Polar_Stereographic"],\nPARAMETER["latitude_of_origin",70],\nPARAMETER["central_meridian",2],\nPARAMETER["false_easting",4],\nPARAMETER["false_northing",5]
-0 - - - - - -
+0 - - - - - - -
 
 operation.wkt1_import_polar_stereographic_variantA
 PROJCS["test",\n    GEOGCS["WGS 84",\n        DATUM["WGS 1984",\n            SPHEROID["WGS 84",6378137,298.257223563]],\n        PRIMEM["Greenwich",0],\n        UNIT["degree",0.0174532925199433]],\n    PROJECTION["Polar_Stereographic"],\n    PARAMETER["latitude_of_origin",-90],\n    PARAMETER["central_meridian",2],\n    PARAMETER["scale_factor",3],\n    PARAMETER["false_easting",4],\n    PARAMETER["false_northing",5],\n    UNIT["metre",1]]
-1 1d0c49eda7e9a502 64268d1ce5bd7cf2 891f8fdc3aae31eb ed66c3ad7d97a8d3 a9720a570a952726 aa9e7b90062053d9
+1 1d0c49eda7e9a502 64268d1ce5bd7cf2 891f8fdc3aae31eb ed66c3ad7d97a8d3 a9720a570a952726 aa9e7b90062053d9 97de32cc46889a70
 
 operation.wkt1_import_polar_stereographic_variantB
 PROJCS["test",\n    GEOGCS["WGS 84",\n        DATUM["WGS 1984",\n            SPHEROID["WGS 84",6378137,298.257223563]],\n        PRIMEM["Greenwich",0],\n        UNIT["degree",0.0174532925199433]],\n    PROJECTION["Polar_Stereographic"],\n    PARAMETER["latitude_of_origin",-70],\n    PARAMETER["central_meridian",2],\n    PARAMETER["scale_factor",1],\n    PARAMETER["false_easting",4],\n    PARAMETER["false_northing",5],\n    UNIT["metre",1]]
-1 6828844a2bb60275 c148f05bb38ac051 f4a6fded61db176a 2864323c9e4d0558 928147f8e622ef58 71afc003d2af0a74
+1 6828844a2bb60275 c148f05bb38ac051 f4a6fded61db176a 2864323c9e4d0558 928147f8e622ef58 71afc003d2af0a74 112eca95e0c1393d
 
 operation.wkt1_import_polar_stereographic_ambiguous
 PROJCS["test",\n    GEOGCS["WGS 84",\n        DATUM["WGS 1984",\n            SPHEROID["WGS 84",6378137,298.257223563]],\n        PRIMEM["Greenwich",0],\n        UNIT["degree",0.0174532925199433]],\n    PROJECTION["Polar_Stereographic"],\n    PARAMETER["latitude_of_origin",-70],\n    PARAMETER["central_meridian",2],\n    PARAMETER["scale_factor",3],\n    PARAMETER["false_easting",4],\n    PARAMETER["false_northing",5],\n    UNIT["metre",1]]
-1 3132a031dc89f9fc 65976889d3d4bcac c21b0f041c674b6d 628c87f742acb403 81b8168841a1acb2 f4386e084d9948c2
+1 3132a031dc89f9fc 65976889d3d4bcac c21b0f041c674b6d 628c87f742acb403 81b8168841a1acb2 f4386e084d9948c2 f85b304289ee064d
 
 operation.wkt1_import_equivalent_parameters
 PROJCS["test",\n    GEOGCS["WGS 84",\n        DATUM["WGS 1984",\n            SPHEROID["WGS 84",6378137,298.257223563]],\n        PRIMEM["Greenwich",0],\n        UNIT["degree",0.0174532925199433]],\n    PROJECTION["Hotine Oblique Mercator Two Point Natural Origin"],\n    PARAMETER["latitude_of_origin",1],\n    PARAMETER["Latitude_Of_1st_Point",2],\n    PARAMETER["Longitude_Of_1st_Point",3],\n    PARAMETER["Latitude_Of_2nd_Point",4],\n    PARAMETER["Longitude_Of 2nd_Point",5],\n    PARAMETER["scale_factor",6],\n    PARAMETER["false_easting",7],\n    PARAMETER["false_northing",8],\n    UNIT["metre",1]]
-1 c7a484d5ffe7bfd3 aedff20fd847a8a8 068d59b4f915dae6 d20532cb4e233fe9 3b6d818dd1eb4d7a d299455e45d47a25
+1 c7a484d5ffe7bfd3 aedff20fd847a8a8 068d59b4f915dae6 d20532cb4e233fe9 3b6d818dd1eb4d7a d299455e45d47a25 31dbcf5913a6993e
 
 operation.robinson_export
 CONVERSION["Robinson",\n    METHOD["Robinson"],\n    PARAMETER["Longitude of natural origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["False easting",2,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",3,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 6b255d6b7097c8b6 2f4686b3ccff1ffa 6b255d6b7097c8b6 2f4686b3ccff1ffa 14b9f2a4c36be026 b80c05441ace543e
+1 6b255d6b7097c8b6 2f4686b3ccff1ffa 6b255d6b7097c8b6 2f4686b3ccff1ffa 14b9f2a4c36be026 b80c05441ace543e 398c1b0d267ea215
 
 operation.robinson_export
 PROJECTION["Robinson"],\nPARAMETER["longitude_of_center",1],\nPARAMETER["false_easting",2],\nPARAMETER["false_northing",3]
-0 - - - - - -
+0 - - - - - - -
 
 operation.sinusoidal_export
 CONVERSION["Sinusoidal",\n    METHOD["Sinusoidal"],\n    PARAMETER["Longitude of natural origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["False easting",2,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",3,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 75197b9731819a6b d214e2bbc6a8734b 75197b9731819a6b d214e2bbc6a8734b c3161eefc3b59ec6 ca819baeda36e5af
+1 75197b9731819a6b d214e2bbc6a8734b 75197b9731819a6b d214e2bbc6a8734b c3161eefc3b59ec6 ca819baeda36e5af 80f26c23eb307838
 
 operation.sinusoidal_export
 PROJECTION["Sinusoidal"],\nPARAMETER["longitude_of_center",1],\nPARAMETER["false_easting",2],\nPARAMETER["false_northing",3]
-0 - - - - - -
+0 - - - - - - -
 
 operation.stereographic_export
 CONVERSION["Stereographic",\n    METHOD["Stereographic"],\n    PARAMETER["Latitude of natural origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8801]],\n    PARAMETER["Longitude of natural origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["Scale factor at natural origin",3,\n        SCALEUNIT["unity",1],\n        ID["EPSG",8805]],\n    PARAMETER["False easting",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",5,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 c628215f79be637f e6a68f82a0a82311 c628215f79be637f e6a68f82a0a82311 ff51bf69e208f4ba 1d5016cc0938facc
+1 c628215f79be637f e6a68f82a0a82311 c628215f79be637f e6a68f82a0a82311 ff51bf69e208f4ba 1d5016cc0938facc d261b7a83aa38dfa
 
 operation.stereographic_export
 PROJECTION["Stereographic"],\nPARAMETER["latitude_of_origin",1],\nPARAMETER["central_meridian",2],\nPARAMETER["scale_factor",3],\nPARAMETER["false_easting",4],\nPARAMETER["false_northing",5]
-0 - - - - - -
+0 - - - - - - -
 
 operation.vandergrinten_export
 CONVERSION["Van Der Grinten",\n    METHOD["Van Der Grinten"],\n    PARAMETER["Longitude of natural origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["False easting",2,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",3,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 7869b89fab0e6d05 4bb6105eba93b900 7869b89fab0e6d05 4bb6105eba93b900 321c866060fbd1bd a5c1ea9d5b28859a
+1 7869b89fab0e6d05 4bb6105eba93b900 7869b89fab0e6d05 4bb6105eba93b900 321c866060fbd1bd a5c1ea9d5b28859a 69897b9076a2ce0d
 
 operation.vandergrinten_export
 PROJECTION["VanDerGrinten"],\nPARAMETER["central_meridian",1],\nPARAMETER["false_easting",2],\nPARAMETER["false_northing",3]
-0 - - - - - -
+0 - - - - - - -
 
 operation.wagner_export
 CONVERSION["Wagner 
-0 - - - - - -
+0 - - - - - - -
 
 operation.wagner_export
 PROJECTION["Wagner_
-0 - - - - - -
+0 - - - - - - -
 
 operation.wagnerIII_export
 CONVERSION["Wagner III",\n    METHOD["Wagner III"],\n    PARAMETER["Latitude of true scale",1,\n        ANGLEUNIT["degree",0.0174532925199433]],\n    PARAMETER["Longitude of natural origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["False easting",3,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 8600d614ca773b05 2f165479f29fef8b 8600d614ca773b05 2f165479f29fef8b 6cc09b897e575be2 eac5bf4b31ae7b54
+1 8600d614ca773b05 2f165479f29fef8b 8600d614ca773b05 2f165479f29fef8b 6cc09b897e575be2 eac5bf4b31ae7b54 8876df18bd4544a8
 
 operation.wagnerIII_export
 PROJECTION["Wagner_III"],\nPARAMETER["latitude_of_origin",1],\nPARAMETER["central_meridian",2],\nPARAMETER["false_easting",3],\nPARAMETER["false_northing",4]
-0 - - - - - -
+0 - - - - - - -
 
 operation.qsc_export
 CONVERSION["Quadrilateralized Spherical Cube",\n    METHOD["Quadrilateralized Spherical Cube"],\n    PARAMETER["Latitude of natural origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8801]],\n    PARAMETER["Longitude of natural origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["False easting",3,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 77ced8aeacf0f7fd a782768de4e9cd7e 77ced8aeacf0f7fd a782768de4e9cd7e f202b2e332478bd5 519a49e2c6985485
+1 77ced8aeacf0f7fd a782768de4e9cd7e 77ced8aeacf0f7fd a782768de4e9cd7e f202b2e332478bd5 519a49e2c6985485 7366e2c8490e227d
 
 operation.qsc_export
 PROJECTION["Quadrilateralized_Spherical_Cube"],\nPARAMETER["latitude_of_origin",1],\nPARAMETER["central_meridian",2],\nPARAMETER["false_easting",3],\nPARAMETER["false_northing",4]
-0 - - - - - -
+0 - - - - - - -
 
 operation.sch_export
 CONVERSION["Spherical Cross-Track Height",\n    METHOD["Spherical Cross-Track Height"],\n    PARAMETER["Peg point latitude",1,\n        ANGLEUNIT["degree",0.0174532925199433]],\n    PARAMETER["Peg point longitude",2,\n        ANGLEUNIT["degree",0.0174532925199433]],\n    PARAMETER["Peg point heading",3,\n        ANGLEUNIT["degree",0.0174532925199433]],\n    PARAMETER["Peg point height",4,\n        LENGTHUNIT["metre",1]]]
-1 61b80233d428d54b 3c9fdc982bddce55 61b80233d428d54b 3c9fdc982bddce55 56cc9d74dc2edd16 445de3e405c064ce
+1 61b80233d428d54b 3c9fdc982bddce55 61b80233d428d54b 3c9fdc982bddce55 56cc9d74dc2edd16 445de3e405c064ce bcdcc8563624a535
 
 operation.sch_export
 PROJECTION["Spherical_Cross_Track_Height"],\nPARAMETER["peg_point_latitude",1],\nPARAMETER["peg_point_longitude",2],\nPARAMETER["peg_point_heading",3],\nPARAMETER["peg_point_height",4]
-0 - - - - - -
+0 - - - - - - -
 
 operation.conversion_inverse
 CONVERSION["Inverse of Transverse Mercator",\n    METHOD["Inverse of Transverse Mercator",\n        ID["INVERSE(EPSG)",9807]],\n    PARAMETER["Latitude of natural origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8801]],\n    PARAMETER["Longitude of natural origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["Scale factor at natural origin",3,\n        SCALEUNIT["unity",1],\n        ID["EPSG",8805]],\n    PARAMETER["False easting",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",5,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 19abb1a757d5b2b4 cadaa2e5cea9700e 19abb1a757d5b2b4 cadaa2e5cea9700e feb31a83493d732d 1694d83976290382
+1 19abb1a757d5b2b4 cadaa2e5cea9700e 19abb1a757d5b2b4 cadaa2e5cea9700e feb31a83493d732d 1694d83976290382 b342dcf1972e5cc5
 
 operation.eqearth_export
 CONVERSION["Equal Earth",\n    METHOD["Equal Earth",\n        ID["EPSG",1078]],\n    PARAMETER["Longitude of natural origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8802]],\n    PARAMETER["False easting",2,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",3,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 9bebd95f02fa8b36 b1f11c6ad4bd5819 9bebd95f02fa8b36 b1f11c6ad4bd5819 - fb20648c022766f7
+1 9bebd95f02fa8b36 b1f11c6ad4bd5819 9bebd95f02fa8b36 b1f11c6ad4bd5819 - fb20648c022766f7 6bfd134f588dfe86
 
 operation.vertical_perspective_export
 CONVERSION["Vertical Perspective",\n    METHOD["Vertical Perspective",\n        ID["EPSG",9838]],\n    PARAMETER["Latitude of topocentric origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8834]],\n    PARAMETER["Longitude of topocentric origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8835]],\n    PARAMETER["Ellipsoidal height of topocentric origin",3,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8836]],\n    PARAMETER["Viewpoint height",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8840]],\n    PARAMETER["False easting",5,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8806]],\n    PARAMETER["False northing",6,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8807]]]
-1 ea4ebaa3d42af58e 722abf560e70b2c4 ea4ebaa3d42af58e 722abf560e70b2c4 - 0d2fdc787c9c2e85
+1 ea4ebaa3d42af58e 722abf560e70b2c4 ea4ebaa3d42af58e 722abf560e70b2c4 - 0d2fdc787c9c2e85 cc722f817a583a35
 
 operation.vertical_perspective_export_no_topocentric_height_and_false_easting_northing
 CONVERSION["Vertical Perspective",\n    METHOD["Vertical Perspective",\n        ID["EPSG",9838]],\n    PARAMETER["Latitude of topocentric origin",1,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8834]],\n    PARAMETER["Longitude of topocentric origin",2,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8835]],\n    PARAMETER["Ellipsoidal height of topocentric origin",0,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8836]],\n    PARAMETER["Viewpoint height",4,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8840]]]
-1 d5e66616d1db2198 752e2587144df262 d5e66616d1db2198 752e2587144df262 - 2b61937d2f907fdc
+1 d5e66616d1db2198 752e2587144df262 d5e66616d1db2198 752e2587144df262 - 2b61937d2f907fdc cd6daee4750c3206
 
 operation.PROJ_based
 CONVERSION["PROJ-based coordinate operation",\n    METHOD["PROJ-based operation method: +proj=merc"]]
-1 96646821f18f2178 96646821f18f2178 96646821f18f2178 96646821f18f2178 - -
+1 96646821f18f2178 96646821f18f2178 96646821f18f2178 96646821f18f2178 - - 6dc0a24bf51c8fe9
 
 operation.PROJ_based_empty
 CONVERSION["PROJ-based coordinate operation",\n    METHOD["PROJ-based operation method: "]]
-1 18f1ee8b911af767 18f1ee8b911af767 18f1ee8b911af767 18f1ee8b911af767 - -
+1 18f1ee8b911af767 18f1ee8b911af767 18f1ee8b911af767 18f1ee8b911af767 - - b2f57b840ff0d14d
 
 operation.geographic_topocentric
 PROJCRS["EPSG topocentric example A",\n    BASEGEOGCRS["WGS 84",\n        ENSEMBLE["World Geodetic System 1984 ensemble",\n            MEMBER["World Geodetic System 1984 (Transit)"],\n            MEMBER["World Geodetic System 1984 (G730)"],\n            MEMBER["World Geodetic System 1984 (G873)"],\n            MEMBER["World Geodetic System 1984 (G1150)"],\n            MEMBER["World Geodetic System 1984 (G1674)"],\n            MEMBER["World Geodetic System 1984 (G1762)"],\n            ELLIPSOID["WGS 84",6378137,298.257223563,\n                LENGTHUNIT["metre",1]],\n            ENSEMBLEACCURACY[2.0]],\n        PRIMEM["Greenwich",0,\n            ANGLEUNIT["degree",0.0174532925199433]],\n        ID["EPSG",4979]],\n    CONVERSION["EPSG topocentric example A",\n        METHOD["Geographic/topocentric conversions",\n            ID["EPSG",9837]],\n        PARAMETER["Latitude of topocentric origin",55,\n            ANGLEUNIT["degree",0.0174532925199433],\n            ID["EPSG",8834]],\n        PARAMETER["Longitude of topocentric origin",5,\n            ANGLEUNIT["degree",0.0174532925199433],\n            ID["EPSG",8835]],\n        PARAMETER["Ellipsoidal height of topocentric origin",0,\n            LENGTHUNIT["metre",1],\n            ID["EPSG",8836]]],\n    CS[Cartesian,3],\n        AXIS["topocentric East (U)",east,\n            ORDER[1],\n            LENGTHUNIT["metre",1]],\n        AXIS["topocentric North (V)",north,\n            ORDER[2],\n            LENGTHUNIT["metre",1]],\n        AXIS["topocentric height (W)",up,\n            ORDER[3],\n            LENGTHUNIT["metre",1]],\n    USAGE[\n        SCOPE["Example only (fictitious)."],\n        AREA["Description of the extent of the CRS."],\n        BBOX[-90,-180,90,180]],\n    ID["EPSG",5819]]
-1 - - e3e15ae98ec82941 2d1cb694bfe08081 - -
+1 - - e3e15ae98ec82941 2d1cb694bfe08081 - - b91eaefb49c42f96
 
 operation.geocentric_topocentric
 PROJCRS["EPSG topocentric example B",\n    BASEGEODCRS["WGS 84",\n        ENSEMBLE["World Geodetic System 1984 ensemble",\n            MEMBER["World Geodetic System 1984 (Transit)"],\n            MEMBER["World Geodetic System 1984 (G730)"],\n            MEMBER["World Geodetic System 1984 (G873)"],\n            MEMBER["World Geodetic System 1984 (G1150)"],\n            MEMBER["World Geodetic System 1984 (G1674)"],\n            MEMBER["World Geodetic System 1984 (G1762)"],\n            ELLIPSOID["WGS 84",6378137,298.257223563,\n                LENGTHUNIT["metre",1]],\n            ENSEMBLEACCURACY[2.0]],\n        PRIMEM["Greenwich",0,\n            ANGLEUNIT["degree",0.0174532925199433]],\n        ID["EPSG",4978]],\n    CONVERSION["EPSG topocentric example B",\n        METHOD["Geocentric/topocentric conversions",\n            ID["EPSG",9836]],\n        PARAMETER["Geocentric X of topocentric origin",3771793.97,\n            LENGTHUNIT["metre",1],\n            ID["EPSG",8837]],\n        PARAMETER["Geocentric Y of topocentric origin",140253.34,\n            LENGTHUNIT["metre",1],\n            ID["EPSG",8838]],\n        PARAMETER["Geocentric Z of topocentric origin",5124304.35,\n            LENGTHUNIT["metre",1],\n            ID["EPSG",8839]]],\n    CS[Cartesian,3],\n        AXIS["topocentric East (U)",east,\n            ORDER[1],\n            LENGTHUNIT["metre",1]],\n        AXIS["topocentric North (V)",north,\n            ORDER[2],\n            LENGTHUNIT["metre",1]],\n        AXIS["topocentric height (W)",up,\n            ORDER[3],\n            LENGTHUNIT["metre",1]],\n    USAGE[\n        SCOPE["Example only (fictitious)."],\n        AREA["Description of the extent of the CRS."],\n        BBOX[-90,-180,90,180]],\n    ID["EPSG",5820]]
-1 - - f1d4b70adf22017d 9cb3319479001c16 - -
+1 - - f1d4b70adf22017d 9cb3319479001c16 - - 2dfcf6a5eee19e75
 
 operation.conversion_missing_parameter
 PROJCS["NAD83(CSRS98) / UTM zone 20N (deprecated)",    GEOGCS["NAD83(CSRS98)",        DATUM["NAD83_Canadian_Spatial_Reference_System",            SPHEROID["GRS 1980",6378137,298.257222101,                AUTHORITY["EPSG","7019"]],            AUTHORITY["EPSG","6140"]],        PRIMEM["Greenwich",0,            AUTHORITY["EPSG","8901"]],        UNIT["degree",0.0174532925199433,            AUTHORITY["EPSG","9108"]],        AUTHORITY["EPSG","4140"]],    PROJECTION["Transverse_Mercator"],    PARAMETER["latitude_of_origin",0],    PARAMETER["central_meridian",-63],    PARAMETER["scale_factor",0.9996],    PARAMETER["false_easting",500000],    UNIT["metre",1,        AUTHORITY["EPSG","9001"]],    AXIS["Easting",EAST],    AXIS["Northing",NORTH],    AUTHORITY["EPSG","2038"]]
-1 08eba383ae0a6279 ab76e0d9990ae8ae c5fdc6650a5a2b74 541d209af564d3e8 0318abfa0876414f ce679ff43701c4af
+1 08eba383ae0a6279 ab76e0d9990ae8ae c5fdc6650a5a2b74 541d209af564d3e8 0318abfa0876414f ce679ff43701c4af 2ee31e1163bceb2b
 
 operation.conversion_missing_parameter
 PROJCS["NAD83(CSRS98) / UTM zone 20N (deprecated)",    GEOGCS["NAD83(CSRS98)",        DATUM["NAD83_Canadian_Spatial_Reference_System",            SPHEROID["GRS 1980",6378137,298.257222101,                AUTHORITY["EPSG","7019"]],            AUTHORITY["EPSG","6140"]],        PRIMEM["Greenwich",0,            AUTHORITY["EPSG","8901"]],        UNIT["degree",0.0174532925199433,            AUTHORITY["EPSG","9108"]],        AUTHORITY["EPSG","4140"]],    PROJECTION["Transverse_Mercator"],    PARAMETER["central_meridian",-63],    PARAMETER["scale_factor",0.9996],    PARAMETER["false_easting",500000],    PARAMETER["false_northing",0],    UNIT["metre",1,        AUTHORITY["EPSG","9001"]],    AXIS["Easting",EAST],    AXIS["Northing",NORTH],    AUTHORITY["EPSG","2038"]]
-1 f224b3720b057cb8 a8e72778f7d7c964 5713b4382313a815 ff11c8e7a6499ab1 15a59ecd0ef37eab ce679ff43701c4af
+1 f224b3720b057cb8 a8e72778f7d7c964 5713b4382313a815 ff11c8e7a6499ab1 15a59ecd0ef37eab ce679ff43701c4af ff6569d3b6ec677d
 
 operation.conversion_missing_parameter
 PROJCS["NAD83(CSRS98) / UTM zone 20N (deprecated)",    GEOGCS["NAD83(CSRS98)",        DATUM["NAD83_Canadian_Spatial_Reference_System",            SPHEROID["GRS 1980",6378137,298.257222101,                AUTHORITY["EPSG","7019"]],            AUTHORITY["EPSG","6140"]],        PRIMEM["Greenwich",0,            AUTHORITY["EPSG","8901"]],        UNIT["degree",0.0174532925199433,            AUTHORITY["EPSG","9108"]],        AUTHORITY["EPSG","4140"]],    PROJECTION["Transverse_Mercator"],    PARAMETER["latitude_of_origin",0],    PARAMETER["central_meridian",-63],    PARAMETER["scale_factor",0.9996],    PARAMETER["false_easting",500000],    PARAMETER["false_northing",0],    UNIT["metre",1,        AUTHORITY["EPSG","9001"]],    AXIS["Easting",EAST],    AXIS["Northing",NORTH],    AUTHORITY["EPSG","2038"]]
-1 65afa7f08c6da2ba 9e089f6cdd46a328 d31bbe3243925002 7886338a26ec5bda 0453b4eefb81bd25 ce679ff43701c4af
+1 65afa7f08c6da2ba 9e089f6cdd46a328 d31bbe3243925002 7886338a26ec5bda 0453b4eefb81bd25 ce679ff43701c4af 1a56f606ecc7e56c
 
 operation.conversion_missing_parameter
 PROJCS["NAD83(CSRS98) / UTM zone 20N (deprecated)",    GEOGCS["NAD83(CSRS98)",        DATUM["NAD83_Canadian_Spatial_Reference_System",            SPHEROID["GRS 1980",6378137,298.257222101,                AUTHORITY["EPSG","7019"]],            AUTHORITY["EPSG","6140"]],        PRIMEM["Greenwich",0,            AUTHORITY["EPSG","8901"]],        UNIT["degree",0.0174532925199433,            AUTHORITY["EPSG","9108"]],        AUTHORITY["EPSG","4140"]],    PROJECTION["Transverse_Mercator"],    PARAMETER["latitude_of_origin",0],    PARAMETER["central_meridian",-63],    PARAMETER["scale_factor",0.9996],    PARAMETER["false_easting",500000],    PARAMETER["false_northing",0],    PARAMETER["UNKNOWN",13],    UNIT["metre",1,        AUTHORITY["EPSG","9001"]],    AXIS["Easting",EAST],    AXIS["Northing",NORTH],    AUTHORITY["EPSG","2038"]]
-1 beed0f743e7c019a 72a85627a49860e0 607c5ffb3ca22aec 09d711d0bda91a16 c69ff52f646dcaf0 ce679ff43701c4af
+1 beed0f743e7c019a 72a85627a49860e0 607c5ffb3ca22aec 09d711d0bda91a16 c69ff52f646dcaf0 ce679ff43701c4af a11974a5923c842b
 
 operation.conversion_missing_parameter
 PROJCS["NAD83(CSRS98) / UTM zone 20N (deprecated)",    GEOGCS["NAD83(CSRS98)",        DATUM["NAD83_Canadian_Spatial_Reference_System",            SPHEROID["GRS 1980",6378137,298.257222101,                AUTHORITY["EPSG","7019"]],            AUTHORITY["EPSG","6140"]],        PRIMEM["Greenwich",0,            AUTHORITY["EPSG","8901"]],        UNIT["degree",0.0174532925199433,            AUTHORITY["EPSG","9108"]],        AUTHORITY["EPSG","4140"]],    PROJECTION["Transverse_Mercator"],    PARAMETER["central_meridian",-63],    PARAMETER["scale_factor",0.9996],    PARAMETER["false_easting",500000],    PARAMETER["false_northing",-99999],    UNIT["metre",1,        AUTHORITY["EPSG","9001"]],    AXIS["Easting",EAST],    AXIS["Northing",NORTH],    AUTHORITY["EPSG","2038"]]
-1 c950c75fcb7f1ea9 42bfd417cf72ecca 5bd10895bf152c4b 3187e074aa8a0117 47a6701c6807c8a9 1b7d5898969d918b
+1 c950c75fcb7f1ea9 42bfd417cf72ecca 5bd10895bf152c4b 3187e074aa8a0117 47a6701c6807c8a9 1b7d5898969d918b 69e6f4273046f5e6
 
 operation.conversion_missing_parameter_scale
 PROJCS["test",\n    GEOGCS["WGS 84",\n        DATUM["WGS 1984",\n            SPHEROID["WGS 84",6378137,298.257223563]],\n        PRIMEM["Greenwich",0],\n        UNIT["degree",0.0174532925199433]],\n    PROJECTION["Mercator_1SP"],\n    PARAMETER["latitude_of_origin",-1],\n    PARAMETER["central_meridian",2],\n    PARAMETER["false_easting",3],\n    PARAMETER["false_northing",4],\n    UNIT["metre",1]]
-1 90b61d97fb0eabc0 f6de6c69d8122d26 195a0b6e79169f1e 101271af47572301 9caaa33167e38b7d a9711a4c5c17663a
+1 90b61d97fb0eabc0 f6de6c69d8122d26 195a0b6e79169f1e 101271af47572301 9caaa33167e38b7d a9711a4c5c17663a 4442fc47f18dff80
 
 operation.conversion_missing_parameter_scale
 PROJCS["test",\n    GEOGCS["WGS 84",\n        DATUM["WGS 1984",\n            SPHEROID["WGS 84",6378137,298.257223563]],\n        PRIMEM["Greenwich",0],\n        UNIT["degree",0.0174532925199433]],\n    PROJECTION["Mercator_1SP"],\n    PARAMETER["latitude_of_origin",-1],\n    PARAMETER["central_meridian",2],\n    PARAMETER["scale_factor",-1],\n    PARAMETER["false_easting",3],\n    PARAMETER["false_northing",4],\n    UNIT["metre",1]]
-1 e125b28388004cfd d10b9d511ee867d1 69b503ac3e805647 9caf7c5e7a4898d2 2bcb719b04aabe75 a9711a4c5c17663a
+1 e125b28388004cfd d10b9d511ee867d1 69b503ac3e805647 9caf7c5e7a4898d2 2bcb719b04aabe75 a9711a4c5c17663a 1bb8da790222e9d2
 
 operation.export_of_Geographic3D_to_GravityRelatedHeight_gtx_unknown_grid
 COORDINATEOPERATION["bla",\n    SOURCECRS[\n        GEOGCRS["ETRS89",\n            DATUM["European Terrestrial Reference System 1989",\n                ELLIPSOID["GRS 1980",6378137,298.257222101,\n                    LENGTHUNIT["metre",1]]],\n            PRIMEM["Greenwich",0,\n                ANGLEUNIT["degree",0.0174532925199433]],\n            CS[ellipsoidal,3],\n                AXIS["geodetic latitude (Lat)",north,\n                    ORDER[1],\n                    ANGLEUNIT["degree",0.0174532925199433]],\n                AXIS["geodetic longitude (Lon)",east,\n                    ORDER[2],\n                    ANGLEUNIT["degree",0.0174532925199433]],\n                AXIS["ellipsoidal height (h)",up,\n                    ORDER[3],\n                    LENGTHUNIT["metre",1]],\n            ID["EPSG",4937]]],\n    TARGETCRS[\n        VERTCRS["bar",\n            VDATUM["bar"],\n            CS[vertical,1],\n                AXIS["gravity-related height (H)",up,\n                    LENGTHUNIT["metre",1]]]],\n    METHOD["Geographic3D to GravityRelatedHeight (gtx)",\n        ID["EPSG",9665]],\n    PARAMETERFILE["Geoid (height correction) model file","foo.gtx"]]
-1 cb43a19608fe0425 6cf9654f73d61198 6db4dbc0e44c6f1d 78c83a57dbf39096 - -
+1 cb43a19608fe0425 6cf9654f73d61198 6db4dbc0e44c6f1d 78c83a57dbf39096 - - 7fb99afbe931ff28
 
 operation.export_of_boundCRS_with_proj_string_method
 BOUNDCRS[\n    SOURCECRS[\n        GEOGCRS["unknown",\n            DATUM["Unknown based on GRS80 ellipsoid",\n                ELLIPSOID["GRS 1980",6378137,298.257222101,\n                    LENGTHUNIT["metre",1],\n                    ID["EPSG",7019]]],\n            PRIMEM["Greenwich",0,\n                ANGLEUNIT["degree",0.0174532925199433],\n                ID["EPSG",8901]],\n            CS[ellipsoidal,2],\n                AXIS["longitude",east,\n                    ORDER[1],\n                    ANGLEUNIT["degree",0.0174532925199433,\n                        ID["EPSG",9122]]],\n                AXIS["latitude",north,\n                    ORDER[2],\n                    ANGLEUNIT["degree",0.0174532925199433,\n                        ID["EPSG",9122]]]]],\n    TARGETCRS[\n        GEOGCRS["WGS 84",\n            DATUM["World Geodetic System 1984",\n                ELLIPSOID["WGS 84",6378137,298.257223563,\n                    LENGTHUNIT["metre",1]]],\n            PRIMEM["Greenwich",0,\n                ANGLEUNIT["degree",0.0174532925199433]],\n            CS[ellipsoidal,2],\n                AXIS["geodetic latitude (Lat)",north,\n                    ORDER[1],\n                    ANGLEUNIT["degree",0.0174532925199433]],\n                AXIS["geodetic longitude (Lon)",east,\n                    ORDER[2],\n                    ANGLEUNIT["degree",0.0174532925199433]],\n            ID["EPSG",4326]]],\n    ABRIDGEDTRANSFORMATION["Transformation from unknown to WGS84",\n        METHOD["PROJ-based operation method: +proj=pipeline +step +proj=unitconvert +xy_in=deg +xy_out=rad +step +proj=axisswap +order=2,1 +step +proj=cart +ellps=GRS80 +step +proj=helmert +convention=coordinate_frame +exact +step +inv +proj=cart +ellps=WGS84 +step +proj=axisswap +order=2,1 +step +proj=unitconvert +xy_in=rad +xy_out=deg"]]]
-1 ab49ef1de4d39de7 abda85473fc28811 a8ed8e1938e7c948 fb4a23f28831622a - -
+1 ab49ef1de4d39de7 abda85473fc28811 a8ed8e1938e7c948 fb4a23f28831622a - - a7a42f2576bca43d
 
 operation.PointMotionOperation_with_epochs
 POINTMOTIONOPERATION["Canada velocity grid v7 from epoch 2010 to epoch 2002",\n    SOURCECRS[\n        GEOGCRS["NAD83(CSRS)v7",\n            DATUM["North American Datum of 1983 (CSRS) version 7",\n                ELLIPSOID["GRS 1980",6378137,298.257222101,\n                    LENGTHUNIT["metre",1]]],\n            PRIMEM["Greenwich",0,\n                ANGLEUNIT["degree",0.0174532925199433]],\n            CS[ellipsoidal,3],\n                AXIS["geodetic latitude (Lat)",north,\n                    ORDER[1],\n                    ANGLEUNIT["degree",0.0174532925199433]],\n                AXIS["geodetic longitude (Lon)",east,\n                    ORDER[2],\n                    ANGLEUNIT["degree",0.0174532925199433]],\n                AXIS["ellipsoidal height (h)",up,\n                    ORDER[3],\n                    LENGTHUNIT["metre",1]],\n            ID["EPSG",8254]]],\n    METHOD["Point motion by grid (Canada NTv2_Vel)",\n        ID["EPSG",1070]],\n    PARAMETERFILE["Point motion velocity grid file","ca_nrc_NAD83v70VG.tif"],\n    OPERATIONACCURACY[0.01],\n    ID["DERIVED_FROM(EPSG)",9483],\n    REMARK["File initially published with name cvg70.cvb, later renamed to NAD83v70VG.gvb with no change of content."]]
-1 - - bbcd5843ce29f7c4 37553b2c2225cc73 - -
+1 - - bbcd5843ce29f7c4 37553b2c2225cc73 - - 86869bc55aafecc9
 
 operation.export_of_Cartesian_Grid_Offsets_with_EngineeringCRS
 COORDINATEOPERATION["CIG85 to GDA94 / MGA zone 48",\n    VERSION["GA-Cxr"],\n    SOURCECRS[\n        ENGCRS["Christmas Island Grid 1985",\n            EDATUM["Christmas Island Datum 1985"],\n            CS[Cartesian,2],\n                AXIS["(E)",east,\n                    ORDER[1],\n                    LENGTHUNIT["metre",1]],\n                AXIS["(N)",north,\n                    ORDER[2],\n                    LENGTHUNIT["metre",1]],\n            ID["EPSG",6715]]],\n    TARGETCRS[\n        PROJCRS["GDA94 / MGA zone 48",\n            BASEGEOGCRS["GDA94",\n                DATUM["Geocentric Datum of Australia 1994",\n                    ELLIPSOID["GRS 1980",6378137,298.257222101,\n                        LENGTHUNIT["metre",1]]],\n                PRIMEM["Greenwich",0,\n                    ANGLEUNIT["degree",0.0174532925199433]],\n                ID["EPSG",4283]],\n            CONVERSION["Map Grid of Australia zone 48",\n                METHOD["Transverse Mercator",\n                    ID["EPSG",9807]],\n                PARAMETER["Latitude of natural origin",0,\n                    ANGLEUNIT["degree",0.0174532925199433],\n                    ID["EPSG",8801]],\n                PARAMETER["Longitude of natural origin",105,\n                    ANGLEUNIT["degree",0.0174532925199433],\n                    ID["EPSG",8802]],\n                PARAMETER["Scale factor at natural origin",0.9996,\n                    SCALEUNIT["unity",1],\n                    ID["EPSG",8805]],\n                PARAMETER["False easting",500000,\n                    LENGTHUNIT["metre",1],\n                    ID["EPSG",8806]],\n                PARAMETER["False northing",10000000,\n                    LENGTHUNIT["metre",1],\n                    ID["EPSG",8807]]],\n            CS[Cartesian,2],\n                AXIS["(E)",east,\n                    ORDER[1],\n                    LENGTHUNIT["metre",1]],\n                AXIS["(N)",north,\n                    ORDER[2],\n                    LENGTHUNIT["metre",1]],\n            ID["EPSG",28348]]],\n    METHOD["Cartesian Grid Offsets",\n        ID["EPSG",9656]],\n    PARAMETER["Easting offset",550015,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8728]],\n    PARAMETER["Northing offset",8780001,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8729]],\n    OPERATIONACCURACY[5],\n    ID["EPSG",6724]]
-1 42003d96963d2caa 842bf55c0b416833 c321b1f14073bc11 743a63d1917a407c - -
+1 42003d96963d2caa 842bf55c0b416833 c321b1f14073bc11 743a63d1917a407c - - 4717c2d92e13b422
 
 operation.Geographic3DToGravityRelatedHeight
 COORDINATEOPERATION["test",\n    SOURCECRS[\n        GEOGCRS["foo",\n            DATUM["foo",\n                ELLIPSOID["International 1924",6378388,297,\n                    LENGTHUNIT["metre",1]]],\n            PRIMEM["Greenwich",0,\n                ANGLEUNIT["degree",0.0174532925199433]],\n            CS[ellipsoidal,3],\n                AXIS["geodetic latitude (Lat)",north,\n                    ORDER[1],\n                    ANGLEUNIT["degree",0.0174532925199433]],\n                AXIS["geodetic longitude (Lon)",east,\n                    ORDER[2],\n                    ANGLEUNIT["degree",0.0174532925199433]],\n                AXIS["ellipsoidal height (h)",up,\n                    ORDER[3],\n                    LENGTHUNIT["metre",1]]]],\n    TARGETCRS[\n        VERTCRS["foo height",\n            VDATUM["foo Vertical Datum"],\n            CS[vertical,1],\n                AXIS["gravity-related height (H)",up,\n                    LENGTHUNIT["metre",1]]]],\n    METHOD["Geographic3D to GravityRelatedHeight",\n        ID["EPSG",1136]],\n    PARAMETER["Geoid height",10,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8604]]]
-1 5f1b65b822055443 26f8a69470f4943e f0689f54414f0846 53e0b38b620862fe - -
+1 5f1b65b822055443 26f8a69470f4943e f0689f54414f0846 53e0b38b620862fe - - f4a4286823bf5dc3
 
 operation.inverse_of_Geographic3DToGravityRelatedHeight
 COORDINATEOPERATION["test",\n    SOURCECRS[\n        VERTCRS["foo height",\n            VDATUM["foo Vertical Datum"],\n            CS[vertical,1],\n                AXIS["gravity-related height (H)",up,\n                    LENGTHUNIT["metre",1]]]],\n    TARGETCRS[\n        GEOGCRS["foo",\n            DATUM["foo",\n                ELLIPSOID["International 1924",6378388,297,\n                    LENGTHUNIT["metre",1]]],\n            PRIMEM["Greenwich",0,\n                ANGLEUNIT["degree",0.0174532925199433]],\n            CS[ellipsoidal,3],\n                AXIS["geodetic latitude (Lat)",north,\n                    ORDER[1],\n                    ANGLEUNIT["degree",0.0174532925199433]],\n                AXIS["geodetic longitude (Lon)",east,\n                    ORDER[2],\n                    ANGLEUNIT["degree",0.0174532925199433]],\n                AXIS["ellipsoidal height (h)",up,\n                    ORDER[3],\n                    LENGTHUNIT["metre",1]]]],\n    METHOD["Inverse of Geographic3D to GravityRelatedHeight",\n        ID["INVERSE(EPSG)",1136]],\n    PARAMETER["Geoid height",10,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8604]]]
-1 2eb4cc3a0de93338 99b7e645891f7b3f 7c125177bea8f9ae c364f9e955608b84 - -
+1 2eb4cc3a0de93338 99b7e645891f7b3f 7c125177bea8f9ae c364f9e955608b84 - - 2af36bc674559843
 
 operation.CoordinateFrameRotationFullMatrixGeog2D
 COORDINATEOPERATION["Saba to WGS 84 (1)",\n    VERSION["IOGP-Bes Saba"],\n    SOURCECRS[\n        GEOGCRS["Saba",\n            DATUM["Saba",\n                ELLIPSOID["International 1924",6378388,297,\n                    LENGTHUNIT["metre",1]]],\n            PRIMEM["Greenwich",0,\n                ANGLEUNIT["degree",0.0174532925199433]],\n            CS[ellipsoidal,2],\n                AXIS["geodetic latitude (Lat)",north,\n                    ORDER[1],\n                    ANGLEUNIT["degree",0.0174532925199433]],\n                AXIS["geodetic longitude (Lon)",east,\n                    ORDER[2],\n                    ANGLEUNIT["degree",0.0174532925199433]],\n            ID["EPSG",10636]]],\n    TARGETCRS[\n        GEOGCRS["WGS 84",\n            ENSEMBLE["World Geodetic System 1984 ensemble",\n                MEMBER["World Geodetic System 1984 (Transit)"],\n                MEMBER["World Geodetic System 1984 (G730)"],\n                MEMBER["World Geodetic System 1984 (G873)"],\n                MEMBER["World Geodetic System 1984 (G1150)"],\n                MEMBER["World Geodetic System 1984 (G1674)"],\n                MEMBER["World Geodetic System 1984 (G1762)"],\n                MEMBER["World Geodetic System 1984 (G2139)"],\n                MEMBER["World Geodetic System 1984 (G2296)"],\n                ELLIPSOID["WGS 84",6378137,298.257223563,\n                    LENGTHUNIT["metre",1]],\n                ENSEMBLEACCURACY[2.0]],\n            PRIMEM["Greenwich",0,\n                ANGLEUNIT["degree",0.0174532925199433]],\n            CS[ellipsoidal,2],\n                AXIS["geodetic latitude (Lat)",north,\n                    ORDER[1],\n                    ANGLEUNIT["degree",0.0174532925199433]],\n                AXIS["geodetic longitude (Lon)",east,\n                    ORDER[2],\n                    ANGLEUNIT["degree",0.0174532925199433]],\n            ID["EPSG",4326]]],\n    METHOD["Coordinate Frame rotation full matrix (geog2D)",\n        ID["EPSG",1133]],\n    PARAMETER["X-axis translation",1138.7432,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8605]],\n    PARAMETER["Y-axis translation",-2064.4761,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8606]],\n    PARAMETER["Z-axis translation",110.7016,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8607]],\n    PARAMETER["X-axis rotation",-214.615206,\n        ANGLEUNIT["arc-second",4.84813681109536E-06],\n        ID["EPSG",8608]],\n    PARAMETER["Y-axis rotation",479.360036,\n        ANGLEUNIT["arc-second",4.84813681109536E-06],\n        ID["EPSG",8609]],\n    PARAMETER["Z-axis rotation",-164.703951,\n        ANGLEUNIT["arc-second",4.84813681109536E-06],\n        ID["EPSG",8610]],\n    PARAMETER["Scale difference",-402.32073,\n        SCALEUNIT["parts per million",1E-06],\n        ID["EPSG",8611]],\n    OPERATIONACCURACY[1.0]]
-1 1e64289de3d4fcf5 89ca41bbcb2cbd2b 78efd9411b73a496 48e30eba823e2d94 - -
+1 1e64289de3d4fcf5 89ca41bbcb2cbd2b 78efd9411b73a496 48e30eba823e2d94 - - 808682013ae3cf0b
 
 operation.helmert_between_geog3D_and_compound
 COORDINATEOPERATION["ETRS89/DREF91/2016 to Asse 2025 + Asse 2025 height (1)",\n    VERSION["BGE-Deu Asse"],\n    SOURCECRS[\n        GEOGCRS["ETRS89/DREF91/2016",\n            DATUM["ETRS89/DREF91 Realization 2016",\n                ELLIPSOID["GRS 1980",6378137,298.257222101,\n                    LENGTHUNIT["metre",1]]],\n            PRIMEM["Greenwich",0,\n                ANGLEUNIT["degree",0.0174532925199433]],\n            CS[ellipsoidal,3],\n                AXIS["geodetic latitude (Lat)",north,\n                    ORDER[1],\n                    ANGLEUNIT["degree",0.0174532925199433]],\n                AXIS["geodetic longitude (Lon)",east,\n                    ORDER[2],\n                    ANGLEUNIT["degree",0.0174532925199433]],\n                AXIS["ellipsoidal height (h)",up,\n                    ORDER[3],\n                    LENGTHUNIT["metre",1]],\n            ID["EPSG",10283]]],\n    TARGETCRS[\n        COMPOUNDCRS["Asse 2025 + Asse 2025 height",\n            GEOGCRS["Asse 2025",\n                DATUM["Asse geodetic datum 2025",\n                    ELLIPSOID["Bessel 1841",6377397.155,299.1528128,\n                        LENGTHUNIT["metre",1]]],\n                PRIMEM["Greenwich",0,\n                    ANGLEUNIT["degree",0.0174532925199433]],\n                CS[ellipsoidal,2],\n                    AXIS["geodetic latitude (Lat)",north,\n                        ORDER[1],\n                        ANGLEUNIT["degree",0.0174532925199433]],\n                    AXIS["geodetic longitude (Lon)",east,\n                        ORDER[2],\n                        ANGLEUNIT["degree",0.0174532925199433]]],\n            VERTCRS["Asse 2025 height",\n                VDATUM["Asse vertical datum 2025"],\n                CS[vertical,1],\n                    AXIS["gravity-related height (H)",up,\n                        LENGTHUNIT["metre",1]]],\n            ID["EPSG",10904]]],\n    METHOD["Coordinate Frame rotation (geog3D domain)",\n        ID["EPSG",1038]],\n    PARAMETER["X-axis translation",-646.6552,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8605]],\n    PARAMETER["Y-axis translation",-165.0859,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8606]],\n    PARAMETER["Z-axis translation",-437.6858,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8607]],\n    PARAMETER["X-axis rotation",4.77773,\n        ANGLEUNIT["arc-second",4.84813681109536E-06],\n        ID["EPSG",8608]],\n    PARAMETER["Y-axis rotation",-0.39139,\n        ANGLEUNIT["arc-second",4.84813681109536E-06],\n        ID["EPSG",8609]],\n    PARAMETER["Z-axis rotation",-1.07485,\n        ANGLEUNIT["arc-second",4.84813681109536E-06],\n        ID["EPSG",8610]],\n    PARAMETER["Scale difference",2.0025,\n        SCALEUNIT["parts per million",1E-06],\n        ID["EPSG",8611]],\n    OPERATIONACCURACY[0.04],\n    USAGE[\n        SCOPE["Engineering survey, GIS, topographic mapping."],\n        AREA["Germany - Lower Saxony - Asse mining area."],\n        BBOX[52.11,10.6,52.16,10.7]],\n    ID["EPSG",10905],\n    REMARK["3-dimensional transformation defining the  horizontal and vertical CRSs for the Asse 2 mining area."]]
-1 e74d40d63dab95e2 7815250e3d9405b8 fd94b3fc7f1a35fe c9589a7a70d446f0 - -
+1 e74d40d63dab95e2 7815250e3d9405b8 fd94b3fc7f1a35fe c9589a7a70d446f0 - - 7fd37b4afabb2a3e
 
 operation.export_of_seismic_bin_grid_I_eq_J_plus_90
 COORDINATEOPERATION["EPSG example of georeferencing I=J+90 local bin grid",\n    VERSION["P6/11 I = J+90"],\n    SOURCECRS[\n        PROJCRS["WGS 84 / UTM zone 31N",\n            BASEGEOGCRS["WGS 84",\n                DATUM["World Geodetic System 1984",\n                    ELLIPSOID["WGS 84",6378137,298.257223563,\n                        LENGTHUNIT["metre",1]]],\n                PRIMEM["Greenwich",0,\n                    ANGLEUNIT["degree",0.0174532925199433]],\n                ID["EPSG",4326]],\n            CONVERSION["UTM zone 31N",\n                METHOD["Transverse Mercator",\n                    ID["EPSG",9807]],\n                PARAMETER["Latitude of natural origin",0,\n                    ANGLEUNIT["degree",0.0174532925199433],\n                    ID["EPSG",8801]],\n                PARAMETER["Longitude of natural origin",3,\n                    ANGLEUNIT["degree",0.0174532925199433],\n                    ID["EPSG",8802]],\n                PARAMETER["Scale factor at natural origin",0.9996,\n                    SCALEUNIT["unity",1],\n                    ID["EPSG",8805]],\n                PARAMETER["False easting",500000,\n                    LENGTHUNIT["metre",1],\n                    ID["EPSG",8806]],\n                PARAMETER["False northing",0,\n                    LENGTHUNIT["metre",1],\n                    ID["EPSG",8807]]],\n            CS[Cartesian,2],\n                AXIS["(E)",east,\n                    ORDER[1],\n                    LENGTHUNIT["metre",1]],\n                AXIS["(N)",north,\n                    ORDER[2],\n                    LENGTHUNIT["metre",1]],\n            ID["EPSG",32631]]],\n    TARGETCRS[\n        ENGCRS["EPSG example I=J+90 local bin grid (integer values)",\n            EDATUM["Bin grid origin"],\n            CS[ordinal,2],\n                AXIS["bin grid I (I)",columnPositive,\n                    ORDER[1]],\n                AXIS["bin grid J (J)",rowPositive,\n                    ORDER[2]],\n            ID["EPSG",32764]]],\n    METHOD["P6 I=J+90 seismic bin grid coordinate operation",\n        ID["EPSG",9666]],\n    PARAMETER["Bin grid origin I",1,\n        SCALEUNIT["bin",1],\n        ID["EPSG",8733]],\n    PARAMETER["Bin grid origin J",1,\n        SCALEUNIT["bin",1],\n        ID["EPSG",8734]],\n    PARAMETER["Bin grid origin Easting",456781,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8735]],\n    PARAMETER["Bin grid origin Northing",5836723,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8736]],\n    PARAMETER["Scale factor of bin grid",0.99984,\n        SCALEUNIT["unity",1],\n        ID["EPSG",8737]],\n    PARAMETER["Bin width on I-axis",25,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8738]],\n    PARAMETER["Bin width on J-axis",12.5,\n        LENGTHUNIT["metre",1],\n        ID["EPSG",8739]],\n    PARAMETER["Map grid bearing of bin grid J-axis",20,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8740]],\n    PARAMETER["Bin node increment on I-axis",1,\n        SCALEUNIT["bin",1],\n        ID["EPSG",8741]],\n    PARAMETER["Bin node increment on J-axis",1,\n        SCALEUNIT["bin",1],\n        ID["EPSG",8742]],\n    ID["EPSG",6918]]
-1 23eb5b40eb76e121 46d9b3df2140446f 7268dad93689eb8d 215b769a8532e7b2 - -
+1 23eb5b40eb76e121 46d9b3df2140446f 7268dad93689eb8d 215b769a8532e7b2 - - 08699f08b272cfe2
 
 operation.export_of_seismic_bin_grid_I_eq_J_minus_90
 COORDINATEOPERATION["EPSG example of georeferencing I=J-90 local bin grid",\n    VERSION["P6/11 I = J-90"],\n    SOURCECRS[\n        PROJCRS["NAD27 / BLM 16N (ftUS)",\n            BASEGEOGCRS["NAD27",\n                DATUM["North American Datum 1927",\n                    ELLIPSOID["Clarke 1866",6378206.4,294.978698213,\n                        LENGTHUNIT["metre",1]]],\n                PRIMEM["Greenwich",0,\n                    ANGLEUNIT["degree",0.0174532925199433]],\n                ID["EPSG",4267]],\n            CONVERSION["BLM zone 16N (US survey foot)",\n                METHOD["Transverse Mercator",\n                    ID["EPSG",9807]],\n                PARAMETER["Latitude of natural origin",0,\n                    ANGLEUNIT["degree",0.0174532925199433],\n                    ID["EPSG",8801]],\n                PARAMETER["Longitude of natural origin",-87,\n                    ANGLEUNIT["degree",0.0174532925199433],\n                    ID["EPSG",8802]],\n                PARAMETER["Scale factor at natural origin",0.9996,\n                    SCALEUNIT["unity",1],\n                    ID["EPSG",8805]],\n                PARAMETER["False easting",1640416.67,\n                    LENGTHUNIT["US survey foot",0.304800609601219],\n                    ID["EPSG",8806]],\n                PARAMETER["False northing",0,\n                    LENGTHUNIT["US survey foot",0.304800609601219],\n                    ID["EPSG",8807]]],\n            CS[Cartesian,2],\n                AXIS["(E)",east,\n                    ORDER[1],\n                    LENGTHUNIT["US survey foot",0.304800609601219]],\n                AXIS["(N)",north,\n                    ORDER[2],\n                    LENGTHUNIT["US survey foot",0.304800609601219]],\n            ID["EPSG",32066]]],\n    TARGETCRS[\n        ENGCRS["EPSG example I=J-90 local bin grid (integer values)",\n            EDATUM["Bin grid origin"],\n            CS[ordinal,2],\n                AXIS["bin grid I (I)",columnNegative,\n                    ORDER[1]],\n                AXIS["bin grid J (J)",rowPositive,\n                    ORDER[2]],\n            ID["EPSG",32765]]],\n    METHOD["P6 I=J-90 seismic bin grid coordinate operation",\n        ID["EPSG",1049]],\n    PARAMETER["Bin grid origin I",5000,\n        SCALEUNIT["bin",1],\n        ID["EPSG",8733]],\n    PARAMETER["Bin grid origin J",0,\n        SCALEUNIT["bin",1],\n        ID["EPSG",8734]],\n    PARAMETER["Bin grid origin Easting",871200,\n        LENGTHUNIT["US survey foot",0.304800609601219],\n        ID["EPSG",8735]],\n    PARAMETER["Bin grid origin Northing",10280160,\n        LENGTHUNIT["US survey foot",0.304800609601219],\n        ID["EPSG",8736]],\n    PARAMETER["Scale factor of bin grid",1,\n        SCALEUNIT["unity",1],\n        ID["EPSG",8737]],\n    PARAMETER["Bin width on I-axis",82.5,\n        LENGTHUNIT["US survey foot",0.304800609601219],\n        ID["EPSG",8738]],\n    PARAMETER["Bin width on J-axis",41.25,\n        LENGTHUNIT["US survey foot",0.304800609601219],\n        ID["EPSG",8739]],\n    PARAMETER["Map grid bearing of bin grid J-axis",340,\n        ANGLEUNIT["degree",0.0174532925199433],\n        ID["EPSG",8740]],\n    PARAMETER["Bin node increment on I-axis",1,\n        SCALEUNIT["bin",1],\n        ID["EPSG",8741]],\n    PARAMETER["Bin node increment on J-axis",1,\n        SCALEUNIT["bin",1],\n        ID["EPSG",8742]],\n    ID["EPSG",6919]]
-1 f6226c04c27e896c b6109330b93c4edf 0bb43a04d15ba80b 3e0d5dcf9b150654 - -
+1 f6226c04c27e896c b6109330b93c4edf 0bb43a04d15ba80b 3e0d5dcf9b150654 - - 12e255048927c7f1

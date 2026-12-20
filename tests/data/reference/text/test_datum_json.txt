@@ -1,0 +1,16 @@
+# WKT and PROJJSON from upstream's unit tests, and what upstream makes of it.
+# Each sample has three lines: the tests, or - for other functions, the text, and
+# the results.
+# In the text, \n is a new line and \\ is a backslash.
+# The results are 1 if the strict reader accepts the text, else 0, then the start
+# of the SHA-256 of WKT2:2015, its simplified form, WKT2:2019, its simplified
+# form, WKT1 of GDAL, WKT1 of Esri, and PROJJSON. They are - if upstream cannot
+# write it.
+
+datum.prime_meridian_to_JSON
+{\n  "type": "PrimeMeridian",\n  "name": "Greenwich",\n  "longitude": 0,\n  "id": {\n    "authority": "EPSG",\n    "code": 8901\n  }\n}
+1 63674d0283d5bc36 - 63674d0283d5bc36 - c6b8c211f0957126 729acfcf0de59d25 fa58dacaeec4d63c
+
+datum.prime_meridian_to_JSON
+{\n  "type": "PrimeMeridian",\n  "name": "Paris",\n  "longitude": {\n    "value": 2.5969213,\n    "unit": {\n      "type": "AngularUnit",\n      "name": "grad",\n      "conversion_factor": 0.015707963267949\n    }\n  },\n  "id": {\n    "authority": "EPSG",\n    "code": 8903\n  }\n}
+1 f41b46115121453a f41b46115121453a f41b46115121453a f41b46115121453a d2b2c60a81b9628e 3eef3e673fa6a4dc 9b1ad487427a7f46

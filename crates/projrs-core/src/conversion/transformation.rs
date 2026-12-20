@@ -4,10 +4,11 @@ use std::sync::Arc;
 
 use super::mapping::starts_with_ignore_case;
 use super::{
-    Conversion, OperationMethod, OperationParameter, OperationParameterValue, ParameterValue, codes,
+    Conversion, OperationMethod, OperationParameter, OperationParameterValue, ParameterValue,
+    codes, parameter_name,
 };
 use crate::CoreError;
-use crate::crs::{Crs, CrsSource, GeodeticCrs};
+use crate::crs::{Crs, CrsSource, GeodeticCrs, transformation_source};
 use crate::metadata::PositionalAccuracy;
 use crate::object::{Criterion, ObjectDomain, ObjectProperties};
 use crate::unit::{Measure, UnitOfMeasure};
@@ -102,6 +103,22 @@ impl Transformation {
             accuracies: Vec::new(),
             version: None,
         }
+    }
+
+    /// Creates the transformation of a bound CRS, whose text does not give the
+    /// source CRS.
+    pub(crate) fn to_hub(
+        properties: ObjectProperties,
+        base: &Crs,
+        hub: Arc<Crs>,
+        method: OperationMethod,
+        values: Vec<OperationParameterValue>,
+    ) -> Result<Self, CoreError> {
+        let source = Arc::new(transformation_source(base, &hub)?);
+        let transformation = Self::new(properties, source, hub, method, values);
+        Ok(transformation
+            .with_height_to_ellipsoid()
+            .unwrap_or(transformation))
     }
 
     /// Creates a Helmert transformation.
@@ -301,10 +318,7 @@ impl Transformation {
     /// The horizontal grids, if PROJ strings can name them with `nadgrids`.
     #[must_use]
     pub fn nadgrids(&self) -> Option<&str> {
-        let file = |code| match self.value(code) {
-            Some(ParameterValue::FileName(name)) if !name.is_empty() => Some(name.as_str()),
-            _ => None,
-        };
+        let file = |code| self.file_name(code).filter(|name| !name.is_empty());
         let name = self.method().properties().name();
         if self.method().epsg_code() == Some(codes::METHOD_NADCON) {
             return file(codes::PARAMETER_LONGITUDE_DIFFERENCE_FILE)
@@ -330,8 +344,16 @@ impl Transformation {
         if !is_height_to_ellipsoid && !is_geographic_3d_to_height(self.method(), false) {
             return None;
         }
-        match self.value(codes::PARAMETER_GEOID_CORRECTION_FILENAME) {
-            Some(ParameterValue::FileName(name)) if !name.is_empty() => Some(name),
+        self.file_name(codes::PARAMETER_GEOID_CORRECTION_FILENAME)
+            .filter(|name| !name.is_empty())
+    }
+
+    /// The file of the parameter with an EPSG code, or with the name that belongs
+    /// to the code.
+    fn file_name(&self, code: i32) -> Option<&str> {
+        let by_name = || self.operation.value_by_name(parameter_name(code)?);
+        match self.value(code).or_else(by_name) {
+            Some(ParameterValue::FileName(name)) => Some(name),
             _ => None,
         }
     }
@@ -360,12 +382,12 @@ impl Transformation {
 
     /// The transformation in the direction from a height to the ellipsoid, if it
     /// was written in the other direction.
-    pub(crate) fn with_height_to_ellipsoid(&self) -> Option<Self> {
+    fn with_height_to_ellipsoid(&self) -> Option<Self> {
         let is_suitable = matches!(*self.source, Crs::Vertical(_))
             && matches!(&*self.target, Crs::Geodetic(crs) if crs.is_geographic())
             && is_geographic_3d_to_height(self.method(), true);
-        match self.value(codes::PARAMETER_GEOID_CORRECTION_FILENAME) {
-            Some(ParameterValue::FileName(file)) if is_suitable => {
+        match self.file_name(codes::PARAMETER_GEOID_CORRECTION_FILENAME) {
+            Some(file) if is_suitable => {
                 let mut result = Self::height_to_geographic_3d(
                     self.properties().clone(),
                     Arc::clone(&self.source),

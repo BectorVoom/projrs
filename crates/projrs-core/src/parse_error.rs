@@ -13,6 +13,8 @@ pub enum TextFormat {
     Wkt,
     /// A PROJ string.
     ProjString,
+    /// PROJJSON.
+    ProjJson,
 }
 
 impl fmt::Display for TextFormat {
@@ -20,6 +22,7 @@ impl fmt::Display for TextFormat {
         f.write_str(match self {
             Self::Wkt => "WKT",
             Self::ProjString => "PROJ string",
+            Self::ProjJson => "PROJJSON",
         })
     }
 }
@@ -97,6 +100,27 @@ pub enum ParseErrorKind {
     /// A datum ensemble has no members.
     #[error("the datum ensemble has no members")]
     EmptyEnsemble,
+    /// The text is not JSON.
+    #[error("invalid JSON")]
+    InvalidJson,
+    /// A JSON object has no member with a necessary key.
+    #[error("missing \"{key}\" key")]
+    MissingKey {
+        /// The key.
+        key: &'static str,
+    },
+    /// The value of a JSON member has a wrong type.
+    #[error("the value of \"{key}\" has a wrong type")]
+    WrongType {
+        /// The key.
+        key: &'static str,
+    },
+    /// The `type` of a JSON object is not known.
+    #[error("unknown value of \"type\"")]
+    UnknownType,
+    /// An entry of `usages` is empty.
+    #[error("an entry of \"usages\" is empty")]
+    EmptyUsage,
     /// The parts of an object do not fit together.
     #[error("{0}")]
     Object(CoreError),
@@ -111,13 +135,22 @@ pub struct Outcome<T> {
     pub warnings: Vec<ParseError>,
 }
 
-/// A failure to read WKT or a PROJ string.
+/// A failure to read a text.
 #[derive(Clone, Debug, Error, PartialEq)]
-#[error("{format} parse error at byte {position}: {kind}")]
 pub struct ParseError {
     format: TextFormat,
     position: usize,
     kind: ParseErrorKind,
+}
+
+impl fmt::Display for ParseError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{} parse error", self.format)?;
+        if self.format != TextFormat::ProjJson || self.kind == ParseErrorKind::InvalidJson {
+            write!(f, " at byte {}", self.position)?;
+        }
+        write!(f, ": {}", self.kind)
+    }
 }
 
 impl ParseError {
@@ -147,7 +180,8 @@ impl ParseError {
         self.format
     }
 
-    /// The byte position where reading stopped.
+    /// The byte position where reading stopped. For PROJJSON, it is 0 unless the
+    /// text is not JSON.
     #[must_use]
     pub const fn position(&self) -> usize {
         self.position

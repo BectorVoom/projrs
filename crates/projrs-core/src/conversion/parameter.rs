@@ -4,6 +4,7 @@
 
 use super::{codes, mapping};
 use crate::metadata::{Identifier, is_equivalent_name};
+use crate::number_format::leading_integer;
 use crate::object::{Criterion, ObjectProperties};
 use crate::unit::{Measure, UnitOfMeasure};
 
@@ -105,6 +106,33 @@ fn known(name: &str, code: i32) -> ObjectProperties {
 
 fn own_code(properties: &ObjectProperties) -> Option<i32> {
     properties.epsg_code().filter(|code| *code != 0)
+}
+
+/// Parameters whose value is the code of a CRS.
+const CRS_CODE_PARAMETERS: [i32; 2] = [
+    codes::PARAMETER_EPSG_CODE_FOR_INTERPOLATION_CRS,
+    codes::PARAMETER_EPSG_CODE_FOR_HORIZONTAL_CRS,
+];
+
+/// Returns whether the value of a parameter is the EPSG code of a CRS.
+pub(crate) fn is_crs_code_parameter(properties: &ObjectProperties) -> bool {
+    CRS_CODE_PARAMETERS.iter().any(|code| {
+        only_epsg_code(properties) == Some(*code)
+            || mapping::parameter_name(*code) == Some(properties.name())
+    })
+}
+
+/// The EPSG code, if it is the only identifier.
+pub(crate) fn only_epsg_code(properties: &ObjectProperties) -> Option<i32> {
+    match properties.identifiers() {
+        [id] if id
+            .code_space()
+            .is_some_and(|space| space.eq_ignore_ascii_case(Identifier::EPSG)) =>
+        {
+            leading_integer(id.code())
+        }
+        _ => None,
+    }
 }
 
 /// The value of a parameter.

@@ -1,15 +1,15 @@
-//! Reads the WKT in upstream's unit tests and compares what is written with
-//! upstream's results.
+//! Reads the WKT and PROJJSON in upstream's unit tests and compares what is
+//! written with upstream's results.
 //!
 //! The samples come from `cargo xtask gen-reference`. The full texts of upstream
-//! are then in `target/reference-build/wkt`.
+//! are then in `target/reference-build/text`.
 
 #![allow(clippy::unwrap_used)]
 
 use std::fmt::Write as _;
 use std::path::Path;
 
-use projrs_core::CoreError;
+use projrs_core::projjson::{ProjJsonExport, ProjJsonObject, ProjJsonOptions, ProjJsonReader};
 use projrs_core::wkt::{WktExport, WktObject, WktOptions, WktReader, WktVersion};
 use sha2::{Digest, Sha256};
 
@@ -55,6 +55,14 @@ fn expected_difference(text: &str) -> Option<Difference> {
     if has_keyword("CONCATENATEDOPERATION") || has_keyword("POINTMOTIONOPERATION") {
         return Some(Difference::OtherKind);
     }
+    let later_kinds = [
+        "ConcatenatedOperation",
+        "PointMotionOperation",
+        "CoordinateMetadata",
+    ];
+    if text.starts_with('{') && later_kinds.iter().any(|kind| text.contains(kind)) {
+        return Some(Difference::OtherKind);
+    }
     let has_proj_string = [
         "\"custom_proj4\"",
         "+proj=ob_tran",
@@ -66,16 +74,56 @@ fn expected_difference(text: &str) -> Option<Difference> {
         .then_some(Difference::ProjString)
 }
 
-fn write(object: &WktObject, options: &WktOptions) -> Result<String, CoreError> {
+/// Writes an object in every format. `None` stands for an object that the format
+/// cannot hold.
+fn write(object: &(impl WktExport + ProjJsonExport)) -> Vec<Option<String>> {
+    let mut texts = write_wkt(object);
+    texts.push(Some(write_json(object)));
+    texts
+}
+
+fn write_wkt(object: &impl WktExport) -> Vec<Option<String>> {
+    let options = |version: &WktVersion| WktOptions::new(*version).with_multi_line(false);
+    VERSIONS
+        .iter()
+        .map(|version| object.to_wkt(&options(version)).ok())
+        .collect()
+}
+
+fn write_json(object: &impl ProjJsonExport) -> String {
+    object.to_projjson(&ProjJsonOptions::new().with_multi_line(false))
+}
+
+/// Reads a text and writes it in every format.
+fn convert(text: &str) -> Option<Vec<Option<String>>> {
+    if !text.trim_start().starts_with('{') {
+        let reader = WktReader::new().with_strict(false);
+        return Some(write_wkt_object(&reader.read(text).ok()?.value));
+    }
+    Some(match ProjJsonReader::new().read(text).ok()?.value {
+        ProjJsonObject::Crs(object) => write(&object),
+        ProjJsonObject::Datum(object) => write(&object),
+        ProjJsonObject::DatumEnsemble(object) => write(&object),
+        ProjJsonObject::Ellipsoid(object) => write(&object),
+        ProjJsonObject::PrimeMeridian(object) => write(&object),
+        ProjJsonObject::CoordinateSystem(object) => write(&object),
+        ProjJsonObject::Axis(object) => write(&object),
+        ProjJsonObject::Conversion(object) => write(&object),
+        ProjJsonObject::Transformation(object) => write(&object),
+        _ => return None,
+    })
+}
+
+fn write_wkt_object(object: &WktObject) -> Vec<Option<String>> {
     match object {
-        WktObject::Crs(object) => object.to_wkt(options),
-        WktObject::Datum(object) => object.to_wkt(options),
-        WktObject::DatumEnsemble(object) => object.to_wkt(options),
-        WktObject::Ellipsoid(object) => object.to_wkt(options),
-        WktObject::Conversion(object) => object.to_wkt(options),
-        WktObject::Transformation(object) => object.to_wkt(options),
-        WktObject::Identifier(object) => object.to_wkt(options),
-        _ => Ok(String::new()),
+        WktObject::Crs(object) => write(object),
+        WktObject::Datum(object) => write(object),
+        WktObject::DatumEnsemble(object) => write(object),
+        WktObject::Ellipsoid(object) => write(object),
+        WktObject::Conversion(object) => write(object),
+        WktObject::Transformation(object) => write(object),
+        WktObject::Identifier(object) => write(object),
+        _ => Vec::new(),
     }
 }
 
@@ -95,7 +143,7 @@ struct Sample {
 }
 
 fn samples() -> Vec<Sample> {
-    let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/data/reference/wkt");
+    let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/data/reference/text");
     let mut samples = Vec::new();
     for entry in std::fs::read_dir(directory).unwrap() {
         let content = std::fs::read_to_string(entry.unwrap().path()).unwrap();
@@ -277,6 +325,70 @@ fn unescape(text: &str) -> String {
 // Upstream: test_io.cpp wkt_export.precision
 // Upstream: test_io.cpp wkt_export.invalid_linear_unit
 // Upstream: test_io.cpp wkt_export.invalid_angular_unit
+// Upstream: test_io.cpp json_import.axis_with_invalid_maximum_value
+// Upstream: test_io.cpp json_import.axis_with_invalid_minimum_value
+// Upstream: test_io.cpp json_import.axis_with_invalid_range_meaning_number
+// Upstream: test_io.cpp json_import.axis_with_invalid_range_meaning_str
+// Upstream: test_io.cpp json_import.axis_with_meridian
+// Upstream: test_io.cpp json_import.axis_with_meridian_with_unit
+// Upstream: test_io.cpp json_import.axis_with_minimum_value_maximum_value_range_meaning
+// Upstream: test_io.cpp json_import.bound_crs
+// Upstream: test_io.cpp json_import.bound_crs_with_name_and_usage
+// Upstream: test_io.cpp json_import.bound_crs_with_source_crs_in_transformation
+// Upstream: test_io.cpp json_import.compound_crs
+// Upstream: test_io.cpp json_import.conversion_utm_zone_south_wrong_id
+// Upstream: test_io.cpp json_import.datum_ensemble_without_ellipsoid
+// Upstream: test_io.cpp json_import.derived_engineering_crs
+// Upstream: test_io.cpp json_import.derived_geodetic_crs
+// Upstream: test_io.cpp json_import.derived_geographic_crs
+// Upstream: test_io.cpp json_import.derived_parametric_crs
+// Upstream: test_io.cpp json_import.derived_projected_crs
+// Upstream: test_io.cpp json_import.derived_temporal_crs
+// Upstream: test_io.cpp json_import.derived_vertical_crs
+// Upstream: test_io.cpp json_import.derived_vertical_crs_EPSG_code_for_horizontal_CRS
+// Upstream: test_io.cpp json_import.dynamic_geodetic_reference_frame_with_implicit_prime_meridian
+// Upstream: test_io.cpp json_import.dynamic_vertical_reference_frame
+// Upstream: test_io.cpp json_import.ellipsoid_errors
+// Upstream: test_io.cpp json_import.ellipsoid_flattened_sphere
+// Upstream: test_io.cpp json_import.ellipsoid_major_minor_custom_unit
+// Upstream: test_io.cpp json_import.ellipsoid_sphere
+// Upstream: test_io.cpp json_import.engineering_crs
+// Upstream: test_io.cpp json_import.engineering_crs_affine_CS
+// Upstream: test_io.cpp json_import.ensemble_without_members_no_db
+// Upstream: test_io.cpp json_import.geocentric_crs
+// Upstream: test_io.cpp json_import.geodetic_reference_frame_errors
+// Upstream: test_io.cpp json_import.geodetic_reference_frame_with_anchor_epoch
+// Upstream: test_io.cpp json_import.geodetic_reference_frame_with_explicit_prime_meridian
+// Upstream: test_io.cpp json_import.geodetic_reference_frame_with_implicit_prime_meridian
+// Upstream: test_io.cpp json_import.geodetic_reference_frame_with_invalid_anchor_epoch
+// Upstream: test_io.cpp json_import.geographic_crs
+// Upstream: test_io.cpp json_import.geographic_crs_errors
+// Upstream: test_io.cpp json_import.geographic_crs_with_datum_ensemble
+// Upstream: test_io.cpp json_import.geographic_crs_with_deformation_models
+// Upstream: test_io.cpp json_import.id
+// Upstream: test_io.cpp json_import.id_code_string_version_double
+// Upstream: test_io.cpp json_import.id_code_string_version_string
+// Upstream: test_io.cpp json_import.invalid_bbox
+// Upstream: test_io.cpp json_import.multiple_ids
+// Upstream: test_io.cpp json_import.parametric_crs
+// Upstream: test_io.cpp json_import.prime_meridian
+// Upstream: test_io.cpp json_import.prime_meridian_errors
+// Upstream: test_io.cpp json_import.projected_crs
+// Upstream: test_io.cpp json_import.projected_crs_with_geocentric_base
+// Upstream: test_io.cpp json_import.several_usages
+// Upstream: test_io.cpp json_import.spherical_planetocentric
+// Upstream: test_io.cpp json_import.temporal_crs
+// Upstream: test_io.cpp json_import.temporal_extent
+// Upstream: test_io.cpp json_import.transformation
+// Upstream: test_io.cpp json_import.vertical_crs
+// Upstream: test_io.cpp json_import.vertical_crs_with_datum_ensemble
+// Upstream: test_io.cpp json_import.vertical_crs_with_deformation_models
+// Upstream: test_io.cpp json_import.vertical_crs_with_geoid_model
+// Upstream: test_io.cpp json_import.vertical_crs_with_geoid_model_and_interpolation_crs
+// Upstream: test_io.cpp json_import.vertical_crs_with_geoid_models
+// Upstream: test_io.cpp json_import.vertical_extent
+// Upstream: test_io.cpp json_import.vertical_extent_with_unit
+// Upstream: test_io.cpp json_import.vertical_reference_frame_with_anchor_epoch
 #[test]
 fn samples_are_written_as_upstream_writes_them() {
     let samples = samples();
@@ -286,19 +398,16 @@ fn samples_are_written_as_upstream_writes_them() {
         if expected_difference(&sample.text).is_some() {
             continue;
         }
-        let result = WktReader::new().with_strict(false).read(&sample.text);
-        for (version, hash) in VERSIONS.iter().zip(&sample.hashes) {
-            let options = WktOptions::new(*version).with_multi_line(false);
-            let written = match &result {
-                Ok(outcome) => write(&outcome.value, &options).ok(),
-                Err(_) => None,
-            };
-            let actual = written
-                .as_deref()
-                .map_or_else(|| "-".to_owned(), short_hash);
+        let texts = convert(&sample.text).unwrap_or_else(|| vec![None; sample.hashes.len()]);
+        assert_eq!(texts.len(), sample.hashes.len());
+        for (index, (text, hash)) in texts.iter().zip(&sample.hashes).enumerate() {
+            // Some parts are left out of simplified WKT, so their text is empty.
+            let text = text.as_deref().filter(|text| !text.is_empty());
+            let actual = text.map_or_else(|| "-".to_owned(), short_hash);
             if actual != *hash {
+                let version = VERSIONS.get(index);
                 problems.push(format!(
-                    "{} {version:?}\n  {}\n  {written:?}",
+                    "{} {version:?}\n  {}\n  {text:?}",
                     sample.tests, sample.text
                 ));
             }
@@ -314,9 +423,13 @@ fn strict_reader_refuses_what_upstream_refuses() {
     // The order of nodes matters in many damaged texts.
     for sample in samples
         .iter()
-        .filter(|sample| sample.tests != "damaged text")
+        .filter(|sample| !sample.tests.starts_with("damaged"))
     {
-        let is_strict = WktReader::new().read(&sample.text).is_ok();
+        let is_strict = if sample.text.starts_with('{') {
+            ProjJsonReader::new().read(&sample.text).is_ok()
+        } else {
+            WktReader::new().read(&sample.text).is_ok()
+        };
         if is_strict == sample.is_strict || expected_difference(&sample.text).is_some() {
             continue;
         }
@@ -326,4 +439,57 @@ fn strict_reader_refuses_what_upstream_refuses() {
     }
     differences.sort_unstable();
     assert_eq!(differences, ONLY_UPSTREAM_REFUSES);
+}
+
+/// Tests with a PROJJSON text that upstream also writes in another way, such as
+/// without an identifier that is not needed.
+const CHANGED_JSON: &[&str] = &[
+    "-",
+    "-",
+    "json_export.coordinate_system_id",
+    "json_import.conversion_utm_zone_south_wrong_id",
+    "json_import.projected_crs",
+    "json_import.projected_crs_with_geocentric_base",
+    "operation.compoundCRS_to_PROJJSON_with_non_metre_height",
+    "operation.compoundCRS_to_PROJJSON_with_non_metre_height",
+];
+
+#[test]
+fn projjson_is_written_with_the_same_layout() {
+    let samples = samples();
+    let mut changed = Vec::new();
+    let mut count = 0;
+    for sample in &samples {
+        if !sample.text.starts_with('{') || sample.tests.starts_with("damaged") {
+            continue;
+        }
+        let schema = sample.text.split("\"$schema\": \"").nth(1);
+        let schema = schema.and_then(|text| text.split('"').next());
+        let options = ProjJsonOptions::new().with_schema(schema.unwrap_or_default());
+        let Ok(outcome) = ProjJsonReader::new().read(&sample.text) else {
+            continue;
+        };
+        count += 1;
+        if write_json_with(&outcome.value, &options) != sample.text {
+            changed.push(sample.tests.as_str());
+        }
+    }
+    assert!(count > 50, "{count}");
+    changed.sort_unstable();
+    assert_eq!(changed, CHANGED_JSON);
+}
+
+fn write_json_with(object: &ProjJsonObject, options: &ProjJsonOptions) -> String {
+    match object {
+        ProjJsonObject::Crs(object) => object.to_projjson(options),
+        ProjJsonObject::Datum(object) => object.to_projjson(options),
+        ProjJsonObject::DatumEnsemble(object) => object.to_projjson(options),
+        ProjJsonObject::Ellipsoid(object) => object.to_projjson(options),
+        ProjJsonObject::PrimeMeridian(object) => object.to_projjson(options),
+        ProjJsonObject::CoordinateSystem(object) => object.to_projjson(options),
+        ProjJsonObject::Axis(object) => object.to_projjson(options),
+        ProjJsonObject::Conversion(object) => object.to_projjson(options),
+        ProjJsonObject::Transformation(object) => object.to_projjson(options),
+        _ => String::new(),
+    }
 }

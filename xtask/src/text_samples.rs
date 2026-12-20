@@ -1,4 +1,4 @@
-//! WKT texts from upstream's unit tests, for `cargo xtask gen-reference`.
+//! WKT and PROJJSON texts from upstream's unit tests, for `cargo xtask gen-reference`.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -10,30 +10,32 @@ use std::process::{Command, Stdio};
 use anyhow::{Context, Result, bail, ensure};
 use sha2::{Digest, Sha256};
 
-/// Versions of WKT that the driver writes.
-const VERSIONS: [&str; 6] = [
+/// Formats that the driver writes.
+const FORMATS: [&str; 7] = [
     "WKT2:2015",
     "WKT2:2015_SIMPLIFIED",
     "WKT2:2019",
     "WKT2:2019_SIMPLIFIED",
     "WKT1:GDAL",
     "WKT1:ESRI",
+    "PROJJSON",
 ];
 
 /// Stands for the name of a test if a text is in another function.
 const OUTSIDE_TESTS: &str = "-";
 
 const HEADER: &str = "\
-# WKT from upstream's unit tests, and what upstream makes of it.
+# WKT and PROJJSON from upstream's unit tests, and what upstream makes of it.
 # Each sample has three lines: the tests, or - for other functions, the text, and
 # the results.
 # In the text, \\n is a new line and \\\\ is a backslash.
 # The results are 1 if the strict reader accepts the text, else 0, then the start
 # of the SHA-256 of WKT2:2015, its simplified form, WKT2:2019, its simplified
-# form, WKT1 of GDAL, and WKT1 of Esri. They are - if upstream cannot write it.
+# form, WKT1 of GDAL, WKT1 of Esri, and PROJJSON. They are - if upstream cannot
+# write it.
 ";
 
-/// Finds string literals that look like WKT, with the tests that contain them.
+/// Finds string literals that look like WKT or PROJJSON, with the tests that contain them.
 #[must_use]
 pub fn find_samples(source: &str) -> Vec<(String, Vec<String>)> {
     let mut samples: Vec<(String, Vec<String>)> = Vec::new();
@@ -57,7 +59,7 @@ pub fn find_samples(source: &str) -> Vec<(String, Vec<String>)> {
         } else if first == '"' {
             let (text, after) = read_literals(rest);
             rest = after;
-            if let Some(text) = text.filter(|text| looks_like_wkt(text)) {
+            if let Some(text) = text.filter(|text| looks_like_wkt(text) || looks_like_json(text)) {
                 let place = *places.entry(text.clone()).or_insert_with(|| {
                     samples.push((text, Vec::new()));
                     samples.len() - 1
@@ -121,6 +123,10 @@ fn read_literals(source: &str) -> (Option<String>, &str) {
     (String::from_utf8(bytes).ok(), rest)
 }
 
+fn looks_like_json(text: &str) -> bool {
+    text.trim_start().starts_with('{') && text.contains("\"type\"")
+}
+
 fn looks_like_wkt(text: &str) -> bool {
     let is_word = |c: char| c.is_ascii_alphanumeric() || c == '_';
     let text = text.trim_start();
@@ -145,8 +151,8 @@ fn additional_samples(source: &str) -> Vec<(String, Vec<String>)> {
         .collect()
 }
 
-/// Runs the driver and writes one file for each file with tests, and one for the
-/// texts in `additional`.
+/// Runs the driver and writes the WKT and the PROJJSON of each file with tests, and
+/// of `additional`, to a file each.
 ///
 /// # Errors
 /// Returns an error if the driver fails or a file cannot be written.
@@ -178,29 +184,43 @@ pub fn generate(
         } else {
             find_samples(&source)
         };
-        if samples.is_empty() {
-            continue;
-        }
-        let results = run(driver(), &samples)?;
-        let mut body = HEADER.to_owned();
-        let mut full = String::new();
-        for ((text, tests), results) in samples.iter().zip(&results) {
-            let escaped = text.replace('\\', "\\\\").replace('\n', "\\n");
-            write!(body, "\n{}\n{escaped}\n", tests.join(" "))?;
-            writeln!(full, "{}\n{escaped}", tests.join(" "))?;
-            let (strict, written) = results.split_first().context("no results")?;
-            write!(body, "{strict}")?;
-            for (version, text) in VERSIONS.iter().zip(written) {
-                write!(body, " {}", short_hash(text)?)?;
-                writeln!(full, "  {version}: {text}")?;
+        let (json, wkt): (Vec<_>, Vec<_>) = samples
+            .into_iter()
+            .partition(|(text, _)| looks_like_json(text));
+        for (name, samples) in [(name.to_owned(), wkt), (format!("{name}_json"), json)] {
+            if samples.is_empty() {
+                continue;
             }
-            body.push('\n');
+            let results = run(driver(), &samples)?;
+            let (body, full) = describe(&samples, &results)?;
+            fs::write(directory.join(format!("{name}.txt")), body)?;
+            fs::write(texts.join(format!("{name}.txt")), full)?;
+            eprintln!("{name}: {} samples", samples.len());
         }
-        fs::write(directory.join(format!("{name}.txt")), body)?;
-        fs::write(texts.join(format!("{name}.txt")), full)?;
-        eprintln!("{name}: {} WKT samples", samples.len());
     }
     Ok(())
+}
+
+/// The file for the repository, and one with all texts in full.
+fn describe(
+    samples: &[(String, Vec<String>)],
+    results: &[Vec<String>],
+) -> Result<(String, String)> {
+    let mut body = HEADER.to_owned();
+    let mut full = String::new();
+    for ((text, tests), results) in samples.iter().zip(results) {
+        let escaped = text.replace('\\', "\\\\").replace('\n', "\\n");
+        write!(body, "\n{}\n{escaped}\n", tests.join(" "))?;
+        writeln!(full, "{}\n{escaped}", tests.join(" "))?;
+        let (strict, written) = results.split_first().context("no results")?;
+        write!(body, "{strict}")?;
+        for (format, text) in FORMATS.iter().zip(written) {
+            write!(body, " {}", short_hash(text)?)?;
+            writeln!(full, "  {format}: {text}")?;
+        }
+        body.push('\n');
+    }
+    Ok((body, full))
 }
 
 fn short_hash(text: &str) -> Result<String> {
@@ -214,7 +234,7 @@ fn short_hash(text: &str) -> Result<String> {
     Ok(hash)
 }
 
-/// Sends the texts to the driver. Each one gives 1 + [`VERSIONS`] fields.
+/// Sends the texts to the driver. Each one gives 1 + [`FORMATS`] fields.
 fn run(mut driver: Command, samples: &[(String, Vec<String>)]) -> Result<Vec<Vec<String>>> {
     let mut child = driver
         .stdin(Stdio::piped())
@@ -229,7 +249,7 @@ fn run(mut driver: Command, samples: &[(String, Vec<String>)]) -> Result<Vec<Vec
     // A separate thread, so that full pipes cannot block both sides.
     let writer = std::thread::spawn(move || input.write_all(texts.as_bytes()));
     let output = child.wait_with_output()?;
-    ensure!(output.status.success(), "the WKT driver failed");
+    ensure!(output.status.success(), "the text driver failed");
     match writer.join() {
         Ok(result) => result?,
         Err(_) => bail!("the writer thread panicked"),
@@ -237,11 +257,11 @@ fn run(mut driver: Command, samples: &[(String, Vec<String>)]) -> Result<Vec<Vec
     let output = String::from_utf8(output.stdout)?;
     let fields: Vec<String> = output.split_terminator('\0').map(str::to_owned).collect();
     let results: Vec<Vec<String>> = fields
-        .chunks(1 + VERSIONS.len())
+        .chunks(1 + FORMATS.len())
         .map(<[String]>::to_vec)
         .collect();
     ensure!(
-        fields.len() == samples.len() * (1 + VERSIONS.len()),
+        fields.len() == samples.len() * (1 + FORMATS.len()),
         "expected {} results, got {}",
         samples.len(),
         results.len()

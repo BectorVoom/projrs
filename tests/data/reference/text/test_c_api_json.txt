@@ -1,0 +1,20 @@
+# WKT and PROJJSON from upstream's unit tests, and what upstream makes of it.
+# Each sample has three lines: the tests, or - for other functions, the text, and
+# the results.
+# In the text, \n is a new line and \\ is a backslash.
+# The results are 1 if the strict reader accepts the text, else 0, then the start
+# of the SHA-256 of WKT2:2015, its simplified form, WKT2:2019, its simplified
+# form, WKT1 of GDAL, WKT1 of Esri, and PROJJSON. They are - if upstream cannot
+# write it.
+
+-
+{\n  "$schema": "https://proj.org/schemas/v0.7/projjson.schema.json",\n  "type": "Ellipsoid",\n  "name": "WGS 84",\n  "semi_major_axis": 6378137,\n  "inverse_flattening": 298.257223563,\n  "id": {\n    "authority": "EPSG",\n    "code": 7030\n  }\n}
+1 5c32ca266fd20e3c 47882e2184745e31 5c32ca266fd20e3c 47882e2184745e31 69b18e7e89a9dfdb af65650695781633 9f455d0159fcc818
+
+-
+{\n    "type": "Ellipsoid",\n    "name": "WGS 84",\n    "semi_major_axis": 6378137,\n    "inverse_flattening": 298.257223563,\n    "id": {\n        "authority": "EPSG",\n        "code": 7030\n    }\n}
+1 5c32ca266fd20e3c 47882e2184745e31 5c32ca266fd20e3c 47882e2184745e31 69b18e7e89a9dfdb af65650695781633 9f455d0159fcc818
+
+-
+{"type":"Ellipsoid","name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563,"id":{"authority":"EPSG","code":7030}}
+1 5c32ca266fd20e3c 47882e2184745e31 5c32ca266fd20e3c 47882e2184745e31 69b18e7e89a9dfdb af65650695781633 9f455d0159fcc818

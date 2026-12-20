@@ -406,6 +406,24 @@ impl CoordinateSystemKind {
         }
     }
 
+    /// The kind with a [`Self::name`].
+    #[must_use]
+    pub fn from_name(name: &str) -> Option<Self> {
+        const ALL: [CoordinateSystemKind; 10] = [
+            CoordinateSystemKind::Spherical,
+            CoordinateSystemKind::Ellipsoidal,
+            CoordinateSystemKind::Vertical,
+            CoordinateSystemKind::Cartesian,
+            CoordinateSystemKind::Affine,
+            CoordinateSystemKind::Ordinal,
+            CoordinateSystemKind::Parametric,
+            CoordinateSystemKind::TemporalDateTime,
+            CoordinateSystemKind::TemporalCount,
+            CoordinateSystemKind::TemporalMeasure,
+        ];
+        ALL.into_iter().find(|kind| kind.name() == name)
+    }
+
     /// The name in WKT 2:2015, which has only one name for time.
     #[must_use]
     pub const fn wkt2_2015_name(self) -> &'static str {

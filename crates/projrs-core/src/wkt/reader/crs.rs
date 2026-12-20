@@ -5,7 +5,7 @@
 use std::sync::Arc;
 
 use super::coordinate_system::ellipsoidal_height;
-use super::operation::{DefaultUnits, transformation_source};
+use super::operation::DefaultUnits;
 use super::projection::is_web_mercator;
 use super::property::Details;
 use super::{Read, State, checked, error, extension, required};
@@ -14,7 +14,7 @@ use crate::conversion::{Conversion, OperationMethod, Transformation, codes};
 use crate::coordinate_system::{Axis, AxisDirection, CoordinateSystem, CoordinateSystemKind};
 use crate::crs::{
     BoundCrs, CompoundCrs, Crs, DatumRef, DerivedProjectedCrs, EngineeringCrs, GeodeticCrs,
-    ParametricCrs, ProjectedCrs, TemporalCrs, VerticalCrs,
+    ParametricCrs, ProjectedCrs, TemporalCrs, VerticalCrs, transformation_source,
 };
 use crate::datum::{EngineeringDatum, GeodeticDatum, PrimeMeridian, VerticalDatum};
 use crate::metadata::{Identifier, is_equivalent_name};
@@ -428,7 +428,7 @@ impl State {
             Some(crs) => checked(node, Crs::from(crs.clone()).promote_to_3d(None, None))?,
             None => GeodeticCrs::epsg_4979().into(),
         });
-        let source = transformation_source(&crs, &hub).map_err(|kind| error(node, kind))?;
+        let source = checked(node, transformation_source(&crs, &hub))?;
         let name = format!(
             "{} to {} ellipsoidal height",
             source.properties().name(),

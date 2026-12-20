@@ -2,10 +2,10 @@
 
 use std::sync::Arc;
 
-use super::{Common, Crs, GeodeticCrs};
+use super::{Common, Crs, GeodeticCrs, VerticalCrs};
 use crate::CoreError;
 use crate::conversion::Transformation;
-use crate::coordinate_system::CoordinateSystem;
+use crate::coordinate_system::{AxisDirection, CoordinateSystem};
 use crate::datum::{GeodeticDatum, PrimeMeridian};
 use crate::object::{ObjectDomain, ObjectProperties};
 use crate::unit::UnitOfMeasure;
@@ -145,10 +145,7 @@ impl BoundCrs {
     }
 }
 
-pub(crate) fn with_greenwich(
-    crs: &GeodeticCrs,
-    coordinate_system: CoordinateSystem,
-) -> GeodeticCrs {
+fn with_greenwich(crs: &GeodeticCrs, coordinate_system: CoordinateSystem) -> GeodeticCrs {
     let name =
         |name: &str| ObjectProperties::new(format!("{name} (with Greenwich prime meridian)"));
     let datum = crs.single_datum();
@@ -161,4 +158,47 @@ pub(crate) fn with_greenwich(
         ),
         coordinate_system,
     )
+}
+
+/// The CRS from which the transformation of a bound CRS starts: a geographic CRS
+/// with the meridian of Greenwich, or a height in metres.
+pub(crate) fn transformation_source(base: &Crs, hub: &Crs) -> Result<Crs, CoreError> {
+    if !matches!(hub, Crs::Geodetic(crs) if crs.is_geographic()) {
+        return Ok(base.clone());
+    }
+    if let Some(crs) = base.geographic_crs() {
+        let is_greenwich = crs.prime_meridian().longitude().si_value() == 0.0;
+        return Ok(if is_greenwich || crs.datum().as_datum().is_none() {
+            crs.clone().into()
+        } else {
+            with_greenwich(crs, crs.coordinate_system().clone()).into()
+        });
+    }
+    let Crs::Vertical(vertical) = base else {
+        return Err(CoreError::NoGeodeticCrs { crs: base.kind() });
+    };
+    let is_metre_up = vertical
+        .coordinate_system()
+        .axes()
+        .first()
+        .is_some_and(|axis| {
+            *axis.unit() == UnitOfMeasure::METRE && axis.direction() == AxisDirection::Up
+        });
+    if is_metre_up {
+        return Ok(base.clone());
+    }
+    let name = vertical.properties().name();
+    let name = name.strip_suffix(" (ftUS)").unwrap_or(name);
+    let name = name.strip_suffix(" depth").unwrap_or(name);
+    let suffix = if name.ends_with(" height") {
+        ""
+    } else {
+        " height"
+    };
+    VerticalCrs::new(
+        ObjectProperties::new(format!("{name}{suffix}")),
+        vertical.datum().clone(),
+        CoordinateSystem::gravity_related_height(UnitOfMeasure::METRE),
+    )
+    .map(Crs::from)
 }

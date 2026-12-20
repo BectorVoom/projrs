@@ -73,6 +73,23 @@ without a notice fall under `PROJ/COPYING`.
 | `crates/projrs-core/src/unit.rs` | `PROJ/src/iso19111/common.cpp` | © 2018 Even Rouault. `UnitOfMeasure` and `Measure`. |
 | `crates/projrs-core/src/unit.rs` | `PROJ/src/iso19111/static.cpp` | © 2018 Even Rouault. Unit constants. |
 | `crates/projrs-core/src/unit.rs` | `PROJ/src/units.cpp` | Linear and angular unit tables. |
+| `crates/projrs-core/src/projjson/mod.rs` | `PROJ/src/iso19111/io.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/projjson/options.rs` | `PROJ/src/iso19111/io.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/projjson/reader/crs.rs` | `PROJ/src/iso19111/io.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/projjson/reader/datum.rs` | `PROJ/src/iso19111/io.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/projjson/reader/member.rs` | `PROJ/src/iso19111/io.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/projjson/reader/mod.rs` | `PROJ/src/iso19111/io.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/projjson/reader/operation.rs` | `PROJ/src/iso19111/io.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/projjson/writer/crs.rs` | `PROJ/src/iso19111/crs.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/projjson/writer/datum.rs` | `PROJ/src/iso19111/datum.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/projjson/writer/datum.rs` | `PROJ/src/iso19111/coordinatesystem.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/projjson/writer/mod.rs` | `PROJ/src/iso19111/io.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/projjson/writer/mod.rs` | `PROJ/src/iso19111/common.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/projjson/writer/mod.rs` | `PROJ/src/iso19111/metadata.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/projjson/writer/mod.rs` | `PROJ/src/proj_json_streaming_writer.cpp` | © 2019, Even Rouault <even.rouault at spatialys.com> |
+| `crates/projrs-core/src/projjson/writer/operation.rs` | `PROJ/src/iso19111/operation/conversion.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/projjson/writer/operation.rs` | `PROJ/src/iso19111/operation/singleoperation.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/projjson/writer/operation.rs` | `PROJ/src/iso19111/operation/transformation.cpp` | © 2018 Even Rouault. |
 | `crates/projrs-core/src/wkt/mod.rs` | `PROJ/src/iso19111/io.cpp` | © 2018 Even Rouault. |
 | `crates/projrs-core/src/wkt/node.rs` | `PROJ/src/iso19111/io.cpp` | © 2018 Even Rouault. `WKTNode`. |
 | `crates/projrs-core/src/proj_string/web_mercator.rs` | `PROJ/src/iso19111/operation/conversion.cpp` | © 2018 Even Rouault. `createPROJExtensionFromCustomProj`, web Mercator. |
@@ -112,11 +129,12 @@ without a notice fall under `PROJ/COPYING`.
 
 | Rust file | Upstream file | Notes |
 | --- | --- | --- |
+| `crates/projrs-core/tests/projjson.rs` | `PROJ/test/unit/test_datum.cpp`, `test_io.cpp` | © 2018 Even Rouault. |
 | `crates/projrs-core/tests/wkt_node.rs` | `PROJ/test/unit/test_io.cpp` | © 2018 Even Rouault. |
 | `crates/projrs-core/tests/string_parsing_upstream.rs` | `PROJ/test/unit/test_io.cpp` | © 2018 Even Rouault. Syntax-level cases from `io.wkt_parsing`, `io.projparse_longlat_title`, and `io.projparse_init`. |
 | `crates/projrs-core/tests/wkt_reader.rs` | `PROJ/test/unit/test_io.cpp` | © 2018 Even Rouault. |
 | `crates/projrs-core/tests/wkt_writer.rs` | `PROJ/test/unit/test_crs.cpp`, `test_datum.cpp`, `test_c_api.cpp` | © 2018 Even Rouault. |
-| `tests/data/reference/wkt/` | `PROJ/test/unit/*.cpp` | © 2018 Even Rouault. The WKT texts of the tests. |
+| `tests/data/reference/text/` | `PROJ/test/unit/*.cpp` | © 2018 Even Rouault. The WKT and PROJJSON texts of the tests. |
 | `crates/projrs-core/tests/string_parsing_upstream.rs` | `PROJ/test/unit/gie_self_tests.cpp` | © 2017 Thomas Knudsen, © 2017 SDFE. `pj_shrink` normalization from `gie.info_functions`. |
 
 ## Test data

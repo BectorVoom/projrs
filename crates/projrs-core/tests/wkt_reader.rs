@@ -11,6 +11,7 @@ use projrs_core::coordinate_system::{Axis, CoordinateSystem, RangeMeaning};
 use projrs_core::crs::{BoundCrs, Crs, GeodeticCrs, ProjectedCrs};
 use projrs_core::datum::GeodeticDatum;
 use projrs_core::object::Criterion;
+use projrs_core::unit::UnitOfMeasure;
 use projrs_core::wkt::{WktDialect, WktExport, WktObject, WktOptions, WktReader, WktVersion};
 use projrs_core::{Outcome, ParseError, ParseErrorKind};
 
@@ -781,4 +782,68 @@ fn every_keyword_starts_wkt() {
         let name_only = dialect(format!("{keyword} and more"));
         assert_eq!(name_only.is_some(), is_wkt1, "{keyword}");
     }
+}
+
+#[test]
+fn every_new_keyword_shows_the_version_from_2019() {
+    for keyword in [
+        "GEOGCRS",
+        "CONCATENATEDOPERATION",
+        "USAGE",
+        "DYNAMIC",
+        "FRAMEEPOCH",
+        "MODEL",
+        "VELOCITYGRID",
+        "ENSEMBLE",
+        "DERIVEDPROJCRS",
+        "BASEPROJCRS",
+        "GEOGRAPHICCRS",
+        "TRF",
+        "VRF",
+        "POINTMOTIONOPERATION",
+    ] {
+        let text = format!("X[{keyword}[\"a\"]]");
+        assert_eq!(
+            WktDialect::guess(&text),
+            Some(WktDialect::Wkt2_2019),
+            "{keyword}"
+        );
+    }
+}
+
+#[test]
+fn long_keyword_of_the_prime_meridian_is_read() {
+    let text = r#"GEODCRS["a",DATUM["b",ELLIPSOID["c",6378137,298]],PRIMEMERIDIAN["d",5],
+        CS[ellipsoidal,2],AXIS["latitude",north],AXIS["longitude",east],ANGLEUNIT["degree",0.0174532925199433]]"#;
+    let crs = read_crs(text);
+    let meridian = crs.geodetic_crs().unwrap().prime_meridian();
+    assert_eq!(meridian.properties().name(), "d");
+    assert_eq!(meridian.longitude().value().to_string(), "5");
+}
+
+#[test]
+fn single_axis_is_written_with_its_unit() {
+    let system = CoordinateSystem::gravity_related_height(UnitOfMeasure::METRE);
+    let options = WktOptions::new(WktVersion::Wkt2_2019).with_multi_line(false);
+    let text = system.axes()[0].to_wkt(&options).unwrap();
+    assert!(text.contains(r#"LENGTHUNIT["metre",1"#), "{text}");
+}
+
+#[test]
+fn strict_reader_refuses_small_problems_of_wkt1() {
+    let height = |keyword: &str, rest: &str| format!(r#"{keyword}["a",VDATUM["b",2005]{rest}]"#);
+    let missing_unit = ParseErrorKind::MissingUnit;
+    for keyword in ["VERT_CS", "VERTCS"] {
+        let text = height(keyword, r#",AXIS["Up",UP]"#);
+        assert_eq!(read(&text).unwrap_err().kind(), missing_unit, "{text}");
+        let outcome = WktReader::new().with_strict(false).read_crs(&text).unwrap();
+        assert_eq!(outcome.warnings.len(), 1);
+        let system = outcome.value.coordinate_system().unwrap().clone();
+        assert_eq!(system.axes()[0].unit(), &UnitOfMeasure::METRE);
+    }
+    let text = height("VERT_CS", r#",UNIT["metre",1],AXIS["Up",UNKNOWN]"#);
+    assert_eq!(
+        read(&text).unwrap_err().kind(),
+        ParseErrorKind::InvalidValue
+    );
 }

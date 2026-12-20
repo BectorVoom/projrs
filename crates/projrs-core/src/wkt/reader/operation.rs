@@ -6,14 +6,13 @@
 use std::sync::Arc;
 
 use super::property::Details;
-use super::{Read, State, child_text, error, number, only_child, required};
+use super::{Read, State, checked, child_text, error, number, only_child, required};
 use crate::ParseErrorKind;
 use crate::conversion::{
     Conversion, OperationMethod, OperationParameter, OperationParameterValue, ParameterValue,
-    Transformation, codes, parameter_name,
+    Transformation, codes, is_crs_code_parameter, only_epsg_code, parameter_name,
 };
-use crate::coordinate_system::{AxisDirection, CoordinateSystem};
-use crate::crs::{BoundCrs, Crs, VerticalCrs, with_greenwich};
+use crate::crs::{BoundCrs, Crs};
 use crate::metadata::{Identifier, PositionalAccuracy, is_equivalent_name};
 use crate::number_format::leading_integer;
 use crate::object::ObjectProperties;
@@ -32,12 +31,6 @@ static ABRIDGED_PARAMETERS: [(i32, UnitOfMeasure); 7] = [
         codes::PARAMETER_SCALE_DIFFERENCE,
         UnitOfMeasure::PARTS_PER_MILLION,
     ),
-];
-
-/// Parameters whose value is the code of a CRS.
-const CODE_PARAMETERS: [i32; 2] = [
-    codes::PARAMETER_EPSG_CODE_FOR_INTERPOLATION_CRS,
-    codes::PARAMETER_EPSG_CODE_FOR_HORIZONTAL_CRS,
 ];
 
 static NO_UNIT: UnitOfMeasure = UnitOfMeasure::NONE;
@@ -169,17 +162,14 @@ impl State {
             unit = units.guess(properties.name());
         }
         let has_code = |code: i32| {
-            own_epsg_code(&properties) == Some(code)
+            only_epsg_code(&properties) == Some(code)
                 || parameter_name(code)
                     .is_some_and(|name| is_equivalent_name(properties.name(), name))
         };
         let abridged = ABRIDGED_PARAMETERS
             .iter()
             .find(|(code, _)| is_abridged && has_code(*code));
-        let is_code = CODE_PARAMETERS.iter().any(|code| {
-            own_epsg_code(&properties) == Some(*code)
-                || parameter_name(*code) == Some(properties.name())
-        });
+        let is_code = is_crs_code_parameter(&properties);
         let mut properties = properties;
         if let Some((code, fixed_unit)) = abridged {
             if *code == codes::PARAMETER_SCALE_DIFFERENCE {
@@ -244,13 +234,9 @@ impl State {
         let hub = Arc::new(wrapped_crs(self, node, "TARGETCRS")?);
         let values = self.parameter_values(abridged, true, &DefaultUnits::NONE)?;
         let details = self.details(abridged)?;
-        let source =
-            Arc::new(transformation_source(&base, &hub).map_err(|kind| error(node, kind))?);
-        let mut transformation =
-            Transformation::new(details.properties, source, Arc::clone(&hub), method, values);
-        if let Some(reversed) = transformation.with_height_to_ellipsoid() {
-            transformation = reversed;
-        }
+        let transformation =
+            Transformation::to_hub(details.properties, &base, Arc::clone(&hub), method, values);
+        let mut transformation = checked(node, transformation)?;
         if let Some(version) = details.version {
             transformation = transformation.with_version(version);
         }
@@ -263,60 +249,4 @@ impl State {
             BoundCrs::with_domain,
         ))
     }
-}
-
-fn own_epsg_code(properties: &ObjectProperties) -> Option<i32> {
-    match properties.identifiers() {
-        [id] if id
-            .code_space()
-            .is_some_and(|space| space.eq_ignore_ascii_case(Identifier::EPSG)) =>
-        {
-            leading_integer(id.code())
-        }
-        _ => None,
-    }
-}
-
-/// The CRS from which the transformation of a bound CRS starts: a geographic CRS
-/// with the meridian of Greenwich, or a height in metres.
-pub(super) fn transformation_source(base: &Crs, hub: &Crs) -> Result<Crs, ParseErrorKind> {
-    if !matches!(hub, Crs::Geodetic(crs) if crs.is_geographic()) {
-        return Ok(base.clone());
-    }
-    if let Some(crs) = base.geographic_crs() {
-        let is_greenwich = crs.prime_meridian().longitude().si_value() == 0.0;
-        return Ok(if is_greenwich || crs.datum().as_datum().is_none() {
-            crs.clone().into()
-        } else {
-            with_greenwich(crs, crs.coordinate_system().clone()).into()
-        });
-    }
-    let Crs::Vertical(vertical) = base else {
-        return Err(ParseErrorKind::UnexpectedContent);
-    };
-    let is_metre_up = vertical
-        .coordinate_system()
-        .axes()
-        .first()
-        .is_some_and(|axis| {
-            *axis.unit() == UnitOfMeasure::METRE && axis.direction() == AxisDirection::Up
-        });
-    if is_metre_up {
-        return Ok(base.clone());
-    }
-    let name = vertical.properties().name();
-    let name = name.strip_suffix(" (ftUS)").unwrap_or(name);
-    let name = name.strip_suffix(" depth").unwrap_or(name);
-    let suffix = if name.ends_with(" height") {
-        ""
-    } else {
-        " height"
-    };
-    VerticalCrs::new(
-        ObjectProperties::new(format!("{name}{suffix}")),
-        vertical.datum().clone(),
-        CoordinateSystem::gravity_related_height(UnitOfMeasure::METRE),
-    )
-    .map(Crs::from)
-    .map_err(ParseErrorKind::Object)
 }

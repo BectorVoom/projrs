@@ -12,15 +12,15 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use walkdir::WalkDir;
 
-use crate::{output, repository_root, run, wkt_samples};
+use crate::{output, repository_root, run, text_samples};
 
 const IMAGE: &str = "localhost/projrs-reference";
 const REFERENCE_DIRECTORY: &str = "tests/data/reference";
 const MANIFEST: &str = "tests/data/MANIFEST.json";
 /// Full CRS texts, for finding differences. Too large for the repository.
 const CRS_TEXT_DIRECTORY: &str = "target/reference-build/crs";
-/// What upstream makes of the WKT in its unit tests, for finding differences.
-const WKT_TEXT_DIRECTORY: &str = "target/reference-build/wkt";
+/// What upstream makes of the texts in its unit tests, for finding differences.
+const SAMPLE_DIRECTORY: &str = "target/reference-build/text";
 /// Degrees to radians, with upstream's digits.
 const DEG_TO_RAD: f64 = 0.017_453_292_519_943_296;
 
@@ -131,14 +131,14 @@ pub fn generate(jobs: usize) -> Result<()> {
         );
     }
     generate_crs(&root, "EPSG")?;
-    wkt_samples::generate(
+    text_samples::generate(
         &root.join("PROJ/test/unit"),
-        &root.join("tests/data/wkt_samples.txt"),
-        &directory.join("wkt"),
-        &root.join(WKT_TEXT_DIRECTORY),
+        &root.join("tests/data/text_samples.txt"),
+        &directory.join("text"),
+        &root.join(SAMPLE_DIRECTORY),
         || {
             let mut driver = container(&root, "/build:ro");
-            driver.arg("/build/wkt_driver");
+            driver.arg("/build/text_driver");
             driver
         },
     )?;

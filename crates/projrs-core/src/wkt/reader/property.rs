@@ -4,10 +4,10 @@
 
 use super::{Read, State, checked, child_text, error, number};
 use crate::ParseErrorKind;
+use crate::conversion::southern_utm_code;
 use crate::metadata::{
     Citation, Extent, GeographicBoundingBox, Identifier, TemporalExtent, VerticalExtent,
 };
-use crate::number_format::leading_integer;
 use crate::object::{ObjectDomain, ObjectProperties};
 use crate::unit::{UnitKind, UnitOfMeasure};
 use crate::wkt::WktNode;
@@ -55,18 +55,6 @@ pub(super) fn identifier(parent: Option<&WktNode>, node: &WktNode) -> Option<Ide
         id = id.with_uri(uri);
     }
     Some(id)
-}
-
-/// Old versions of PROJ wrote a wrong code for the conversions of southern UTM
-/// zones.
-fn southern_utm_code(name: &str) -> Option<String> {
-    const PREFIX: &str = "UTM Zone ";
-    let start = name.get(..PREFIX.len())?;
-    if !start.eq_ignore_ascii_case(PREFIX) || !name.contains('S') {
-        return None;
-    }
-    let zone = leading_integer(name.get(PREFIX.len()..)?)?;
-    (1..=60).contains(&zone).then(|| (16100 + zone).to_string())
 }
 
 impl State {

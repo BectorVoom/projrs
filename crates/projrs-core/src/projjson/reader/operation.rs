@@ -1,0 +1,128 @@
+// Upstream: PROJ/src/iso19111/io.cpp
+
+//! Reads conversions and transformations.
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use super::member::{
+    Details, Object, details, details_without_name, integer, measure, object, objects, optional,
+    properties, text,
+};
+use super::{Read, State, checked};
+use crate::conversion::{
+    Conversion, OperationMethod, OperationParameter, OperationParameterValue, ParameterValue,
+    Transformation, is_crs_code_parameter,
+};
+use crate::crs::{BoundCrs, Crs};
+use crate::metadata::PositionalAccuracy;
+
+fn method(json: &Object) -> Read<OperationMethod> {
+    Ok(OperationMethod::new(properties(object(json, "method")?)?))
+}
+
+/// Reads the parameters of a conversion.
+fn conversion_values(json: &Object) -> Read<Vec<OperationParameterValue>> {
+    let read = |json: &Object| {
+        let properties = properties(json)?;
+        let value = if is_crs_code_parameter(&properties) {
+            ParameterValue::Integer(integer(json, "value")?)
+        } else {
+            ParameterValue::Measure(measure(json)?)
+        };
+        Ok(OperationParameterValue {
+            parameter: OperationParameter::new(properties),
+            value,
+        })
+    };
+    objects(json, "parameters")?.into_iter().map(read).collect()
+}
+
+/// Reads the parameters of a transformation, which may be files.
+fn transformation_values(json: &Object) -> Read<Vec<OperationParameterValue>> {
+    let read = |json: &Object| {
+        let properties = properties(json)?;
+        let value = match json.get("value") {
+            Some(Value::String(name)) => ParameterValue::FileName(name.clone()),
+            _ => ParameterValue::Measure(measure(json)?),
+        };
+        Ok(OperationParameterValue {
+            parameter: OperationParameter::new(properties),
+            value,
+        })
+    };
+    objects(json, "parameters")?.into_iter().map(read).collect()
+}
+
+pub(super) fn conversion(json: &Object) -> Read<Conversion> {
+    let method = method(json)?;
+    let details = details(json)?;
+    let values = if json.contains_key("parameters") {
+        conversion_values(json)?
+    } else {
+        Vec::new()
+    };
+    let conversion = Conversion::new(details.properties, method, values);
+    let add = Conversion::with_domain;
+    Ok(Details::add_domains(details.domains, conversion, add))
+}
+
+impl State {
+    pub(super) fn transformation(&mut self, json: &Object) -> Read<Transformation> {
+        let source = self.crs(object(json, "source_crs")?)?;
+        let target = self.crs(object(json, "target_crs")?)?;
+        let method = method(json)?;
+        let values = transformation_values(json)?;
+        let details = details(json)?;
+        let mut transformation = Transformation::new(
+            details.properties,
+            source.into(),
+            target.into(),
+            method,
+            values,
+        );
+        if let Some(crs) = optional(json, "interpolation_crs", object)? {
+            transformation = transformation.with_interpolation_crs(Arc::new(self.crs(crs)?));
+        }
+        if let Some(accuracy) = optional(json, "accuracy", text)? {
+            transformation = transformation.with_accuracy(PositionalAccuracy::new(accuracy));
+        }
+        let add = Transformation::with_domain;
+        Ok(Details::add_domains(details.domains, transformation, add))
+    }
+
+    pub(super) fn bound_crs(&mut self, json: &Object) -> Read<BoundCrs> {
+        let base: Arc<Crs> = Arc::new(self.crs(object(json, "source_crs")?)?);
+        let hub: Arc<Crs> = Arc::new(self.crs(object(json, "target_crs")?)?);
+        let abridged = object(json, "transformation")?;
+        let method = method(abridged)?;
+        let values = transformation_values(abridged)?;
+        let source = match optional(abridged, "source_crs", object)? {
+            Some(crs) => Some(self.crs(crs)?),
+            None => None,
+        };
+        let Details {
+            properties,
+            domains,
+        } = details(abridged)?;
+        let transformation = match source {
+            Some(source) => {
+                Transformation::new(properties, source.into(), Arc::clone(&hub), method, values)
+            }
+            None => checked(Transformation::to_hub(
+                properties,
+                &base,
+                Arc::clone(&hub),
+                method,
+                values,
+            ))?,
+        };
+        let add = Transformation::with_domain;
+        let transformation = Details::add_domains(domains, transformation, add);
+        let details = details_without_name(json)?;
+        let crs = BoundCrs::new(details.properties, base, hub, transformation);
+        let add = BoundCrs::with_domain;
+        Ok(Details::add_domains(details.domains, crs, add))
+    }
+}

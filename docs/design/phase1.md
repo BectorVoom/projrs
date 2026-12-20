@@ -101,7 +101,7 @@ pub enum Datum {
 - The strict reader, which is the default, refuses small problems. Otherwise they
   become warnings. Upstream checks the order and number of all nodes with a second,
   generated parser. This reader has none, so it accepts some texts that only that
-  parser refuses. `crates/projrs-core/tests/wkt_samples.rs` lists them.
+  parser refuses. `crates/projrs-core/tests/text_samples.rs` lists them.
 - Not part of the WKT reader in this phase: concatenated operations, point motion
   operations, and methods named `PROJ-based operation method` (2). A conversion
   named `Inverse of ...` stays a plain conversion.
@@ -212,7 +212,7 @@ last column connect the two.
 3. **Reference results.** `tests/data/reference/crs/` holds one SHA-256 of the
    WKT2:2019 text and one of the PROJJSON text for each current EPSG CRS. The full
    text is too large for the repository and stays in `target/`.
-   `tests/data/reference/wkt/` holds every WKT text of upstream's unit tests, with
+   `tests/data/reference/text/` holds every WKT and PROJJSON text of upstream's unit tests, with
    hashes of what upstream writes for it in six versions.
 4. **Lines.** `cargo llvm-cov`; at least 90% in `projrs-core`, 85% in `projrs-db`.
 5. **Round trips.** 100,000 `proptest` cases per format, in release mode.

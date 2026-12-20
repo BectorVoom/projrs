@@ -1,0 +1,668 @@
+# WKT and PROJJSON from upstream's unit tests, and what upstream makes of it.
+# Each sample has three lines: the tests, or - for other functions, the text, and
+# the results.
+# In the text, \n is a new line and \\ is a backslash.
+# The results are 1 if the strict reader accepts the text, else 0, then the start
+# of the SHA-256 of WKT2:2015, its simplified form, WKT2:2019, its simplified
+# form, WKT1 of GDAL, WKT1 of Esri, and PROJJSON. They are - if upstream cannot
+# write it.
+
+damaged PROJJSON
+{"type":"AngularUnit","name":"foo","semi_major_axis":1,"usages":[{},{"area":"b"}]}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"Axis","name":"Longitude","abbreviation":"lon","direction":"east","unit":"degree","minimum_value":0,"maximum_value":360,"range_meaning":"wraparound","ids":[]}
+1 35dfe695a5ae3a66 3f1106987ae512e5 e630bb680d289dc0 495b7bf2645318f5 eacd7f0e0e98ac17 616d9e607bff2d5c f4975f2bfb3e89fb
+
+damaged PROJJSON
+{"$schema":"foo","type":"BoundCRS","source_crs":{"type":"GeographicCRS","name":"unknown","datum":{"type":"GeodeticReferenceFrame","name":"Unknown based on GRS80 ellipsoid","ellipsoid":{"name":"GRS 1980","semi_major_axis":6378137,"inverse_flattening":298.257222101,"id":{"authority":"EPSG","code":7019}}},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Longitude","abbreviation":"lon","direction":"east","unit":"degree"},{"name":"Latitude","abbreviation":"lat","direction":"north","unit":"degree"}]}},"target_crs":{"type":"GeographicCRS","name":"WGS 84","datum":{"type":"GeodeticReferenceFrame","name":"World Geodetic System 1984","ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563}},"coordinate_system":{"subtype":"ellipsoidal"},"id":{"authority":"EPSG","code":4326}},"transformation":{"name":"unknown to WGS84","method":{"name":"NTv2","id":{"authority":"EPSG","code":9615}},"parameters":[{"name":"Latitude and longitude difference file","value":"@foo","id":{"authority":"EPSG","code":8656}}]}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"CompoundCRS","name":"WGS 84 + EGM2008 height","components":[{"type":"GeographicCRS","name":"WGS 84","datum":{"type":"GeodeticReferenceFrame","name":"World Geodetic System 1984","ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563}},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Geodetic latitude","abbreviation":"Lat","direction":"north","unit":"degree"},{"name":"Geodetic longitude","abbreviation":"Lon","direction":"east","unit":"degree"}]},"id":{"authority":"EPSG","code":4326}},{"type":"TemporalDatum","name":"EGM2008 height","datum":{"type":"VerticalReferenceFrame","name":"EGM2008 geoid"},"coordinate_system":{"subtype":"vertical","axis":[{"name":"Gravity-related height","abbreviation":"H","direction":"up","unit":"metre"}]},"id":{"authority":"EPSG","code":3855}}]}
+0 - - - - - - -
+
+damaged PROJJSON
+{"type":"Conversion","name":"UTM zone 55S","method":{"name":"Transverse Mercator","id":{"authority":"EPSG","code":9807}},"parameters":[{"name":"Latitude of natural origin","value":0,"unit":{"type":"AngularUnit","name":"Degree","conversion_factor":0.0174532925199433},"id":{"authority":"EPSG","code":8801}},{"name":"Longitude of natural origin","value":147,"unit":{"type":"AngularUnit","name":"Degree","conversion_factor":0.0174532925199433},"id":{"authority":"EPSG","code":8802}},{"name":true,"value":0.9996,"unit":"unity"},{"name":"False easting","value":500000,"unit":"metre","id":{"authority":"EPSG","code":8806}},{"name":"False northing","value":10000000,"unit":"metre","id":{"authority":"EPSG","code":8807}}],"id":{"authority":"EPSG","code":17055}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"CoordinateSystem","subtype":"affine","axis":[{"name":"Geodetic latitude","abbreviation":"Lat","direction":"north","unit":"degree"},{"name":"Geodetic longitude","abbreviation":"Lon","direction":"east","unit":"degree"}],"id":{"authority":"EPSG","code":6422}}
+1 41e4e38d5745a9a2 62a3e0812a6dd6ad 41e4e38d5745a9a2 62a3e0812a6dd6ad - - 31ba47c5ac4a69c9
+
+damaged PROJJSON
+{"$schema":"foo","type":"DatumEnsemble","name":"ensemble","members":[{"name":"member1"},{"name":"member2","id":{"authority":"A","code":"1x","version":"2.50","usages":[{}]}}],"accuracy":"2"}
+1 f5b6777ec3412e11 f5b6777ec3412e11 717da5e2421a173a 717da5e2421a173a fb3dc0ea24aa13ec f5b6777ec3412e11 bb045d6621a4188c
+
+damaged PROJJSON
+{"$schema":"foo","type":"DerivedEngineeringCRS","name":"Derived EngineeringCRS","base_crs":{"type":"EngineeringCRS","name":"Engineering CRS","datum":{"name":"Engineering datum"},"coordinate_system":{"subtype":"Cartesian","axis":[{"name":"Easting","abbreviation":"E","direction":"east","unit":"metre"},{"name":"Northing","abbreviation":"N","direction":"north","unit":"metre"}]}},"conversion":{"name":"unnamed","method":{"name":"PROJ unimplemented"},"parameters":[{"name":"foo","value":1,"unit":"metre"}],"ids":[{"authority":"EPSG","code":1},{"authority":"B","code":"c","uri":"u","authority_citation":"z"}]},"coordinate_system":{"subtype":"Cartesian","axis":[{"name":"Easting","abbreviation":"E","direction":"east","unit":"metre"},{"name":"Northing","abbreviation":"N","direction":"north","unit":"metre"}]}}
+1 - - 98956e0c2a312b48 72437de604a41c89 - - e88d26d21c576e26
+
+damaged PROJJSON
+{"$schema":"foo","type":"DerivedGeodeticCRS","name":"Derived geodetic CRS","base_crs":{"type":"GeographicCRS","name":"WGS 84","datum":{"type":"GeodeticReferenceFrame","name":"World Geodetic System 1984","ellipsoid":{"name":"WGS 84","semi_major_axis":4326,"inverse_flattening":298.257223563}},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Latitude","abbreviation":"lat","direction":"north","unit":"Latitude","anchor_epoch":2000.12345},{"name":"Longitude","abbreviation":"lon","direction":"east","unit":"degree"}]}},"conversion":{"name":"Some conversion","method":{"name":"Some method"},"parameters":[{"name":"foo","value":1,"unit":"metre"}]},"coordinate_system":{"subtype":"Cartesian","axis":[{"name":"Geocentric X","abbreviation":"X","direction":"geocentricX","unit":"metre"},{"name":"Geocentric Y","abbreviation":"Y","direction":"geocentricY","unit":"metre"},{"name":"Geocentric Z","abbreviation":"Z","direction":"geocentricZ","unit":"metre"}]}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"DerivedGeographicCRS","name":"WMO Atlantic Pole","base_crs":{"type":"GeographicCRS","name":"WGS 84","datum":{"type":"GeodeticReferenceFrame","name":"World Geodetic System 1984","ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563}},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Latitude","abbreviation":"lat","direction":"north","unit":"degree"},{"name":"Longitude","abbreviation":"lon","direction":"east","unit":"degree"}]}},"conversion":{"name":"Atlantic pole","method":{"name":"Pole rotation"},"parameters":[{"name":"Latitude of rotated pole","value":52,"unit":"degree"},{"name":"Longitude of rotated pole","value":-30,"unit":"degree"},{"name":"Axis rotation","value":-25,"unit":"degree"}]},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Latitude","abbreviation":"lat","direction":"north","unit":"degree"},{"name":"Longitude","abbreviation":"lon","unit":"degree"}]}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"type":"DerivedParametricCRS"}
+0 - - - - - - -
+
+damaged PROJJSON
+{"type":"DerivedProjectedCRS","radius":1}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"DerivedTemporalCRS","name":"Derived TemporalCRS","base_crs":{"type":"TemporalCRS","name":"Temporal CRS","datum":{"name":"Gregorian calendar","calendar":"TemporalDateTime","time_origin":"0000-01-01"},"coordinate_system":0.30000000000000004},"conversion":{"name":"unnamed","method":{"name":"PROJ unimplemented"},"parameters":[{"name":"foo","value":1,"unit":"metre"}]},"coordinate_system":{"subtype":"TemporalDateTime","axis":[{"name":"Time","abbreviation":"T","direction":"west"}]}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"DerivedVerticalCRS","name":"Derived vertCRS","base_crs":{"type":"VerticalCRS","name":"ODN height","datum":{"type":"VerticalReferenceFrame","name":"Ordnance Datum Newlyn"},"coordinate_system":{"subtype":"vertical","axis":[{"name":"Gravity-related height","direction":"up","unit":"metre"}]}},"conversion":{"name":"unnamed","method":{"name":"PROJ unimplemented"},"parameters":[{"name":"foo","value":1,"unit":"metre"}]},"coordinate_system":{"subtype":"vertical","axis":[{"name":"Gravity-related height","abbreviation":"H","direction":"up","unit":"metre"}]}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"4326","type":"DynamicGeodeticReferenceFrame","name":"World Geodetic System 1984","frame_reference_epoch":6378137}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"DynamicVerticalReferenceFrame","frame_reference_epoch":1}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"Ellipsoid","name":"foo","semi_major_axis":6378137,"semi_minor_axis":{"value":6370000,"unit":{"type":"LinearUnit","name":"my_unit","conversion_factor":2,"semi_minor_axis":6356752.3},"semi_minor_axis":6356752.3}}
+1 4741ec1c9df4f71d 9e8399d0fed4ab91 4741ec1c9df4f71d 9e8399d0fed4ab91 c6050a135fdfcd93 c4f5fdb730b58944 e8cbd36b9e21fb05
+
+damaged PROJJSON
+{"$schema":"foo","type":"EngineeringCRS","name":"Engineering CRS","datum":{"name":"Engineering datum"},"coordinate_system":{"subtype":"TemporalMeasure","axis":[{"name":"Easting","abbreviation":"E","direction":"east","unit":"EngineeringCRS"},{"name":"Engineering CRS","abbreviation":"N","direction":"north","unit":"metre"}]}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"EngineeringDatum","name":"Nouvelle Triangulation Francaise (Paris)","ellipsoid":{"name":"Clarke 1880 (IGN)","semi_major_axis":6378249.2,"semi_minor_axis":6356515,"usages":[{"scope":"s"}]},"prime_meridian":{"name":"Paris","longitude":{"value":2.5969213,"unit":{"type":"AngularUnit","name":"grad","conversion_factor":0.0157079632679489}},"id":{"authority":"EPSG","code":1}}}
+1 68999bca94cb6af4 68999bca94cb6af4 68999bca94cb6af4 68999bca94cb6af4 9dc5dfc631b13dd5 9dc5dfc631b13dd5 2e6554af7f7b1c87
+
+damaged PROJJSON
+{"$schema":"foo","type":"GeodeticCRS","name":"WGS 84","datum":{"type":"GeodeticReferenceFrame","name":"World Geodetic System 1984","ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563}},"coordinate_system":{"subtype":"Cartesian","axis":[{"name":"Geocentric X","abbreviation":"X","direction":"geocentricX","unit":"metre"},{"name":"Geocentric Y","abbreviation":"Y","direction":"geocentricY","unit":"metre"},{"name":"Geocentric Z","abbreviation":"Z","direction":"geocentricZ","unit":"metre"}]},"unit":{"type":"LinearUnit","name":"n","conversion_factor":0.3048006096012192,"authority":"EPSG","code":9003}}
+1 76f89b9af2e7a5e1 b898b5e6bead10bc 76f89b9af2e7a5e1 b898b5e6bead10bc 3ce6b6f011c12af7 - c99f1dc3139574c3
+
+damaged PROJJSON
+{"$schema":"foo","type":"GeodeticReferenceFrame","name":"World Geodetic System 1984","ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563},"vertical_extent":{"minimum":-1000,"maximum":0,"unit":"degree"}}
+1 a2d4a39f562cfb85 e184f1219509c989 a2d4a39f562cfb85 e184f1219509c989 92e7ebfad5b682b1 3994e2f6d3495138 8324719d50c1a4e9
+
+damaged PROJJSON
+{"type":"GeographicCRS","name":"WGS 84","datum":{"type":"GeodeticReferenceFrame","name":"World Geodetic System 1984","ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563}},"coordinate_system":{"subtype":"Cartesian","axis":[{"name":"Easting","abbreviation":"E","direction":"east","unit":"metre"},{"name":"Northing","abbreviation":"N","direction":"north","unit":"metre","scope":"s"}]}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","name":"World Geodetic System 1984","ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563},"bbox":{"south_latitude":90,"west_longitude":-180,"north_latitude":-90,"east_longitude":180,"unit":{"type":"LinearUnit","name":"n","conversion_factor":298.257223563,"authority":"EPSG","code":9003}}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"ParametricCRS","name":"WMO standard atmosphere layer 0","datum":{"name":"Mean Sea Level","anchor":"1013.25 hPa at 15\\u00b0C"},"coordinate_system":{"subtype":"parametric","axis":[{"name":"Pressure","abbreviation":"hPa","direction":"up","unit":{"type":"ParametricUnit","name":"HectoPascal","conversion_factor":100}}],"unit":{"type":"LinearUnit","name":"n","conversion_factor":0.3048006096012192,"authority":"EPSG","code":9003}},"semi_minor_axis":6356752.3}
+1 1f8db665d54f5ec7 754c1d5bfb14df37 1f8db665d54f5ec7 754c1d5bfb14df37 - - 78b609ea5029f718
+
+damaged PROJJSON
+{"type":"ParametricDatum","name":"foo","longitude":null}
+1 e535e2096572c60f e535e2096572c60f e535e2096572c60f e535e2096572c60f - - 7e62070e30e8257f
+
+damaged PROJJSON
+{"$schema":"foo","type":"ParametricUnit","name":"World Geodetic System 1984","ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563},"bbox":{"south_latitude":-90,"west_longitude":-180,"north_latitude":90,"east_longitude":180,"parameters":[]},"unit":{"type":"LinearUnit","name":"n","conversion_factor":0.3048006096012192,"authority":"EPSG","code":9003}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"type":"PrimeMeridian","longitude":null,"semi_minor_axis":6356752.3}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"ProjectedCRS","name":"World Geodetic System 1984","frame_reference_epoch":1,"ellipsoid":{"name":"degree","semi_major_axis":6378137,"inverse_flattening":298.257223563}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"type":"ScaleUnit","name":"WGS 84","datum":{"type":"DerivedTemporalCRS","name":"World Geodetic System 1984","ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563}}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"TemporalCRS","name":"Temporal CRS","datum":{"name":"Gregorian calendar","calendar":"proleptic Gregorian","time_origin":"0000-01-01","area":""},"coordinate_system":{"subtype":"TemporalDateTime","axis":[{"name":"Time","abbreviation":"T","direction":"future","area":""}]},"range_meaning":"exact"}
+1 7516547567118ddc be7ce0a37cf6a9f8 dfdffe7293189e72 467c2cfb05432368 - - ae7f0cc95b1310e6
+
+damaged PROJJSON
+{"$schema":"foo","type":"TemporalDatum","name":"World Geodetic System 1984","frame_reference_epoch":1,"ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563},"area":"degree"}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"TimeUnit","name":"WGS 84 + EGM2008 height","components":[{"type":"VerticalCRS","name":"EGM2008 height","datum":{"type":"VerticalReferenceFrame"},"coordinate_system":{"subtype":"vertical","axis":[{"name":"Gravity-related height","abbreviation":"H","direction":"up","unit":"metre"}]},"id":{"authority":"EPSG","code":3855}}]}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"Transformation","name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563,"ids":[{"authority":"FOO","code":"BAR"}]}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"Unit","name":"World Geodetic System 1984","ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563,"geoid_model":{"name":"WGS 84"}}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"VerticalCRS","name":"foo","datum":{"type":"VerticalReferenceFrame","name":"bar"},"coordinate_system":{"subtype":"vertical","axis":[{"name":"Gravity-related height","abbreviation":"H","direction":"up","unit":"metre","remarks":"r"}]},"geoid_model":{"name":"baz","interpolation_crs":{"type":"GeographicCRS","name":"NAD83(2011)","datum":{"type":"GeodeticReferenceFrame","name":"NAD83 (National Spatial Reference System 2011)","ellipsoid":{"name":"GRS 1980","semi_major_axis":6378137,"inverse_flattening":298.257222101}},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Geodetic latitude","abbreviation":"Lat","direction":"north","unit":"degree"},{"name":"Geodetic longitude","abbreviation":"Lon","direction":"east","unit":"degree"},{"name":"Ellipsoidal height","abbreviation":"h","direction":"up","unit":"metre"}]},"id":{"authority":"EPSG","code":6319}}}}
+1 d4f7424a836ef35a 92ac50a0a34cad94 b94fee94e7d669ad 0e24c669ab8516be b5eec4db7a234592 529013d3d25c0324 11fa011f4a1dd5f3
+
+damaged PROJJSON
+{"$schema":"foo","type":"VerticalReferenceFrame"}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"AngularUnit","name":"World Geodetic System 1984","frame_reference_epoch":1,"ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"Axis","abbreviation":"N","direction":"south","meridian":{"longitude":{"value":200,"unit":{"type":"AngularUnit","name":"grad","conversion_factor":0.0157079632679489}},"deformation_models":[]},"unit":"metre"}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"BoundCRS","name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563,"id":{"authority":"EPSG","code":"abc","version":9.8,"authority_citation":"WGS 84","uri":"my uri"}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"CompoundCRS","name":"bar","frame_reference_epoch":1}
+0 - - - - - - -
+
+damaged PROJJSON
+{"type":"Conversion","name":"UTM zone 55S","method":{"name":"Transverse Mercator","id":{"authority":"EPSG","code":9807}},"parameters":[{"name":"Latitude of natural origin","value":0,"unit":{"type":"AngularUnit","name":"Degree","conversion_factor":0.0174532925199433},"id":{"authority":"EPSG","code":8801}},{"name":"Longitude of natural origin","value":147,"unit":{"type":"AngularUnit","name":"Degree","conversion_factor":0.0174532925199433},"id":{"authority":"EPSG","code":8802}},{"name":"Scale factor at natural origin","value":0.9996,"unit":"unity","id":{"authority":"EPSG","code":8805}},{"name":"False easting","value":500000,"unit":"metre","id":{"name":"Longitude of natural origin","value":147,"unit":{"type":"AngularUnit","name":"Degree","conversion_factor":0.0174532925199433},"id":{"authority":"EPSG","code":8802}}},{"name":"False northing","value":10000000,"unit":"metre","id":{"authority":"EPSG","code":8807}}],"id":{"authority":"EPSG","code":17055}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"type":"CoordinateSystem","subtype":"ellipsoidal","axis":[{"name":"Geodetic latitude","abbreviation":"Lat","direction":"north","unit":"degree"},{"name":"Geodetic longitude","abbreviation":"Lon","direction":"east","unit":"degree"}],"id":{"authority":"EPSG","code":6422}}
+1 2ffa51651b3b9ff6 72187a7b1c900ad4 2ffa51651b3b9ff6 72187a7b1c900ad4 - - a79185fc031d31f0
+
+damaged PROJJSON
+{"type":"DatumEnsemble","members":[{"name":"member1"},{"name":"member2"}],"accuracy":"2"}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"DerivedEngineeringCRS","name":"Derived EngineeringCRS","base_crs":{"type":"EngineeringCRS","name":"Engineering CRS","datum":{"name":"Engineering datum"},"coordinate_system":{"subtype":"Cartesian","axis":[{"name":"Easting","abbreviation":"E","direction":"east","unit":"metre"},{"name":"Northing","abbreviation":"N","direction":"north","unit":"metre"}]}},"conversion":{"name":"unnamed","method":{"name":"PROJ unimplemented"},"parameters":[{"name":"foo","value":1,"unit":"metre"}]},"coordinate_system":{"subtype":"Cartesian","axis":[{"name":"Easting","abbreviation":"E","direction":"east","unit":"metre","bbox":{"south_latitude":-91,"west_longitude":1,"north_latitude":2,"east_longitude":3}},{"name":"Northing","abbreviation":"N","direction":"north","unit":"metre"}]}}
+1 - - 055ccdb838583732 32d9b5e3705531d1 - - f7bfb0206e0f4c8c
+
+damaged PROJJSON
+{"$schema":"foo","type":"DerivedGeodeticCRS","name":"Derived geodetic CRS","base_crs":{"type":"GeographicCRS","name":"WGS 84","datum":{"type":"GeodeticReferenceFrame","name":"World Geodetic System 1984","ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563}},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Latitude","abbreviation":"lat","direction":"north","unit":"degree"},{"name":"Longitude","abbreviation":"lon","direction":"east","unit":"degree"}]}},"conversion":{"name":"Some conversion","method":{"name":"Some method"},"parameters":[{"name":"foo","value":1,"unit":"metre"}]},"coordinate_system":{"subtype":"Cartesian","axis":[{"name":"Geocentric X","abbreviation":"X","direction":"geocentricX","unit":"metre"},{"name":"Geocentric Y","abbreviation":"Y","direction":"geocentricY","unit":"metre"},{"name":"Geocentric Z","abbreviation":"Z","direction":"geocentricZ","unit":"metre"}],"ids":[]}}
+1 4ba3d2eb6ec94201 a5dac308bd180c51 7881748588c10af5 cabab95952aa7d14 - - 4f26f298d32ef95c
+
+damaged PROJJSON
+{"$schema":"foo","type":"DerivedGeographicCRS","name":"WMO Atlantic Pole","base_crs":{"type":"GeographicCRS","name":"WGS 84","datum":{"type":"GeodeticReferenceFrame","name":"World Geodetic System 1984","ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563}},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Latitude","abbreviation":"lat","direction":"north","unit":"degree"},{"name":"Longitude","abbreviation":"lon","direction":"east","unit":"degree"}]}},"conversion":{"name":"Atlantic pole","method":{"name":"GeographicCRS"},"parameters":[{"name":"Latitude of rotated pole","value":52,"unit":"degree"},{"name":"Longitude of rotated pole","value":-30,"unit":"degree"},{"name":"Axis rotation","value":-25,"unit":"degree"}]},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Latitude","abbreviation":"lat","direction":"north","unit":"degree"},{"name":"Longitude","abbreviation":"lon","direction":"east","unit":"degree"}]}}
+1 d3946fcb012c0ff6 579a6e30b512c8e7 474c9dd996f8c151 642e85d1a2bd1a22 - - 5a766efd431ede6a
+
+damaged PROJJSON
+{"$schema":"foo","type":"DerivedParametricCRS","name":"Derived ParametricCRS","base_crs":{"type":"ParametricCRS","name":"Parametric CRS","datum":{"name":"Parametric datum"},"coordinate_system":{"subtype":"parametric","axis":[{"name":"unknown parametric","abbreviation":"parametric","direction":"unspecified","unit":{"type":"ParametricUnit","name":"unknown","conversion_factor":1}}]}},"conversion":{"name":"unnamed","method":{"name":"PROJ unimplemented"},"parameters":[{"name":"foo","value":1,"unit":"metre"}]},"coordinate_system":{"subtype":"parametric","axis":[{"name":"Pressure","abbreviation":"hPa","direction":"up","unit":{"type":"ParametricUnit","name":"HectoPascal","conversion_factor":100}}]}}
+1 fcfc3d666e6e5838 4c6209ea523086aa fcfc3d666e6e5838 4c6209ea523086aa - - 11d3aae9c1073e88
+
+damaged PROJJSON
+{"$schema":"foo","type":"DerivedProjectedCRS","name":"Longitude","abbreviation":"lon","direction":"east","unit":0,"maximum_value":360}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"DerivedTemporalCRS","name":"Derived TemporalCRS","base_crs":{"type":"TemporalCRS","name":"Temporal CRS","datum":{"name":"Gregorian calendar","calendar":"proleptic Gregorian","time_origin":"0000-01-01"},"coordinate_system":{"subtype":"TemporalDateTime","axis":[{"name":"unknown temporal","abbreviation":"","direction":"south","unit":{"type":"TimeUnit","name":"unknown","conversion_factor":1}}]}},"conversion":{"name":"unnamed","method":{"name":"PROJ unimplemented"},"parameters":[{"name":"foo","value":1,"unit":"metre"}],"semi_minor_axis":6378137},"coordinate_system":{"subtype":"TemporalDateTime","axis":[{"name":"Time","abbreviation":true,"direction":"future"}]}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"DerivedVerticalCRS","name":"Derived vertCRS","base_crs":{"type":"VerticalCRS","name":"ODN height","datum":{"type":"VerticalReferenceFrame","name":"Ordnance Datum Newlyn","id":{"authority":"EPSG","code":5101}},"coordinate_system":{"type":"VerticalCRS","name":"ODN height","datum":{"type":"VerticalReferenceFrame","name":"Ordnance Datum Newlyn","id":{"authority":"EPSG","code":5101}},"coordinate_system":{"subtype":"vertical","axis":[{"name":"Gravity-related height","abbreviation":"H","direction":"up","unit":1.5}]}}},"conversion":{"name":"Conv Vertical Offset and Slope","method":{"name":"Vertical Offset and Slope","id":{"authority":"EPSG","code":1046}},"parameters":[{"name":"Ordinate 1 of evaluation point","value":40.5,"unit":"degree","id":{"authority":"EPSG","code":8617}},{"name":"EPSG code for Horizontal CRS","value":4277,"id":{"authority":"EPSG","code":1037}}]},"coordinate_system":{"subtype":"vertical","axis":[{"name":"Gravity-related height","abbreviation":"H","direction":"up","unit":"metre"}]}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"DynamicGeodeticReferenceFrame","name":"World Geodetic System 1984","frame_reference_epoch":1,"ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563,"semi_minor_axis":6356752.3}}
+1 e50e71c290b2ec2d bacbadde20386fb7 5f5a3db8dd76d6c9 86a76dfae10e7a83 c7b78c4072ac74f9 7714cabbf51290b7 7fadb5e4f3196b34
+
+damaged PROJJSON
+{"$schema":"foo","type":"DynamicVerticalReferenceFrame","name":"é\\t\\"\\\\","frame_reference_epoch":1}
+1 d5ac28a3fec1a7fd d5ac28a3fec1a7fd 6d4e6a6468b10cb0 6d4e6a6468b10cb0 1f4053f65cb1bfb8 3bcb35fa2989df23 c0be15a3eaf14a63
+
+damaged PROJJSON
+{"type":"Ellipsoid","name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":"x","id":{"authority":"EPSG","code":7030}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"EngineeringCRS","name":"Engineering CRS","datum":{"name":"Engineering datum"},"coordinate_system":{"subtype":"Cartesian","axis":[{"name":"Easting","abbreviation":"E","direction":"up","unit":"metre"},{"name":"Northing","abbreviation":"N","direction":"north","unit":"metre"}]}}
+1 583826b1f55f8a64 a66a69e230bbcdf2 583826b1f55f8a64 a66a69e230bbcdf2 86f7b1502a129804 c308b668ec4493f9 ddf9b35f132f5272
+
+damaged PROJJSON
+{"type":"EngineeringDatum"}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"GeodeticCRS","name":"Mercury (2015) / Ocentric","datum":{"type":"GeodeticReferenceFrame","name":"Mercury (2015)","anchor":"Hun Kal: 20.0","ellipsoid":{"name":"Mercury (2015)","semi_major_axis":2440530,"inverse_flattening":1075.12334801762},"prime_meridian":{"name":"Reference Meridian","longitude":0}},"coordinate_system":{"subtype":"spherical","axis":[{"name":"Planetocentric latitude","abbreviation":"U","direction":"north","unit":"degree"},{"name":"Planetocentric longitude","abbreviation":"V","direction":"east","unit":"degree"}]},"id":{"authority":"IAU","code":19902},"remarks":"Source of IAU Coordinate systems: doi://10.1007/s10569-017-9805-5","semi_minor_axis":6378137}
+1 e3f7ef14130a2530 29a9e39bf50d6093 e3f7ef14130a2530 29a9e39bf50d6093 7d21420ce20f6384 d6ef991105664d2e 7740af69bb8ea1c4
+
+damaged PROJJSON
+{"$schema":"foo","type":"GeodeticReferenceFrame","name":"Inverse of x","anchor_epoch":"invalid","ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563},"ids":[]}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"GeographicCRS","name":"WGS 84","datum_ensemble":{"name":"WGS 84 ensemble","members":[{"name":"World Geodetic System 1984 (Transit)","id":{"authority":"EPSG","code":1166}},{"name":"World Geodetic System 1984 (G730)","id":{"authority":"EPSG","code":1152}},{"name":"Some unknown ensemble with unknown id","id":{"authority":"UNKNOWN","code":1234}},{"name":"World Geodetic System 1984 (G730)","id":{"authority":"EPSG","code":1152}}],"ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563,"id":{"authority":"EPSG","code":7030}},"accuracy":"2"},"coordinate_system":{"subtype":"TemporalDateTime","axis":[{"name":"Latitude","abbreviation":"lat","direction":"north","unit":"degree"},{"name":"Longitude","abbreviation":"lon","direction":"east","unit":"degree"}]}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"type":"LinearUnit","name":"WGS 84","datum_ensemble":{"name":"i do not exist","ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563},"accuracy":"2.0","id":{"authority":"EPSG","code":6326}},"coordinate_system":{"subtype":"ellipsoidal"}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"ParametricCRS","name":"foo","datum":{"name":"Mean Sea Level","anchor":"1013.25 hPa at 15\\u00b0C"},"coordinate_system":{"subtype":"parametric","axis":[{"name":"Mean Sea Level","abbreviation":"hPa","direction":"up"}]}}
+1 40f8035ba9e85ce0 c265995032570396 40f8035ba9e85ce0 c265995032570396 - - c5fbe952a14bfd7b
+
+damaged PROJJSON
+{"type":"ParametricDatum","name":"Inverse of x","scope":"s"}
+1 319dc33bacd6216e 319dc33bacd6216e 319dc33bacd6216e 319dc33bacd6216e - - a80c334899321240
+
+damaged PROJJSON
+{"type":"ParametricUnit","name":"foo"}
+0 - - - - - - -
+
+damaged PROJJSON
+{"type":"PrimeMeridian","name":"Paris","longitude":{"value":2.5969213,"unit":{"type":"AngularUnit","name":"grad","conversion_factor":0.015707963267949}},"id":{"authority":"EPSG","code":8903},"radius":1}
+1 f41b46115121453a f41b46115121453a f41b46115121453a f41b46115121453a d2b2c60a81b9628e 3eef3e673fa6a4dc 9b1ad487427a7f46
+
+damaged PROJJSON
+{"$schema":"https://proj.org/schemas/v0.7/projjson.schema.json","type":"ProjectedCRS","name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563,"id":{"authority":"EPSG","code":7030,"id":{"authority":"A","code":"1x","version":"2.50"}}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"type":"ScaleUnit","name":"UTM zone 55S","method":{"name":"Transverse Mercator","id":{"authority":"EPSG","code":9807}},"parameters":[{"name":"Latitude of natural origin","value":0,"unit":{"type":"AngularUnit","name":"Degree","conversion_factor":0.0174532925199433},"id":{"authority":"EPSG","code":8801}},{"name":"Longitude of natural origin","value":147,"unit":{"type":"AngularUnit","name":"Degree","conversion_factor":0.0174532925199433},"id":{"authority":"EPSG","code":8802}},{"name":"Scale factor at natural origin","value":0.9996,"unit":"unity","id":{"authority":"EPSG","code":8805}},{"name":"False easting","value":500000,"unit":"metre","id":{"authority":"EPSG","code":8806}},{"name":"False northing","value":10000000,"unit":"metre","id":{"authority":"EPSG","code":8807}}],"id":{"authority":"EPSG","code":17055}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"TemporalCRS","name":0,"datum":{"name":"Gregorian calendar","calendar":"proleptic Gregorian","time_origin":"0000-01-01"},"coordinate_system":{"subtype":"TemporalDateTime","axis":[{"name":"Time","abbreviation":"T","direction":"future"}]}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"type":"TemporalDatum","name":"foo","id":{"authority":"A","code":"1x","version":"2.50"},"remarks":"PROJ CRS string: +proj=x. y"}
+0 - - - - - - -
+
+damaged PROJJSON
+{"type":"TimeUnit","name":"foo","usages":[{"scope":"s"}],"prime_meridian":{"name":"P","longitude":{"value":2.5,"unit":{"type":"AngularUnit","name":"grad","conversion_factor":0.015707963267949}}}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"Transformation","name":"my_name","anchor":"my_anchor_definition","anchor_epoch":0,"scope":"s"}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"Unit","name":"Canada velocity grid v7","source_crs":{"type":"GeographicCRS","name":"NAD83(CSRS)v7","datum":{"type":"GeodeticReferenceFrame","name":"North American Datum of 1983 (CSRS) version 7","ellipsoid":{"name":"GRS 1980","semi_major_axis":6378137,"inverse_flattening":298.257222101}},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"4326","abbreviation":"Lat","direction":"north","unit":"degree"},{"name":"Geodetic longitude","abbreviation":"Lon","direction":"east","unit":"degree"},{"name":"Ellipsoidal height","abbreviation":"h","direction":"up","unit":"metre"}]},"id":{"authority":"EPSG","code":8254}},"method":{"name":"Point motion by grid (Canada NTv2_Vel)","id":{"authority":"EPSG","code":1070}},"parameters":[{"name":"Point motion velocity grid file","value":"foo.tif"}],"accuracy":"0.01","scope":"scope","area":"area","bbox":{"south_latitude":38.21,"west_longitude":-141.01,"north_latitude":86.46,"east_longitude":-40.73,"deformation_model":"dm"},"id":{"authority":"DERIVED_FROM(EPSG)","code":9483},"remarks":"remark."}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"VerticalCRS","name":"test","coordinate_system":{"subtype":"vertical","axis":[0]},"deformation_models":[{"name":"my_model","area":""}]}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"VerticalReferenceFrame","name":"my_name","anchor":"my_anchor_definition","anchor_epoch":4326,"range_meaning":"exact"}
+1 1a2ac588f10d2a60 1a2ac588f10d2a60 fe5405ad357729ef fe5405ad357729ef 62314b910cdb1b5f 01ef460a316fce3f 650252796dc347be
+
+damaged PROJJSON
+{"$schema":"foo","type":"AngularUnit","crs":"not quite a CRS..."}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"Axis","name":"Longitude","abbreviation":"lon","direction":"east","unit":"degree","minimum_value":"invalid","area":"a"}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"BoundCRS","source_crs":{"type":"GeographicCRS","name":"unknown","datum":{"type":"GeodeticReferenceFrame","name":"Unknown based on GRS80 ellipsoid","ellipsoid":{"name":"GRS 1980","semi_major_axis":6378137,"inverse_flattening":298.257222101,"id":{"authority":"EPSG","code":7019}}},"coordinate_system":{"subtype":"ellipsoidal","axis":-0.0}},"target_crs":{"type":"GeographicCRS","name":"WGS 84","datum":{"type":"GeodeticReferenceFrame","name":"World Geodetic System 1984","ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563}},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Latitude","abbreviation":"lat","direction":"north","unit":"degree"},{"name":"Longitude","abbreviation":"lon","direction":"east","unit":"degree"}]},"id":{"authority":"EPSG","code":4326}},"transformation":{"name":"unknown to WGS84","method":{"name":"NTv2","id":{"authority":"EPSG","code":9615}},"parameters":[{"name":"Latitude and longitude difference file","value":"@foo","id":{"authority":"EPSG","code":8656}}]}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"CompoundCRS","name":"WGS 84 + EGM2008 height","components":[{"type":"GeographicCRS","name":"WGS 84","datum":{"type":"GeodeticReferenceFrame","name":"World Geodetic System 1984","ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563}},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Geodetic latitude","abbreviation":"Lat","direction":"north","unit":"degree"},{"name":"Geodetic longitude","abbreviation":"Lon","direction":"east","unit":"degree"}]},"id":{"authority":"EPSG","code":4326}},{"type":"VerticalCRS","name":"EGM2008 height","datum":{"type":"VerticalReferenceFrame","name":"EGM2008 geoid"},"coordinate_system":{"subtype":"vertical","axis":[{"name":"Gravity-related height","abbreviation":"H","direction":"up","unit":"metre"}]},"id":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563}}]}
+0 - - - - - - -
+
+damaged PROJJSON
+{"type":"Conversion","name":"UTM zone 55S","method":{"name":"Transverse Mercator","id":{"authority":"EPSG","code":9807}},"parameters":[{"value":0,"unit":{"type":"AngularUnit","name":"Degree","conversion_factor":0.0174532925199433},"id":{"authority":"EPSG","code":8801}},{"name":"Longitude of natural origin","value":147,"unit":{"type":"AngularUnit","name":"Degree","conversion_factor":0.0174532925199433},"id":{"authority":"EPSG","code":8802}},{"name":"Scale factor at natural origin","value":0.9996,"unit":"unity","id":{"authority":"EPSG","code":8805}},{"name":"False easting","value":500000,"unit":"metre","id":{"authority":"EPSG","code":8806}},{"name":"False northing","value":10000000,"unit":"metre","id":{"authority":"EPSG","code":8807}}],"id":{"authority":"EPSG","code":17055}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"type":"CoordinateSystem","subtype":"ellipsoidal","axis":[{"name":"Geodetic latitude","abbreviation":"Lat","direction":"north","unit":"degree"},{"name":"Geodetic longitude","abbreviation":"Lon","direction":"east","unit":"degree"}],"id":{"authority":"EPSG","code":6422,"semi_minor_axis":6356752.3}}
+1 2ffa51651b3b9ff6 72187a7b1c900ad4 2ffa51651b3b9ff6 72187a7b1c900ad4 - - a79185fc031d31f0
+
+damaged PROJJSON
+{"$schema":"foo","type":"DatumEnsemble","name":"ensemble","members":[{"name":"member1"}],"accuracy":"2"}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"DerivedEngineeringCRS","name":"Derived EngineeringCRS","base_crs":{"type":"EngineeringCRS","name":"Engineering CRS","datum":{"name":"Engineering datum"},"coordinate_system":{"subtype":"Cartesian","axis":[{"name":"Easting","abbreviation":"E","direction":"east","unit":"metre","deformation_models":[]},{"name":"Northing","abbreviation":"N","direction":"north","unit":"metre"}]}},"conversion":{"name":"unnamed","method":{"name":"PROJ unimplemented"},"parameters":[],"area":""},"coordinate_system":{"subtype":"Cartesian","axis":[{"name":"Easting","abbreviation":"E","direction":"east","unit":"metre"},{"name":"Northing","abbreviation":"N","direction":"north","unit":"metre"}]}}
+1 - - 26c01ee8777cdec6 6fdf7a28f3724e57 - - 7d840f6deabed992
+
+damaged PROJJSON
+{"$schema":"foo","type":"DerivedGeodeticCRS","name":"Derived geodetic CRS","base_crs":{"type":"GeographicCRS","name":"WGS 84","datum":{"type":"GeodeticReferenceFrame","name":"World Geodetic System 1984","ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563}},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Latitude","abbreviation":"lat","direction":"north","unit":"degree"},{"name":"Longitude","direction":"east","unit":"degree"}]}},"coordinate_system":{"subtype":"Cartesian","axis":[{"name":"Geocentric X","abbreviation":"X","direction":"geocentricX","unit":"metre"},{"name":"Geocentric Z","abbreviation":"Z","direction":"geocentricZ","unit":"metre"}]}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"DerivedGeographicCRS","name":"WMO Atlantic Pole","base_crs":{"type":"GeographicCRS","name":"WGS 84","datum":{"type":"GeodeticReferenceFrame","name":"World Geodetic System 1984","ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563}},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Latitude","abbreviation":"lat","direction":"north","unit":"degree"},{"name":"Longitude","abbreviation":"lon","direction":"east","unit":"degree"}],"usages":[{"scope":"s"}]},"area":"a"},"conversion":{"name":"Atlantic pole","method":{"name":"Pole rotation"},"parameters":[{"name":"Latitude of rotated pole","value":52,"unit":"degree","frame_reference_epoch":2010.5},{"name":"Longitude of rotated pole","value":-30,"unit":"degree"},{"name":"Axis rotation","value":-25,"unit":"degree"}]},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Latitude","abbreviation":"lat","direction":"north","unit":"degree"},{"name":"Longitude","abbreviation":"lon","direction":"east","unit":"degree"}]}}
+1 44056a80f49bedfb 7c6f1b42b69f13bb 4155c3a54f50be68 5acdcbe10e963f8f - - 0d2b4feb4ca283ed
+
+damaged PROJJSON
+{"$schema":"foo","type":"DerivedParametricCRS","name":"Derived ParametricCRS","base_crs":{"type":"ParametricCRS","name":"Parametric CRS","datum":{"name":"Parametric datum"},"coordinate_system":{"subtype":"parametric","axis":[{"name":"unknown parametric","abbreviation":"","direction":"unspecified","unit":{"type":"ParametricUnit","name":"unknown","conversion_factor":1}}]}},"conversion":{"name":"unnamed","method":{"name":"PROJ unimplemented"},"parameters":[{"name":"foo","value":1,"unit":"metre"}]},"coordinate_system":{"subtype":"parametric","axis":[{"name":-1,"abbreviation":"hPa","direction":"up","unit":{"type":"ParametricUnit","name":"HectoPascal","conversion_factor":100}}]}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"type":"DerivedProjectedCRS","name":"foo","remarks":"PROJ CRS string: +proj=x. y"}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"DerivedTemporalCRS","name":"EGM2008 height","datum":{"type":"VerticalReferenceFrame","name":"EGM2008 geoid","unit":{"type":"LinearUnit","name":"n","conversion_factor":0.3048006096012192,"authority":"EPSG","code":9003}},"coordinate_system":{"subtype":"vertical","axis":[{"name":"Gravity-related height","abbreviation":"H","direction":"up","unit":"metre"}]}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"DerivedVerticalCRS","name":"Derived vertCRS","base_crs":{"type":"VerticalCRS","name":"ODN height","datum":{"type":"VerticalReferenceFrame","name":"Ordnance Datum Newlyn","id":{"authority":"EPSG","code":5101}},"coordinate_system":{"subtype":"vertical","axis":[{"name":"Gravity-related height","abbreviation":"H","direction":"up","unit":"metre"}]}},"conversion":{"name":"Conv Vertical Offset and Slope","method":{"name":"Vertical Offset and Slope","id":{"authority":"EPSG","code":1046}},"parameters":[{"name":"Gravity-related height","abbreviation":"H","direction":"up","unit":"metre"}]},"coordinate_system":{"subtype":"vertical","axis":[{"name":"Gravity-related height","abbreviation":"H","direction":"up","unit":"metre"}]}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"DynamicGeodeticReferenceFrame","name":"World Geodetic System 1984","frame_reference_epoch":1,"ellipsoid":"metre"}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"DynamicVerticalReferenceFrame","name":"bar","frame_reference_epoch":1,"area":"a"}
+1 457f07950682989f 457f07950682989f 400e307047ebe72b 400e307047ebe72b dd7ede5d21cc4014 457f07950682989f 618100325bffc839
+
+damaged PROJJSON
+{"$schema":"foo","type":"Ellipsoid","name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563,"id":{"$schema":"foo","type":"Ellipsoid","name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563,"id":{"authority":"EPSG","code":7030}}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"EngineeringCRS","name":"myEngCRS","datum":{"name":"myEngDatum"},"coordinate_system":{"subtype":"affine","axis":[{"name":"Easting","abbreviation":"E","direction":"east","unit":"metre"},{"name":"Northing","abbreviation":"N","direction":"north","unit":"metre"}]},"meridian":{"longitude":90}}
+1 12344790d745dca6 32525cc68f941ef9 12344790d745dca6 32525cc68f941ef9 4e087221f7c128d0 be8cafbaac965fd0 5f3a3bef2e910f53
+
+damaged PROJJSON
+{"type":"EngineeringDatum","crs":"not quite a CRS..."}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"GeodeticCRS","name":"Mercury (2015) / Ocentric","datum":{"type":"GeodeticReferenceFrame","name":"Mercury (2015)","anchor":"Hun Kal: 20.0","ellipsoid":{"name":"Mercury (2015)","semi_major_axis":2440530,"inverse_flattening":1075.12334801762},"prime_meridian":{"name":"Reference Meridian","longitude":0}},"coordinate_system":{"subtype":"spherical","axis":[{"name":"Planetocentric latitude","abbreviation":"U","direction":"north","unit":"degree"},{"name":"Planetocentric longitude","abbreviation":"V","direction":"up","unit":"degree"}]},"id":{"authority":"IAU","code":19902,"usages":[{"scope":"s"},{"area":"b"}]},"remarks":"Source of IAU Coordinate systems: doi://10.1007/s10569-017-9805-5"}
+1 54936d1ef0fe70fe edd6fbcfdb380e77 54936d1ef0fe70fe edd6fbcfdb380e77 7d21420ce20f6384 d6ef991105664d2e 668a7df90ec3acb8
+
+damaged PROJJSON
+{"$schema":"foo","type":"GeodeticReferenceFrame","name":"World Geodetic System 1984","ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563},"bbox":{"south_latitude":-90,"west_longitude":-180,"north_latitude":90,"east_longitude":180}}
+1 a2d4a39f562cfb85 e184f1219509c989 a2d4a39f562cfb85 e184f1219509c989 92e7ebfad5b682b1 3994e2f6d3495138 08837215f8fa35a7
+
+damaged PROJJSON
+{"type":"GeographicCRS","name":"unity","ids":"12ab"}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","name":"foo","semi_major_axis":6378137,"semi_minor_axis":{"value":6370000,"unit":{"type":"LinearUnit","name":"my_unit","conversion_factor":2}}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"ParametricCRS","name":"WMO standard atmosphere layer 0","datum":{"name":"Mean Sea Level","anchor":"1013.25 hPa at 15°C","ids":[{"authority":"EPSG","code":1},{"authority":"B","code":"c","uri":"u","authority_citation":"z"}]},"coordinate_system":{"subtype":"parametric","axis":[{"name":"Pressure","abbreviation":"hPa","direction":"up","unit":{"type":"ParametricUnit","name":"HectoPascal","conversion_factor":100}}]}}
+1 1f8db665d54f5ec7 754c1d5bfb14df37 1f8db665d54f5ec7 754c1d5bfb14df37 - - b4001d15b1abf75d
+
+damaged PROJJSON
+{"type":"ParametricDatum","name":"foo","radius":null,"parameters":[]}
+1 e535e2096572c60f e535e2096572c60f e535e2096572c60f e535e2096572c60f - - 7e62070e30e8257f
+
+damaged PROJJSON
+{"type":"ParametricUnit","name":"foo","semi_major_axis":1}
+0 - - - - - - -
+
+damaged PROJJSON
+{"type":"PrimeMeridian","usages":[]}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"https://proj.org/schemas/v0.2/projjson.schema.json","type":"ProjectedCRS","name":"Projected CRS NAD83(2011) / UTM zone 14N with ellipsoidal NAD83(2011) height","base_crs":{"name":"NAD83(2011)","datum":{"type":"GeodeticReferenceFrame","name":"NAD83 (National Spatial Reference System 2011)","ellipsoid":{"name":"GRS 1980","semi_major_axis":-99,"inverse_flattening":298.257222101},"id":{"authority":"EPSG","code":1116}},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Geodetic latitude","abbreviation":"Lat","direction":"north","unit":"degree"},{"name":"Geodetic longitude","abbreviation":"Lon","direction":"east","unit":"degree"},{"name":"Ellipsoidal height","abbreviation":"h","direction":"up","unit":{"type":"LinearUnit","name":"US survey foot","conversion_factor":0.304800609601219}}]}},"conversion":{"name":"UTM zone 14N","method":{"name":"Transverse Mercator","id":{"authority":"EPSG","code":9807}},"parameters":[],"id":{"authority":"EPSG","code":16014}},"coordinate_system":{"subtype":"Cartesian","axis":0}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"ScaleUnit","name":"WGS 84","datum_ensemble":{"name":"WGS 84 ensemble","members":[{"name":"World Geodetic System 1984 (Transit)","id":{"authority":"EPSG","code":1166}},{"name":"World Geodetic System 1984 (G730)","id":{"authority":"EPSG","code":1152}},{"name":"Some unknown ensemble with unknown id","id":{"authority":"UNKNOWN","code":1234,"parameters":[]}}],"ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563,"id":{"authority":"EPSG","code":7030}},"accuracy":"2"},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Latitude","abbreviation":"lat","direction":"north","unit":"degree"},{"name":"Longitude","abbreviation":"lon","direction":"east","unit":"degree"}]}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"TemporalCRS","name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":0.30000000000000004,"id":{"authority":"EPSG","code":0.30000000000000004,"version":"def","authority_citation":"my citation","uri":"my uri"}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"type":"TemporalDatum","name":"WGS 84"}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"TimeUnit","name":"WGS 84","datum_ensemble":{"name":"WGS 84 ensemble","members":[{"name":"World Geodetic System 1984 (Transit)","geoid_model":{"name":"g"}},{"name":"World Geodetic System 1984 (G730)"},{"name":"Some unknown ensemble with unknown id","id":{"authority":"UNKNOWN","code":1234}}],"ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563},"accuracy":"2"},"coordinate_system":{"subtype":"ellipsoidal","axis":[]}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"type":"Transformation","name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563,"id":{"authority":"EPSG","code":7030}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"type":"Unit","name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563,"id":{"authority":"EPSG","code":7030},"area":""}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"VerticalCRS","name":"CGVD2013","datum":{"type":"VerticalReferenceFrame","name":"Canadian Geodetic Vertical Datum of 2013"},"coordinate_system":{"subtype":"vertical","axis":[{"name":"Gravity-related height","abbreviation":"H","direction":"up","unit":"metre"}]},"geoid_model":{"name":"CGG2013"},"ids":[{"authority":"EPSG","code":1},{"authority":"B","code":"c","uri":"u","authority_citation":"z"}]}
+1 1f7eee21bd2b9818 c0ee004469f265bb a67339f0acd1c439 5516dac8c72256b4 23c81cf6847ab816 d81e5983efe08ca6 bef6d308481f23af
+
+damaged PROJJSON
+{"$schema":"foo","type":"VerticalReferenceFrame","name":"foo","anchor":"my_anchor_definition","anchor_epoch":0}
+1 43e8626773968c61 43e8626773968c61 ada3ad5570fa6a23 ada3ad5570fa6a23 f16aab17ccaf702b 7151dd21f97a7ffe 1ba8bce6722dbcc4
+
+damaged PROJJSON
+{"$schema":"foo","name":"Paris","longitude":{"value":2.5969213,"unit":{"type":"AngularUnit","name":"grad","conversion_factor":0.0157079632679489,"vertical_extent":{"minimum":1,"maximum":2}}}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"Axis","name":"Northing","abbreviation":"N","direction":"south","meridian":{"longitude":180,"unit":"degree"},"unit":"metre"}
+1 07d176e45ae63a82 b7704c3f1a883750 07d176e45ae63a82 b7704c3f1a883750 07ce830dec0aef87 81cf10e05e30107a 3b5e352be1733f52
+
+damaged PROJJSON
+{"$schema":"foo","type":"BoundCRS","source_crs":{"type":"GeographicCRS","name":"unknown","datum":{"type":"GeodeticReferenceFrame","name":"Unknown based on GRS80 ellipsoid","ellipsoid":{"name":"GRS 1980","semi_major_axis":6378137,"inverse_flattening":298.257222101,"id":{"authority":"EPSG","code":7019}}},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Longitude","abbreviation":"lon","direction":"east","unit":"degree"},{"name":"Latitude","abbreviation":"lat","direction":"north","unit":"degree"}]}},"target_crs":{"type":"GeographicCRS","name":"WGS 84","datum":{"type":"GeodeticReferenceFrame","name":"World Geodetic System 1984","ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563}},"id":{"authority":"EPSG"}},"transformation":{"name":"unknown to WGS84","method":{"name":"NTv2","id":{"authority":"EPSG","code":9615}},"parameters":["4326"]}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"CompoundCRS","name":"WGS 84 + EGM2008 height","components":[{"type":"GeographicCRS","name":"WGS 84","datum":{"type":"GeodeticReferenceFrame","name":"World Geodetic System 1984","ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563}},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Geodetic latitude","abbreviation":"Lat","direction":"north","unit":"degree"},{"name":"Geodetic longitude","abbreviation":"Lon","direction":"east","unit":"degree"}]},"id":{"authority":"EPSG","code":4326}},{"type":"VerticalCRS","name":"EGM2008 height","datum":{"type":"VerticalReferenceFrame","name":"EGM2008 geoid","semi_minor_axis":6378137},"coordinate_system":{"subtype":"vertical","axis":[{"name":"Gravity-related height","abbreviation":"H","direction":"up","unit":"metre"}]},"id":{"authority":"EPSG","code":3855}}]}
+1 db6d637de4f60cdb e3ffad29cf587d5d 6393edfd707f4214 4962d720bb1b238b ee2258ab1c9cfd66 34db52461f8e80c7 dbaca2f52f9c6a17
+
+damaged PROJJSON
+{"type":"Conversion","ids":[],"inverse_flattening":0}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"CoordinateSystem","subtype":"ellipsoidal","axis":[{"name":"Geodetic latitude","abbreviation":"Lat","direction":"north","unit":"12ab"},{"name":"Geodetic longitude","abbreviation":"Lon","direction":"east","unit":"degree"}],"id":{"authority":"EPSG","code":6422}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"DatumEnsemble","name":"ensemble","members":[{"name":"member1"},{"name":"member1"}],"accuracy":"2"}
+1 f5b6777ec3412e11 f5b6777ec3412e11 66cb2f9d428803c9 66cb2f9d428803c9 fb3dc0ea24aa13ec f5b6777ec3412e11 0d84d4eec81f8af2
+
+damaged PROJJSON
+{"$schema":"foo","type":"DerivedEngineeringCRS","name":"Derived EngineeringCRS","base_crs":{"type":"EngineeringCRS","name":"Engineering CRS","datum":{"name":"Engineering datum"},"coordinate_system":{"subtype":"Cartesian","axis":[1234567.1234567892,{"name":"Northing","abbreviation":"N","direction":"north","unit":"metre"}]}},"conversion":{"name":"unnamed","method":{"name":"PROJ unimplemented"},"parameters":[{"name":"foo","value":1,"unit":"metre"}]},"coordinate_system":{"subtype":"Cartesian","axis":[{"name":"Easting","abbreviation":"E","direction":"east","unit":"metre"},{"name":"Northing","abbreviation":"N","direction":"north","unit":"metre"}]}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"DerivedGeodeticCRS","name":"Derived geodetic CRS","base_crs":{"type":"GeographicCRS","name":"WGS 84","datum":{"type":"GeodeticReferenceFrame","name":"World Geodetic System 1984","ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563}},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Latitude","abbreviation":"lat","direction":"north","unit":"degree"},{"name":"Longitude","abbreviation":"lon","direction":"east","unit":"degree"}]}},"conversion":{"name":"Some conversion","method":{"name":"Some method"},"parameters":[{"name":"foo","value":1,"unit":"metre"}]},"coordinate_system":{"subtype":"Cartesian","axis":[{"name":"Geocentric X","abbreviation":"X","direction":"geocentricX","unit":"metre"},{"name":"Geocentric Y","abbreviation":"Y","direction":"geocentricY","unit":"metre"},{"abbreviation":"Z","direction":"geocentricZ","unit":"metre"}]}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"DerivedGeographicCRS","name":"WMO Atlantic Pole","base_crs":{"type":"GeographicCRS","name":"WGS 84","datum":{"type":"GeodeticReferenceFrame","name":"World Geodetic System 1984","ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563}},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Latitude","abbreviation":"lat","direction":"north","unit":"degree"},{"name":"Longitude","abbreviation":"lon","direction":"east","unit":"degree"}]}},"conversion":{"name":"Atlantic pole","method":{"name":"Pole rotation"},"parameters":[{"name":"Latitude of rotated pole","value":52,"unit":"degree"},{"name":"Longitude of rotated pole","value":-30,"unit":"degree"},{"name":"Axis rotation","value":-25,"unit":"degree"}]},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Latitude","abbreviation":"lat","direction":"north","unit":"degree"},{"name":"Longitude","abbreviation":"lon","direction":"east","unit":"degree"}]},"members":[]}
+1 44056a80f49bedfb 7c6f1b42b69f13bb 4155c3a54f50be68 5acdcbe10e963f8f - - 0d2b4feb4ca283ed
+
+damaged PROJJSON
+{"$schema":"foo","type":"DerivedParametricCRS","name":"Derived ParametricCRS","base_crs":{"type":"ParametricCRS","name":"Parametric CRS","datum":{"name":"Parametric datum"},"coordinate_system":{"subtype":"parametric","axis":[{"name":"unknown parametric","abbreviation":"","direction":"unspecified","unit":{"type":"ParametricUnit","name":"unknown","conversion_factor":1},"remarks":"r"}]},"id":{"authority":"A","code":"1x","version":"2.50"}},"conversion":{"name":"unnamed","method":{"name":"PROJ unimplemented"},"parameters":-0.0},"coordinate_system":{"subtype":"parametric","axis":[{"name":"Pressure","abbreviation":"hPa","direction":"up","unit":{"type":"ParametricUnit","name":"HectoPascal","conversion_factor":100}}]}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"type":"DerivedProjectedCRS","name":"foo","id":{"authority":"A","code":"1x","version":"2.50"}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"DerivedTemporalCRS","name":"Derived TemporalCRS","base_crs":{"type":"TemporalCRS","name":"Temporal CRS","datum":{"name":"Gregorian calendar","calendar":"proleptic Gregorian","time_origin":"0000-01-01"},"coordinate_system":{"subtype":"TemporalDateTime","axis":[{"name":"unknown temporal","abbreviation":"","direction":"future","unit":"metre"}]}},"conversion":{"name":"unnamed","method":{"name":"PROJ unimplemented"},"parameters":[{"name":"foo","value":1,"unit":"metre"}]},"coordinate_system":{"subtype":"TemporalDateTime","axis":[{"name":"Time","abbreviation":"T","direction":"future"}]}}
+1 9b322eaa0bbda91d ca144fbe9475b168 92df4becf5c9ded7 07171352e8075511 - - 22e54a1900cf3534
+
+damaged PROJJSON
+{"$schema":"foo","type":"DerivedVerticalCRS","name":"Derived vertCRS","base_crs":{"type":"VerticalCRS","name":"ODN height","datum":{"type":"VerticalReferenceFrame","name":"Ordnance Datum Newlyn","id":{"authority":"EPSG","code":5101}},"coordinate_system":{"subtype":"vertical","axis":[{"name":"Gravity-related height","abbreviation":"H","direction":"up","unit":"Conv Vertical Offset and Slope"}]}},"conversion":{"name":"Conv Vertical Offset and Slope","method":{"name":"Vertical Offset and Slope","id":{"authority":"EPSG","code":1046}},"parameters":[{"name":"Ordinate 1 of evaluation point","value":40.5,"unit":"degree","id":{"authority":"EPSG","code":8617}},{"name":"EPSG code for Horizontal CRS","value":1046,"id":{"authority":"EPSG","code":1037}}]},"coordinate_system":{"subtype":"vertical","axis":[{"name":"Gravity-related height","abbreviation":"H","direction":"up","unit":"metre"}]},"minimum_value":1.2345678901234567}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"DynamicGeodeticReferenceFrame","name":"World Geodetic System 1984","frame_reference_epoch":1,"ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563,"range_meaning":"exact"}}
+1 a2d4a39f562cfb85 e184f1219509c989 26c5a4d43720f7cc 25be7e4c8aed355f 92e7ebfad5b682b1 3994e2f6d3495138 40dbb480cb9ba1a4
+
+damaged PROJJSON
+{"$schema":-1,"type":"DynamicVerticalReferenceFrame","name":"bar","frame_reference_epoch":1}
+1 457f07950682989f 457f07950682989f 400e307047ebe72b 400e307047ebe72b dd7ede5d21cc4014 457f07950682989f 4fa7d88765f822a2
+
+damaged PROJJSON
+{"$schema":"foo","type":"Ellipsoid","name":"Sphere","radius":6371000,"id":{"authority":"EPSG","code":7035,"usages":[{"scope":"s","radius":1}]}}
+1 1f01443f1a3ec416 96d72ff6968ded5b 1f01443f1a3ec416 96d72ff6968ded5b 40fe547ebc1a8483 eb4e08895f8b94ec 5e3f27d20ee68905
+
+damaged PROJJSON
+{"$schema":"foo","type":"EngineeringCRS","name":"myEngCRS","datum":{"name":"myEngDatum","ids":[{"authority":"EPSG","code":1},{"authority":"B","code":"c","uri":"u","authority_citation":"z"}]},"coordinate_system":{"subtype":"affine","axis":[{"name":"Easting","abbreviation":"E","direction":"east","unit":"metre"},{"name":"Northing","abbreviation":"N","direction":"north","unit":"metre"}]}}
+1 12344790d745dca6 32525cc68f941ef9 12344790d745dca6 32525cc68f941ef9 4e087221f7c128d0 be8cafbaac965fd0 12e289e9bf1b645e
+
+damaged PROJJSON
+{"type":"EngineeringDatum","name":"foo"}
+1 f2fa24ccb9b06793 f2fa24ccb9b06793 f2fa24ccb9b06793 f2fa24ccb9b06793 92704b83e5e0fb26 92704b83e5e0fb26 4cf2fe886a072d25
+
+damaged PROJJSON
+{"type":"GeodeticCRS","usages":[{"type":"GeodeticCRS","usages":[{"scope":"s"}]}]}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"GeodeticReferenceFrame","name":"my_name","anchor_epoch":"invalid","ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563,"unit":"metre"}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"GeographicCRS","name":"WGS 84","datum_ensemble":{"name":"WGS 84 ensemble","members":[{"name":"World Geodetic System 1984 (Transit)"},{"name":"World Geodetic System 1984 (G730)"},{"name":"Some unknown ensemble with unknown id","id":{"authority":"UNKNOWN","code":6378137}}],"ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563},"accuracy":"2"},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Latitude","abbreviation":"lat","direction":"east","unit":"degree"},{"name":"Longitude","abbreviation":"lon","direction":"east","unit":"degree"}]}}
+1 ec5b759730e74f75 4f579ab5f89a4263 52e40646459875df 9026bdd1ded3c2ac 8ea6ab79305e2e78 a7ff3e49d8182829 8c253d143de48295
+
+damaged PROJJSON
+{"type":"LinearUnit","name":"foo"}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"ParametricCRS","name":"WMO standard atmosphere layer 0","datum":{"name":"Mean Sea Level","anchor":"1013.25 hPa at 15\\u00b0C"},"coordinate_system":{"subtype":"parametric","axis":[{"name":"Pressure","direction":"up","unit":{"type":"ParametricUnit","name":"HectoPascal","conversion_factor":"metre"}}]},"area":""}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"ParametricDatum","name":"Longitude","abbreviation":"lon","direction":"east","unit":"degree","minimum_value":"invalid","area":""}
+1 c015483615d2f1d9 c015483615d2f1d9 c015483615d2f1d9 c015483615d2f1d9 - - 3ac51c509b6396d2
+
+damaged PROJJSON
+{"$schema":"foo","type":"ParametricUnit","name":"WGS 84","datum_ensemble":{"name":"WGS 84 ensemble","members":[{"name":"World Geodetic System 1984 (Transit)","id":{"authority":"EPSG","code":1166}},{"name":"World Geodetic System 1984 (G730)","id":{"authority":"EPSG","code":1152}},{"name":"Some unknown ensemble with unknown id","id":{"authority":"UNKNOWN","code":1234}}],"ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563,"id":{"authority":"EPSG","code":7030}},"accuracy":"2"},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Latitude","abbreviation":"lat","direction":"north","unit":"degree"},{"name":"Longitude","abbreviation":"lon","direction":"east","unit":"degree"}]}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"type":"PrimeMeridian","id":{"authority":"EPSG","code":8901},"temporal_extent":{"start":"a","end":"b"}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"ProjectedCRS","name":"foo","datum":{"type":"VerticalReferenceFrame","name":"bar","anchor":"a"},"coordinate_system":{"subtype":"vertical","axis":[{"name":"Gravity-related height","abbreviation":"H","direction":"up","unit":"metre"}]},"geoid_model":{"name":"baz","interpolation_crs":{"type":"GeographicCRS","name":"NAD83(2011)","datum":{"type":"GeodeticReferenceFrame","name":"NAD83 (National Spatial Reference System 2011)","ellipsoid":{"name":"GRS 1980","semi_major_axis":6378137,"inverse_flattening":298.257222101,"deformation_models":[]}},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Geodetic latitude","abbreviation":"Lat","direction":"north","unit":"degree"},{"name":"Geodetic longitude","abbreviation":"Lon","direction":"east","unit":"degree"},{"name":"Ellipsoidal height","abbreviation":"h","direction":"up","unit":"metre"}]},"id":{"authority":"EPSG","code":6319}}}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"ScaleUnit","name":"Longitude","abbreviation":"lon","direction":"east","unit":"degree","minimum_value":"2.50","id":{"authority":"A","code":"1x","version":"2.50"}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"TemporalCRS","name":"my_name","anchor_epoch":0,"ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563,"deformation_model":"dm"}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"TemporalDatum","name":"World Geodetic System 1984","ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563},"bbox":{"south_latitude":90,"west_longitude":-180,"north_latitude":-90,"east_longitude":180}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"type":"TimeUnit"}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"Transformation","name":"lon","abbreviation":"lon","direction":"east","unit":1234567.1234567892,"minimum_value":0,"maximum_value":360,"range_meaning":"wraparound"}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"Unit","name":"my_name","anchor_epoch":"invalid"}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":-1,"type":"VerticalCRS","name":"metre","datum":{"type":"DynamicVerticalReferenceFrame","name":"test","frame_reference_epoch":2005},"coordinate_system":{"subtype":"vertical","axis":[{"name":"Gravity-related height","abbreviation":"H","direction":"up","unit":"metre"}]},"deformation_models":[{"name":"my_model"}]}
+1 d02315495dcf8f97 ec88b1ac0366c893 dcf0ac695bcceb3e d451b735e0e6749b 1e6ef5c728eaaccc 41a3ceef01710521 b80ace3804cb26b6
+
+damaged PROJJSON
+{"$schema":"foo","type":"VerticalReferenceFrame","name":"my_name","anchor":"my_anchor_definition","anchor_epoch":0,"members":[]}
+1 1a2ac588f10d2a60 1a2ac588f10d2a60 c26d0bab18b3e0fb c26d0bab18b3e0fb 62314b910cdb1b5f 01ef460a316fce3f 71a82726215d96b0
+
+damaged PROJJSON
+{"$schema":"foo","type":"AngularUnit","name":"Longitude","abbreviation":"lon","direction":"east","unit":"degree","range_meaning":1}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"Axis","name":"Longitude","direction":"east","unit":"degree","minimum_value":"invalid"}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"BoundCRS","name":"my bound crs","source_crs":{"name":"Latitude","abbreviation":"lat","direction":"north","unit":"degree"},"target_crs":{"type":"GeographicCRS","name":"WGS 84","datum":{"type":"GeodeticReferenceFrame","name":"World Geodetic System 1984","ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563}},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Latitude","abbreviation":"lat","direction":"north","unit":"degree"},{"name":"Longitude","abbreviation":"lon","direction":"east","unit":"degree"}]},"id":{"authority":"EPSG","code":4326}},"transformation":{"name":"unknown to WGS84","method":{"name":"NTv2","id":{"authority":"EPSG","code":9615}},"parameters":[{"name":"Latitude and longitude difference file","value":"@foo","id":{"authority":"EPSG","code":8656}}]},"scope":"Example only (fictitious).","area":"Description of the extent of the CRS.","bbox":{"south_latitude":-90,"west_longitude":-180,"north_latitude":90,"east_longitude":180},"id":{"authority":"foo","code":1234}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"CompoundCRS","name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563,"id":{"authority":"EPSG","code":6326,"version":1,"authority_citation":"my citation","uri":"my uri"}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"type":"Conversion","name":"foo"}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"CoordinateSystem","subtype":"ellipsoidal","axis":[{"name":"Geodetic latitude","abbreviation":"Lat","direction":"north","unit":"degree"},{"name":"Lat","abbreviation":"Lon","direction":"east","unit":"degree"}],"id":{"authority":"EPSG","code":6422}}
+1 8e96008e0ffc4a3b c5602b698ad8fee0 8e96008e0ffc4a3b c5602b698ad8fee0 - - 8bf39995013350d7
+
+damaged PROJJSON
+{"$schema":"foo","type":"DatumEnsemble","members":[{"name":"member1"},{"name":"member2","usages":[{"scope":"s"},{"area":"b"}]}],"accuracy":"2"}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"DerivedEngineeringCRS","name":"Derived EngineeringCRS","base_crs":{"type":"EngineeringCRS","name":"Engineering CRS","datum":{"name":"Engineering datum"},"coordinate_system":{"subtype":"Cartesian","axis":[{"name":"Easting","abbreviation":"E","direction":"east","unit":"metre"},{"name":"Northing","abbreviation":"N","direction":"north","unit":"metre"}]}},"conversion":{"name":"unnamed","method":{"name":"PROJ unimplemented","area":""},"parameters":[{"name":"foo","value":1,"unit":"metre"}]},"coordinate_system":{"subtype":"Cartesian","axis":[{"name":"Easting","abbreviation":"E","direction":"east","unit":"metre"},{"name":"Northing","abbreviation":"N","direction":"north","unit":"metre"}]}}
+1 - - 055ccdb838583732 32d9b5e3705531d1 - - f7bfb0206e0f4c8c
+
+damaged PROJJSON
+{"$schema":"foo","type":"DerivedGeodeticCRS","name":"World Geodetic System 1984","ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563},"bbox":{"south_latitude":90,"west_longitude":-180,"north_latitude":-90,"east_longitude":180}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"DerivedGeographicCRS","name":"WMO Atlantic Pole","base_crs":{"type":"GeographicCRS","name":"WGS 84","datum":{"type":"GeodeticReferenceFrame","name":"World Geodetic System 1984","ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563}},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Latitude","abbreviation":"lat","direction":"north","unit":"degree"},{"name":"Longitude","abbreviation":"lon","direction":"east","unit":"degree"}]}},"conversion":{"name":"Atlantic pole","method":{"name":"Pole rotation"},"parameters":[{"name":"Latitude of rotated pole","value":52,"unit":"degree"},{"name":"Longitude of rotated pole","value":-30,"unit":"degree"},{"name":"Axis rotation","value":-25,"unit":"degree"}],"deformation_models":[{"name":"m"}]},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Latitude","abbreviation":"lat","direction":"north","unit":"degree"},{"name":"Longitude","abbreviation":"lon","direction":"east","unit":"degree"}]}}
+1 44056a80f49bedfb 7c6f1b42b69f13bb 4155c3a54f50be68 5acdcbe10e963f8f - - 0d2b4feb4ca283ed
+
+damaged PROJJSON
+{"$schema":"foo","type":"DerivedParametricCRS","name":"DynamicVerticalReferenceFrame","frame_reference_epoch":1}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"DerivedProjectedCRS","type":"DerivedProjectedCRS","name":"World Geodetic System 1984","ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563},"bbox":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"DerivedTemporalCRS","name":"Derived TemporalCRS","base_crs":{"type":"TemporalCRS","name":"Temporal CRS","datum":{"name":"Gregorian calendar","calendar":"proleptic Gregorian","time_origin":"0000-01-01"},"coordinate_system":{"subtype":"TemporalDateTime","axis":[{"name":"unknown temporal","abbreviation":"","direction":"future","unit":true}]}},"conversion":{"name":"unnamed","method":{"name":"PROJ unimplemented"},"parameters":[{"name":"foo","value":1,"unit":"metre"}]},"coordinate_system":{"subtype":"TemporalDateTime","axis":[{"name":"Time","abbreviation":"T","direction":"future"}]}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"DerivedVerticalCRS","name":"Derived vertCRS","base_crs":{"type":"VerticalCRS","name":"ODN height","datum":0,"coordinate_system":{"type":"VerticalCRS","name":"ODN height","datum":{"type":"VerticalReferenceFrame","name":"Ordnance Datum Newlyn"},"coordinate_system":{"subtype":"vertical","axis":[{"name":"Gravity-related height","abbreviation":"H","direction":"up","unit":"metre"}]}}},"conversion":{"name":"unnamed","method":{"name":"PROJ unimplemented"},"parameters":[{"name":"foo","value":1,"unit":"metre"}]},"coordinate_system":{"subtype":"vertical","axis":[{"name":"Gravity-related height","abbreviation":"H","direction":"up","unit":"metre"}]}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"DynamicGeodeticReferenceFrame","name":"World Geodetic System 1984","frame_reference_epoch":1,"ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563},"usages":[]}
+1 a2d4a39f562cfb85 e184f1219509c989 26c5a4d43720f7cc 25be7e4c8aed355f 92e7ebfad5b682b1 3994e2f6d3495138 40dbb480cb9ba1a4
+
+damaged PROJJSON
+{"$schema":"foo","type":"DynamicVerticalReferenceFrame","name":"bar","frame_reference_epoch":1,"unit":"metre"}
+1 457f07950682989f 457f07950682989f 400e307047ebe72b 400e307047ebe72b dd7ede5d21cc4014 457f07950682989f 4fa7d88765f822a2
+
+damaged PROJJSON
+{"type":"Ellipsoid","name":"foo","semi_minor_axis":6378137,"bbox":{"south_latitude":-91,"west_longitude":1,"north_latitude":2,"east_longitude":3}}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":0,"type":"EngineeringCRS","name":"Longitude","abbreviation":"lon","direction":"east","unit":"degree","maximum_value":"invalid"}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"EngineeringDatum","name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563,"id":{"authority":"EPSG","code":"abc","version":9.8,"authority_citation":"my citation","uri":"my uri","maximum_value":360}}
+1 ffb2efcbdc3de30f ffb2efcbdc3de30f ffb2efcbdc3de30f ffb2efcbdc3de30f 8cc4168607d2b7db 8cc4168607d2b7db 13a4440d2e8634bc
+
+damaged PROJJSON
+{"$schema":"foo","type":"GeodeticCRS","name":"Mercury (2015) / Ocentric","datum":{"type":"GeodeticReferenceFrame","name":"Mercury (2015)","anchor":"Hun Kal: 20.0","ellipsoid":{"name":"Mercury (2015)","semi_major_axis":2440530,"inverse_flattening":1075.12334801762},"prime_meridian":{"name":"Reference Meridian","longitude":0,"maximum_value":360}},"coordinate_system":{"subtype":"spherical","axis":[{"name":"Planetocentric longitude","abbreviation":"V","direction":"east","unit":"degree"}]},"id":{"authority":"IAU","code":19902},"remarks":"Source of IAU Coordinate systems: doi://10.1007/s10569-017-9805-5"}
+0 - - - - - - -
+
+damaged PROJJSON
+{"$schema":"foo","type":"GeodeticReferenceFrame","name":"World Geodetic System 1984","ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563},"bbox":{"south_latitude":-91,"west_longitude":1,"north_latitude":2,"east_longitude":3}}
+1 a2d4a39f562cfb85 e184f1219509c989 a2d4a39f562cfb85 e184f1219509c989 92e7ebfad5b682b1 3994e2f6d3495138 e1032ddff0700d95

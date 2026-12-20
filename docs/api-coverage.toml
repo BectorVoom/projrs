@@ -519,14 +519,14 @@ finished_phase = 0
 "DatabaseContext::startInsertStatementsSession" = { phase = 1, status = "planned" }
 "DatabaseContext::stopInsertStatementsSession" = { phase = 1, status = "planned" }
 "DatabaseContext::suggestsCodeFor" = { phase = 1, status = "planned" }
-"IJSONExportable::exportToJSON" = { phase = 1, status = "planned" }
+"IJSONExportable::exportToJSON" = { phase = 1, rust = "projrs_core::projjson::ProjJsonExport::to_projjson", status = "done", test = "prime_meridians_are_written" }
 "IPROJStringExportable::exportToPROJString" = { phase = 1, status = "planned" }
 "IWKTExportable::exportToWKT" = { phase = 1, rust = "projrs_core::wkt::WktExport::to_wkt", status = "done", test = "known_geographic_crs_are_written" }
-"JSONFormatter::create" = { phase = 1, status = "planned" }
-"JSONFormatter::setIndentationWidth" = { phase = 1, status = "planned" }
-"JSONFormatter::setMultiLine" = { phase = 1, status = "planned" }
-"JSONFormatter::setSchema" = { phase = 1, status = "planned" }
-"JSONFormatter::toString" = { phase = 1, status = "planned" }
+"JSONFormatter::create" = { phase = 1, rust = "projrs_core::projjson::ProjJsonOptions::new", status = "done", test = "layout_can_be_chosen" }
+"JSONFormatter::setIndentationWidth" = { phase = 1, rust = "projrs_core::projjson::ProjJsonOptions::with_indentation", status = "done", test = "layout_can_be_chosen" }
+"JSONFormatter::setMultiLine" = { phase = 1, rust = "projrs_core::projjson::ProjJsonOptions::with_multi_line", status = "done", test = "layout_can_be_chosen" }
+"JSONFormatter::setSchema" = { phase = 1, rust = "projrs_core::projjson::ProjJsonOptions::with_schema", status = "done", test = "coordinate_systems_are_written_with_their_identifier" }
+"JSONFormatter::toString" = { phase = 1, rust = "projrs_core::projjson::ProjJsonExport::to_projjson", status = "done", test = "layout_can_be_chosen" }
 "NoSuchAuthorityCodeException::getAuthority" = { phase = 1, status = "planned" }
 "NoSuchAuthorityCodeException::getAuthorityCode" = { phase = 1, status = "planned" }
 "PROJStringFormatter::create" = { phase = 1, status = "planned" }

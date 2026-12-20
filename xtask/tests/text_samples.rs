@@ -1,6 +1,6 @@
-//! Tests for finding WKT in upstream's unit tests.
+//! Tests for finding WKT and PROJJSON in upstream's unit tests.
 
-use xtask::wkt_samples::find_samples;
+use xtask::text_samples::find_samples;
 
 #[test]
 fn literals_are_joined_and_named() {
@@ -12,7 +12,7 @@ TEST(wkt_parse, first) {
 }
 /* "ID[2]" */
 static void other() {
-    f("ID[\"y\",4]");
+    f("ID[\"y\",4]", "{}", "{\n  \"type\": \"Axis\"}");
 }
 TEST(wkt_parse,
      second) {
@@ -34,6 +34,7 @@ TEST(wkt_parse,
                 names(&["wkt_parse.first", "wkt_parse.second"])
             ),
             ("ID[\"y\",4]".to_owned(), names(&["-"])),
+            ("{\n  \"type\": \"Axis\"}".to_owned(), names(&["-"])),
             ("ID[\"x\",3]".to_owned(), names(&["wkt_parse.second"])),
         ]
     );

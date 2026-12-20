@@ -10,7 +10,7 @@ pub mod lint_source;
 pub mod reference;
 pub mod rust_index;
 pub mod test_coverage;
-pub mod wkt_samples;
+pub mod text_samples;
 
 use std::path::{Path, PathBuf};
 use std::process::Command;

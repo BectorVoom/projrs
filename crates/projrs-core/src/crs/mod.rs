@@ -73,7 +73,7 @@ mod vertical;
 use std::sync::Arc;
 
 pub use bound::BoundCrs;
-pub(crate) use bound::with_greenwich;
+pub(crate) use bound::transformation_source;
 pub use compound::CompoundCrs;
 pub use geodetic::GeodeticCrs;
 pub use other::{EngineeringCrs, ParametricCrs, TemporalCrs};

@@ -21,10 +21,12 @@ pub use mapping::{
     parameter_name,
 };
 pub use parameter::{OperationMethod, OperationParameter, OperationParameterValue, ParameterValue};
+pub(crate) use parameter::{is_crs_code_parameter, only_epsg_code};
 pub use transformation::{HelmertConvention, Transformation};
 
 use crate::CoreError;
 use crate::metadata::{Identifier, is_equivalent_name};
+use crate::number_format::leading_integer;
 use crate::object::{ObjectDomain, ObjectProperties};
 use crate::unit::{Measure, UnitKind, UnitOfMeasure};
 
@@ -319,4 +321,16 @@ impl Conversion {
 fn utm_properties(zone: u32, is_north: bool) -> ObjectProperties {
     let (letter, base) = if is_north { ('N', 16000) } else { ('S', 16100) };
     ObjectProperties::epsg(&format!("UTM zone {zone}{letter}"), base + zone)
+}
+
+/// Old versions of PROJ wrote a wrong code for the conversions of southern UTM
+/// zones.
+pub(crate) fn southern_utm_code(name: &str) -> Option<String> {
+    const PREFIX: &str = "UTM Zone ";
+    let start = name.get(..PREFIX.len())?;
+    if !start.eq_ignore_ascii_case(PREFIX) || !name.contains('S') {
+        return None;
+    }
+    let zone = leading_integer(name.get(PREFIX.len()..)?)?;
+    (1..=60).contains(&zone).then(|| (16100 + zone).to_string())
 }

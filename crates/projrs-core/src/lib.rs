@@ -17,6 +17,7 @@ pub mod object;
 pub mod operation;
 pub mod parse_error;
 pub mod proj_string;
+pub mod projjson;
 pub mod sexagesimal;
 pub mod unit;
 pub mod wkt;
