@@ -1,0 +1,77 @@
+//! Entry point for `cargo xtask`.
+
+use std::path::PathBuf;
+
+use anyhow::Result;
+use clap::{Parser, Subcommand};
+use xtask::{api_coverage, bench_report, check, lint_source, reference};
+
+#[derive(Parser)]
+#[command(about = "Development tasks for projrs")]
+struct Arguments {
+    #[command(subcommand)]
+    task: Task,
+}
+
+#[derive(Subcommand)]
+enum Task {
+    /// Compile every supported feature set and check crate dependencies.
+    Check {
+        /// Run Clippy with warnings denied instead of `cargo check`.
+        #[arg(long)]
+        clippy: bool,
+        /// Only build without default features, and reject native code.
+        #[arg(long)]
+        minimal: bool,
+    },
+    /// Check project rules that Clippy cannot express.
+    LintSource,
+    /// Compare `docs/api-coverage.toml` with the upstream headers.
+    ApiCoverage {
+        /// Add missing entries and remove stale ones.
+        #[arg(long)]
+        update: bool,
+    },
+    /// Regenerate `tests/data/reference` with upstream PROJ. Needs podman.
+    GenReference {
+        /// Parallel jobs for the C++ build.
+        #[arg(long, default_value_t = 4)]
+        jobs: usize,
+    },
+    /// Check that the reference files match `tests/data/MANIFEST.json`.
+    VerifyReference,
+    /// Save Criterion results, or compare them with saved ones.
+    BenchReport {
+        /// Write the current results to this file.
+        #[arg(
+            long,
+            conflicts_with = "baseline",
+            required_unless_present = "baseline"
+        )]
+        save: Option<PathBuf>,
+        /// Compare the current results with this file.
+        #[arg(long)]
+        baseline: Option<PathBuf>,
+        /// Largest accepted slowdown, in percent.
+        #[arg(long, default_value_t = 10.0)]
+        max_regression: f64,
+    },
+}
+
+fn main() -> Result<()> {
+    match Arguments::parse().task {
+        Task::Check { clippy, minimal } => check::run(check::Options { clippy, minimal }),
+        Task::LintSource => lint_source::run(),
+        Task::ApiCoverage { update } => api_coverage::run(update),
+        Task::GenReference { jobs } => reference::generate(jobs),
+        Task::VerifyReference => reference::verify(),
+        Task::BenchReport {
+            save: Some(path), ..
+        } => bench_report::save(&path),
+        Task::BenchReport {
+            baseline,
+            max_regression,
+            ..
+        } => bench_report::compare(&baseline.unwrap_or_default(), max_regression),
+    }
+}

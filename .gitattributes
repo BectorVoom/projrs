@@ -1,0 +1,2 @@
+# Reference files are hashed, so line endings must not change.
+tests/data/** -text

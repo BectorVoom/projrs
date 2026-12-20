@@ -1,0 +1,30 @@
+{
+  "upstream_tree": "d5708b1eb319fe7eed4a41afcae1ab0ce4f640a561dd858d4b9396726940ae1b",
+  "build": "proj Rel. 9.10.0, March 1st, 2027; gcc 14.2.0; glibc 2.41",
+  "files": {
+    "reference/lcc-one-parallel.forward.txt": "68c63525492a8aad86ffd7c4274a78e961ad540f4cd1f6cf703570853443a428",
+    "reference/lcc-one-parallel.inverse.txt": "b233623f648b84a7e091379aa71d43f7097693f935f12eb46ddde510d8a0149f",
+    "reference/lcc-south.forward.txt": "3ea593cc1384af21cce5cbfbe250f35195d25457d015535dada084cefb972514",
+    "reference/lcc-south.inverse.txt": "7493450ca09095d4a738cc6f612ada18724a1824d5b612ceede5aea86ad90ba0",
+    "reference/lcc-sphere.forward.txt": "a12ad7522a7447a4200e820b1e394a991ac1927d961a5c88dec927b09e762fff",
+    "reference/lcc-sphere.inverse.txt": "1b3d7e165c3fcc5ee94ba2ec3ae0b87ef914b08b9b67c417f7fbafaca1d9dfe6",
+    "reference/lcc-two-parallels.forward.txt": "6a143494374033fa04f59ec08ea3c7e2b310fd438888c1c951b8e413d9ab58b7",
+    "reference/lcc-two-parallels.inverse.txt": "62032f3de4e23ce8e44317d6560ff5b452a6ddb0b9704a2e6d38e3de3084c6f3",
+    "reference/merc-sphere.forward.txt": "1652e064c2451502b873660b5caa26577567f0eb0c62091b9e9b54c3da570dcf",
+    "reference/merc-sphere.inverse.txt": "ec83b91b9f92de092ced15637f30d757c5ccd630e7efee072a3e0b71d7757f50",
+    "reference/merc-true-scale.forward.txt": "810a9d339fef21f789543c9b81204d3e78bb672a91555f9360e74b1001d6c861",
+    "reference/merc-true-scale.inverse.txt": "628db2646d7ebcb8e2a240afc9dfcb114f3b799a24f7b8aaaaccab3ba07199ee",
+    "reference/merc-wgs84.forward.txt": "a9e953cfc01e0bdfde08f9346d31a174cc5d4e587bc3980ebc599a2c6be82311",
+    "reference/merc-wgs84.inverse.txt": "2ed3113d9f97df5e503295d47dea15c5f6ec945f1cbba5c414139f1bac1630af",
+    "reference/tmerc-auto.forward.txt": "db0a0435b5f1665e3800da582900d1f2864d54b047e055cdb8d1a1f9e1e2f397",
+    "reference/tmerc-auto.inverse.txt": "d3426f563a9115b5fe4fa3b226c094dc3576a3ed832cf92dda8f764e5ab3e472",
+    "reference/tmerc-evenden-snyder.forward.txt": "11c5a20e786a31c2e0f42f4ec9986421f96bd6057e02384b74869632940061b5",
+    "reference/tmerc-evenden-snyder.inverse.txt": "a6709d0877fa26ea1a6ea567b5e5f59428252f6b77145d09f53d7245dbfc16a1",
+    "reference/tmerc-narrow.forward.txt": "83bb6bf9e2764d91ce9364018f1dee9c9049f88f938fb61d84ae25e3ef8f090b",
+    "reference/tmerc-narrow.inverse.txt": "c7d56d2fb10069e68e1a0f2c21f11c156351ab103efbf320d12d72dce88ab5a7",
+    "reference/tmerc-sphere.forward.txt": "27c6a36c757c42d283053b6c35f1e4ee593be22b1a62e5646a290e7f9d60edea",
+    "reference/tmerc-sphere.inverse.txt": "5446cc1011a955d5f04491f84da5cd2f21448f585e41c09ae07fe633355359e4",
+    "reference/tmerc-wgs84.forward.txt": "4800ded337b9d75ed289d5fc4d53ec996b8e68044c4160b47d3d785ed1ce99fc",
+    "reference/tmerc-wgs84.inverse.txt": "ba990b522072abbba4e3c9f0f0ce4adf7e8248baf060ee809fe01d218061da76"
+  }
+}

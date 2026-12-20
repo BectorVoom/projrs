@@ -1,0 +1,21 @@
+[package]
+name = "projrs-benches"
+description = "Benchmarks for projrs"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+criterion.workspace = true
+projrs-core.workspace = true
+projrs-equivalence.workspace = true
+
+[[bench]]
+name = "projection"
+harness = false

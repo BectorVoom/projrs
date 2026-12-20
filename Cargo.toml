@@ -1,0 +1,48 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "tests/equivalence", "benches", "xtask"]
+exclude = ["PROJ"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/BectorVoom/projrs"
+publish = false
+
+[workspace.dependencies]
+projrs-core = { path = "crates/projrs-core" }
+projrs-ops = { path = "crates/projrs-ops" }
+projrs-test-support = { path = "crates/projrs-test-support" }
+projrs-equivalence = { path = "tests/equivalence" }
+
+anyhow = "1.0"
+clap = { version = "4.6", features = ["derive"] }
+criterion = { version = "0.8", default-features = false, features = ["cargo_bench_support"] }
+libm = "0.2.16"
+proptest = { version = "1.12", default-features = false, features = ["std"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2.0"
+toml = "0.9"
+walkdir = "2"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+upper_case_acronyms = "deny"
+wrong_self_convention = "deny"
+fn_params_excessive_bools = "deny"
+undocumented_unsafe_blocks = "deny"
+disallowed_names = "deny"
+disallowed_methods = "deny"
+
+[profile.bench]
+debug = true

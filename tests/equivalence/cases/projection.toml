@@ -1,0 +1,77 @@
+# Inputs for `cargo xtask gen-reference`.
+#
+# Forward inputs are every combination of `longitude` and `latitude`, given in
+# degrees as { start, end, count }, then the special points that all cases
+# share. Inverse inputs are the finite forward results plus special points.
+
+[[case]]
+id = "merc-wgs84"
+definition = "+proj=merc +a=6378137 +rf=298.257223563"
+longitude = { start = -180.0, end = 180.0, count = 25 }
+latitude = { start = -89.9, end = 89.9, count = 41 }
+
+[[case]]
+id = "merc-true-scale"
+definition = "+proj=merc +a=6377397.155 +rf=299.1528128 +lat_ts=41 +lon_0=110 +x_0=3900000 +y_0=900000"
+longitude = { start = -180.0, end = 180.0, count = 25 }
+latitude = { start = -85.0, end = 85.0, count = 35 }
+
+[[case]]
+id = "merc-sphere"
+definition = "+proj=merc +R=6370997 +k_0=0.9996"
+longitude = { start = -180.0, end = 180.0, count = 25 }
+latitude = { start = -85.0, end = 85.0, count = 35 }
+
+[[case]]
+id = "tmerc-wgs84"
+definition = "+proj=tmerc +a=6378137 +rf=298.257223563 +k_0=0.9996 +lon_0=3 +x_0=500000"
+longitude = { start = -80.0, end = 80.0, count = 33 }
+latitude = { start = -90.0, end = 90.0, count = 37 }
+
+[[case]]
+id = "tmerc-narrow"
+definition = "+proj=tmerc +a=6377563.396 +rf=299.3249646 +lat_0=49 +lon_0=-2 +k_0=0.9996012717 +x_0=400000 +y_0=-100000"
+longitude = { start = -9.0, end = 5.0, count = 29 }
+latitude = { start = 49.0, end = 61.0, count = 25 }
+
+[[case]]
+id = "tmerc-evenden-snyder"
+definition = "+proj=tmerc +algo=evenden_snyder +a=6378137 +rf=298.257222101 +lat_0=10 +lon_0=9 +k_0=0.9996"
+longitude = { start = 1.0, end = 17.0, count = 33 }
+latitude = { start = -80.0, end = 84.0, count = 33 }
+
+[[case]]
+id = "tmerc-auto"
+definition = "+proj=tmerc +algo=auto +a=6378137 +rf=298.257222101 +lon_0=9"
+longitude = { start = 1.0, end = 17.0, count = 33 }
+latitude = { start = -80.0, end = 84.0, count = 33 }
+
+[[case]]
+id = "tmerc-sphere"
+definition = "+proj=tmerc +R=6370997 +lat_0=20 +lon_0=-75"
+longitude = { start = -170.0, end = 20.0, count = 39 }
+latitude = { start = -85.0, end = 85.0, count = 35 }
+
+[[case]]
+id = "lcc-two-parallels"
+definition = "+proj=lcc +a=6378137 +rf=298.257222101 +lat_0=46.5 +lon_0=3 +lat_1=49 +lat_2=44 +x_0=700000 +y_0=6600000"
+longitude = { start = -177.0, end = 177.0, count = 31 }
+latitude = { start = -80.0, end = 90.0, count = 35 }
+
+[[case]]
+id = "lcc-one-parallel"
+definition = "+proj=lcc +a=6378206.4 +b=6356583.8 +lat_1=18 +lon_0=-77 +k_0=0.9999 +x_0=250000 +y_0=150000"
+longitude = { start = -90.0, end = -60.0, count = 31 }
+latitude = { start = 0.0, end = 40.0, count = 33 }
+
+[[case]]
+id = "lcc-south"
+definition = "+proj=lcc +a=6378388 +rf=297 +lat_0=-90 +lon_0=70 +lat_1=-68.5 +lat_2=-74.5 +x_0=2500000 +y_0=2500000"
+longitude = { start = -180.0, end = 180.0, count = 31 }
+latitude = { start = -90.0, end = -50.0, count = 33 }
+
+[[case]]
+id = "lcc-sphere"
+definition = "+proj=lcc +R=6371229 +lat_0=25 +lon_0=-95 +lat_1=25 +lat_2=60"
+longitude = { start = -180.0, end = 0.0, count = 31 }
+latitude = { start = -60.0, end = 90.0, count = 33 }

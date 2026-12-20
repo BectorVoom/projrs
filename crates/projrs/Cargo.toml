@@ -1,0 +1,17 @@
+[package]
+name = "projrs"
+description = "Pure-Rust coordinate transformations, ported from PROJ"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+projrs-core.workspace = true
+projrs-ops.workspace = true
+thiserror.workspace = true
