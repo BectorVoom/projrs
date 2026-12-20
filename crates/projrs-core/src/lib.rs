@@ -8,6 +8,7 @@ mod error;
 pub mod float_math;
 pub mod latitude;
 pub mod operation;
+pub mod unit;
 
 pub use coord::Coord;
 pub use ellipsoid::Ellipsoid;

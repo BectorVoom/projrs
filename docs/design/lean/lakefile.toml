@@ -1,0 +1,5 @@
+name = "projrs"
+defaultTargets = ["Projrs"]
+
+[[lean_lib]]
+name = "Projrs"

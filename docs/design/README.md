@@ -1,0 +1,21 @@
+# Detailed designs
+
+| File | Contents |
+| --- | --- |
+| `phase1.md` | CRS model and database |
+| `quint/` | Models of behavior over time |
+| `lean/` | Proofs about formats and searches |
+
+```sh
+cd docs/design/quint
+quint test catalog_lookup.qnt
+quint run --invariant=safe catalog_lookup.qnt                  # random runs, seconds
+quint verify --invariant=safe --max-steps=4 catalog_lookup.qnt # every run up to 4 steps
+
+cd docs/design/lean
+lake build
+```
+
+Use `--max-steps=8` for `connection_pool.qnt` and `--max-steps=3` for
+`insert_session.qnt`. `quint verify` needs Java and downloads Apalache once. When
+checking several models at the same time, give each its own `--server-endpoint`.

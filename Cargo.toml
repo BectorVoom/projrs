@@ -13,6 +13,7 @@ publish = false
 
 [workspace.dependencies]
 projrs-core = { path = "crates/projrs-core" }
+projrs-db = { path = "crates/projrs-db" }
 projrs-ops = { path = "crates/projrs-ops" }
 projrs-test-support = { path = "crates/projrs-test-support" }
 projrs-equivalence = { path = "tests/equivalence" }
@@ -21,11 +22,16 @@ anyhow = "1.0"
 clap = { version = "4.6", features = ["derive"] }
 criterion = { version = "0.8", default-features = false, features = ["cargo_bench_support"] }
 libm = "0.2.16"
+md5 = "0.8"
+proc-macro2 = "1"
 proptest = { version = "1.12", default-features = false, features = ["std"] }
+rusqlite = { version = "0.44", default-features = false, features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
 sha2 = "0.10"
+syn = { version = "2.0", default-features = false, features = ["full", "parsing", "printing"] }
 thiserror = "2.0"
+tempfile = "3"
 toml = "0.9"
 walkdir = "2"
 

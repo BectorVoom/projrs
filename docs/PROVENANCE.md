@@ -27,6 +27,9 @@ without a notice fall under `PROJ/COPYING`.
 | `crates/projrs-core/src/latitude.rs` | `PROJ/src/msfn.cpp` | |
 | `crates/projrs-core/src/latitude.rs` | `PROJ/src/tsfn.cpp` | |
 | `crates/projrs-core/src/latitude.rs` | `PROJ/src/phi2.cpp` | Algorithm from GeographicLib, C. F. F. Karney |
+| `crates/projrs-core/src/unit.rs` | `PROJ/src/iso19111/common.cpp` | © 2018 Even Rouault. `UnitOfMeasure` and `Measure`. |
+| `crates/projrs-core/src/unit.rs` | `PROJ/src/iso19111/static.cpp` | © 2018 Even Rouault. Unit constants. |
+| `crates/projrs-core/src/unit.rs` | `PROJ/src/units.cpp` | Linear and angular unit tables. |
 | `crates/projrs-ops/src/projection/frame.rs` | `PROJ/src/fwd.cpp` | © 2000 Frank Warmerdam, © 2018 Thomas Knudsen / SDFE |
 | `crates/projrs-ops/src/projection/frame.rs` | `PROJ/src/inv.cpp` | © 2000 Frank Warmerdam, © 2018 Thomas Knudsen / SDFE |
 | `crates/projrs-ops/src/projection/frame.rs` | `PROJ/src/adjlon.cpp` | |

@@ -23,6 +23,7 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo xtask lint-source
       - run: cargo xtask api-coverage
+      - run: cargo xtask test-coverage
       - run: cargo xtask verify-reference
       - run: cargo xtask check --clippy
 

@@ -52,7 +52,7 @@ The MSRV is set by CubeCL 0.11.4, whose dependency tree declares `rust-version =
 | Geodesics | `src/geodesic.c` | `projrs_core::geodesic` |
 | `AuthorityFactory`, `DatabaseContext` | `src/iso19111/factory.cpp` | `projrs_core::catalog::Catalog` (trait), `projrs_db::{CompactCatalog, SqliteCatalog}` (implementations) |
 | `CoordinateOperationFactory` | `src/iso19111/operation/coordinateoperationfactory.cpp` | `projrs_ops::planner` |
-| Operation methods, parameters, ESRI mappings | `src/iso19111/operation/{parammappings,esriparammappings,conversion,transformation}.cpp` | `projrs_ops::method` |
+| Conversion and transformation data, method and parameter names, ESRI mappings | `src/iso19111/operation/{parammappings,esriparammappings,conversion,transformation}.cpp` | `projrs_core::conversion`, because a projected CRS contains its conversion |
 | Projections (`PJ` objects) | `src/projections/*.cpp` | `projrs_ops::projection::<name>`, one module per upstream file |
 | Conversions | `src/conversions/*.cpp` | `projrs_ops::conversion` |
 | Transformations | `src/transformations/*.cpp` | `projrs_ops::transformation` |
@@ -136,7 +136,7 @@ Rules:
 - **Callbacks** such as `proj_context_set_fileapi` and `proj_context_set_network_callbacks` become the traits `FileSystem` and `NetworkClient`. A custom `NetworkClient` works without the `network` feature.
 - **Feature limits.** `sqlite_vfs`, `database_structure`, and running queries on a custom `proj.db` need the `sqlite` feature. Insert statements do not.
 
-**Enforcement.** `docs/api-coverage.toml` has one entry per upstream function or public method, with its Rust path, phase, status, and test name. A function replaced by a language feature, such as `proj_destroy`, has the status `language` and a one-line reason. `cargo xtask api-coverage` reads the upstream headers and fails if a declaration has no entry, an entry names a Rust path that does not exist, or an item due in a finished phase is not done. It runs in the `lint` job, so an upstream update that adds a function cannot go unnoticed.
+**Enforcement.** `docs/api-coverage.toml` has one entry per upstream function or public method, with its Rust path, phase, status, and test name. A function replaced by a language feature, such as `proj_destroy`, has the status `language` and a one-line reason. `cargo xtask api-coverage` reads the upstream headers and fails if a declaration has no entry, an entry names a Rust path that does not exist, or an item due in a finished phase is not done. A named test must run, must not be empty, and must use the item. The check runs in the `lint` job, so an upstream update that adds a function cannot go unnoticed. `cargo xtask test-coverage` does the same for upstream's unit tests with `docs/test-coverage.toml`.
 
 ## 3. Workspace and Module Architecture
 
@@ -148,7 +148,8 @@ projrs/
 ├── rust-toolchain.toml
 ├── clippy.toml
 ├── AGENTS.md               # contributor and agent rules, xtask commands
-├── docs/                   # DESIGN.md, PROVENANCE.md, TOLERANCES.md, api-coverage.toml
+├── docs/                   # DESIGN.md, PROVENANCE.md, TOLERANCES.md, api-coverage.toml,
+│                           # test-coverage.toml, design/ (phase details, Quint, Lean)
 ├── crates/
 │   ├── projrs-core/
 │   ├── projrs-db/
@@ -414,10 +415,10 @@ There are two sources for the same data: upstream's `proj.db`, and `projrs.catal
 - `projrs-db` accepts layout major 1 with minor 7 or later. Anything else returns `DatabaseError::UnsupportedLayout { found, required }`.
 - `xtask build-db` then writes `projrs.catalog` from the finished `proj.db`. The file has a magic number, a format version, the source SQL MD5, the EPSG version, and a checksum, followed by sorted tables with indexes for authority code, name, and bounding box. The same input always gives the same bytes.
 - `CompactCatalog` reads that file in safe Rust with bounds checks. It rejects an unknown format version or a bad checksum.
-- Both catalogs must return the same records in the same order when built from the same data. This keeps the `sqlite` feature from changing results.
-- Lookup order: explicit path, then each search path, then the embedded copy. Within one search path, `proj.db` comes before `projrs.catalog` when `sqlite` is enabled. `Context::database_info()` reports the source and the EPSG version.
+- Both catalogs must return the same records in the same order when built from the same data. This keeps the `sqlite` feature from changing results. Both only give access to rows; the code that turns rows into objects and searches them is shared (`docs/design/phase1.md` section 5).
+- Lookup order: explicit path, then each search path, then the embedded copy. Within one search path, `proj.db` comes before `projrs.catalog` when `sqlite` is enabled. The first file that exists is used, and a damaged one is an error rather than a reason to continue, because a later file could hold different data. `Context::database_info()` reports the source and the EPSG version.
 - SQLite connections are read-only and pooled, because a `rusqlite::Connection` is `Send` but not `Sync`.
-- `projrs-db` registers Rust versions of the two SQL functions upstream's queries need, `pseudo_area_from_swne` and `intersects_bbox`.
+- Upstream's two SQL functions, `pseudo_area_from_swne` and `intersects_bbox`, are Rust functions in the shared search code.
 
 ### 6.2 Grids
 
@@ -534,7 +535,7 @@ Phase 0 provides `lint` and `test-cpu`. The GPU jobs start in Phase 4 with the f
 
 | Job | Linux | macOS | Windows | Trigger | Command |
 | --- | --- | --- | --- | --- | --- |
-| `lint` | yes | no | no | Every PR | `cargo fmt --check`; `cargo xtask lint-source`; `cargo xtask api-coverage`; `cargo xtask check --clippy` |
+| `lint` | yes | no | no | Every PR | `cargo fmt --check`; `cargo xtask lint-source`; `cargo xtask api-coverage`; `cargo xtask test-coverage`; `cargo xtask check --clippy` |
 | `test-cpu` | x86-64, arm64 | arm64 | x86-64 | Every PR | `cargo xtask check --minimal`; `cargo nextest run`; `cargo test --doc`; on MSRV and the pinned toolchain |
 | `test-wgpu` | Mesa lavapipe | no | GPU runner, nightly | Every PR (Linux) | Kernel tests with `--features vulkan` |
 | `test-metal` | no | arm64 | no | Every PR | `--features metal`; checks `gpu-reduced` and the strict fallback to CPU |

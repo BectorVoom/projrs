@@ -7,6 +7,8 @@ pub mod bench_report;
 pub mod check;
 pub mod lint_source;
 pub mod reference;
+pub mod rust_index;
+pub mod test_coverage;
 
 use std::path::{Path, PathBuf};
 use std::process::Command;

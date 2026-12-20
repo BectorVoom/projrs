@@ -28,6 +28,8 @@ pub fn load_references() -> Result<Vec<(String, Reference)>> {
         .with_context(|| format!("cannot list {}", directory.display()))?
         .map(|entry| Ok(entry?.path()))
         .collect::<Result<Vec<_>>>()?;
+    // `crs/` holds hashes of CRS texts, not coordinates.
+    paths.retain(|path| path.is_file());
     paths.sort();
     paths
         .into_iter()

@@ -5,6 +5,7 @@
 use std::collections::BTreeMap;
 
 use xtask::api_coverage::{Coverage, declarations, problems};
+use xtask::rust_index::RustIndex;
 
 fn names(source: &str) -> Vec<String> {
     declarations(source).into_iter().collect()
@@ -54,13 +55,25 @@ fn problems_for(item: &str) -> Vec<String> {
     let text = format!("finished_phase = 1\n[headers.\"a.h\"]\nproj_a = {item}\n");
     let coverage: Coverage = toml::from_str(&text).unwrap();
     let declared = BTreeMap::from([("a.h".to_owned(), ["proj_a".to_owned()].into())]);
-    let sources = BTreeMap::from([("projrs".to_owned(), "pub struct Transformer {".to_owned())]);
-    problems(
-        &coverage,
-        &declared,
-        &sources,
-        "fn creates_transformer() {}",
-    )
+    let mut index = RustIndex::default();
+    index
+        .add_crate(
+            "projrs",
+            &BTreeMap::from([(
+                "lib.rs".to_owned(),
+                "pub struct Transformer; pub struct Other;".to_owned(),
+            )]),
+        )
+        .unwrap();
+    index
+        .add_tests(
+            "#[test] fn creates_transformer() { Transformer; }
+             #[test] #[ignore] fn ignored() { Transformer; }
+             #[test] fn empty() {}
+             fn not_a_test() { Transformer; }",
+        )
+        .unwrap();
+    problems(&coverage, &declared, &index)
 }
 
 #[test]
@@ -71,11 +84,19 @@ fn coverage_rules_are_enforced() {
 
     let wrong_path = done.replace("Transformer\"", "Missing\"");
     let wrong_test = done.replace("creates_transformer", "missing");
+    let ignored_test = done.replace("creates_transformer", "ignored");
+    let empty_test = done.replace("creates_transformer", "empty");
+    let plain_function = done.replace("creates_transformer", "not_a_test");
+    let unrelated_test = done.replace("projrs::Transformer", "projrs::Other");
     for item in [
         "{ phase = 1, status = \"planned\" }",
         "{ phase = 1, status = \"language\" }",
         &wrong_path,
         &wrong_test,
+        &ignored_test,
+        &empty_test,
+        &plain_function,
+        &unrelated_test,
     ] {
         assert_eq!(problems_for(item).len(), 1, "{item}");
     }
@@ -89,7 +110,7 @@ fn undeclared_and_missing_items_are_reported() {
     .unwrap();
     let declared = BTreeMap::from([("a.h".to_owned(), ["new".to_owned()].into())]);
     assert_eq!(
-        problems(&coverage, &declared, &BTreeMap::new(), "").len(),
+        problems(&coverage, &declared, &RustIndex::default()).len(),
         2
     );
 }

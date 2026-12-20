@@ -10,12 +10,15 @@ use std::process::{Command, Stdio};
 use anyhow::{Context, Result, bail, ensure};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+use walkdir::WalkDir;
 
 use crate::{output, repository_root, run};
 
 const IMAGE: &str = "localhost/projrs-reference";
 const REFERENCE_DIRECTORY: &str = "tests/data/reference";
 const MANIFEST: &str = "tests/data/MANIFEST.json";
+/// Full CRS texts, for finding differences. Too large for the repository.
+const CRS_TEXT_DIRECTORY: &str = "target/reference-build/crs";
 /// Degrees to radians, with upstream's digits.
 const DEG_TO_RAD: f64 = 0.017_453_292_519_943_296;
 
@@ -125,6 +128,7 @@ pub fn generate(jobs: usize) -> Result<()> {
             inverse.len()
         );
     }
+    generate_crs(&root, "EPSG")?;
     let manifest = Manifest {
         upstream_tree: upstream_tree()?,
         build: build_information,
@@ -135,6 +139,67 @@ pub fn generate(jobs: usize) -> Result<()> {
         serde_json::to_string_pretty(&manifest)? + "\n",
     )?;
     Ok(())
+}
+
+/// Writes hashes of the WKT and PROJJSON text of every current CRS.
+///
+/// Each line holds a code and two SHA-256 values. A file covers 1,000 codes.
+fn generate_crs(root: &Path, authority: &str) -> Result<()> {
+    let output = container(root, "/build:ro")
+        .args(["/build/crs_driver", "/build/proj/data/proj.db", authority])
+        .output()
+        .context("cannot start podman")?;
+    ensure!(
+        output.status.success(),
+        "the CRS driver failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let text = String::from_utf8(output.stdout)?;
+    let fields: Vec<&str> = text.split_terminator('\0').collect();
+    let (records, rest) = fields.as_chunks::<3>();
+    ensure!(rest.is_empty(), "the CRS driver wrote an incomplete record");
+
+    let texts = root.join(CRS_TEXT_DIRECTORY);
+    if texts.exists() {
+        fs::remove_dir_all(&texts)?;
+    }
+    fs::create_dir_all(&texts)?;
+    let mut lines: BTreeMap<u32, BTreeMap<u32, String>> = BTreeMap::new();
+    for [code, wkt, json] in records {
+        ensure!(
+            !wkt.is_empty() && !json.is_empty(),
+            "{authority}:{code} has no WKT or PROJJSON"
+        );
+        fs::write(texts.join(format!("{authority}-{code}.wkt")), wkt)?;
+        fs::write(texts.join(format!("{authority}-{code}.json")), json)?;
+        let number: u32 = code
+            .parse()
+            .with_context(|| format!("{authority}:{code} is not a number"))?;
+        let line = format!(
+            "{code} {} {}\n",
+            hash(wkt.as_bytes())?,
+            hash(json.as_bytes())?
+        );
+        lines.entry(number / 1000).or_default().insert(number, line);
+    }
+    let directory = root.join(REFERENCE_DIRECTORY).join("crs");
+    fs::create_dir_all(&directory)?;
+    for (thousand, lines) in &lines {
+        let name = format!("{}-{thousand:02}xxx.txt", authority.to_lowercase());
+        let header = "# code, SHA-256 of WKT2:2019, SHA-256 of PROJJSON\n";
+        let body: String = lines.values().map(String::as_str).collect();
+        fs::write(directory.join(name), format!("{header}{body}"))?;
+    }
+    eprintln!("{authority}: {} CRS", records.len());
+    Ok(())
+}
+
+fn hash(bytes: &[u8]) -> Result<String> {
+    let mut text = String::new();
+    for byte in Sha256::digest(bytes) {
+        write!(text, "{byte:02x}")?;
+    }
+    Ok(text)
 }
 
 /// Checks the reference files against the manifest.
@@ -171,18 +236,17 @@ fn upstream_tree() -> Result<String> {
 
 fn file_hashes(directory: &Path) -> Result<BTreeMap<String, String>> {
     let mut hashes = BTreeMap::new();
-    for entry in fs::read_dir(directory)? {
+    for entry in WalkDir::new(directory) {
         let entry = entry?;
-        let name = entry
-            .file_name()
-            .into_string()
-            .ok()
-            .context("file name is not UTF-8")?;
-        let mut hash = String::new();
-        for byte in Sha256::digest(fs::read(entry.path())?) {
-            write!(hash, "{byte:02x}")?;
+        if !entry.file_type().is_file() {
+            continue;
         }
-        hashes.insert(format!("reference/{name}"), hash);
+        let path = entry.path().strip_prefix(directory)?;
+        let name = path
+            .to_str()
+            .context("file name is not UTF-8")?
+            .replace('\\', "/");
+        hashes.insert(format!("reference/{name}"), hash(&fs::read(entry.path())?)?);
     }
     Ok(hashes)
 }

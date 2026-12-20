@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use anyhow::Result;
 use clap::{Parser, Subcommand};
-use xtask::{api_coverage, bench_report, check, lint_source, reference};
+use xtask::{api_coverage, bench_report, check, lint_source, reference, test_coverage};
 
 #[derive(Parser)]
 #[command(about = "Development tasks for projrs")]
@@ -28,6 +28,12 @@ enum Task {
     LintSource,
     /// Compare `docs/api-coverage.toml` with the upstream headers.
     ApiCoverage {
+        /// Add missing entries and remove stale ones.
+        #[arg(long)]
+        update: bool,
+    },
+    /// Compare `docs/test-coverage.toml` with the upstream unit tests.
+    TestCoverage {
         /// Add missing entries and remove stale ones.
         #[arg(long)]
         update: bool,
@@ -63,6 +69,7 @@ fn main() -> Result<()> {
         Task::Check { clippy, minimal } => check::run(check::Options { clippy, minimal }),
         Task::LintSource => lint_source::run(),
         Task::ApiCoverage { update } => api_coverage::run(update),
+        Task::TestCoverage { update } => test_coverage::run(update),
         Task::GenReference { jobs } => reference::generate(jobs),
         Task::VerifyReference => reference::verify(),
         Task::BenchReport {

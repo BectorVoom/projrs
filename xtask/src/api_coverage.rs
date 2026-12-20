@@ -6,9 +6,9 @@ use std::path::Path;
 
 use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};
-use walkdir::WalkDir;
 
 use crate::repository_root;
+use crate::rust_index::RustIndex;
 
 const COVERAGE: &str = "docs/api-coverage.toml";
 
@@ -94,9 +94,7 @@ pub fn run(update: bool) -> Result<()> {
         reconcile(&mut coverage, &declared);
         fs::write(&path, render(&coverage)?)?;
     }
-    let sources = library_sources(&root)?;
-    let tests = test_sources(&root)?;
-    let problems = problems(&coverage, &declared, &sources, &tests);
+    let problems = problems(&coverage, &declared, &RustIndex::of_repository(&root)?);
     ensure!(problems.is_empty(), "{COVERAGE}:\n{}", problems.join("\n"));
 
     for (header, items) in &coverage.headers {
@@ -107,6 +105,17 @@ pub fn run(update: bool) -> Result<()> {
         println!("{header}: {covered} of {}", items.len());
     }
     Ok(())
+}
+
+/// The last finished phase, from `docs/api-coverage.toml`.
+///
+/// # Errors
+/// Returns an error if the file cannot be read.
+pub fn finished_phase(root: &Path) -> Result<u8> {
+    let text = fs::read_to_string(root.join(COVERAGE))
+        .with_context(|| format!("cannot read {COVERAGE}"))?;
+    let coverage: Coverage = toml::from_str(&text)?;
+    Ok(coverage.finished_phase)
 }
 
 fn render(coverage: &Coverage) -> Result<String> {
@@ -147,14 +156,11 @@ fn reconcile(coverage: &mut Coverage, declared: &BTreeMap<String, BTreeSet<Strin
 }
 
 /// Differences between the coverage file, the headers, and the Rust code.
-///
-/// `sources` maps crate names such as `projrs_core` to their source text.
 #[must_use]
 pub fn problems(
     coverage: &Coverage,
     declared: &BTreeMap<String, BTreeSet<String>>,
-    sources: &BTreeMap<String, String>,
-    tests: &str,
+    index: &RustIndex,
 ) -> Vec<String> {
     let mut problems = Vec::new();
     for (header, names) in declared {
@@ -182,81 +188,19 @@ pub fn problems(
                 Status::Language if item.reason.is_none() => report("needs a reason"),
                 Status::Language => {}
                 Status::Done => {
-                    if !item
-                        .rust
-                        .as_deref()
-                        .is_some_and(|path| is_defined(path, sources))
+                    let path = item.rust.as_deref().unwrap_or_default();
+                    if !index.is_public(path) {
+                        report("names no existing public Rust path");
+                    } else if let Err(reason) =
+                        index.check_test(item.test.as_deref().unwrap_or_default(), Some(path))
                     {
-                        report("names no existing Rust path");
-                    }
-                    let is_tested = item
-                        .test
-                        .as_ref()
-                        .is_some_and(|test| tests.contains(&format!("fn {test}(")));
-                    if !is_tested {
-                        report("names no existing test");
+                        report(&reason);
                     }
                 }
             }
         }
     }
     problems
-}
-
-/// Returns true if the crate in `path` publicly defines its last segment.
-fn is_defined(path: &str, sources: &BTreeMap<String, String>) -> bool {
-    let Some((crate_name, _)) = path.split_once("::") else {
-        return false;
-    };
-    let name = path.rsplit("::").next().unwrap_or_default();
-    sources.get(crate_name).is_some_and(|source| {
-        source.lines().any(|line| {
-            let line = line.trim_start();
-            let Some(line) = line.strip_prefix("pub ") else {
-                return false;
-            };
-            let mut words = line.split(|c: char| !c.is_alphanumeric() && c != '_');
-            words.any(|word| {
-                ["fn", "struct", "enum", "trait", "type", "const", "mod"].contains(&word)
-            }) && words.next() == Some(name)
-        })
-    })
-}
-
-fn library_sources(root: &Path) -> Result<BTreeMap<String, String>> {
-    let mut sources = BTreeMap::new();
-    for entry in fs::read_dir(root.join("crates"))? {
-        let entry = entry?;
-        let name = entry.file_name().to_string_lossy().replace('-', "_");
-        sources.insert(name, read_rust_files(&entry.path().join("src"))?);
-    }
-    Ok(sources)
-}
-
-fn test_sources(root: &Path) -> Result<String> {
-    let mut text = read_rust_files(&root.join("tests"))?;
-    for entry in fs::read_dir(root.join("crates"))? {
-        let tests = entry?.path().join("tests");
-        if tests.exists() {
-            text += &read_rust_files(&tests)?;
-        }
-    }
-    Ok(text)
-}
-
-fn read_rust_files(directory: &Path) -> Result<String> {
-    let mut text = String::new();
-    for entry in WalkDir::new(directory).sort_by_file_name() {
-        let entry = entry?;
-        if entry
-            .path()
-            .extension()
-            .is_some_and(|extension| extension == "rs")
-        {
-            text += &fs::read_to_string(entry.path())?;
-        }
-    }
-    Ok(text)
 }
 
 /// Names of everything a header exports.

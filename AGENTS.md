@@ -1,7 +1,7 @@
 # Working on projrs
 
 Read `docs/DESIGN.md` first. It explains the architecture and the reasons for
-the rules below.
+the rules below. `docs/design/phase1.md` has the details of the current phase.
 
 ## Before you finish a change
 
@@ -9,6 +9,7 @@ the rules below.
 cargo fmt --all
 cargo xtask lint-source
 cargo xtask api-coverage
+cargo xtask test-coverage
 cargo xtask check --clippy
 cargo nextest run --workspace
 cargo test --workspace --doc
