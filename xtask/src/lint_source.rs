@@ -117,6 +117,8 @@ fn upstream_paths(source: &str) -> impl Iterator<Item = &str> {
     source
         .lines()
         .filter_map(|line| line.strip_prefix("// Upstream: "))
+        // Tests name an upstream test instead: `// Upstream: <file> <suite>.<name>`.
+        .filter(|path| !path.contains(' '))
 }
 
 /// Violations in one Rust file.

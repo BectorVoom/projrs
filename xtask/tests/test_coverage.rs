@@ -5,7 +5,7 @@
 use std::collections::BTreeMap;
 
 use xtask::rust_index::RustIndex;
-use xtask::test_coverage::{TestCoverage, problems, upstream_tests};
+use xtask::test_coverage::{TestCoverage, ported_tests, problems, upstream_tests};
 
 #[test]
 fn upstream_tests_are_found() {
@@ -75,4 +75,33 @@ fn missing_and_stale_entries_are_reported() {
         problems(&coverage, 0, &declared, &RustIndex::default()).len(),
         2
     );
+}
+
+#[test]
+fn comments_name_the_ported_tests() {
+    let ported = ported_tests(
+        "// Upstream: a.cpp crs.one
+         // Upstream: a.cpp crs.two
+         #[test]
+         fn first() {}
+         // Upstream: a.cpp crs.two
+         #[test]
+         fn second() {}
+         // Upstream: a.cpp crs.three
+         // Partial: no WKT yet
+         #[test]
+         fn third() {}
+         #[test]
+         fn fourth() {}
+         // Upstream: PROJ/src/a.cpp
+         fn fifth() {}",
+    );
+    let tests = |name: &str| ported.get(&("a.cpp".to_owned(), name.to_owned())).cloned();
+    assert_eq!(tests("crs.one"), Some(["first".to_owned()].into()));
+    assert_eq!(
+        tests("crs.two"),
+        Some(["first".to_owned(), "second".to_owned()].into())
+    );
+    assert_eq!(tests("crs.three"), None);
+    assert_eq!(ported.len(), 2);
 }

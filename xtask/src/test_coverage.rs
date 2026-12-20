@@ -5,9 +5,11 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
+use std::path::Path;
 
 use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};
+use walkdir::WalkDir;
 
 use crate::api_coverage;
 use crate::repository_root;
@@ -88,6 +90,7 @@ pub fn run(update: bool) -> Result<()> {
     };
     if update {
         reconcile(&mut coverage, &declared);
+        mark_ported(&mut coverage, &ported_tests(&test_text(&root)?));
         fs::write(&path, render(&coverage)?)?;
     }
     let finished_phase = api_coverage::finished_phase(&root)?;
@@ -142,6 +145,60 @@ fn reconcile(coverage: &mut TestCoverage, declared: &BTreeMap<String, BTreeSet<S
             (name.clone(), test)
         });
         coverage.files.insert(file.clone(), tests.collect());
+    }
+}
+
+/// Rust tests by the upstream test that they replace, from comments such as
+/// `// Upstream: test_crs.cpp crs.name` above a test.
+///
+/// A test with a `// Partial:` comment does not count.
+#[must_use]
+pub fn ported_tests(source: &str) -> BTreeMap<(String, String), BTreeSet<String>> {
+    let mut ported: BTreeMap<_, BTreeSet<String>> = BTreeMap::new();
+    let mut names = Vec::new();
+    let mut is_partial = false;
+    for line in source.lines().map(str::trim) {
+        if let Some(reference) = line.strip_prefix("// Upstream: ") {
+            if let Some((file, name)) = reference.split_once(' ') {
+                names.push((file.to_owned(), name.trim().to_owned()));
+            }
+        } else if line.starts_with("// Partial:") {
+            is_partial = true;
+        } else if let Some(signature) = line.strip_prefix("fn ") {
+            let test = signature.split('(').next().unwrap_or_default();
+            for name in names.drain(..) {
+                if !is_partial {
+                    ported.entry(name).or_default().insert(test.to_owned());
+                }
+            }
+            is_partial = false;
+        }
+    }
+    ported
+}
+
+fn test_text(root: &Path) -> Result<String> {
+    let mut text = String::new();
+    for directory in ["crates", "tests", "xtask/tests"] {
+        for entry in WalkDir::new(root.join(directory)).sort_by_file_name() {
+            let path = entry?.into_path();
+            let is_test = path.components().any(|part| part.as_os_str() == "tests");
+            if is_test && path.extension().is_some_and(|extension| extension == "rs") {
+                text += &fs::read_to_string(path)?;
+            }
+        }
+    }
+    Ok(text)
+}
+
+fn mark_ported(coverage: &mut TestCoverage, ported: &BTreeMap<(String, String), BTreeSet<String>>) {
+    for (file, tests) in &mut coverage.files {
+        for (name, test) in tests {
+            if let Some(rust_tests) = ported.get(&(file.clone(), name.clone())) {
+                test.status = TestStatus::Done;
+                test.tests = rust_tests.iter().cloned().collect();
+            }
+        }
     }
 }
 

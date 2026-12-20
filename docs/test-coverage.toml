@@ -173,8 +173,8 @@
 "common.identifiedobject_identifier_invalid_type" = { phase = 1, status = "planned" }
 "common.identifiedobject_name_invalid_type_citation" = { phase = 1, status = "planned" }
 "common.identifiedobject_name_invalid_type_integer" = { phase = 1, status = "planned" }
-"common.measure" = { phase = 1, status = "planned" }
-"common.unit_of_measure" = { phase = 1, status = "planned" }
+"common.measure" = { phase = 1, status = "done", tests = ["measures_compare_value_and_unit"] }
+"common.unit_of_measure" = { phase = 1, status = "done", tests = ["measures_convert_between_units"] }
 
 [files."test_coordinates.cpp"]
 "coordinateMetadata.crs_with_point_motion_operation_and_promote_to_3D" = { phase = 1, status = "planned" }
@@ -672,10 +672,10 @@
 "io.projstringformatter_optim_hgridshift_vgridshift_hgridshift_inv" = { phase = 1, status = "planned" }
 "io.projstringformatter_unitconvert" = { phase = 1, status = "planned" }
 "io.projstringformatter_unmodified" = { phase = 1, status = "planned" }
-"io.wkt_parsing" = { phase = 1, status = "planned" }
-"io.wkt_parsing_with_double_quotes_inside" = { phase = 1, status = "planned" }
-"io.wkt_parsing_with_parenthesis" = { phase = 1, status = "planned" }
-"io.wkt_parsing_with_printed_quotes" = { phase = 1, status = "planned" }
+"io.wkt_parsing" = { phase = 1, status = "done", tests = ["incomplete_text_is_rejected", "nesting_is_limited", "nodes_and_children", "wkt_parsing_extra_cases"] }
+"io.wkt_parsing_with_double_quotes_inside" = { phase = 1, status = "done", tests = ["doubled_quotes"] }
+"io.wkt_parsing_with_parenthesis" = { phase = 1, status = "done", tests = ["parentheses_work_like_brackets"] }
+"io.wkt_parsing_with_printed_quotes" = { phase = 1, status = "done", tests = ["printed_quotes"] }
 "json_export.coordinate_system_id" = { phase = 1, status = "planned" }
 "json_import.PointMotionOperation" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
 "json_import.axis_with_invalid_maximum_value" = { phase = 1, status = "planned" }

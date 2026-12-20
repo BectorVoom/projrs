@@ -172,6 +172,7 @@ fn identifier_can_be_added() {
     assert_eq!((unit.code_space(), unit.code()), ("EPSG", "9098"));
 }
 
+// Upstream: test_common.cpp common.unit_of_measure
 #[test]
 fn measures_convert_between_units() {
     let kilometre = UnitOfMeasure::new("km", 1000.0, UnitKind::Linear);
@@ -192,6 +193,7 @@ fn measures_convert_between_units() {
     );
 }
 
+// Upstream: test_common.cpp common.measure
 #[test]
 fn measures_compare_value_and_unit() {
     let metres = |value| Measure::new(value, UnitOfMeasure::METRE);
