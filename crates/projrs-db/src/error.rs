@@ -66,4 +66,24 @@ pub enum DatabaseError {
         /// Number of values in the key.
         found: usize,
     },
+    /// The compact catalog has a format that this version cannot read.
+    #[error("the compact catalog has format version {found}, but {expected} is needed")]
+    UnsupportedFormat {
+        /// Format version of the file.
+        found: u32,
+        /// Format version that is needed.
+        expected: u32,
+    },
+    /// The compact catalog is damaged.
+    #[error("the compact catalog is damaged: wrong {part}")]
+    Damaged {
+        /// The part of the file that is wrong.
+        part: &'static str,
+    },
+    /// The rows do not fit into a compact catalog.
+    #[error("table {} is too large for a compact catalog", table.name())]
+    TooLarge {
+        /// The table that does not fit.
+        table: TableId,
+    },
 }

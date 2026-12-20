@@ -1,7 +1,8 @@
-//! CRS catalogs. `CompactCatalog` and `SqliteCatalog` arrive in Phase 1.
+//! The rows of `proj.db`, from `SQLite` or from a compact file.
 
 #![deny(unsafe_code)]
 
+pub mod compact;
 mod error;
 #[cfg(any(feature = "sqlite", feature = "testing"))]
 mod pool;

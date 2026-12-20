@@ -8,6 +8,7 @@ use std::sync::OnceLock;
 use std::time::UNIX_EPOCH;
 
 use projrs_db::DatabaseError;
+use projrs_db::compact::CompactRows;
 use projrs_db::row::{IndexId, Row, RowSource, TableId, Value};
 use projrs_db::sqlite::SqliteRows;
 use xtask::build_db;
@@ -352,5 +353,60 @@ fn indexes_accept_a_part_of_the_key() {
     for wrong_length in [&[][..], &[(); 5].map(|()| epsg())] {
         let result = source.rows_by(index, wrong_length);
         assert!(matches!(result, Err(DatabaseError::InvalidKey { .. })));
+    }
+}
+
+#[test]
+fn both_files_give_the_same_rows() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("projrs.catalog");
+    build_db::build_catalog(database(), &path).unwrap();
+    let (sqlite, compact) = (rows(), CompactRows::open(&path).unwrap());
+    let md5: String = compact
+        .sql_md5()
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect();
+    assert_eq!(md5, build_db::sql_md5().unwrap());
+
+    // Different keys of about `count` rows. Many rows can share one key.
+    let keys = |table: TableId, columns: &[&str], rows: &[Row], count: usize| {
+        let position = |name| table.columns().iter().position(|column| *column == name);
+        let mut keys: Vec<Vec<Value>> = Vec::new();
+        for row in rows.iter().step_by(rows.len() / count + 1) {
+            let values = columns
+                .iter()
+                .map(|column| row.value(position(*column).unwrap()).clone());
+            let key = values.collect();
+            if !keys.contains(&key) {
+                keys.push(key);
+            }
+        }
+        keys
+    };
+    for &table in TableId::ALL {
+        let expected = sqlite.scan(table).unwrap();
+        assert!(compact.scan(table).unwrap() == expected, "{table:?}");
+        if !table.key_columns().is_empty() {
+            for key in keys(table, table.key_columns(), &expected, 500) {
+                let found = compact.row(table, &key).unwrap();
+                assert_eq!(found, sqlite.row(table, &key).unwrap(), "{table:?}");
+                assert!(found.is_some());
+            }
+        }
+        for &index in IndexId::ALL.iter().filter(|index| index.table() == table) {
+            // A short key can find most of the table, so few are tried.
+            for length in 1..=index.columns().len() {
+                let is_full = length == index.columns().len();
+                let count = if is_full { 200 } else { 2 };
+                for key in keys(table, &index.columns()[..length], &expected, count) {
+                    assert!(
+                        compact.rows_by(index, &key).unwrap()
+                            == sqlite.rows_by(index, &key).unwrap(),
+                        "{index:?} {key:?}"
+                    );
+                }
+            }
+        }
     }
 }

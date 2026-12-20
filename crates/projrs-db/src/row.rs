@@ -31,21 +31,57 @@ impl Value {
     /// null, then numbers by value, then text by bytes.
     #[must_use]
     pub fn compare(&self, other: &Self) -> Ordering {
+        self.view().compare(other.view())
+    }
+
+    pub(crate) fn view(&self) -> ValueView<'_> {
+        match self {
+            Self::Null => ValueView::Null,
+            Self::Integer(value) => ValueView::Integer(*value),
+            Self::Real(value) => ValueView::Real(*value),
+            Self::Text(value) => ValueView::Text(value),
+        }
+    }
+}
+
+/// A value whose text is somewhere else.
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum ValueView<'a> {
+    Null,
+    Integer(i64),
+    Real(f64),
+    Text(&'a str),
+}
+
+impl ValueView<'_> {
+    /// See [`Value::compare`].
+    pub(crate) fn compare(self, other: ValueView<'_>) -> Ordering {
         match (self, other) {
-            (Self::Integer(a), Self::Integer(b)) => a.cmp(b),
-            (Self::Real(a), Self::Real(b)) => compare_reals(*a, *b),
-            (Self::Integer(a), Self::Real(b)) => compare_integer_with_real(*a, *b),
-            (Self::Real(a), Self::Integer(b)) => compare_integer_with_real(*b, *a).reverse(),
-            (Self::Text(a), Self::Text(b)) => a.as_bytes().cmp(b.as_bytes()),
+            (ValueView::Integer(a), ValueView::Integer(b)) => a.cmp(&b),
+            (ValueView::Real(a), ValueView::Real(b)) => compare_reals(a, b),
+            (ValueView::Integer(a), ValueView::Real(b)) => compare_integer_with_real(a, b),
+            (ValueView::Real(a), ValueView::Integer(b)) => {
+                compare_integer_with_real(b, a).reverse()
+            }
+            (ValueView::Text(a), ValueView::Text(b)) => a.as_bytes().cmp(b.as_bytes()),
             _ => self.type_rank().cmp(&other.type_rank()),
         }
     }
 
-    const fn type_rank(&self) -> u8 {
+    const fn type_rank(self) -> u8 {
         match self {
             Self::Null => 0,
             Self::Integer(_) | Self::Real(_) => 1,
             Self::Text(_) => 2,
+        }
+    }
+
+    pub(crate) fn to_value(self) -> Value {
+        match self {
+            Self::Null => Value::Null,
+            Self::Integer(value) => Value::Integer(value),
+            Self::Real(value) => Value::Real(value),
+            Self::Text(value) => Value::text(value),
         }
     }
 }
@@ -107,7 +143,8 @@ impl FromIterator<Value> for Row {
 /// Everything else in this crate is built on this interface, so two sources
 /// with the same rows give the same results.
 pub trait RowSource: Send + Sync {
-    /// The row with the given primary key.
+    /// The row with the given primary key, or the first one in the order of
+    /// [`sort_rows`] if a key with null belongs to several rows.
     ///
     /// # Errors
     /// Returns an error if the key has the wrong length or reading fails.

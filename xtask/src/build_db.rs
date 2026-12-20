@@ -1,20 +1,25 @@
 // Upstream: PROJ/data/generate_proj_db.cmake
 
-//! Builds `proj.db` from the SQL files in `PROJ/data/sql`.
+//! Builds `proj.db` from the SQL files in `PROJ/data/sql`, and the compact catalog
+//! from `proj.db`.
 
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail, ensure};
+use projrs_db::compact;
 use projrs_db::sqlite::SqliteRows;
 use rusqlite::Connection;
 
 use crate::repository_root;
 
+/// The compact catalog is written next to the database.
+const CATALOG_NAME: &str = "projrs.catalog";
 const METADATA_INSERT: &str = "INSERT INTO \"metadata\"";
 
-/// Builds the database at `output`, or at `target/proj.db`.
+/// Builds the database at `output`, or at `target/proj.db`, and the compact
+/// catalog next to it.
 ///
 /// # Errors
 /// Fails if the SQL files changed without a new checksum, or cannot be run.
@@ -29,7 +34,20 @@ pub fn run(output: Option<PathBuf>) -> Result<()> {
     );
     build(&output)?;
     println!("wrote {}", output.display());
+    let catalog = output.with_file_name(CATALOG_NAME);
+    build_catalog(&output, &catalog)?;
+    println!("wrote {}", catalog.display());
     Ok(())
+}
+
+/// Builds the compact catalog from a database that this version of `PROJ/` gives.
+///
+/// # Errors
+/// Fails if the database cannot be read, or the output cannot be written.
+pub fn build_catalog(database: &Path, output: &Path) -> Result<()> {
+    let rows = SqliteRows::open(database, &[])?;
+    let file = compact::encode(&rows, sql_digest()?.0)?;
+    replace_file(output, |temporary| Ok(fs::write(temporary, &file)?))
 }
 
 /// Builds the database. An existing file is replaced only if that succeeds.
@@ -41,6 +59,11 @@ pub fn build(output: &Path) -> Result<()> {
     // Without a zero byte at the end, SQLite copies all of the remaining text for
     // every statement, which takes 20 seconds.
     sql.push('\0');
+    replace_file(output, |temporary| write_database(temporary, &sql))
+}
+
+/// Writes a file under another name, and renames it only if that succeeds.
+fn replace_file(output: &Path, write: impl FnOnce(&Path) -> Result<()>) -> Result<()> {
     let directory = match output.parent() {
         Some(parent) if parent != Path::new("") => parent,
         _ => Path::new("."),
@@ -52,8 +75,8 @@ pub fn build(output: &Path) -> Result<()> {
         file_name.to_string_lossy(),
         std::process::id()
     ));
-    let result = write_database(&temporary, &sql)
-        .and_then(|()| fs::rename(&temporary, output).context("cannot replace the database"));
+    let result = write(&temporary)
+        .and_then(|()| fs::rename(&temporary, output).context("cannot replace the file"));
     if result.is_err() {
         // The first error matters more than one from cleaning up.
         let _ = fs::remove_file(&temporary);
@@ -79,8 +102,11 @@ fn write_database(path: &Path, sql: &str) -> Result<()> {
 /// # Errors
 /// Fails if the SQL files cannot be read.
 pub fn sql_md5() -> Result<String> {
-    let sql = without_metadata(&upstream_sql()?);
-    Ok(format!("{:x}", md5::compute(sql)))
+    Ok(format!("{:x}", sql_digest()?))
+}
+
+fn sql_digest() -> Result<md5::Digest> {
+    Ok(md5::compute(without_metadata(&upstream_sql()?)))
 }
 
 /// Removes the rest of every line that inserts metadata, so that new version

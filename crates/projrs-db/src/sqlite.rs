@@ -175,7 +175,9 @@ impl RowSource for SqliteRows {
     fn row(&self, table: TableId, key: &[Value]) -> Result<Option<Row>, DatabaseError> {
         table.check_key(key)?;
         for (database, _) in self.databases_with(table) {
-            let rows = self.read(database, table, table.key_columns(), key)?;
+            let mut rows = self.read(database, table, table.key_columns(), key)?;
+            // A key with null can belong to several rows.
+            sort_rows(table, &mut rows);
             if let Some(row) = rows.into_iter().next() {
                 return Ok(Some(row));
             }
