@@ -212,7 +212,7 @@
 "crs.EPSG_4326_as_WKT2_SIMPLIFIED" = { phase = 1, status = "planned" }
 "crs.EPSG_4326_as_WKT2_SIMPLIFIED_single_line" = { phase = 1, status = "planned" }
 "crs.EPSG_4326_from_db_as_WKT1_GDAL_with_axis" = { phase = 1, status = "planned" }
-"crs.EPSG_4326_get_components" = { phase = 1, status = "planned" }
+"crs.EPSG_4326_get_components" = { phase = 1, status = "done", tests = ["wgs84_has_the_known_parts"] }
 "crs.EPSG_4807_as_PROJ_string" = { phase = 1, status = "planned" }
 "crs.EPSG_4807_as_WKT1_ESRI_with_database" = { phase = 1, status = "planned" }
 "crs.EPSG_4807_as_WKT1_ESRI_without_database" = { phase = 1, status = "planned" }
@@ -236,9 +236,9 @@
 "crs.Equidistant_Cylindrical_as_WKT1_ESRI" = { phase = 1, status = "planned" }
 "crs.Gauss_Kruger_as_WKT1_ESRI" = { phase = 1, status = "planned" }
 "crs.GeographicCRS_datum_ensemble" = { phase = 1, status = "planned" }
-"crs.GeographicCRS_ensemble_exception_in_create" = { phase = 1, status = "planned" }
-"crs.GeographicCRS_is2DPartOf3D" = { phase = 1, status = "planned" }
-"crs.GeographicCRS_isEquivalentTo" = { phase = 1, status = "planned" }
+"crs.GeographicCRS_ensemble_exception_in_create" = { phase = 1, status = "done", tests = ["ensembles_must_fit_the_crs"] }
+"crs.GeographicCRS_is2DPartOf3D" = { phase = 1, status = "done", tests = ["geographic_2d_is_part_of_3d"] }
+"crs.GeographicCRS_isEquivalentTo" = { phase = 1, status = "done", tests = ["geographic_crs_compare"] }
 "crs.Hotine_Oblique_Mercator_Azimuth_Center_as_WKT1_ESRI" = { phase = 1, status = "planned" }
 "crs.Hotine_Oblique_Mercator_Azimuth_Natural_Origin_as_WKT1_ESRI" = { phase = 1, status = "planned" }
 "crs.IAU_1000_as_PROJJSON" = { phase = 1, status = "planned" }
@@ -253,12 +253,12 @@
 "crs.Rectified_Skew_Orthomorphic_Natural_Origin_as_WKT1_ESRI" = { phase = 1, status = "planned" }
 "crs.Stereographic_North_Pole_as_WKT1_ESRI" = { phase = 1, status = "planned" }
 "crs.Stereographic_South_Pole_as_WKT1_ESRI" = { phase = 1, status = "planned" }
-"crs.VerticalCRS_ensemble_exception_in_create" = { phase = 1, status = "planned" }
+"crs.VerticalCRS_ensemble_exception_in_create" = { phase = 1, status = "done", tests = ["ensembles_must_fit_the_crs"] }
 "crs.WKT1_DATUM_EXTENSION_to_WKT1_and_PROJ_string" = { phase = 1, status = "planned" }
 "crs.WKT1_VERT_DATUM_EXTENSION_to_PROJ_string" = { phase = 1, status = "planned" }
 "crs.WKT1_VERT_DATUM_EXTENSION_to_WKT1" = { phase = 1, status = "planned" }
 "crs.WKT1_VERT_DATUM_EXTENSION_to_WKT2" = { phase = 1, status = "planned" }
-"crs.alterParametersLinearUnit" = { phase = 1, status = "planned" }
+"crs.alterParametersLinearUnit" = { phase = 1, status = "done", tests = ["projection_parameters_get_another_unit"] }
 "crs.boundCRS_crs_link" = { phase = 1, status = "planned" }
 "crs.boundCRS_geographicCRS_to_PROJ_string" = { phase = 1, status = "planned" }
 "crs.boundCRS_identify_db" = { phase = 1, status = "planned" }
@@ -272,44 +272,44 @@
 "crs.compoundCRS_as_WKT1_GDAL" = { phase = 1, status = "planned" }
 "crs.compoundCRS_as_WKT2" = { phase = 1, status = "planned" }
 "crs.compoundCRS_identify_db" = { phase = 1, status = "planned" }
-"crs.compoundCRS_invalid" = { phase = 1, status = "planned" }
-"crs.compoundCRS_isEquivalentTo" = { phase = 1, status = "planned" }
-"crs.compoundCRS_no_name_provided" = { phase = 1, status = "planned" }
-"crs.compoundCRS_valid" = { phase = 1, status = "planned" }
+"crs.compoundCRS_invalid" = { phase = 1, status = "done", tests = ["compound_crs_rejects_other_combinations"] }
+"crs.compoundCRS_isEquivalentTo" = { phase = 1, status = "done", tests = ["compound_crs_compare"] }
+"crs.compoundCRS_no_name_provided" = { phase = 1, status = "done", tests = ["compound_crs_is_named_after_its_components"] }
+"crs.compoundCRS_valid" = { phase = 1, status = "done", tests = ["compound_crs_accepts_usual_combinations"] }
 "crs.crs_alterCSLinearUnit" = { phase = 1, status = "planned" }
-"crs.crs_alterGeodeticCRS" = { phase = 1, status = "planned" }
+"crs.crs_alterGeodeticCRS" = { phase = 1, status = "done", tests = ["crs_get_another_geodetic_crs"] }
 "crs.crs_createBoundCRSToWGS84IfPossible" = { phase = 1, status = "planned" }
-"crs.crs_stripVerticalComponent" = { phase = 1, status = "planned" }
+"crs.crs_stripVerticalComponent" = { phase = 1, status = "done", tests = ["crs_lose_their_height"] }
 "crs.dateTimeTemporalCRS_WKT2" = { phase = 1, status = "planned" }
 "crs.dateTimeTemporalCRS_WKT2_2019" = { phase = 1, status = "planned" }
 "crs.default_identify_method" = { phase = 1, status = "planned" }
 "crs.derivedGeodeticCRS_WKT1" = { phase = 1, status = "planned" }
 "crs.derivedGeodeticCRS_WKT2" = { phase = 1, status = "planned" }
 "crs.derivedGeodeticCRS_WKT2_2019" = { phase = 1, status = "planned" }
-"crs.derivedGeodeticCRS_basic" = { phase = 1, status = "planned" }
+"crs.derivedGeodeticCRS_basic" = { phase = 1, status = "done", tests = ["derived_crs_differ_from_their_base"] }
 "crs.derivedGeographicCRS_WKT1" = { phase = 1, status = "planned" }
 "crs.derivedGeographicCRS_WKT2" = { phase = 1, status = "planned" }
 "crs.derivedGeographicCRS_WKT2_2019" = { phase = 1, status = "planned" }
-"crs.derivedGeographicCRS_basic" = { phase = 1, status = "planned" }
+"crs.derivedGeographicCRS_basic" = { phase = 1, status = "done", tests = ["derived_crs_differ_from_their_base"] }
 "crs.derivedGeographicCRS_to_PROJ" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned" }
 "crs.derivedGeographicCRS_with_affine_transform_to_PROJ" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned" }
 "crs.derivedProjectedCRS_WKT2_2015" = { phase = 1, status = "planned" }
 "crs.derivedProjectedCRS_WKT2_2019" = { phase = 1, status = "planned" }
-"crs.derivedVerticalCRS_basic" = { phase = 1, status = "planned" }
+"crs.derivedVerticalCRS_basic" = { phase = 1, status = "done", tests = ["derived_crs_differ_from_their_base"] }
 "crs.engineeringCRS_WKT1" = { phase = 1, status = "planned" }
 "crs.engineeringCRS_WKT2" = { phase = 1, status = "planned" }
 "crs.engineeringCRS_normalizeForVisualization" = { phase = 1, status = "planned" }
 "crs.engineeringCRS_unknown_equivalence" = { phase = 1, status = "planned" }
-"crs.extractGeographicCRS" = { phase = 1, status = "planned" }
-"crs.extractVerticalCRS" = { phase = 1, status = "planned" }
+"crs.extractGeographicCRS" = { phase = 1, status = "done", tests = ["crs_finds_the_crs_inside"] }
+"crs.extractVerticalCRS" = { phase = 1, status = "done", tests = ["crs_finds_the_crs_inside"] }
 "crs.geocentricCRS_as_PROJ_string" = { phase = 1, status = "planned" }
 "crs.geocentricCRS_as_WKT1_GDAL" = { phase = 1, status = "planned" }
 "crs.geocentricCRS_as_WKT2" = { phase = 1, status = "planned" }
 "crs.geocentricCRS_as_WKT2_simplified" = { phase = 1, status = "planned" }
 "crs.geocentricCRS_non_meter_unit_as_PROJ_string" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned" }
 "crs.geocentricCRS_unsupported_unit_as_PROJ_string" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned" }
-"crs.geodetic_crs_both_datum_datum_ensemble_non_null" = { phase = 1, status = "planned" }
-"crs.geodetic_crs_both_datum_datum_ensemble_null" = { phase = 1, status = "planned" }
+"crs.geodetic_crs_both_datum_datum_ensemble_non_null" = { phase = 1, status = "done", tests = ["geocentric_crs_takes_a_datum_or_an_ensemble"] }
+"crs.geodetic_crs_both_datum_datum_ensemble_null" = { phase = 1, status = "done", tests = ["geocentric_crs_takes_a_datum_or_an_ensemble"] }
 "crs.geodeticcrs_identify_db" = { phase = 1, status = "planned" }
 "crs.geodeticcrs_identify_no_db" = { phase = 1, status = "planned" }
 "crs.geographic3D_NAD83_as_WKT1_ESRI_database" = { phase = 1, status = "planned" }
@@ -325,7 +325,7 @@
 "crs.mercator_variant_A_lat0_non_zero_to_WKT1" = { phase = 1, status = "planned" }
 "crs.multiple_ID" = { phase = 1, status = "planned" }
 "crs.normalizeForVisualization_bound" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned" }
-"crs.normalizeForVisualization_derivedprojected" = { phase = 1, status = "planned" }
+"crs.normalizeForVisualization_derivedprojected" = { phase = 1, status = "done", tests = ["derived_projected_crs_puts_easting_first"] }
 "crs.normalizeForVisualization_derivedprojected_operation" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned" }
 "crs.norway_ntm" = { phase = 1, status = "planned" }
 "crs.parametricCRS_WKT1" = { phase = 1, status = "planned" }

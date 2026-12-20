@@ -37,7 +37,7 @@ systems (CRS). It does not transform points and does not plan operations.
 | `projrs_core::settings` | `ctx.cpp`, `filemanager.cpp` | Plain settings and search paths |
 | `projrs_db::row` | none | `TableId`, `Column`, `Value`, `Row`, `RowSource` |
 | `projrs_db::sqlite` | `factory.cpp` | `SqliteRows`: feature `sqlite`, all SQL, connection pool |
-| `projrs_db::compact` | none | `CompactRows`, `CompactWriter`: the compact file |
+| `projrs_db::compact` | none | `CompactRows` and `encode`: reading and writing the compact file |
 | `projrs_db::object_builder` | `factory.cpp` | Rows to objects, shared by both catalogs |
 | `projrs_db::search` | `factory.cpp` | Lists, name search, and area search, shared by both catalogs |
 | `projrs_db::insert_statements` | `factory.cpp` | `InsertSession` |
@@ -49,11 +49,11 @@ systems (CRS). It does not transform points and does not plan operations.
 pub enum Crs {
     Geodetic(GeodeticCrs),       // geographic 2D and 3D, geocentric, spherical
     Projected(ProjectedCrs),
+    DerivedProjected(DerivedProjectedCrs),
     Vertical(VerticalCrs),
     Temporal(TemporalCrs),
     Engineering(EngineeringCrs),
     Parametric(ParametricCrs),
-    Derived(DerivedCrs),         // derived geodetic, projected, vertical, and so on
     Compound(CompoundCrs),
     Bound(BoundCrs),
 }
@@ -70,13 +70,28 @@ pub enum Datum {
   `with_name` return a new value. Shared parts (`Datum`, base CRS) use `Arc`.
 - A geographic CRS is a `GeodeticCrs` with an ellipsoidal coordinate system.
   `is_geographic()` replaces the upstream subclass.
+- A derived CRS is usually of the same kind as its base: a derived geographic CRS
+  works wherever a geographic one does. So `base()` and `conversion()` of these
+  kinds return `Some` for a derived CRS, and there is no `Crs::Derived`. Only a
+  CRS derived from a projected one has its own kind, because it is not a map
+  projection.
+- `DatumRef` is either a datum or an ensemble. Upstream checks at run time that
+  exactly one of the two is given.
+- A conversion does not know its CRS. Functions that need the ellipsoid, such as
+  `Conversion::is_equivalent_on`, get it as an argument.
+- `CrsSource` finds the 2D or 3D form of a CRS. `projrs-db` will implement it.
 - `EllipsoidDefinition` keeps the parameters as given, because exports must repeat
   them: semi-major axis plus one of inverse flattening, semi-minor axis, or sphere.
   `shape()` returns the numeric `Ellipsoid` that projections use.
 - Comparison: `is_equivalent_to(&self, other, Criterion)`, with `Strict`,
   `Equivalent`, and `EquivalentExceptAxisOrder`. `==` compares all fields.
 - Builders check coordinate systems against the CRS kind and return
-  `CoreError::InvalidCoordinateSystem { .. }`.
+  `CoreError::UnsuitableCoordinateSystem { .. }`.
+- `Crs::demote_to_2d` also covers upstream's `stripVerticalComponent`. It always
+  removes the height from the base CRS too, so that both stay consistent.
+- Upstream accepts a derived temporal, parametric, or engineering CRS on the right
+  side of a comparison with one that is not derived, but not on the left. The port
+  keeps this.
 
 ## 4. Text formats
 
@@ -118,7 +133,7 @@ All numbers are little-endian. Offsets count from the start of the file.
 
 | Part | Contents |
 | --- | --- |
-| Header, 128 bytes | magic `PROJRSC\0`; format version `u32`; table count `u32`; index count `u32`; padding `u32`; file length `u64`; string area offset and length `u64` each; directory offset `u64`; SQL MD5, 16 bytes; SHA-256 of all bytes after the header, 32 bytes; zeros |
+| Header, 128 bytes | magic `PROJRSC\0`; format version `u32`; table count `u32`; index count `u32`; padding `u32`; file length `u64`; string area offset and length `u64` each; directory offset `u64`; SQL MD5, 16 bytes; SHA-256 of all other bytes of the file, 32 bytes; zeros |
 | Directory | Per table: id `u32`, column count `u32`, row count `u64`, offset `u64`. Per index: id `u32`, padding `u32`, entry count `u64`, offset `u64` |
 | Tables | Rows in key order. One cell is a tag byte (0 null, 1 integer, 2 real, 3 text) and 8 bytes: `i64`, `f64` bits, or text offset `u32` and length `u32` |
 | Indexes | Row numbers `u32`, sorted by the index columns, then by row number |
@@ -162,10 +177,10 @@ out the same code twice. It works on rows, so it needs no SQLite.
 
 | Enum | Crate | Cases |
 | --- | --- | --- |
-| `CoreError` | core | Invalid parameters, bounding box, datum ensemble, coordinate system, or compound CRS; export not possible in this format |
+| `CoreError` | core | Invalid parameters, bounding box, datum ensemble, coordinate system, or compound CRS; unknown method; unsuitable transformation; export not possible in this format |
 | `ParseError` | core | Format, byte position, and a `ParseErrorKind` |
 | `CatalogError` | core | `NotFound { id }`, `WrongKind { id, expected }`, `Invalid { id, .. }`, `Source(Box<dyn Error>)` |
-| `DatabaseError` | db | `Open`, `UnsupportedLayout`, `MissingLayout`, `Query`, `Structure`, `InvalidKey`; with the compact file also `Damaged { part }` and `UnsupportedFormat` |
+| `DatabaseError` | db | `Open`, `UnsupportedLayout`, `MissingLayout`, `Query`, `Structure`, `InvalidKey`; with the compact file also `Damaged { part }`, `UnsupportedFormat`, and `TooLarge` |
 
 ## 7. Formal models
 

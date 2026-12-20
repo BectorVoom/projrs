@@ -85,6 +85,12 @@ impl ObjectProperties {
         self
     }
 
+    /// Removes all identifiers and sets a new one.
+    pub(crate) fn replace_id(mut self, id: Identifier) -> Self {
+        self.identifiers = vec![id];
+        self
+    }
+
     /// Adds another name.
     #[must_use]
     pub fn with_alias(mut self, alias: impl Into<String>) -> Self {

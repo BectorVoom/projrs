@@ -27,6 +27,31 @@ without a notice fall under `PROJ/COPYING`.
 | `crates/projrs-core/src/latitude.rs` | `PROJ/src/msfn.cpp` | |
 | `crates/projrs-core/src/latitude.rs` | `PROJ/src/tsfn.cpp` | |
 | `crates/projrs-core/src/latitude.rs` | `PROJ/src/phi2.cpp` | Algorithm from GeographicLib, C. F. F. Karney |
+| `crates/projrs-core/src/conversion/codes.rs` | `PROJ/src/proj_constants.h` | © 2018 Even Rouault. EPSG codes. |
+| `crates/projrs-core/src/conversion/equivalence.rs` | `PROJ/src/iso19111/operation/singleoperation.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/conversion/esri_table.rs` | `PROJ/src/iso19111/operation/esriparammappings.cpp` | © 2019 Even Rouault. Method and parameter names. |
+| `crates/projrs-core/src/conversion/mapping.rs` | `PROJ/src/iso19111/operation/parammappings.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/conversion/mapping.rs` | `PROJ/src/iso19111/operation/esriparammappings.cpp` | © 2019 Even Rouault. |
+| `crates/projrs-core/src/conversion/mapping.rs` | `PROJ/src/iso19111/operation/oputils.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/conversion/mapping_table.rs` | `PROJ/src/iso19111/operation/parammappings.cpp` | © 2018 Even Rouault. Method and parameter names. |
+| `crates/projrs-core/src/conversion/mod.rs` | `PROJ/src/iso19111/operation/conversion.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/conversion/mod.rs` | `PROJ/src/iso19111/operation/singleoperation.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/conversion/other_method.rs` | `PROJ/src/iso19111/operation/conversion.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/conversion/parameter.rs` | `PROJ/src/iso19111/operation/singleoperation.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/conversion/parameter.rs` | `PROJ/src/iso19111/operation/parametervalue.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/conversion/parameter.rs` | `PROJ/src/iso19111/operation/oputils.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/conversion/transformation.rs` | `PROJ/src/iso19111/operation/transformation.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/crs/axis_order.rs` | `PROJ/src/iso19111/crs.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/crs/bound.rs` | `PROJ/src/iso19111/crs.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/crs/change.rs` | `PROJ/src/iso19111/crs.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/crs/compound.rs` | `PROJ/src/iso19111/crs.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/crs/dimension.rs` | `PROJ/src/iso19111/crs.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/crs/equivalence.rs` | `PROJ/src/iso19111/crs.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/crs/geodetic.rs` | `PROJ/src/iso19111/crs.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/crs/mod.rs` | `PROJ/src/iso19111/crs.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/crs/other.rs` | `PROJ/src/iso19111/crs.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/crs/projected.rs` | `PROJ/src/iso19111/crs.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/crs/vertical.rs` | `PROJ/src/iso19111/crs.cpp` | © 2018 Even Rouault. |
 | `crates/projrs-core/src/coordinate_system.rs` | `PROJ/src/iso19111/coordinatesystem.cpp` | © 2018 Even Rouault. |
 | `crates/projrs-core/src/coordinate_system.rs` | `PROJ/src/iso19111/static.cpp` | © 2018 Even Rouault. Axis names and directions. |
 | `crates/projrs-core/src/datum/mod.rs` | `PROJ/src/iso19111/datum.cpp` | © 2018 Even Rouault. |

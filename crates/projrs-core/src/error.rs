@@ -1,6 +1,7 @@
 use thiserror::Error;
 
 use crate::coordinate_system::{AxisProblem, CoordinateSystemKind};
+use crate::crs::CrsKind;
 use crate::datum::EnsembleProblem;
 
 /// Errors from creating core objects.
@@ -45,6 +46,77 @@ pub enum CoreError {
         kind: CoordinateSystemKind,
         /// The reason.
         problem: AxisProblem,
+    },
+    /// The coordinate system does not fit the kind of CRS.
+    #[error("a {} cannot have a {} coordinate system", crs.name(), system.name())]
+    UnsuitableCoordinateSystem {
+        /// The kind of CRS.
+        crs: CrsKind,
+        /// The kind of coordinate system.
+        system: CoordinateSystemKind,
+    },
+    /// The datum ensemble contains datums of the wrong kind.
+    #[error("a {} cannot use this datum ensemble", crs.name())]
+    UnsuitableDatumEnsemble {
+        /// The kind of CRS.
+        crs: CrsKind,
+    },
+    /// A compound CRS needs at least two components.
+    #[error("a compound CRS needs at least 2 components, not {count}")]
+    TooFewComponents {
+        /// The number of components.
+        count: usize,
+    },
+    /// The components of a compound CRS do not fit together.
+    #[error("a compound CRS cannot combine a {} and a {}", first.name(), second.name())]
+    UnsuitableComponents {
+        /// The kind of the first component.
+        first: CrsKind,
+        /// The kind of the second component.
+        second: CrsKind,
+    },
+    /// The height of a compound CRS refers to another geographic CRS.
+    #[error("the geographic CRS of the height differs from that of the horizontal part")]
+    DifferentGeographicCrs,
+    /// The axes of this kind of CRS have no order to reverse.
+    #[error("the axis order of a {} cannot be reversed", crs.name())]
+    NoAxisOrder {
+        /// The kind of CRS.
+        crs: CrsKind,
+    },
+    /// The projection method has no known EPSG code.
+    #[error("unknown projection method EPSG:{code}")]
+    UnknownMethod {
+        /// The code.
+        code: i32,
+    },
+    /// The number of parameter values does not fit the method.
+    #[error("expected {expected} parameter values, got {actual}")]
+    WrongParameterCount {
+        /// The number that the method needs.
+        expected: usize,
+        /// The number that was given.
+        actual: usize,
+    },
+    /// There is no such UTM zone.
+    #[error("UTM zone {zone} must be in 1..=60")]
+    InvalidUtmZone {
+        /// The rejected zone.
+        zone: u32,
+    },
+    /// The transformation does not work between these kinds of CRS.
+    #[error("no Helmert transformation from a {} to a {}", source_crs.name(), target_crs.name())]
+    UnsuitableTransformation {
+        /// The kind of the source CRS.
+        source_crs: CrsKind,
+        /// The kind of the target CRS.
+        target_crs: CrsKind,
+    },
+    /// The CRS does not contain a geodetic CRS.
+    #[error("a {} contains no geodetic CRS", crs.name())]
+    NoGeodeticCrs {
+        /// The kind of CRS.
+        crs: CrsKind,
     },
 }
 

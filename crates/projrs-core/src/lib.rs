@@ -2,8 +2,10 @@
 
 #![deny(unsafe_code)]
 
+pub mod conversion;
 mod coord;
 pub mod coordinate_system;
+pub mod crs;
 pub mod datum;
 mod ellipsoid;
 mod error;
