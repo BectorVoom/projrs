@@ -35,12 +35,15 @@ without a notice fall under `PROJ/COPYING`.
 | `crates/projrs-core/src/unit.rs` | `PROJ/src/units.cpp` | Linear and angular unit tables. |
 | `crates/projrs-core/src/wkt/mod.rs` | `PROJ/src/iso19111/io.cpp` | © 2018 Even Rouault. |
 | `crates/projrs-core/src/wkt/node.rs` | `PROJ/src/iso19111/io.cpp` | © 2018 Even Rouault. `WKTNode`. |
+| `crates/projrs-db/src/row.rs` | `PROJ/data/sql/proj_db_table_defs.sql` | Table and column names |
+| `crates/projrs-db/src/sqlite.rs` | `PROJ/src/iso19111/factory.cpp` | © 2018 Even Rouault. Opening, layout check, additional databases. |
 | `crates/projrs-ops/src/projection/frame.rs` | `PROJ/src/fwd.cpp` | © 2000 Frank Warmerdam, © 2018 Thomas Knudsen / SDFE |
 | `crates/projrs-ops/src/projection/frame.rs` | `PROJ/src/inv.cpp` | © 2000 Frank Warmerdam, © 2018 Thomas Knudsen / SDFE |
 | `crates/projrs-ops/src/projection/frame.rs` | `PROJ/src/adjlon.cpp` | |
 | `crates/projrs-ops/src/projection/lcc.rs` | `PROJ/src/projections/lcc.cpp` | |
 | `crates/projrs-ops/src/projection/merc.rs` | `PROJ/src/projections/merc.cpp` | |
 | `crates/projrs-ops/src/projection/tmerc.rs` | `PROJ/src/projections/tmerc.cpp` | Poder/Engsager part based on code by K. Poder and K. Engsager, used upstream by permission of KMS, Denmark |
+| `xtask/src/build_db.rs` | `PROJ/data/generate_proj_db.cmake` | |
 
 ## Ported tests
 

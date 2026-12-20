@@ -4,6 +4,7 @@
 
 pub mod api_coverage;
 pub mod bench_report;
+pub mod build_db;
 pub mod check;
 pub mod lint_source;
 pub mod reference;

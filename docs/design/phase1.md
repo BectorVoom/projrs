@@ -22,7 +22,8 @@ systems (CRS). It does not transform points and does not plan operations.
 | `projrs_core::unit` | `common.cpp`, `static.cpp`, `units.cpp` | `UnitOfMeasure`, `UnitKind`, `Measure`, unit lists |
 | `projrs_core::number_format` | `internal.cpp` | Decimal text of `f64` as upstream writes it |
 | `projrs_core::metadata` | `metadata.cpp` | `Identifier`, `Citation`, `Extent`, bounding boxes, name comparison |
-| `projrs_core::object` | `common.cpp` | `ObjectProperties`, `ObjectDomain`, `DateTime` |
+| `projrs_core::object` | `common.cpp` | `ObjectProperties`, `ObjectDomain`, `DateTime`, `Criterion`, `AliasSource` |
+| `projrs_core::sexagesimal` | `dmstor.cpp` | Reading angles such as `2d20'14.025"E` |
 | `projrs_core::datum` | `datum.cpp` | `EllipsoidDefinition`, `PrimeMeridian`, `Datum`, `DatumEnsemble` |
 | `projrs_core::coordinate_system` | `coordinatesystem.cpp` | `Axis`, `AxisDirection`, `CoordinateSystem` |
 | `projrs_core::conversion` | `operation/{singleoperation,conversion,parammappings,esriparammappings,parametervalue}.cpp` | `Conversion`, `Transformation`, `Parameter`, method and parameter name tables |
@@ -146,8 +147,9 @@ result.
 ### 5.4 Connection pool
 
 `connection_pool.qnt` is the model. A connection is in the pool or with one user,
-never both. The pool opens connections on demand up to a limit and then waits. The
-guard returns the connection when dropped, also after an error.
+never both. The pool opens connections on demand up to a limit and then waits.
+`Pool::with` gives a connection to a closure and takes it back afterwards, also
+after an error or a panic. A guard object would need unsafe code or a panic.
 
 ### 5.5 Insert statements
 
@@ -160,10 +162,10 @@ out the same code twice. It works on rows, so it needs no SQLite.
 
 | Enum | Crate | Cases |
 | --- | --- | --- |
-| `CoreError` | core | Invalid parameters, invalid coordinate system, invalid compound CRS, export not possible in this format |
+| `CoreError` | core | Invalid parameters, bounding box, datum ensemble, coordinate system, or compound CRS; export not possible in this format |
 | `ParseError` | core | Format, byte position, and a `ParseErrorKind` |
 | `CatalogError` | core | `NotFound { id }`, `WrongKind { id, expected }`, `Invalid { id, .. }`, `Source(Box<dyn Error>)` |
-| `DatabaseError` | db | `Open`, `Damaged { part }`, `UnsupportedLayout`, `UnsupportedFormat`, `Query` |
+| `DatabaseError` | db | `Open`, `UnsupportedLayout`, `MissingLayout`, `Query`, `Structure`, `InvalidKey`; with the compact file also `Damaged { part }` and `UnsupportedFormat` |
 
 ## 7. Formal models
 

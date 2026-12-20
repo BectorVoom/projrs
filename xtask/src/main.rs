@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use anyhow::Result;
 use clap::{Parser, Subcommand};
-use xtask::{api_coverage, bench_report, check, lint_source, reference, test_coverage};
+use xtask::{api_coverage, bench_report, build_db, check, lint_source, reference, test_coverage};
 
 #[derive(Parser)]
 #[command(about = "Development tasks for projrs")]
@@ -38,6 +38,12 @@ enum Task {
         #[arg(long)]
         update: bool,
     },
+    /// Build `proj.db` from the SQL files of upstream.
+    BuildDb {
+        /// The database file. The default is `target/proj.db`.
+        #[arg(long)]
+        output: Option<PathBuf>,
+    },
     /// Regenerate `tests/data/reference` with upstream PROJ. Needs podman.
     GenReference {
         /// Parallel jobs for the C++ build.
@@ -70,6 +76,7 @@ fn main() -> Result<()> {
         Task::LintSource => lint_source::run(),
         Task::ApiCoverage { update } => api_coverage::run(update),
         Task::TestCoverage { update } => test_coverage::run(update),
+        Task::BuildDb { output } => build_db::run(output),
         Task::GenReference { jobs } => reference::generate(jobs),
         Task::VerifyReference => reference::verify(),
         Task::BenchReport {
