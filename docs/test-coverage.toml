@@ -163,16 +163,16 @@
 
 [files."test_common.cpp"]
 "common.DataEpoch" = { phase = 1, status = "planned" }
-"common.identifiedobject" = { phase = 1, status = "planned" }
-"common.identifiedobject_alias_array_of_invalid_type" = { phase = 1, status = "planned" }
-"common.identifiedobject_alias_array_of_string" = { phase = 1, status = "planned" }
-"common.identifiedobject_alias_invalid_type" = { phase = 1, status = "planned" }
-"common.identifiedobject_empty" = { phase = 1, status = "planned" }
-"common.identifiedobject_identifier_array_of_identifier" = { phase = 1, status = "planned" }
-"common.identifiedobject_identifier_array_of_invalid_type" = { phase = 1, status = "planned" }
-"common.identifiedobject_identifier_invalid_type" = { phase = 1, status = "planned" }
-"common.identifiedobject_name_invalid_type_citation" = { phase = 1, status = "planned" }
-"common.identifiedobject_name_invalid_type_integer" = { phase = 1, status = "planned" }
+"common.identifiedobject" = { phase = 1, status = "done", tests = ["properties_are_kept"] }
+"common.identifiedobject_alias_array_of_invalid_type" = { phase = 1, reason = "the Rust compiler rejects a value of the wrong type", status = "dropped" }
+"common.identifiedobject_alias_array_of_string" = { phase = 1, status = "done", tests = ["properties_are_kept"] }
+"common.identifiedobject_alias_invalid_type" = { phase = 1, reason = "the Rust compiler rejects a value of the wrong type", status = "dropped" }
+"common.identifiedobject_empty" = { phase = 1, status = "done", tests = ["properties_are_kept"] }
+"common.identifiedobject_identifier_array_of_identifier" = { phase = 1, status = "done", tests = ["properties_are_kept"] }
+"common.identifiedobject_identifier_array_of_invalid_type" = { phase = 1, reason = "the Rust compiler rejects a value of the wrong type", status = "dropped" }
+"common.identifiedobject_identifier_invalid_type" = { phase = 1, reason = "the Rust compiler rejects a value of the wrong type", status = "dropped" }
+"common.identifiedobject_name_invalid_type_citation" = { phase = 1, reason = "the Rust compiler rejects a value of the wrong type", status = "dropped" }
+"common.identifiedobject_name_invalid_type_integer" = { phase = 1, reason = "the Rust compiler rejects a value of the wrong type", status = "dropped" }
 "common.measure" = { phase = 1, status = "done", tests = ["measures_compare_value_and_unit"] }
 "common.unit_of_measure" = { phase = 1, status = "done", tests = ["measures_convert_between_units"] }
 
@@ -384,20 +384,20 @@
 "datum.vdatum_with_anchor" = { phase = 1, status = "planned" }
 
 [files."test_datum.cpp"]
-"datum.compare_with_D_prefixing" = { phase = 1, status = "planned" }
+"datum.compare_with_D_prefixing" = { phase = 1, status = "done", tests = ["unknown_and_esri_names"] }
 "datum.datum_ensemble" = { phase = 1, status = "planned" }
-"datum.datum_ensemble_exceptions" = { phase = 1, status = "planned" }
+"datum.datum_ensemble_exceptions" = { phase = 1, status = "done", tests = ["ensembles_need_matching_members"] }
 "datum.datum_ensemble_vertical" = { phase = 1, status = "planned" }
 "datum.datum_with_ANCHOR" = { phase = 1, status = "planned" }
 "datum.datum_with_ANCHOREPOCH" = { phase = 1, status = "planned" }
 "datum.dynamic_geodetic_reference_frame" = { phase = 1, status = "planned" }
 "datum.dynamic_vertical_reference_frame" = { phase = 1, status = "planned" }
 "datum.edatum" = { phase = 1, status = "planned" }
-"datum.ellipsoid_from_inverse_flattening" = { phase = 1, status = "planned" }
-"datum.ellipsoid_from_null_inverse_flattening" = { phase = 1, status = "planned" }
+"datum.ellipsoid_from_inverse_flattening" = { phase = 1, status = "done", tests = ["flattened_sphere"] }
+"datum.ellipsoid_from_null_inverse_flattening" = { phase = 1, status = "done", tests = ["flattened_sphere"] }
 "datum.ellipsoid_from_semi_minor_axis" = { phase = 1, status = "planned" }
-"datum.ellipsoid_from_sphere" = { phase = 1, status = "planned" }
-"datum.ellipsoid_non_earth" = { phase = 1, status = "planned" }
+"datum.ellipsoid_from_sphere" = { phase = 1, status = "done", tests = ["sphere"] }
+"datum.ellipsoid_non_earth" = { phase = 1, status = "done", tests = ["sphere"] }
 "datum.ellipsoid_to_PROJString" = { phase = 1, status = "planned" }
 "datum.pdatum" = { phase = 1, status = "planned" }
 "datum.prime_meridian_to_JSON" = { phase = 1, status = "planned" }
@@ -405,7 +405,7 @@
 "datum.temporal_datum_WKT2" = { phase = 1, status = "planned" }
 "datum.temporal_datum_WKT2_2019" = { phase = 1, status = "planned" }
 "datum.temporal_datum_time_origin_non_ISO8601" = { phase = 1, status = "planned" }
-"datum.unknown_datum" = { phase = 1, status = "planned" }
+"datum.unknown_datum" = { phase = 1, status = "done", tests = ["unknown_and_esri_names"] }
 
 [files."test_factory.cpp"]
 "FactoryWithTmpDatabase.AuthorityFactory_createFromCRSCodesWithIntermediates_case_pivot_source_pivot_target" = { phase = 1, status = "planned" }
@@ -981,18 +981,18 @@
 "wkt_parse.wkt2_spherical_planetocentric" = { phase = 1, status = "planned" }
 
 [files."test_metadata.cpp"]
-"metadata.Identifier_isEquivalentName" = { phase = 1, status = "planned" }
-"metadata.citation" = { phase = 1, status = "planned" }
-"metadata.extent" = { phase = 1, status = "planned" }
-"metadata.extent_edge_cases" = { phase = 1, status = "planned" }
+"metadata.Identifier_isEquivalentName" = { phase = 1, status = "done", tests = ["equivalent_names"] }
+"metadata.citation" = { phase = 1, status = "done", tests = ["identifiers_have_optional_parts"] }
+"metadata.extent" = { phase = 1, status = "done", tests = ["boxes_across_the_antimeridian", "extents_are_compared"] }
+"metadata.extent_edge_cases" = { phase = 1, status = "done", tests = ["unusual_boxes", "unusual_extents"] }
 "metadata.id" = { phase = 1, status = "planned" }
-"metadata.identifier_authority_citation" = { phase = 1, status = "planned" }
-"metadata.identifier_authority_invalid_type" = { phase = 1, status = "planned" }
-"metadata.identifier_code_integer" = { phase = 1, status = "planned" }
-"metadata.identifier_code_invalid_type" = { phase = 1, status = "planned" }
-"metadata.identifier_code_string" = { phase = 1, status = "planned" }
-"metadata.identifier_empty" = { phase = 1, status = "planned" }
-"metadata.identifier_properties" = { phase = 1, status = "planned" }
+"metadata.identifier_authority_citation" = { phase = 1, status = "done", tests = ["identifiers_have_optional_parts"] }
+"metadata.identifier_authority_invalid_type" = { phase = 1, reason = "the Rust compiler rejects a value of the wrong type", status = "dropped" }
+"metadata.identifier_code_integer" = { phase = 1, status = "done", tests = ["identifiers_have_optional_parts"] }
+"metadata.identifier_code_invalid_type" = { phase = 1, reason = "the Rust compiler rejects a value of the wrong type", status = "dropped" }
+"metadata.identifier_code_string" = { phase = 1, status = "done", tests = ["identifiers_have_optional_parts"] }
+"metadata.identifier_empty" = { phase = 1, status = "done", tests = ["identifiers_have_optional_parts"] }
+"metadata.identifier_properties" = { phase = 1, status = "done", tests = ["identifiers_have_optional_parts"] }
 
 [files."test_util.cpp"]
 "util.NameFactory" = { phase = 1, status = "planned" }

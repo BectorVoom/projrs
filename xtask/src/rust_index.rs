@@ -28,6 +28,8 @@ struct Crate {
     modules: BTreeMap<Vec<String>, Module>,
     /// Public members by type name and member name.
     members: BTreeSet<(String, String)>,
+    /// Bodies of `macro_rules!` macros without parameters, by name.
+    macros: BTreeMap<String, TokenStream>,
 }
 
 #[derive(Debug, Default)]
@@ -304,6 +306,13 @@ impl Crate {
     ) -> Result<()> {
         let mut module = Module::default();
         for item in items {
+            if let Item::Macro(item) = item
+                && let (Some(name), Some(body)) = (&item.ident, macro_body(&item.mac.tokens))
+            {
+                self.macros.insert(name.to_string(), body);
+            }
+        }
+        for item in items {
             let (name, visibility) = match item {
                 Item::Mod(item) => {
                     let name = item.ident.to_string();
@@ -325,7 +334,7 @@ impl Crate {
                     continue;
                 }
                 Item::Impl(item) => {
-                    self.add_implementation(item);
+                    self.add_implementation(item)?;
                     continue;
                 }
                 Item::Struct(item) => {
@@ -370,26 +379,44 @@ impl Crate {
         Ok(())
     }
 
-    fn add_implementation(&mut self, item: &syn::ItemImpl) {
+    fn add_implementation(&mut self, item: &syn::ItemImpl) -> Result<()> {
         let syn::Type::Path(implementer) = &*item.self_ty else {
-            return;
+            return Ok(());
         };
         let Some(implementer) = implementer.path.segments.last() else {
-            return;
+            return Ok(());
         };
         // Members of a trait are as visible as the trait.
-        let is_trait = item.trait_.is_some();
-        for member in &item.items {
+        self.add_implemented(&implementer.ident, &item.items, item.trait_.is_some())
+    }
+
+    fn add_implemented(
+        &mut self,
+        owner: &syn::Ident,
+        items: &[ImplItem],
+        is_trait: bool,
+    ) -> Result<()> {
+        for member in items {
             match member {
                 ImplItem::Fn(member) if is_trait || is_public(&member.vis) => {
-                    self.add_member(&implementer.ident, &member.sig.ident);
+                    self.add_member(owner, &member.sig.ident);
                 }
                 ImplItem::Const(member) if is_trait || is_public(&member.vis) => {
-                    self.add_member(&implementer.ident, &member.ident);
+                    self.add_member(owner, &member.ident);
+                }
+                ImplItem::Macro(member) => {
+                    let name = member.mac.path.segments.last();
+                    let body = name.and_then(|name| self.macros.get(&name.ident.to_string()));
+                    if let Some(body) = body.cloned() {
+                        let added = syn::parse::Parser::parse2(parse_members, body)
+                            .with_context(|| format!("cannot parse a macro in {owner}"))?;
+                        self.add_implemented(owner, &added, is_trait)?;
+                    }
                 }
                 _ => {}
             }
         }
+        Ok(())
     }
 
     fn add_member(&mut self, owner: &syn::Ident, name: &syn::Ident) {
@@ -447,6 +474,26 @@ impl Module {
             self.add(name, visibility, EntryKind::Alias(target));
         }
     }
+}
+
+/// The body of a macro that has one rule without parameters: `() => { body };`.
+fn macro_body(rules: &TokenStream) -> Option<TokenStream> {
+    let mut rules = rules.clone().into_iter();
+    let (Some(TokenTree::Group(parameters)), Some(_), Some(_), Some(TokenTree::Group(body))) =
+        (rules.next(), rules.next(), rules.next(), rules.next())
+    else {
+        return None;
+    };
+    let is_only_rule = rules.all(|token| matches!(token, TokenTree::Punct(_)));
+    (parameters.stream().is_empty() && is_only_rule).then(|| body.stream())
+}
+
+fn parse_members(input: syn::parse::ParseStream) -> syn::Result<Vec<ImplItem>> {
+    let mut members = Vec::new();
+    while !input.is_empty() {
+        members.push(input.parse()?);
+    }
+    Ok(members)
 }
 
 const fn is_public(visibility: &Visibility) -> bool {

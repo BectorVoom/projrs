@@ -27,6 +27,21 @@ without a notice fall under `PROJ/COPYING`.
 | `crates/projrs-core/src/latitude.rs` | `PROJ/src/msfn.cpp` | |
 | `crates/projrs-core/src/latitude.rs` | `PROJ/src/tsfn.cpp` | |
 | `crates/projrs-core/src/latitude.rs` | `PROJ/src/phi2.cpp` | Algorithm from GeographicLib, C. F. F. Karney |
+| `crates/projrs-core/src/coordinate_system.rs` | `PROJ/src/iso19111/coordinatesystem.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/coordinate_system.rs` | `PROJ/src/iso19111/static.cpp` | © 2018 Even Rouault. Axis names and directions. |
+| `crates/projrs-core/src/datum/mod.rs` | `PROJ/src/iso19111/datum.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/datum/alias.rs` | `PROJ/src/iso19111/datum.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/datum/ellipsoid.rs` | `PROJ/src/iso19111/datum.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/datum/ellipsoid_table.rs` | `PROJ/src/ellps.cpp` | |
+| `crates/projrs-core/src/datum/ensemble.rs` | `PROJ/src/iso19111/datum.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/datum/prime_meridian.rs` | `PROJ/src/iso19111/datum.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/datum/prime_meridian.rs` | `PROJ/src/datums.cpp` | © 2000 Frank Warmerdam. Prime meridians. |
+| `crates/projrs-core/src/metadata/extent.rs` | `PROJ/src/iso19111/metadata.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/metadata/identifier.rs` | `PROJ/src/iso19111/metadata.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/metadata/name.rs` | `PROJ/src/iso19111/metadata.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/number_format.rs` | `PROJ/src/iso19111/internal.cpp` | © 2018 Even Rouault. `toString`. |
+| `crates/projrs-core/src/object.rs` | `PROJ/src/iso19111/common.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/sexagesimal.rs` | `PROJ/src/dmstor.cpp` | |
 | `crates/projrs-core/src/proj_string/mod.rs` | `PROJ/src/iso19111/io.cpp` | © 2018 Even Rouault. |
 | `crates/projrs-core/src/proj_string/steps.rs` | `PROJ/src/iso19111/io.cpp` | © 2018 Even Rouault. `Step`, `PROJStringSyntaxParser`. |
 | `crates/projrs-core/src/proj_string/steps.rs` | `PROJ/src/internal.cpp` | © 2016, 2017, 2018, Thomas Knudsen/SDFE. `pj_chomp`, `pj_shrink`, `pj_trim_argc`, `pj_trim_argv`, `unquote_string`, `pj_double_quote_string_param_if_needed`. |

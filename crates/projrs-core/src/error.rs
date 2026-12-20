@@ -1,6 +1,10 @@
 use thiserror::Error;
 
+use crate::coordinate_system::{AxisProblem, CoordinateSystemKind};
+use crate::datum::EnsembleProblem;
+
 /// Errors from creating core objects.
+#[allow(clippy::enum_variant_names)]
 #[derive(Clone, Copy, Debug, Error, PartialEq)]
 #[non_exhaustive]
 pub enum CoreError {
@@ -15,6 +19,32 @@ pub enum CoreError {
     InvalidEccentricity {
         /// The squared eccentricity that resulted from the parameters.
         eccentricity_squared: f64,
+    },
+    /// A bound is NaN, or the southern bound is above the northern one.
+    #[error("invalid bounding box: west {west}, south {south}, east {east}, north {north}")]
+    InvalidBoundingBox {
+        /// Western bound in degrees.
+        west: f64,
+        /// Southern bound in degrees.
+        south: f64,
+        /// Eastern bound in degrees.
+        east: f64,
+        /// Northern bound in degrees.
+        north: f64,
+    },
+    /// The datums do not fit together.
+    #[error("invalid datum ensemble: {problem}")]
+    InvalidDatumEnsemble {
+        /// The reason.
+        problem: EnsembleProblem,
+    },
+    /// The axes do not fit the kind of coordinate system.
+    #[error("invalid {} coordinate system: {problem}", kind.name())]
+    InvalidCoordinateSystem {
+        /// The kind that was requested.
+        kind: CoordinateSystemKind,
+        /// The reason.
+        problem: AxisProblem,
     },
 }
 

@@ -5,63 +5,63 @@
 finished_phase = 0
 
 [headers."include/proj/common.hpp"]
-"Angle::Angle" = { phase = 1, status = "planned" }
+"Angle::Angle" = { phase = 1, rust = "projrs_core::unit::Measure::new", status = "done", test = "measures_convert_between_units" }
 "DataEpoch::coordinateEpoch" = { phase = 1, status = "planned" }
-"DateTime::create" = { phase = 1, status = "planned" }
-"DateTime::isISO_8601" = { phase = 1, status = "planned" }
-"DateTime::toString" = { phase = 1, status = "planned" }
-"IdentifiedObject::ALIAS_KEY" = { phase = 1, status = "planned" }
-"IdentifiedObject::DEPRECATED_KEY" = { phase = 1, status = "planned" }
-"IdentifiedObject::IDENTIFIERS_KEY" = { phase = 1, status = "planned" }
-"IdentifiedObject::NAME_KEY" = { phase = 1, status = "planned" }
-"IdentifiedObject::REMARKS_KEY" = { phase = 1, status = "planned" }
-"IdentifiedObject::alias" = { phase = 1, status = "planned" }
-"IdentifiedObject::aliases" = { phase = 1, status = "planned" }
-"IdentifiedObject::getEPSGCode" = { phase = 1, status = "planned" }
-"IdentifiedObject::identifiers" = { phase = 1, status = "planned" }
-"IdentifiedObject::isDeprecated" = { phase = 1, status = "planned" }
-"IdentifiedObject::name" = { phase = 1, status = "planned" }
-"IdentifiedObject::nameStr" = { phase = 1, status = "planned" }
-"IdentifiedObject::remarks" = { phase = 1, status = "planned" }
-"Length::Length" = { phase = 1, status = "planned" }
-"Measure::Measure" = { phase = 1, status = "planned" }
-"Measure::convertToUnit" = { phase = 1, status = "planned" }
-"Measure::getSIValue" = { phase = 1, status = "planned" }
-"Measure::operator==" = { phase = 1, status = "planned" }
-"Measure::unit" = { phase = 1, status = "planned" }
-"Measure::value" = { phase = 1, status = "planned" }
-"ObjectDomain::create" = { phase = 1, status = "planned" }
-"ObjectDomain::domainOfValidity" = { phase = 1, status = "planned" }
-"ObjectDomain::scope" = { phase = 1, status = "planned" }
-"ObjectUsage::DOMAIN_OF_VALIDITY_KEY" = { phase = 1, status = "planned" }
-"ObjectUsage::OBJECT_DOMAIN_KEY" = { phase = 1, status = "planned" }
-"ObjectUsage::SCOPE_KEY" = { phase = 1, status = "planned" }
-"ObjectUsage::domains" = { phase = 1, status = "planned" }
-"Scale::Scale" = { phase = 1, status = "planned" }
-"UnitOfMeasure::ARC_SECOND" = { phase = 1, status = "planned" }
-"UnitOfMeasure::ARC_SECOND_PER_YEAR" = { phase = 1, status = "planned" }
-"UnitOfMeasure::DEGREE" = { phase = 1, status = "planned" }
-"UnitOfMeasure::FOOT" = { phase = 1, status = "planned" }
-"UnitOfMeasure::GRAD" = { phase = 1, status = "planned" }
-"UnitOfMeasure::METRE" = { phase = 1, status = "planned" }
-"UnitOfMeasure::METRE_PER_YEAR" = { phase = 1, status = "planned" }
-"UnitOfMeasure::MICRORADIAN" = { phase = 1, status = "planned" }
-"UnitOfMeasure::NONE" = { phase = 1, status = "planned" }
-"UnitOfMeasure::PARTS_PER_MILLION" = { phase = 1, status = "planned" }
-"UnitOfMeasure::PPM_PER_YEAR" = { phase = 1, status = "planned" }
-"UnitOfMeasure::RADIAN" = { phase = 1, status = "planned" }
-"UnitOfMeasure::SCALE_UNITY" = { phase = 1, status = "planned" }
-"UnitOfMeasure::SECOND" = { phase = 1, status = "planned" }
-"UnitOfMeasure::US_FOOT" = { phase = 1, status = "planned" }
-"UnitOfMeasure::UnitOfMeasure" = { phase = 1, status = "planned" }
-"UnitOfMeasure::YEAR" = { phase = 1, status = "planned" }
-"UnitOfMeasure::code" = { phase = 1, status = "planned" }
-"UnitOfMeasure::codeSpace" = { phase = 1, status = "planned" }
-"UnitOfMeasure::conversionToSI" = { phase = 1, status = "planned" }
-"UnitOfMeasure::name" = { phase = 1, status = "planned" }
-"UnitOfMeasure::operator!=" = { phase = 1, status = "planned" }
-"UnitOfMeasure::operator==" = { phase = 1, status = "planned" }
-"UnitOfMeasure::type" = { phase = 1, status = "planned" }
+"DateTime::create" = { phase = 1, rust = "projrs_core::object::DateTime::new", status = "done", test = "date_times_are_checked_loosely" }
+"DateTime::isISO_8601" = { phase = 1, rust = "projrs_core::object::DateTime::is_iso_8601", status = "done", test = "date_times_are_checked_loosely" }
+"DateTime::toString" = { phase = 1, rust = "projrs_core::object::DateTime::as_str", status = "done", test = "anchors_count_in_strict_comparisons" }
+"IdentifiedObject::ALIAS_KEY" = { phase = 1, reason = "a method sets this property, so no text key is needed", status = "language" }
+"IdentifiedObject::DEPRECATED_KEY" = { phase = 1, reason = "a method sets this property, so no text key is needed", status = "language" }
+"IdentifiedObject::IDENTIFIERS_KEY" = { phase = 1, reason = "a method sets this property, so no text key is needed", status = "language" }
+"IdentifiedObject::NAME_KEY" = { phase = 1, reason = "a method sets this property, so no text key is needed", status = "language" }
+"IdentifiedObject::REMARKS_KEY" = { phase = 1, reason = "a method sets this property, so no text key is needed", status = "language" }
+"IdentifiedObject::alias" = { phase = 1, rust = "projrs_core::object::ObjectProperties::aliases", status = "done", test = "properties_are_kept" }
+"IdentifiedObject::aliases" = { phase = 1, rust = "projrs_core::object::ObjectProperties::aliases", status = "done", test = "properties_are_kept" }
+"IdentifiedObject::getEPSGCode" = { phase = 1, rust = "projrs_core::object::ObjectProperties::epsg_code", status = "done", test = "the_epsg_code_is_found_among_others" }
+"IdentifiedObject::identifiers" = { phase = 1, rust = "projrs_core::object::ObjectProperties::identifiers", status = "done", test = "properties_are_kept" }
+"IdentifiedObject::isDeprecated" = { phase = 1, rust = "projrs_core::object::ObjectProperties::is_deprecated", status = "done", test = "properties_are_kept" }
+"IdentifiedObject::name" = { phase = 1, rust = "projrs_core::object::ObjectProperties::name", status = "done", test = "properties_are_kept" }
+"IdentifiedObject::nameStr" = { phase = 1, rust = "projrs_core::object::ObjectProperties::name", status = "done", test = "properties_are_kept" }
+"IdentifiedObject::remarks" = { phase = 1, rust = "projrs_core::object::ObjectProperties::remarks", status = "done", test = "properties_are_kept" }
+"Length::Length" = { phase = 1, rust = "projrs_core::unit::Measure::new", status = "done", test = "measures_convert_between_units" }
+"Measure::Measure" = { phase = 1, rust = "projrs_core::unit::Measure::new", status = "done", test = "measures_convert_between_units" }
+"Measure::convertToUnit" = { phase = 1, rust = "projrs_core::unit::Measure::convert_to", status = "done", test = "measures_convert_between_units" }
+"Measure::getSIValue" = { phase = 1, rust = "projrs_core::unit::Measure::si_value", status = "done", test = "measures_convert_between_units" }
+"Measure::operator==" = { phase = 1, reason = "`PartialEq`", status = "language" }
+"Measure::unit" = { phase = 1, rust = "projrs_core::unit::Measure::unit", status = "done", test = "known_shapes_have_names_in_proj_strings" }
+"Measure::value" = { phase = 1, rust = "projrs_core::unit::Measure::value", status = "done", test = "measures_convert_between_units" }
+"ObjectDomain::create" = { phase = 1, rust = "projrs_core::object::ObjectDomain::new", status = "done", test = "domains_have_a_scope_and_an_extent" }
+"ObjectDomain::domainOfValidity" = { phase = 1, rust = "projrs_core::object::ObjectDomain::domain_of_validity", status = "done", test = "domains_have_a_scope_and_an_extent" }
+"ObjectDomain::scope" = { phase = 1, rust = "projrs_core::object::ObjectDomain::scope", status = "done", test = "domains_have_a_scope_and_an_extent" }
+"ObjectUsage::DOMAIN_OF_VALIDITY_KEY" = { phase = 1, reason = "a method sets this property, so no text key is needed", status = "language" }
+"ObjectUsage::OBJECT_DOMAIN_KEY" = { phase = 1, reason = "a method sets this property, so no text key is needed", status = "language" }
+"ObjectUsage::SCOPE_KEY" = { phase = 1, reason = "a method sets this property, so no text key is needed", status = "language" }
+"ObjectUsage::domains" = { phase = 1, rust = "projrs_core::datum::GeodeticDatum::domains", status = "done", test = "ensembles_stand_for_one_datum" }
+"Scale::Scale" = { phase = 1, rust = "projrs_core::unit::Measure::new", status = "done", test = "measures_convert_between_units" }
+"UnitOfMeasure::ARC_SECOND" = { phase = 1, rust = "projrs_core::unit::UnitOfMeasure::ARC_SECOND", status = "done", test = "constants_match_upstream" }
+"UnitOfMeasure::ARC_SECOND_PER_YEAR" = { phase = 1, rust = "projrs_core::unit::UnitOfMeasure::ARC_SECOND_PER_YEAR", status = "done", test = "constants_match_upstream" }
+"UnitOfMeasure::DEGREE" = { phase = 1, rust = "projrs_core::unit::UnitOfMeasure::DEGREE", status = "done", test = "constants_match_upstream" }
+"UnitOfMeasure::FOOT" = { phase = 1, rust = "projrs_core::unit::UnitOfMeasure::FOOT", status = "done", test = "constants_match_upstream" }
+"UnitOfMeasure::GRAD" = { phase = 1, rust = "projrs_core::unit::UnitOfMeasure::GRAD", status = "done", test = "constants_match_upstream" }
+"UnitOfMeasure::METRE" = { phase = 1, rust = "projrs_core::unit::UnitOfMeasure::METRE", status = "done", test = "constants_match_upstream" }
+"UnitOfMeasure::METRE_PER_YEAR" = { phase = 1, rust = "projrs_core::unit::UnitOfMeasure::METRE_PER_YEAR", status = "done", test = "constants_match_upstream" }
+"UnitOfMeasure::MICRORADIAN" = { phase = 1, rust = "projrs_core::unit::UnitOfMeasure::MICRORADIAN", status = "done", test = "constants_match_upstream" }
+"UnitOfMeasure::NONE" = { phase = 1, rust = "projrs_core::unit::UnitOfMeasure::NONE", status = "done", test = "constants_match_upstream" }
+"UnitOfMeasure::PARTS_PER_MILLION" = { phase = 1, rust = "projrs_core::unit::UnitOfMeasure::PARTS_PER_MILLION", status = "done", test = "constants_match_upstream" }
+"UnitOfMeasure::PPM_PER_YEAR" = { phase = 1, rust = "projrs_core::unit::UnitOfMeasure::PPM_PER_YEAR", status = "done", test = "constants_match_upstream" }
+"UnitOfMeasure::RADIAN" = { phase = 1, rust = "projrs_core::unit::UnitOfMeasure::RADIAN", status = "done", test = "constants_match_upstream" }
+"UnitOfMeasure::SCALE_UNITY" = { phase = 1, rust = "projrs_core::unit::UnitOfMeasure::SCALE_UNITY", status = "done", test = "constants_match_upstream" }
+"UnitOfMeasure::SECOND" = { phase = 1, rust = "projrs_core::unit::UnitOfMeasure::SECOND", status = "done", test = "constants_match_upstream" }
+"UnitOfMeasure::US_FOOT" = { phase = 1, rust = "projrs_core::unit::UnitOfMeasure::US_FOOT", status = "done", test = "constants_match_upstream" }
+"UnitOfMeasure::UnitOfMeasure" = { phase = 1, rust = "projrs_core::unit::UnitOfMeasure::new", status = "done", test = "units_compare_by_name_only" }
+"UnitOfMeasure::YEAR" = { phase = 1, rust = "projrs_core::unit::UnitOfMeasure::YEAR", status = "done", test = "constants_match_upstream" }
+"UnitOfMeasure::code" = { phase = 1, rust = "projrs_core::unit::UnitOfMeasure::code", status = "done", test = "constants_match_upstream" }
+"UnitOfMeasure::codeSpace" = { phase = 1, rust = "projrs_core::unit::UnitOfMeasure::code_space", status = "done", test = "constants_match_upstream" }
+"UnitOfMeasure::conversionToSI" = { phase = 1, rust = "projrs_core::unit::UnitOfMeasure::conversion_to_si", status = "done", test = "constants_match_upstream" }
+"UnitOfMeasure::name" = { phase = 1, rust = "projrs_core::unit::UnitOfMeasure::name", status = "done", test = "constants_match_upstream" }
+"UnitOfMeasure::operator!=" = { phase = 1, reason = "`PartialEq`", status = "language" }
+"UnitOfMeasure::operator==" = { phase = 1, reason = "`PartialEq`", status = "language" }
+"UnitOfMeasure::type" = { phase = 1, rust = "projrs_core::unit::UnitOfMeasure::kind", status = "done", test = "constants_match_upstream" }
 
 [headers."include/proj/coordinateoperation.hpp"]
 "ConcatenatedOperation::create" = { phase = 2, status = "planned" }
@@ -263,80 +263,80 @@ finished_phase = 0
 "CoordinateMetadata::promoteTo3D" = { phase = 1, status = "planned" }
 
 [headers."include/proj/coordinatesystem.hpp"]
-"AffineCS::create" = { phase = 1, status = "planned" }
-"AxisDirection::AFT" = { phase = 1, status = "planned" }
-"AxisDirection::AWAY_FROM" = { phase = 1, status = "planned" }
-"AxisDirection::CLOCKWISE" = { phase = 1, status = "planned" }
-"AxisDirection::COLUMN_NEGATIVE" = { phase = 1, status = "planned" }
-"AxisDirection::COLUMN_POSITIVE" = { phase = 1, status = "planned" }
-"AxisDirection::COUNTER_CLOCKWISE" = { phase = 1, status = "planned" }
-"AxisDirection::DISPLAY_DOWN" = { phase = 1, status = "planned" }
-"AxisDirection::DISPLAY_LEFT" = { phase = 1, status = "planned" }
-"AxisDirection::DISPLAY_RIGHT" = { phase = 1, status = "planned" }
-"AxisDirection::DISPLAY_UP" = { phase = 1, status = "planned" }
-"AxisDirection::DOWN" = { phase = 1, status = "planned" }
-"AxisDirection::EAST" = { phase = 1, status = "planned" }
-"AxisDirection::EAST_NORTH_EAST" = { phase = 1, status = "planned" }
-"AxisDirection::EAST_SOUTH_EAST" = { phase = 1, status = "planned" }
-"AxisDirection::FORWARD" = { phase = 1, status = "planned" }
-"AxisDirection::FUTURE" = { phase = 1, status = "planned" }
-"AxisDirection::GEOCENTRIC_X" = { phase = 1, status = "planned" }
-"AxisDirection::GEOCENTRIC_Y" = { phase = 1, status = "planned" }
-"AxisDirection::GEOCENTRIC_Z" = { phase = 1, status = "planned" }
-"AxisDirection::NORTH" = { phase = 1, status = "planned" }
-"AxisDirection::NORTH_EAST" = { phase = 1, status = "planned" }
-"AxisDirection::NORTH_NORTH_EAST" = { phase = 1, status = "planned" }
-"AxisDirection::NORTH_NORTH_WEST" = { phase = 1, status = "planned" }
-"AxisDirection::NORTH_WEST" = { phase = 1, status = "planned" }
-"AxisDirection::PAST" = { phase = 1, status = "planned" }
-"AxisDirection::PORT" = { phase = 1, status = "planned" }
-"AxisDirection::ROW_NEGATIVE" = { phase = 1, status = "planned" }
-"AxisDirection::ROW_POSITIVE" = { phase = 1, status = "planned" }
-"AxisDirection::SOUTH" = { phase = 1, status = "planned" }
-"AxisDirection::SOUTH_EAST" = { phase = 1, status = "planned" }
-"AxisDirection::SOUTH_SOUTH_EAST" = { phase = 1, status = "planned" }
-"AxisDirection::SOUTH_SOUTH_WEST" = { phase = 1, status = "planned" }
-"AxisDirection::SOUTH_WEST" = { phase = 1, status = "planned" }
-"AxisDirection::STARBOARD" = { phase = 1, status = "planned" }
-"AxisDirection::TOWARDS" = { phase = 1, status = "planned" }
-"AxisDirection::UNSPECIFIED" = { phase = 1, status = "planned" }
-"AxisDirection::UP" = { phase = 1, status = "planned" }
-"AxisDirection::WEST" = { phase = 1, status = "planned" }
-"AxisDirection::WEST_NORTH_WEST" = { phase = 1, status = "planned" }
-"AxisDirection::WEST_SOUTH_WEST" = { phase = 1, status = "planned" }
-"CartesianCS::create" = { phase = 1, status = "planned" }
-"CartesianCS::createEastingNorthing" = { phase = 1, status = "planned" }
-"CartesianCS::createGeocentric" = { phase = 1, status = "planned" }
-"CartesianCS::createNorthPoleEastingSouthNorthingSouth" = { phase = 1, status = "planned" }
-"CartesianCS::createNorthingEasting" = { phase = 1, status = "planned" }
-"CartesianCS::createSouthPoleEastingNorthNorthingNorth" = { phase = 1, status = "planned" }
-"CartesianCS::createWestingSouthing" = { phase = 1, status = "planned" }
-"CoordinateSystem::axisList" = { phase = 1, status = "planned" }
-"CoordinateSystemAxis::abbreviation" = { phase = 1, status = "planned" }
-"CoordinateSystemAxis::create" = { phase = 1, status = "planned" }
-"CoordinateSystemAxis::direction" = { phase = 1, status = "planned" }
-"CoordinateSystemAxis::maximumValue" = { phase = 1, status = "planned" }
-"CoordinateSystemAxis::meridian" = { phase = 1, status = "planned" }
-"CoordinateSystemAxis::minimumValue" = { phase = 1, status = "planned" }
-"CoordinateSystemAxis::rangeMeaning" = { phase = 1, status = "planned" }
-"CoordinateSystemAxis::unit" = { phase = 1, status = "planned" }
-"DateTimeTemporalCS::create" = { phase = 1, status = "planned" }
-"EllipsoidalCS::create" = { phase = 1, status = "planned" }
-"EllipsoidalCS::createLatitudeLongitude" = { phase = 1, status = "planned" }
-"EllipsoidalCS::createLatitudeLongitudeEllipsoidalHeight" = { phase = 1, status = "planned" }
-"EllipsoidalCS::createLongitudeLatitude" = { phase = 1, status = "planned" }
-"EllipsoidalCS::createLongitudeLatitudeEllipsoidalHeight" = { phase = 1, status = "planned" }
-"Meridian::create" = { phase = 1, status = "planned" }
-"Meridian::longitude" = { phase = 1, status = "planned" }
-"OrdinalCS::create" = { phase = 1, status = "planned" }
-"ParametricCS::create" = { phase = 1, status = "planned" }
-"RangeMeaning::EXACT" = { phase = 1, status = "planned" }
-"RangeMeaning::WRAPAROUND" = { phase = 1, status = "planned" }
-"SphericalCS::create" = { phase = 1, status = "planned" }
-"TemporalCountCS::create" = { phase = 1, status = "planned" }
-"TemporalMeasureCS::create" = { phase = 1, status = "planned" }
-"VerticalCS::create" = { phase = 1, status = "planned" }
-"VerticalCS::createGravityRelatedHeight" = { phase = 1, status = "planned" }
+"AffineCS::create" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::new", status = "done", test = "the_number_of_axes_is_checked" }
+"AxisDirection::AFT" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::Aft", status = "done", test = "every_direction_has_the_name_of_upstream" }
+"AxisDirection::AWAY_FROM" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::AwayFrom", status = "done", test = "directions_have_upstream_names" }
+"AxisDirection::CLOCKWISE" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::Clockwise", status = "done", test = "every_direction_has_the_name_of_upstream" }
+"AxisDirection::COLUMN_NEGATIVE" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::ColumnNegative", status = "done", test = "every_direction_has_the_name_of_upstream" }
+"AxisDirection::COLUMN_POSITIVE" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::ColumnPositive", status = "done", test = "directions_have_upstream_names" }
+"AxisDirection::COUNTER_CLOCKWISE" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::CounterClockwise", status = "done", test = "directions_have_upstream_names" }
+"AxisDirection::DISPLAY_DOWN" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::DisplayDown", status = "done", test = "every_direction_has_the_name_of_upstream" }
+"AxisDirection::DISPLAY_LEFT" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::DisplayLeft", status = "done", test = "directions_have_upstream_names" }
+"AxisDirection::DISPLAY_RIGHT" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::DisplayRight", status = "done", test = "every_direction_has_the_name_of_upstream" }
+"AxisDirection::DISPLAY_UP" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::DisplayUp", status = "done", test = "every_direction_has_the_name_of_upstream" }
+"AxisDirection::DOWN" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::Down", status = "done", test = "every_direction_has_the_name_of_upstream" }
+"AxisDirection::EAST" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::East", status = "done", test = "ready_made_systems_match_upstream" }
+"AxisDirection::EAST_NORTH_EAST" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::EastNorthEast", status = "done", test = "every_direction_has_the_name_of_upstream" }
+"AxisDirection::EAST_SOUTH_EAST" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::EastSouthEast", status = "done", test = "every_direction_has_the_name_of_upstream" }
+"AxisDirection::FORWARD" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::Forward", status = "done", test = "every_direction_has_the_name_of_upstream" }
+"AxisDirection::FUTURE" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::Future", status = "done", test = "directions_have_upstream_names" }
+"AxisDirection::GEOCENTRIC_X" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::GeocentricX", status = "done", test = "directions_have_upstream_names" }
+"AxisDirection::GEOCENTRIC_Y" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::GeocentricY", status = "done", test = "every_direction_has_the_name_of_upstream" }
+"AxisDirection::GEOCENTRIC_Z" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::GeocentricZ", status = "done", test = "ready_made_systems_match_upstream" }
+"AxisDirection::NORTH" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::North", status = "done", test = "directions_have_upstream_names" }
+"AxisDirection::NORTH_EAST" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::NorthEast", status = "done", test = "every_direction_has_the_name_of_upstream" }
+"AxisDirection::NORTH_NORTH_EAST" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::NorthNorthEast", status = "done", test = "directions_have_upstream_names" }
+"AxisDirection::NORTH_NORTH_WEST" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::NorthNorthWest", status = "done", test = "every_direction_has_the_name_of_upstream" }
+"AxisDirection::NORTH_WEST" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::NorthWest", status = "done", test = "every_direction_has_the_name_of_upstream" }
+"AxisDirection::PAST" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::Past", status = "done", test = "every_direction_has_the_name_of_upstream" }
+"AxisDirection::PORT" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::Port", status = "done", test = "every_direction_has_the_name_of_upstream" }
+"AxisDirection::ROW_NEGATIVE" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::RowNegative", status = "done", test = "every_direction_has_the_name_of_upstream" }
+"AxisDirection::ROW_POSITIVE" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::RowPositive", status = "done", test = "every_direction_has_the_name_of_upstream" }
+"AxisDirection::SOUTH" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::South", status = "done", test = "units_can_be_replaced" }
+"AxisDirection::SOUTH_EAST" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::SouthEast", status = "done", test = "every_direction_has_the_name_of_upstream" }
+"AxisDirection::SOUTH_SOUTH_EAST" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::SouthSouthEast", status = "done", test = "every_direction_has_the_name_of_upstream" }
+"AxisDirection::SOUTH_SOUTH_WEST" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::SouthSouthWest", status = "done", test = "directions_have_upstream_names" }
+"AxisDirection::SOUTH_WEST" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::SouthWest", status = "done", test = "every_direction_has_the_name_of_upstream" }
+"AxisDirection::STARBOARD" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::Starboard", status = "done", test = "every_direction_has_the_name_of_upstream" }
+"AxisDirection::TOWARDS" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::Towards", status = "done", test = "every_direction_has_the_name_of_upstream" }
+"AxisDirection::UNSPECIFIED" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::Unspecified", status = "done", test = "directions_have_upstream_names" }
+"AxisDirection::UP" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::Up", status = "done", test = "ready_made_systems_match_upstream" }
+"AxisDirection::WEST" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::West", status = "done", test = "every_direction_has_the_name_of_upstream" }
+"AxisDirection::WEST_NORTH_WEST" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::WestNorthWest", status = "done", test = "every_direction_has_the_name_of_upstream" }
+"AxisDirection::WEST_SOUTH_WEST" = { phase = 1, rust = "projrs_core::coordinate_system::AxisDirection::WestSouthWest", status = "done", test = "every_direction_has_the_name_of_upstream" }
+"CartesianCS::create" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::new", status = "done", test = "the_number_of_axes_is_checked" }
+"CartesianCS::createEastingNorthing" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::easting_northing", status = "done", test = "ready_made_systems_match_upstream" }
+"CartesianCS::createGeocentric" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::geocentric", status = "done", test = "ready_made_systems_match_upstream" }
+"CartesianCS::createNorthPoleEastingSouthNorthingSouth" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::north_pole", status = "done", test = "units_can_be_replaced" }
+"CartesianCS::createNorthingEasting" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::northing_easting", status = "done", test = "systems_are_compared" }
+"CartesianCS::createSouthPoleEastingNorthNorthingNorth" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::south_pole", status = "done", test = "units_can_be_replaced" }
+"CartesianCS::createWestingSouthing" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::westing_southing", status = "done", test = "unusual_axes" }
+"CoordinateSystem::axisList" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::axes", status = "done", test = "ready_made_systems_match_upstream" }
+"CoordinateSystemAxis::abbreviation" = { phase = 1, rust = "projrs_core::coordinate_system::Axis::abbreviation", status = "done", test = "systems_are_compared" }
+"CoordinateSystemAxis::create" = { phase = 1, rust = "projrs_core::coordinate_system::Axis::new", status = "done", test = "the_number_of_axes_is_checked" }
+"CoordinateSystemAxis::direction" = { phase = 1, rust = "projrs_core::coordinate_system::Axis::direction", status = "done", test = "systems_are_compared" }
+"CoordinateSystemAxis::maximumValue" = { phase = 1, rust = "projrs_core::coordinate_system::Axis::maximum", status = "done", test = "names_for_wkt" }
+"CoordinateSystemAxis::meridian" = { phase = 1, rust = "projrs_core::coordinate_system::Axis::meridian", status = "done", test = "units_can_be_replaced" }
+"CoordinateSystemAxis::minimumValue" = { phase = 1, rust = "projrs_core::coordinate_system::Axis::minimum", status = "done", test = "names_for_wkt" }
+"CoordinateSystemAxis::rangeMeaning" = { phase = 1, rust = "projrs_core::coordinate_system::Axis::range_meaning", status = "done", test = "names_for_wkt" }
+"CoordinateSystemAxis::unit" = { phase = 1, rust = "projrs_core::coordinate_system::Axis::unit", status = "done", test = "cartesian_axes_need_the_same_unit" }
+"DateTimeTemporalCS::create" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::new", status = "done", test = "the_number_of_axes_is_checked" }
+"EllipsoidalCS::create" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::new", status = "done", test = "the_number_of_axes_is_checked" }
+"EllipsoidalCS::createLatitudeLongitude" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::latitude_longitude", status = "done", test = "ready_made_systems_match_upstream" }
+"EllipsoidalCS::createLatitudeLongitudeEllipsoidalHeight" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::latitude_longitude_height", status = "done", test = "axis_orders_are_recognized" }
+"EllipsoidalCS::createLongitudeLatitude" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::longitude_latitude", status = "done", test = "axis_orders_are_recognized" }
+"EllipsoidalCS::createLongitudeLatitudeEllipsoidalHeight" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::longitude_latitude_height", status = "done", test = "axis_orders_are_recognized" }
+"Meridian::create" = { phase = 1, rust = "projrs_core::coordinate_system::Axis::with_meridian", status = "done", test = "unusual_axes" }
+"Meridian::longitude" = { phase = 1, rust = "projrs_core::coordinate_system::Axis::meridian", status = "done", test = "units_can_be_replaced" }
+"OrdinalCS::create" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::new", status = "done", test = "the_number_of_axes_is_checked" }
+"ParametricCS::create" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::new", status = "done", test = "the_number_of_axes_is_checked" }
+"RangeMeaning::EXACT" = { phase = 1, rust = "projrs_core::coordinate_system::RangeMeaning::Exact", status = "done", test = "unusual_axes" }
+"RangeMeaning::WRAPAROUND" = { phase = 1, rust = "projrs_core::coordinate_system::RangeMeaning::Wraparound", status = "done", test = "names_for_wkt" }
+"SphericalCS::create" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::new", status = "done", test = "the_number_of_axes_is_checked" }
+"TemporalCountCS::create" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::new", status = "done", test = "the_number_of_axes_is_checked" }
+"TemporalMeasureCS::create" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::new", status = "done", test = "the_number_of_axes_is_checked" }
+"VerticalCS::create" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::new", status = "done", test = "the_number_of_axes_is_checked" }
+"VerticalCS::createGravityRelatedHeight" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::gravity_related_height", status = "done", test = "ready_made_systems_match_upstream" }
 
 [headers."include/proj/crs.hpp"]
 "BoundCRS::baseCRS" = { phase = 1, status = "planned" }
@@ -417,60 +417,60 @@ finished_phase = 0
 "VerticalCRS::velocityModel" = { phase = 1, status = "planned" }
 
 [headers."include/proj/datum.hpp"]
-"Datum::anchorDefinition" = { phase = 1, status = "planned" }
-"Datum::anchorEpoch" = { phase = 1, status = "planned" }
-"Datum::conventionalRS" = { phase = 1, status = "planned" }
-"Datum::publicationDate" = { phase = 1, status = "planned" }
-"DatumEnsemble::create" = { phase = 1, status = "planned" }
-"DatumEnsemble::datums" = { phase = 1, status = "planned" }
-"DatumEnsemble::positionalAccuracy" = { phase = 1, status = "planned" }
-"DynamicGeodeticReferenceFrame::create" = { phase = 1, status = "planned" }
-"DynamicGeodeticReferenceFrame::deformationModelName" = { phase = 1, status = "planned" }
-"DynamicGeodeticReferenceFrame::frameReferenceEpoch" = { phase = 1, status = "planned" }
-"DynamicVerticalReferenceFrame::create" = { phase = 1, status = "planned" }
-"DynamicVerticalReferenceFrame::deformationModelName" = { phase = 1, status = "planned" }
-"DynamicVerticalReferenceFrame::frameReferenceEpoch" = { phase = 1, status = "planned" }
-"Ellipsoid::CLARKE_1866" = { phase = 1, status = "planned" }
-"Ellipsoid::EARTH" = { phase = 1, status = "planned" }
-"Ellipsoid::GRS1980" = { phase = 1, status = "planned" }
-"Ellipsoid::WGS84" = { phase = 1, status = "planned" }
-"Ellipsoid::celestialBody" = { phase = 1, status = "planned" }
-"Ellipsoid::computeSemiMinorAxis" = { phase = 1, status = "planned" }
-"Ellipsoid::computedInverseFlattening" = { phase = 1, status = "planned" }
-"Ellipsoid::createFlattenedSphere" = { phase = 1, status = "planned" }
-"Ellipsoid::createSphere" = { phase = 1, status = "planned" }
-"Ellipsoid::createTwoAxis" = { phase = 1, status = "planned" }
-"Ellipsoid::identify" = { phase = 1, status = "planned" }
-"Ellipsoid::inverseFlattening" = { phase = 1, status = "planned" }
-"Ellipsoid::isSphere" = { phase = 1, status = "planned" }
-"Ellipsoid::semiMajorAxis" = { phase = 1, status = "planned" }
-"Ellipsoid::semiMedianAxis" = { phase = 1, status = "planned" }
-"Ellipsoid::semiMinorAxis" = { phase = 1, status = "planned" }
-"Ellipsoid::squaredEccentricity" = { phase = 1, status = "planned" }
-"EngineeringDatum::create" = { phase = 1, status = "planned" }
-"GeodeticReferenceFrame::EPSG_6267" = { phase = 1, status = "planned" }
-"GeodeticReferenceFrame::EPSG_6269" = { phase = 1, status = "planned" }
-"GeodeticReferenceFrame::EPSG_6326" = { phase = 1, status = "planned" }
-"GeodeticReferenceFrame::create" = { phase = 1, status = "planned" }
-"GeodeticReferenceFrame::ellipsoid" = { phase = 1, status = "planned" }
-"GeodeticReferenceFrame::primeMeridian" = { phase = 1, status = "planned" }
-"ParametricDatum::create" = { phase = 1, status = "planned" }
-"PrimeMeridian::GREENWICH" = { phase = 1, status = "planned" }
-"PrimeMeridian::PARIS" = { phase = 1, status = "planned" }
-"PrimeMeridian::REFERENCE_MERIDIAN" = { phase = 1, status = "planned" }
-"PrimeMeridian::create" = { phase = 1, status = "planned" }
-"PrimeMeridian::longitude" = { phase = 1, status = "planned" }
-"RealizationMethod::GEOID" = { phase = 1, status = "planned" }
-"RealizationMethod::LEVELLING" = { phase = 1, status = "planned" }
-"RealizationMethod::RealizationMethod" = { phase = 1, status = "planned" }
-"RealizationMethod::TIDAL" = { phase = 1, status = "planned" }
-"RealizationMethod::operator=" = { phase = 1, status = "planned" }
-"TemporalDatum::CALENDAR_PROLEPTIC_GREGORIAN" = { phase = 1, status = "planned" }
-"TemporalDatum::calendar" = { phase = 1, status = "planned" }
-"TemporalDatum::create" = { phase = 1, status = "planned" }
-"TemporalDatum::temporalOrigin" = { phase = 1, status = "planned" }
-"VerticalReferenceFrame::create" = { phase = 1, status = "planned" }
-"VerticalReferenceFrame::realizationMethod" = { phase = 1, status = "planned" }
+"Datum::anchorDefinition" = { phase = 1, rust = "projrs_core::datum::GeodeticDatum::anchor", status = "done", test = "anchors_count_in_strict_comparisons" }
+"Datum::anchorEpoch" = { phase = 1, rust = "projrs_core::datum::GeodeticDatum::anchor_epoch", status = "done", test = "anchors_count_in_strict_comparisons" }
+"Datum::conventionalRS" = { phase = 1, reason = "upstream never sets it, so it is always empty", status = "language" }
+"Datum::publicationDate" = { phase = 1, rust = "projrs_core::datum::GeodeticDatum::publication_date", status = "done", test = "anchors_count_in_strict_comparisons" }
+"DatumEnsemble::create" = { phase = 1, rust = "projrs_core::datum::DatumEnsemble::new", status = "done", test = "ensembles_need_matching_members" }
+"DatumEnsemble::datums" = { phase = 1, rust = "projrs_core::datum::DatumEnsemble::members", status = "done", test = "ensembles_need_matching_members" }
+"DatumEnsemble::positionalAccuracy" = { phase = 1, rust = "projrs_core::datum::DatumEnsemble::positional_accuracy", status = "done", test = "ensembles_need_matching_members" }
+"DynamicGeodeticReferenceFrame::create" = { phase = 1, rust = "projrs_core::datum::GeodeticDatum::with_frame_reference_epoch", status = "done", test = "dynamic_datums_have_an_epoch" }
+"DynamicGeodeticReferenceFrame::deformationModelName" = { phase = 1, rust = "projrs_core::datum::GeodeticDatum::deformation_model_name", status = "done", test = "dynamic_datums_have_an_epoch" }
+"DynamicGeodeticReferenceFrame::frameReferenceEpoch" = { phase = 1, rust = "projrs_core::datum::GeodeticDatum::frame_reference_epoch", status = "done", test = "dynamic_datums_have_an_epoch" }
+"DynamicVerticalReferenceFrame::create" = { phase = 1, rust = "projrs_core::datum::VerticalDatum::with_frame_reference_epoch", status = "done", test = "dynamic_datums_are_compared" }
+"DynamicVerticalReferenceFrame::deformationModelName" = { phase = 1, rust = "projrs_core::datum::VerticalDatum::deformation_model_name", status = "done", test = "dynamic_datums_have_an_epoch" }
+"DynamicVerticalReferenceFrame::frameReferenceEpoch" = { phase = 1, rust = "projrs_core::datum::VerticalDatum::frame_reference_epoch", status = "done", test = "dynamic_datums_have_an_epoch" }
+"Ellipsoid::CLARKE_1866" = { phase = 1, rust = "projrs_core::datum::EllipsoidDefinition::clarke_1866", status = "done", test = "well_known_objects_have_upstream_identifiers" }
+"Ellipsoid::EARTH" = { phase = 1, rust = "projrs_core::datum::EARTH", status = "done", test = "datums_have_their_parts" }
+"Ellipsoid::GRS1980" = { phase = 1, rust = "projrs_core::datum::EllipsoidDefinition::grs1980", status = "done", test = "flattened_sphere" }
+"Ellipsoid::WGS84" = { phase = 1, rust = "projrs_core::datum::EllipsoidDefinition::wgs84", status = "done", test = "flattened_sphere" }
+"Ellipsoid::celestialBody" = { phase = 1, rust = "projrs_core::datum::EllipsoidDefinition::celestial_body", status = "done", test = "sphere" }
+"Ellipsoid::computeSemiMinorAxis" = { phase = 1, rust = "projrs_core::datum::EllipsoidDefinition::computed_semi_minor_axis", status = "done", test = "sphere" }
+"Ellipsoid::computedInverseFlattening" = { phase = 1, rust = "projrs_core::datum::EllipsoidDefinition::computed_inverse_flattening", status = "done", test = "sphere" }
+"Ellipsoid::createFlattenedSphere" = { phase = 1, rust = "projrs_core::datum::EllipsoidDefinition::flattened", status = "done", test = "flattened_sphere" }
+"Ellipsoid::createSphere" = { phase = 1, rust = "projrs_core::datum::EllipsoidDefinition::sphere", status = "done", test = "sphere" }
+"Ellipsoid::createTwoAxis" = { phase = 1, rust = "projrs_core::datum::EllipsoidDefinition::two_axis", status = "done", test = "flattened_sphere" }
+"Ellipsoid::identify" = { phase = 1, rust = "projrs_core::datum::EllipsoidDefinition::identify", status = "done", test = "known_shapes_have_names_in_proj_strings" }
+"Ellipsoid::inverseFlattening" = { phase = 1, rust = "projrs_core::datum::EllipsoidDefinition::inverse_flattening", status = "done", test = "sphere" }
+"Ellipsoid::isSphere" = { phase = 1, rust = "projrs_core::datum::EllipsoidDefinition::is_sphere", status = "done", test = "sphere" }
+"Ellipsoid::semiMajorAxis" = { phase = 1, rust = "projrs_core::datum::EllipsoidDefinition::semi_major_axis", status = "done", test = "datums_have_their_parts" }
+"Ellipsoid::semiMedianAxis" = { phase = 1, reason = "upstream never sets it, so it is always empty", status = "language" }
+"Ellipsoid::semiMinorAxis" = { phase = 1, rust = "projrs_core::datum::EllipsoidDefinition::semi_minor_axis", status = "done", test = "sphere" }
+"Ellipsoid::squaredEccentricity" = { phase = 1, rust = "projrs_core::datum::EllipsoidDefinition::squared_eccentricity", status = "done", test = "ellipsoids_are_compared" }
+"EngineeringDatum::create" = { phase = 1, rust = "projrs_core::datum::EngineeringDatum::new", status = "done", test = "other_kinds_of_datums_are_compared" }
+"GeodeticReferenceFrame::EPSG_6267" = { phase = 1, rust = "projrs_core::datum::GeodeticDatum::epsg_6267", status = "done", test = "well_known_objects_have_upstream_identifiers" }
+"GeodeticReferenceFrame::EPSG_6269" = { phase = 1, rust = "projrs_core::datum::GeodeticDatum::epsg_6269", status = "done", test = "datums_have_their_parts" }
+"GeodeticReferenceFrame::EPSG_6326" = { phase = 1, rust = "projrs_core::datum::GeodeticDatum::epsg_6326", status = "done", test = "well_known_objects_have_upstream_identifiers" }
+"GeodeticReferenceFrame::create" = { phase = 1, rust = "projrs_core::datum::GeodeticDatum::new", status = "done", test = "ensembles_need_matching_members" }
+"GeodeticReferenceFrame::ellipsoid" = { phase = 1, rust = "projrs_core::datum::GeodeticDatum::ellipsoid", status = "done", test = "well_known_objects_have_upstream_identifiers" }
+"GeodeticReferenceFrame::primeMeridian" = { phase = 1, rust = "projrs_core::datum::GeodeticDatum::prime_meridian", status = "done", test = "datums_have_their_parts" }
+"ParametricDatum::create" = { phase = 1, rust = "projrs_core::datum::ParametricDatum::new", status = "done", test = "other_kinds_of_datums_are_compared" }
+"PrimeMeridian::GREENWICH" = { phase = 1, rust = "projrs_core::datum::PrimeMeridian::greenwich", status = "done", test = "well_known_objects_have_upstream_identifiers" }
+"PrimeMeridian::PARIS" = { phase = 1, rust = "projrs_core::datum::PrimeMeridian::paris", status = "done", test = "well_known_objects_have_upstream_identifiers" }
+"PrimeMeridian::REFERENCE_MERIDIAN" = { phase = 1, rust = "projrs_core::datum::PrimeMeridian::reference_meridian", status = "done", test = "prime_meridians_are_compared" }
+"PrimeMeridian::create" = { phase = 1, rust = "projrs_core::datum::PrimeMeridian::new", status = "done", test = "ensembles_need_matching_members" }
+"PrimeMeridian::longitude" = { phase = 1, rust = "projrs_core::datum::PrimeMeridian::longitude", status = "done", test = "well_known_objects_have_upstream_identifiers" }
+"RealizationMethod::GEOID" = { phase = 1, rust = "projrs_core::datum::RealizationMethod::Geoid", status = "done", test = "datums_have_their_parts" }
+"RealizationMethod::LEVELLING" = { phase = 1, rust = "projrs_core::datum::RealizationMethod::Levelling", status = "done", test = "dynamic_datums_are_compared" }
+"RealizationMethod::RealizationMethod" = { phase = 1, reason = "enum variants", status = "language" }
+"RealizationMethod::TIDAL" = { phase = 1, rust = "projrs_core::datum::RealizationMethod::Tidal", status = "done", test = "datums_have_their_parts" }
+"RealizationMethod::operator=" = { phase = 1, reason = "`Copy`", status = "language" }
+"TemporalDatum::CALENDAR_PROLEPTIC_GREGORIAN" = { phase = 1, rust = "projrs_core::datum::TemporalDatum::PROLEPTIC_GREGORIAN", status = "done", test = "other_kinds_of_datums_are_compared" }
+"TemporalDatum::calendar" = { phase = 1, rust = "projrs_core::datum::TemporalDatum::calendar", status = "done", test = "date_times_are_checked_loosely" }
+"TemporalDatum::create" = { phase = 1, rust = "projrs_core::datum::TemporalDatum::new", status = "done", test = "date_times_are_checked_loosely" }
+"TemporalDatum::temporalOrigin" = { phase = 1, rust = "projrs_core::datum::TemporalDatum::origin", status = "done", test = "other_kinds_of_datums_are_compared" }
+"VerticalReferenceFrame::create" = { phase = 1, rust = "projrs_core::datum::VerticalDatum::new", status = "done", test = "ensembles_need_matching_members" }
+"VerticalReferenceFrame::realizationMethod" = { phase = 1, rust = "projrs_core::datum::VerticalDatum::realization_method", status = "done", test = "dynamic_datums_are_compared" }
 
 [headers."include/proj/io.hpp"]
 "AuthorityFactory::create" = { phase = 1, status = "planned" }
@@ -570,55 +570,55 @@ finished_phase = 0
 "createFromUserInput" = { phase = 1, status = "planned" }
 
 [headers."include/proj/metadata.hpp"]
-"Citation::Citation" = { phase = 1, status = "planned" }
-"Citation::title" = { phase = 1, status = "planned" }
-"Extent::WORLD" = { phase = 1, status = "planned" }
-"Extent::contains" = { phase = 1, status = "planned" }
-"Extent::create" = { phase = 1, status = "planned" }
-"Extent::createFromBBOX" = { phase = 1, status = "planned" }
-"Extent::description" = { phase = 1, status = "planned" }
-"Extent::geographicElements" = { phase = 1, status = "planned" }
-"Extent::intersection" = { phase = 1, status = "planned" }
-"Extent::intersects" = { phase = 1, status = "planned" }
-"Extent::temporalElements" = { phase = 1, status = "planned" }
-"Extent::verticalElements" = { phase = 1, status = "planned" }
-"GeographicBoundingBox::create" = { phase = 1, status = "planned" }
-"GeographicBoundingBox::eastBoundLongitude" = { phase = 1, status = "planned" }
-"GeographicBoundingBox::northBoundLatitude" = { phase = 1, status = "planned" }
-"GeographicBoundingBox::southBoundLatitude" = { phase = 1, status = "planned" }
-"GeographicBoundingBox::westBoundLongitude" = { phase = 1, status = "planned" }
-"GeographicExtent::contains" = { phase = 1, status = "planned" }
-"GeographicExtent::intersection" = { phase = 1, status = "planned" }
-"GeographicExtent::intersects" = { phase = 1, status = "planned" }
-"Identifier::AUTHORITY_KEY" = { phase = 1, status = "planned" }
-"Identifier::CODESPACE_KEY" = { phase = 1, status = "planned" }
-"Identifier::CODE_KEY" = { phase = 1, status = "planned" }
-"Identifier::DESCRIPTION_KEY" = { phase = 1, status = "planned" }
-"Identifier::EPSG" = { phase = 1, status = "planned" }
-"Identifier::OGC" = { phase = 1, status = "planned" }
-"Identifier::URI_KEY" = { phase = 1, status = "planned" }
-"Identifier::VERSION_KEY" = { phase = 1, status = "planned" }
-"Identifier::authority" = { phase = 1, status = "planned" }
-"Identifier::code" = { phase = 1, status = "planned" }
-"Identifier::codeSpace" = { phase = 1, status = "planned" }
-"Identifier::create" = { phase = 1, status = "planned" }
-"Identifier::description" = { phase = 1, status = "planned" }
-"Identifier::isEquivalentName" = { phase = 1, status = "planned" }
-"Identifier::uri" = { phase = 1, status = "planned" }
-"Identifier::version" = { phase = 1, status = "planned" }
-"PositionalAccuracy::create" = { phase = 1, status = "planned" }
-"PositionalAccuracy::value" = { phase = 1, status = "planned" }
-"TemporalExtent::contains" = { phase = 1, status = "planned" }
-"TemporalExtent::create" = { phase = 1, status = "planned" }
-"TemporalExtent::intersects" = { phase = 1, status = "planned" }
-"TemporalExtent::start" = { phase = 1, status = "planned" }
-"TemporalExtent::stop" = { phase = 1, status = "planned" }
-"VerticalExtent::contains" = { phase = 1, status = "planned" }
-"VerticalExtent::create" = { phase = 1, status = "planned" }
-"VerticalExtent::intersects" = { phase = 1, status = "planned" }
-"VerticalExtent::maximumValue" = { phase = 1, status = "planned" }
-"VerticalExtent::minimumValue" = { phase = 1, status = "planned" }
-"VerticalExtent::unit" = { phase = 1, status = "planned" }
+"Citation::Citation" = { phase = 1, rust = "projrs_core::metadata::Citation::new", status = "done", test = "identifiers_have_optional_parts" }
+"Citation::title" = { phase = 1, rust = "projrs_core::metadata::Citation::title", status = "done", test = "identifiers_have_optional_parts" }
+"Extent::WORLD" = { phase = 1, rust = "projrs_core::metadata::Extent::world", status = "done", test = "extents_combine_all_parts" }
+"Extent::contains" = { phase = 1, rust = "projrs_core::metadata::Extent::contains", status = "done", test = "extents_combine_all_parts" }
+"Extent::create" = { phase = 1, rust = "projrs_core::metadata::Extent::new", status = "done", test = "extents_combine_all_parts" }
+"Extent::createFromBBOX" = { phase = 1, rust = "projrs_core::metadata::Extent::from_bounds", status = "done", test = "extents_combine_all_parts" }
+"Extent::description" = { phase = 1, rust = "projrs_core::metadata::Extent::description", status = "done", test = "extents_combine_all_parts" }
+"Extent::geographicElements" = { phase = 1, rust = "projrs_core::metadata::Extent::geographic_elements", status = "done", test = "extents_combine_all_parts" }
+"Extent::intersection" = { phase = 1, rust = "projrs_core::metadata::Extent::intersection", status = "done", test = "boxes_across_the_antimeridian" }
+"Extent::intersects" = { phase = 1, rust = "projrs_core::metadata::Extent::intersects", status = "done", test = "boxes_across_the_antimeridian" }
+"Extent::temporalElements" = { phase = 1, rust = "projrs_core::metadata::Extent::temporal_elements", status = "done", test = "extents_combine_all_parts" }
+"Extent::verticalElements" = { phase = 1, rust = "projrs_core::metadata::Extent::vertical_elements", status = "done", test = "extents_combine_all_parts" }
+"GeographicBoundingBox::create" = { phase = 1, rust = "projrs_core::metadata::GeographicBoundingBox::new", status = "done", test = "unusual_boxes" }
+"GeographicBoundingBox::eastBoundLongitude" = { phase = 1, rust = "projrs_core::metadata::GeographicBoundingBox::east", status = "done", test = "boxes_across_the_antimeridian" }
+"GeographicBoundingBox::northBoundLatitude" = { phase = 1, rust = "projrs_core::metadata::GeographicBoundingBox::north", status = "done", test = "unusual_extents" }
+"GeographicBoundingBox::southBoundLatitude" = { phase = 1, rust = "projrs_core::metadata::GeographicBoundingBox::south", status = "done", test = "unusual_extents" }
+"GeographicBoundingBox::westBoundLongitude" = { phase = 1, rust = "projrs_core::metadata::GeographicBoundingBox::west", status = "done", test = "extents_are_compared" }
+"GeographicExtent::contains" = { phase = 1, rust = "projrs_core::metadata::GeographicBoundingBox::contains", status = "done", test = "unusual_boxes" }
+"GeographicExtent::intersection" = { phase = 1, rust = "projrs_core::metadata::GeographicBoundingBox::intersection", status = "done", test = "unusual_boxes" }
+"GeographicExtent::intersects" = { phase = 1, rust = "projrs_core::metadata::GeographicBoundingBox::intersects", status = "done", test = "unusual_boxes" }
+"Identifier::AUTHORITY_KEY" = { phase = 1, reason = "a method sets this property, so no text key is needed", status = "language" }
+"Identifier::CODESPACE_KEY" = { phase = 1, reason = "a method sets this property, so no text key is needed", status = "language" }
+"Identifier::CODE_KEY" = { phase = 1, reason = "a method sets this property, so no text key is needed", status = "language" }
+"Identifier::DESCRIPTION_KEY" = { phase = 1, reason = "a method sets this property, so no text key is needed", status = "language" }
+"Identifier::EPSG" = { phase = 1, rust = "projrs_core::metadata::Identifier::EPSG", status = "done", test = "code_spaces_have_constants" }
+"Identifier::OGC" = { phase = 1, rust = "projrs_core::metadata::Identifier::OGC", status = "done", test = "code_spaces_have_constants" }
+"Identifier::URI_KEY" = { phase = 1, reason = "a method sets this property, so no text key is needed", status = "language" }
+"Identifier::VERSION_KEY" = { phase = 1, reason = "a method sets this property, so no text key is needed", status = "language" }
+"Identifier::authority" = { phase = 1, rust = "projrs_core::metadata::Identifier::authority", status = "done", test = "identifiers_have_optional_parts" }
+"Identifier::code" = { phase = 1, rust = "projrs_core::metadata::Identifier::code", status = "done", test = "identifiers_keep_their_parts" }
+"Identifier::codeSpace" = { phase = 1, rust = "projrs_core::metadata::Identifier::code_space", status = "done", test = "identifiers_keep_their_parts" }
+"Identifier::create" = { phase = 1, rust = "projrs_core::metadata::Identifier::new", status = "done", test = "identifiers_keep_their_parts" }
+"Identifier::description" = { phase = 1, rust = "projrs_core::metadata::Identifier::description", status = "done", test = "identifiers_have_optional_parts" }
+"Identifier::isEquivalentName" = { phase = 1, rust = "projrs_core::metadata::is_equivalent_name", status = "done", test = "equivalent_names" }
+"Identifier::uri" = { phase = 1, rust = "projrs_core::metadata::Identifier::uri", status = "done", test = "identifiers_keep_their_parts" }
+"Identifier::version" = { phase = 1, rust = "projrs_core::metadata::Identifier::version", status = "done", test = "identifiers_keep_their_parts" }
+"PositionalAccuracy::create" = { phase = 1, rust = "projrs_core::metadata::PositionalAccuracy::new", status = "done", test = "ensembles_need_matching_members" }
+"PositionalAccuracy::value" = { phase = 1, rust = "projrs_core::metadata::PositionalAccuracy::value", status = "done", test = "ensembles_need_matching_members" }
+"TemporalExtent::contains" = { phase = 1, rust = "projrs_core::metadata::TemporalExtent::contains", status = "done", test = "extents_combine_all_parts" }
+"TemporalExtent::create" = { phase = 1, rust = "projrs_core::metadata::TemporalExtent::new", status = "done", test = "extents_combine_all_parts" }
+"TemporalExtent::intersects" = { phase = 1, rust = "projrs_core::metadata::TemporalExtent::intersects", status = "done", test = "times_are_compared" }
+"TemporalExtent::start" = { phase = 1, rust = "projrs_core::metadata::TemporalExtent::start", status = "done", test = "extents_combine_all_parts" }
+"TemporalExtent::stop" = { phase = 1, rust = "projrs_core::metadata::TemporalExtent::stop", status = "done", test = "times_are_compared" }
+"VerticalExtent::contains" = { phase = 1, rust = "projrs_core::metadata::VerticalExtent::contains", status = "done", test = "extents_combine_all_parts" }
+"VerticalExtent::create" = { phase = 1, rust = "projrs_core::metadata::VerticalExtent::new", status = "done", test = "extents_combine_all_parts" }
+"VerticalExtent::intersects" = { phase = 1, rust = "projrs_core::metadata::VerticalExtent::intersects", status = "done", test = "heights_are_compared_in_metres" }
+"VerticalExtent::maximumValue" = { phase = 1, rust = "projrs_core::metadata::VerticalExtent::maximum", status = "done", test = "extents_combine_all_parts" }
+"VerticalExtent::minimumValue" = { phase = 1, rust = "projrs_core::metadata::VerticalExtent::minimum", status = "done", test = "heights_are_compared_in_metres" }
+"VerticalExtent::unit" = { phase = 1, rust = "projrs_core::metadata::VerticalExtent::unit", status = "done", test = "heights_are_compared_in_metres" }
 
 [headers."include/proj/util.hpp"]
 "ArrayOfBaseObject::add" = { phase = 1, status = "planned" }

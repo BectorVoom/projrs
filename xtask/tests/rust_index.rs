@@ -17,7 +17,10 @@ fn index() -> RustIndex {
         (
             "coord.rs",
             "pub struct Coord { pub x: f64, y: f64 }
-             impl Coord { pub fn new() {} fn private() {} pub const ZERO: u8 = 0; }",
+             impl Coord { pub fn new() {} fn private() {} pub const ZERO: u8 = 0; }
+             macro_rules! added { () => { pub fn added() {} fn added_private() {} }; }
+             macro_rules! named { ($name:ident) => { pub fn $name() {} }; }
+             impl Coord { added!(); named!(unseen); unknown!(); }",
         ),
         (
             "unit/mod.rs",
@@ -48,6 +51,7 @@ fn public_paths_are_found() {
         "projrs_core::Coord::new",
         "projrs_core::Coord::ZERO",
         "projrs_core::Coord::x",
+        "projrs_core::Coord::added",
         "projrs_core::unit",
         "projrs_core::unit::Kind::Linear",
         "projrs_core::unit::Kind::default",
@@ -66,6 +70,8 @@ fn public_paths_are_found() {
 fn hidden_and_wrong_paths_are_rejected() {
     let index = index();
     for path in [
+        "projrs_core::Coord::added_private",
+        "projrs_core::Coord::unseen",
         "",
         "projrs_core",
         "missing::Coord",

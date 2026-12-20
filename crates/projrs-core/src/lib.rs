@@ -3,13 +3,19 @@
 #![deny(unsafe_code)]
 
 mod coord;
+pub mod coordinate_system;
+pub mod datum;
 mod ellipsoid;
 mod error;
 pub mod float_math;
 pub mod latitude;
+pub mod metadata;
+pub mod number_format;
+pub mod object;
 pub mod operation;
 pub mod parse_error;
 pub mod proj_string;
+pub mod sexagesimal;
 pub mod unit;
 pub mod wkt;
 
