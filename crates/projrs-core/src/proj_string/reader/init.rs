@@ -232,6 +232,15 @@ fn chomp(line: &str) -> &str {
     line.trim_matches(|c: char| c == ';' || c.is_ascii_whitespace() || c == '\x0B')
 }
 
+/// The parameters that a section of an init file defines, or `None` if the file
+/// has no such section.
+#[must_use]
+pub fn init_file_words(content: &str, section: &str) -> Option<Vec<String>> {
+    let definition = shrink_text(&find_section(content, section)?);
+    let words = words(&definition).into_iter().map(str::to_owned).collect();
+    Some(words)
+}
+
 /// The text of the section `<name>` of an init file, up to the next `<`.
 fn find_section(content: &str, name: &str) -> Option<String> {
     let start = format!("<{name}>");

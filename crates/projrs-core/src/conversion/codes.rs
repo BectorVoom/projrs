@@ -391,3 +391,39 @@ pub const PARAMETER_EPSG_CODE_FOR_INTERPOLATION_CRS: i32 = 1048;
 
 /// `EPSG code for Horizontal CRS`.
 pub const PARAMETER_EPSG_CODE_FOR_HORIZONTAL_CRS: i32 = 1037;
+
+/// `Molodensky`.
+pub const METHOD_MOLODENSKY: i32 = 9604;
+
+/// `Abridged Molodensky`.
+pub const METHOD_ABRIDGED_MOLODENSKY: i32 = 9605;
+
+/// `VERTCON`.
+pub const METHOD_VERTCON: i32 = 9658;
+
+/// `Longitude rotation`.
+pub const METHOD_LONGITUDE_ROTATION: i32 = 9601;
+
+/// `Cartesian Grid Offsets`.
+pub const METHOD_CARTESIAN_GRID_OFFSETS: i32 = 9656;
+
+/// `Parameter reference epoch`.
+pub const PARAMETER_REFERENCE_EPOCH: i32 = 1047;
+
+/// `Vertical offset file`.
+pub const PARAMETER_VERTICAL_OFFSET_FILE: i32 = 8732;
+
+/// `Longitude offset`.
+pub const PARAMETER_LONGITUDE_OFFSET: i32 = 8602;
+
+/// `Easting offset`.
+pub const PARAMETER_EASTING_OFFSET: i32 = 8728;
+
+/// `Northing offset`.
+pub const PARAMETER_NORTHING_OFFSET: i32 = 8729;
+
+/// `Semi-major axis length difference`.
+pub const PARAMETER_SEMI_MAJOR_AXIS_DIFFERENCE: i32 = 8654;
+
+/// `Flattening difference`.
+pub const PARAMETER_FLATTENING_DIFFERENCE: i32 = 8655;

@@ -18,6 +18,7 @@ use crate::CoreError;
 use crate::crs::Crs;
 use crate::metadata::{Identifier, PositionalAccuracy};
 use crate::object::{Criterion, ObjectDomain, ObjectProperties};
+use crate::proj_string::writer::{ProjStringWriter, WriterStep};
 use crate::unit::{Measure, UnitOfMeasure};
 
 const INVERSE_OF: &str = "Inverse of ";
@@ -58,7 +59,7 @@ impl CoordinateOperation {
             Self::Transformation(operation) | Self::PointMotion(operation) => {
                 Some(operation.source_crs())
             }
-            Self::ProjBased(operation) => Some(&operation.source),
+            Self::ProjBased(operation) => operation.source.as_ref(),
             Self::Concatenated(operation) => Some(operation.source_crs()),
             Self::Inverse(forward) => forward.target_crs(),
         }
@@ -72,7 +73,7 @@ impl CoordinateOperation {
             Self::Transformation(operation) | Self::PointMotion(operation) => {
                 Some(operation.target_crs())
             }
-            Self::ProjBased(operation) => Some(&operation.target),
+            Self::ProjBased(operation) => operation.target.as_ref(),
             Self::Concatenated(operation) => Some(operation.target_crs()),
             Self::Inverse(forward) => forward.source_crs(),
         }
@@ -155,6 +156,31 @@ impl CoordinateOperation {
         }
     }
 
+    /// Whether a datum or height change is only guessed.
+    #[must_use]
+    pub fn has_ballpark_transformation(&self) -> bool {
+        match self {
+            Self::Conversion(operation) => operation.ballpark,
+            Self::Transformation(operation) | Self::PointMotion(operation) => operation.ballpark(),
+            Self::ProjBased(operation) => operation.ballpark,
+            Self::Concatenated(operation) => operation.has_ballpark_transformation(),
+            Self::Inverse(forward) => forward.has_ballpark_transformation(),
+        }
+    }
+
+    /// Marks whether a datum or height change is only guessed.
+    pub fn set_ballpark_transformation(&mut self, ballpark: bool) {
+        match self {
+            Self::Conversion(operation) => operation.ballpark = ballpark,
+            Self::Transformation(operation) | Self::PointMotion(operation) => {
+                operation.set_ballpark(ballpark);
+            }
+            Self::ProjBased(operation) => operation.ballpark = ballpark,
+            Self::Concatenated(operation) => operation.set_ballpark_transformation(ballpark),
+            Self::Inverse(forward) => forward.set_ballpark_transformation(ballpark),
+        }
+    }
+
     /// Returns the operation in the other direction.
     ///
     /// # Errors
@@ -162,6 +188,9 @@ impl CoordinateOperation {
     pub fn inverse(&self) -> Result<Self, CoreError> {
         Ok(match self {
             Self::Inverse(forward) => (**forward).clone(),
+            // Upstream keeps the operation and its name. Both CRSs are the
+            // same, and the epochs are not part of it yet.
+            Self::PointMotion(_) => self.clone(),
             Self::Conversion(operation) => match self.inverse_conversion(operation)? {
                 Some(inverse) => Self::Conversion(inverse),
                 None => Self::Inverse(Box::new(self.clone())),
@@ -178,8 +207,55 @@ impl CoordinateOperation {
                     None => Self::Inverse(Box::new(self.clone())),
                 }
             }
-            _ => Self::Inverse(Box::new(self.clone())),
+            Self::Concatenated(forward) => {
+                let mut steps = forward
+                    .operations()
+                    .iter()
+                    .map(Self::inverse)
+                    .collect::<Result<Vec<_>, _>>()?;
+                steps.reverse();
+                Self::Concatenated(forward.reversed(self.inverse_properties(), steps))
+            }
         })
+    }
+
+    /// Sets the CRS in which grids are read. An inverse gives it to its
+    /// forward operation. A concatenated operation keeps its own.
+    pub fn set_interpolation_crs(&mut self, crs: Arc<Crs>) {
+        match self {
+            Self::Conversion(operation) => {
+                operation.conversion.interpolation_crs = Some(crs);
+            }
+            Self::Transformation(operation) | Self::PointMotion(operation) => {
+                operation.set_interpolation_crs(crs);
+            }
+            Self::ProjBased(operation) => operation.interpolation = Some(crs),
+            Self::Concatenated(_) => {}
+            Self::Inverse(forward) => forward.set_interpolation_crs(crs),
+        }
+    }
+
+    /// Marks the only identifier as `DERIVED_FROM(authority)`, for an
+    /// operation that was changed. An inverse marks its forward operation.
+    pub fn mark_derived(&mut self) {
+        let properties = match self {
+            Self::Conversion(operation) => &mut operation.conversion.properties,
+            Self::Transformation(operation) | Self::PointMotion(operation) => {
+                operation.properties_mut()
+            }
+            Self::ProjBased(operation) => &mut operation.properties,
+            Self::Concatenated(operation) => operation.properties_mut(),
+            Self::Inverse(forward) => return forward.mark_derived(),
+        };
+        let [id] = properties.identifiers() else {
+            return;
+        };
+        let authority = id.code_space().unwrap_or("");
+        if authority.contains("DERIVED_FROM") {
+            return;
+        }
+        let marked = Identifier::new(format!("DERIVED_FROM({authority})"), id.code());
+        *properties = std::mem::take(properties).replace_id(marked);
     }
 
     /// Compares methods, values, and steps, but not CRSs, as upstream does.
@@ -210,7 +286,7 @@ impl CoordinateOperation {
 
     /// Gives an operation other CRSs. An inverse gives its forward operation
     /// the CRSs in the other order.
-    pub(super) fn set_crs(&mut self, source: Arc<Crs>, target: Arc<Crs>) {
+    pub fn set_crs(&mut self, source: Arc<Crs>, target: Arc<Crs>) {
         match self {
             Self::Conversion(operation) => {
                 operation.source = Some(source);
@@ -220,8 +296,8 @@ impl CoordinateOperation {
                 operation.set_crs(source, target);
             }
             Self::ProjBased(operation) => {
-                operation.source = source;
-                operation.target = target;
+                operation.source = Some(source);
+                operation.target = Some(target);
             }
             Self::Concatenated(operation) => operation.set_crs(source, target),
             Self::Inverse(forward) => forward.set_crs(target, source),
@@ -290,6 +366,7 @@ impl CoordinateOperation {
             source: operation.target.clone(),
             target: operation.source.clone(),
             version: None,
+            ballpark: operation.ballpark,
         }))
     }
 
@@ -393,7 +470,8 @@ fn split_chain(name: &str) -> Vec<String> {
 }
 
 /// Upstream's `buildOpName`, such as `Conversion from A to B`.
-pub(super) fn operation_name(kind: &str, source: &Crs, target: &Crs) -> String {
+#[must_use]
+pub fn operation_name(kind: &str, source: &Crs, target: &Crs) -> String {
     let (from, to) = (source.properties().name(), target.properties().name());
     let (mut of_source, mut of_target) = ("", "");
     if from == to {
@@ -426,6 +504,7 @@ pub struct ConversionOperation {
     source: Option<Arc<Crs>>,
     target: Option<Arc<Crs>>,
     version: Option<String>,
+    ballpark: bool,
 }
 
 impl ConversionOperation {
@@ -437,6 +516,7 @@ impl ConversionOperation {
             source: None,
             target: None,
             version: None,
+            ballpark: false,
         }
     }
 
@@ -468,11 +548,15 @@ pub struct ProjBasedOperation {
     pub(super) properties: ObjectProperties,
     pub(super) domains: Vec<ObjectDomain>,
     pub(super) text: String,
-    pub(super) source: Arc<Crs>,
-    pub(super) target: Arc<Crs>,
+    /// The steps before they were shortened, to write them again as upstream
+    /// writes the parts of an operation.
+    pub(super) steps: Option<Vec<WriterStep>>,
+    pub(super) source: Option<Arc<Crs>>,
+    pub(super) target: Option<Arc<Crs>>,
     pub(super) interpolation: Option<Arc<Crs>>,
     pub(super) accuracies: Vec<PositionalAccuracy>,
     pub(super) version: Option<String>,
+    pub(super) ballpark: bool,
 }
 
 impl ProjBasedOperation {
@@ -485,6 +569,22 @@ impl ProjBasedOperation {
         text: impl Into<String>,
         source: Arc<Crs>,
         target: Arc<Crs>,
+    ) -> Result<Self, CoreError> {
+        let operation = Self::without_crs(properties, text)?;
+        Ok(Self {
+            source: Some(source),
+            target: Some(target),
+            ..operation
+        })
+    }
+
+    /// As [`Self::new`], for a text whose CRSs are not known.
+    ///
+    /// # Errors
+    /// Returns an error if the text is not a PROJ string.
+    pub fn without_crs(
+        properties: ObjectProperties,
+        text: impl Into<String>,
     ) -> Result<Self, CoreError> {
         let text = text.into();
         if crate::proj_string::ProjString::parse(&text).is_err() {
@@ -501,12 +601,31 @@ impl ProjBasedOperation {
             properties,
             domains: Vec::new(),
             text,
-            source,
-            target,
+            steps: None,
+            source: None,
+            target: None,
             interpolation: None,
             accuracies: Vec::new(),
             version: None,
+            ballpark: false,
         })
+    }
+
+    /// Creates an operation from the steps that a writer has collected. An
+    /// operation that contains it writes these steps, not those of the text.
+    ///
+    /// # Errors
+    /// Returns an error if the steps do not give a PROJ string.
+    pub fn from_writer(
+        properties: ObjectProperties,
+        writer: ProjStringWriter,
+        source: Arc<Crs>,
+        target: Arc<Crs>,
+    ) -> Result<Self, CoreError> {
+        let steps = writer.raw_steps().to_vec();
+        let mut operation = Self::new(properties, writer.finish(), source, target)?;
+        operation.steps = Some(steps);
+        Ok(operation)
     }
 
     /// Sets the CRS in which grids are read.
@@ -541,5 +660,9 @@ impl ProjBasedOperation {
     #[must_use]
     pub fn proj_string(&self) -> &str {
         &self.text
+    }
+
+    pub(crate) fn steps(&self) -> Option<&[WriterStep]> {
+        self.steps.as_deref()
     }
 }

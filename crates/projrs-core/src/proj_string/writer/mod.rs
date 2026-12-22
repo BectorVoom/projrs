@@ -15,12 +15,15 @@ mod generic;
 mod helmert;
 mod linked;
 mod mapped;
+mod operation;
+mod shift;
 mod shorten;
 mod simplify;
 mod units;
 
 pub(crate) use extension::wkt1_extension;
 pub use formatter::ProjStringWriter;
+pub(crate) use formatter::WriterStep;
 
 use crate::CoreError;
 

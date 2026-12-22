@@ -1,5 +1,7 @@
 //! Plain Rust values from row values.
 
+use projrs_core::number_format::format_number_with;
+
 use crate::row::Value;
 
 /// A code as a row key: numbers are integers, the rest is text.
@@ -57,6 +59,14 @@ pub(crate) fn is_set(value: &Value) -> bool {
     }
 }
 
+/// A real as upstream reads it: `SQLite` gives it as text with 15 digits, such
+/// as `2624666.66666667` for `2624666.666666666`.
+///
+/// Only the factors of units are read with all digits.
+pub(crate) fn as_sqlite_text(number: f64) -> f64 {
+    format_number_with(number, 15).parse().unwrap_or(number)
+}
+
 /// Any value as text. Null is empty.
 pub(crate) fn row_text(value: &Value) -> String {
     match value {
@@ -68,7 +78,7 @@ pub(crate) fn row_text(value: &Value) -> String {
             if number.fract() == 0.0 && number.abs() < 1e15 {
                 format!("{number:.1}")
             } else {
-                number.to_string()
+                as_sqlite_text(*number).to_string()
             }
         }
         Value::Null => String::new(),

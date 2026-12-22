@@ -164,11 +164,11 @@ fn geocentric_crs_takes_a_datum_or_an_ensemble() {
 #[test]
 fn geographic_2d_is_part_of_3d() {
     let (flat, high) = (GeodeticCrs::epsg_4326(), GeodeticCrs::epsg_4979());
-    assert!(flat.is_2d_part_of(&high, None));
-    assert!(!flat.is_2d_part_of(&flat, None));
-    assert!(!high.is_2d_part_of(&flat, None));
-    assert!(!high.is_2d_part_of(&high, None));
-    assert!(!GeodeticCrs::epsg_4269().is_2d_part_of(&high, None));
+    assert!(flat.is_2d_part_of(&high));
+    assert!(!flat.is_2d_part_of(&flat));
+    assert!(!high.is_2d_part_of(&flat));
+    assert!(!high.is_2d_part_of(&high));
+    assert!(!GeodeticCrs::epsg_4269().is_2d_part_of(&high));
 }
 
 // Upstream: test_crs.cpp crs.projectedCRS_derivingConversion

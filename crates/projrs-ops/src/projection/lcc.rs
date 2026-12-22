@@ -5,8 +5,11 @@ use projrs_core::float_math::{atan, atan2, cos, hypot, ln, pow, sin, tan};
 use projrs_core::latitude::{exp_neg_isometric, latitude_from_exp_neg_isometric, parallel_radius};
 use projrs_core::{Ellipsoid, TransformError};
 
-use super::{Projection, validate_origin_latitude, validate_scale};
+use super::{Projection, relative_setup, validate_origin_latitude, validate_scale};
 use crate::OperationError;
+use crate::frame::Frame;
+use crate::parameters::Parameters;
+use crate::step::Setup;
 
 /// Angles closer than this are treated as equal, in radians.
 const ANGLE_TOLERANCE: f64 = 1e-10;
@@ -176,4 +179,20 @@ fn validate_parallel(parameter: &'static str, value: f64) -> Result<(), Operatio
             requirement: "must be between -90° and 90°",
         })
     }
+}
+
+pub(super) fn create(parameters: &Parameters, frame: &mut Frame) -> Result<Setup, OperationError> {
+    let parallel_1 = parameters.angle("lat_1")?.unwrap_or(0.0);
+    let parallel_2 = parameters.angle("lat_2")?;
+    if parallel_2.is_none() && !parameters.has("lat_0") {
+        frame.origin_latitude = parallel_1;
+    }
+    let projection = LambertConformalConic::with_two_parallels(
+        &frame.ellipsoid,
+        frame.origin_latitude,
+        parallel_1,
+        parallel_2.unwrap_or(parallel_1),
+        frame.scale,
+    )?;
+    Ok(relative_setup(projection))
 }

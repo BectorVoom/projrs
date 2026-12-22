@@ -75,7 +75,7 @@ impl HelmertConvention {
 }
 
 /// A change from one datum to another.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct Transformation {
     operation: Conversion,
     source: Arc<Crs>,
@@ -83,6 +83,23 @@ pub struct Transformation {
     interpolation: Option<Arc<Crs>>,
     accuracies: Vec<PositionalAccuracy>,
     version: Option<String>,
+    ballpark: bool,
+    /// The operation that this one is the inverse of.
+    forward: Option<Box<Self>>,
+}
+
+/// The forward operation only matters for the next inversion, so it is not
+/// compared.
+impl PartialEq for Transformation {
+    fn eq(&self, other: &Self) -> bool {
+        self.operation == other.operation
+            && self.source == other.source
+            && self.target == other.target
+            && self.interpolation == other.interpolation
+            && self.accuracies == other.accuracies
+            && self.version == other.version
+            && self.ballpark == other.ballpark
+    }
 }
 
 impl Transformation {
@@ -95,14 +112,44 @@ impl Transformation {
         method: OperationMethod,
         values: Vec<OperationParameterValue>,
     ) -> Self {
+        // Upstream marks a transformation by its name.
+        let ballpark = contains_ignore_case(properties.name(), "ballpark");
         Self {
+            ballpark,
             operation: Conversion::new(properties, method, values),
             source,
             target,
             interpolation: None,
             accuracies: Vec::new(),
             version: None,
+            forward: None,
         }
+    }
+
+    /// The operation that this one is the inverse of, with all that the
+    /// inverse does not keep, such as the accuracy of a longitude rotation.
+    pub(super) fn forward(&self) -> Option<&Self> {
+        self.forward.as_deref()
+    }
+
+    pub(super) fn set_forward(&mut self, forward: Self) {
+        self.forward = Some(Box::new(forward));
+    }
+
+    pub(super) fn set_interpolation_crs(&mut self, crs: Arc<Crs>) {
+        self.interpolation = Some(crs);
+    }
+
+    pub(super) const fn properties_mut(&mut self) -> &mut ObjectProperties {
+        &mut self.operation.properties
+    }
+
+    pub(super) const fn ballpark(&self) -> bool {
+        self.ballpark
+    }
+
+    pub(super) const fn set_ballpark(&mut self, ballpark: bool) {
+        self.ballpark = ballpark;
     }
 
     /// Creates the transformation of a bound CRS, whose text does not give the
@@ -299,6 +346,10 @@ impl Transformation {
 
     /// Replaces the two CRSs.
     pub(super) fn set_crs(&mut self, source: Arc<Crs>, target: Arc<Crs>) {
+        if let Some(forward) = &mut self.forward {
+            forward.source = Arc::clone(&target);
+            forward.target = Arc::clone(&source);
+        }
         self.source = source;
         self.target = target;
     }
@@ -455,7 +506,7 @@ impl Transformation {
     }
 }
 
-const HELMERT_PARAMETERS: [(i32, UnitOfMeasure); 7] = [
+pub(super) const HELMERT_PARAMETERS: [(i32, UnitOfMeasure); 7] = [
     (codes::PARAMETER_X_AXIS_TRANSLATION, UnitOfMeasure::METRE),
     (codes::PARAMETER_Y_AXIS_TRANSLATION, UnitOfMeasure::METRE),
     (codes::PARAMETER_Z_AXIS_TRANSLATION, UnitOfMeasure::METRE),
@@ -536,25 +587,25 @@ fn contains_ignore_case(text: &str, part: &str) -> bool {
         .contains(&part.to_ascii_lowercase())
 }
 
-fn known_method(code: i32) -> OperationMethod {
+pub(super) fn known_method(code: i32) -> OperationMethod {
     OperationMethod::from_code(code)
         .unwrap_or_else(|| OperationMethod::new(ObjectProperties::default()))
 }
 
-fn known_parameter(code: i32, value: ParameterValue) -> Option<OperationParameterValue> {
+pub(super) fn known_parameter(code: i32, value: ParameterValue) -> Option<OperationParameterValue> {
     Some(OperationParameterValue {
         parameter: OperationParameter::from_code(code)?,
         value,
     })
 }
 
-enum Space {
+pub(super) enum Space {
     Geocentric,
     Geographic2d,
     Geographic3d,
 }
 
-fn helmert_space(source: &Crs, target: &Crs) -> Result<Space, CoreError> {
+pub(super) fn helmert_space(source: &Crs, target: &Crs) -> Result<Space, CoreError> {
     let error = CoreError::UnsuitableTransformation {
         source_crs: source.kind(),
         target_crs: target.kind(),

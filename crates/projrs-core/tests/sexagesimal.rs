@@ -1,8 +1,10 @@
+// Upstream: PROJ/test/unit/gie_self_tests.cpp
+
 //! Tests for reading angles.
 
 #![allow(clippy::unwrap_used)]
 
-use projrs_core::sexagesimal::parse_angle;
+use projrs_core::sexagesimal::{format_angle, parse_angle};
 
 #[test]
 fn angles_are_read() {
@@ -42,4 +44,25 @@ fn angles_are_read() {
     for text in ["10'5d", "5'3'", "5d3r", "1e999"] {
         assert_eq!(parse_angle(text), None, "{text}");
     }
+}
+
+#[test]
+fn angles_are_written() {
+    use std::f64::consts::PI;
+    for (angle, letters, expected) in [
+        (PI, Some(('N', 'S')), "180dN"),
+        (-2.0, Some(('N', 'S')), "114d35'29.612\"S"),
+        (-2.0, None, "-114d35'29.612\""),
+        (0.0, None, "0d"),
+        (0.5_f64.to_radians(), None, "0d30'"),
+        ((10.0 + 20.0 / 3600.0_f64).to_radians(), None, "10d0'20\""),
+        ((10.0 + 1.5 / 3600.0_f64).to_radians(), None, "10d0'1.5\""),
+        // The rounding carries into the minutes and degrees.
+        ((10.0 - 1e-8_f64).to_radians(), Some(('E', 'W')), "10dE"),
+    ] {
+        assert_eq!(format_angle(angle, letters), expected);
+    }
+    // What was written can be read again.
+    let (angle, _) = parse_angle(&format_angle(-2.0, None)).unwrap();
+    assert!((angle + 2.0).abs() < 1e-7);
 }

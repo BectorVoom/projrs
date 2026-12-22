@@ -3,7 +3,7 @@
 #![allow(clippy::unwrap_used, clippy::panic)]
 
 use projrs_core::Operation;
-use projrs_equivalence::{apply, build_operation, deviations, load_references};
+use projrs_equivalence::{apply, build_operation, components, deviations, load_references};
 use projrs_test_support::{Reference, ReferencePoint};
 
 /// Describes why a point does not match, or returns `None` if it does.
@@ -22,7 +22,10 @@ fn mismatch(
             return (!matches).then(|| format!("failed with {error:?}"));
         }
     };
-    for (actual, expected) in [(actual.x, expected.x), (actual.y, expected.y)] {
+    let pairs = components(reference, actual)
+        .into_iter()
+        .zip(components(reference, expected));
+    for (actual, expected) in pairs {
         if !expected.is_finite() || !actual.is_finite() {
             let matches =
                 actual.is_nan() == expected.is_nan() && (actual.is_nan() || actual == expected);
@@ -31,10 +34,15 @@ fn mismatch(
             }
         }
     }
-    if !expected.x.is_finite() || !expected.y.is_finite() {
+    // A time of infinity stands for "no time", and is compared above.
+    if !components(reference, expected)
+        .iter()
+        .take(3)
+        .all(|value| value.is_finite())
+    {
         return None;
     }
-    let deviations = deviations(reference, actual, expected);
+    let deviations = deviations(reference, operation, actual, expected);
     (!deviations.iter().all(|deviation| deviation.passes())).then(|| format!("{deviations:?}"))
 }
 

@@ -10,7 +10,7 @@ use projrs_core::unit::{Measure, UnitKind, UnitOfMeasure};
 
 use crate::row::{IndexId, Row, RowSource, TableId, Value};
 
-use crate::values::row_text;
+use crate::values::{as_sqlite_text, row_text};
 
 use super::{Builder, code_value, is_set, number, opt_string, opt_text, source, text};
 
@@ -188,6 +188,7 @@ impl<R: RowSource> Builder<'_, R> {
                 let body = text(body.value(2)).to_owned();
                 let read = |column, what: &str| {
                     number(row.value(column))
+                        .map(as_sqlite_text)
                         .ok_or_else(|| self.invalid(code, KIND, format!("bad {what}")))
                 };
                 let semi_major = read(6, "semi-major axis")?;

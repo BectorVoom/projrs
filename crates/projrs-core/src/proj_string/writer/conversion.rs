@@ -207,7 +207,7 @@ pub(super) fn write_conversion(
             };
             axis_spec = write_mapped(conversion, mapping, writer, source, target, &flags)?;
         } else {
-            write_generic(conversion, writer, source, target)?;
+            write_generic_or_shift(conversion, writer, source, target)?;
         }
     }
 
@@ -219,6 +219,31 @@ pub(super) fn write_conversion(
         apply_target_modifiers(target, &written, writer)?;
     }
     Ok(axis_spec)
+}
+
+/// Methods without a projection: the plain ones, then the shifts that a
+/// deriving conversion can use too.
+fn write_generic_or_shift(
+    conversion: &Conversion,
+    writer: &mut ProjStringWriter,
+    source: Option<&Crs>,
+    target: Option<&Crs>,
+) -> Result<(), CoreError> {
+    match write_generic(conversion, writer, source, target) {
+        Err(CoreError::CannotExport {
+            problem: ExportProblem::UnsupportedConversion,
+        }) if super::shift::write_shift(
+            conversion,
+            writer,
+            source,
+            target,
+            conversion.interpolation_crs(),
+        )? =>
+        {
+            Ok(())
+        }
+        other => other,
+    }
 }
 
 /// Writes a Hotine Oblique Mercator as Swiss Oblique Mercator when the angles

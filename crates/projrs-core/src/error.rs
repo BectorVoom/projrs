@@ -219,6 +219,12 @@ pub enum TransformError {
     /// Newton's method for the geographic latitude did not converge.
     #[error("latitude iteration did not converge")]
     LatitudeNotConverged,
+    /// None of the operations between two CRSs can be used for the point.
+    #[error("no operation can transform the point")]
+    NoOperation,
+    /// The iteration for the inverse of a polynomial did not converge.
+    #[error("polynomial iteration did not converge")]
+    PolynomialNotConverged,
 }
 
 impl TransformError {
@@ -228,10 +234,13 @@ impl TransformError {
         match self {
             Self::InvalidCoordinate => 2049,
             Self::OutsideDomain => 2050,
+            Self::NoOperation => 2051,
             Self::NoInverse => 4098,
             // Upstream reports `PROJ_ERR_INVALID_OP_ILLEGAL_ARG_VALUE` here,
             // not `PROJ_ERR_COORD_TRANSFM_NO_CONVERGENCE`.
             Self::LatitudeNotConverged => 1027,
+            // `PROJ_ERR_COORD_TRANSFM`.
+            Self::PolynomialNotConverged => 2048,
         }
     }
 }

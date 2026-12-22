@@ -18,18 +18,33 @@ impl ProjStringExport for Transformation {
         if writer.convention() == ProjConvention::Proj4 {
             return Err(ExportProblem::UnsupportedConversion.into());
         }
-        write_generic(
-            self.operation(),
-            writer,
-            Some(self.source_crs()),
-            Some(self.target_crs()),
-        )
+        let source = Some(self.source_crs().as_ref());
+        let target = Some(self.target_crs().as_ref());
+        match write_generic(self.operation(), writer, source, target) {
+            Err(CoreError::CannotExport {
+                problem: ExportProblem::UnsupportedConversion,
+            }) => {
+                let interpolation = self.interpolation_crs();
+                if super::shift::write_shift(
+                    self.operation(),
+                    writer,
+                    source,
+                    target,
+                    interpolation,
+                )? {
+                    Ok(())
+                } else {
+                    Err(ExportProblem::UnsupportedConversion.into())
+                }
+            }
+            other => other,
+        }
     }
 }
 
 /// Writes a conversion that no projection method covers, such as an affine
-/// one. Anything that comes after the grid shift optimizations upstream is
-/// Phase 2 and returns [`ExportProblem::UnsupportedConversion`].
+/// one. Shifts are left to the caller, which gets
+/// [`ExportProblem::UnsupportedConversion`].
 pub(super) fn write_generic(
     conversion: &Conversion,
     writer: &mut ProjStringWriter,

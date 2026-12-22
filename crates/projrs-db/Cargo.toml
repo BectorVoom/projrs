@@ -24,6 +24,7 @@ sha2.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
+projrs-ops.workspace = true
 projrs-db = { path = ".", features = ["sqlite", "testing"] }
 proptest.workspace = true
 tempfile.workspace = true

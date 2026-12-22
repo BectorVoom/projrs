@@ -2,10 +2,11 @@
 
 #![allow(clippy::unwrap_used)]
 
-use projrs_core::float_math::{asinh, atan, atanh, cos, sin, sinh, tan};
+use projrs_core::Ellipsoid;
+use projrs_core::float_math::{asin, asinh, atan, atanh, cos, sin, sinh, tan};
 use projrs_core::latitude::{
-    LatitudeConversion as Conversion, LatitudeSeries, MeridianDistance, exp_neg_isometric,
-    latitude_from_exp_neg_isometric, tan_latitude_from_sinh_isometric,
+    AuthalicCoefficients, LatitudeConversion as Conversion, LatitudeSeries, MeridianDistance,
+    exp_neg_isometric, latitude_from_exp_neg_isometric, tan_latitude_from_sinh_isometric,
 };
 use proptest::prelude::*;
 
@@ -47,6 +48,35 @@ proptest! {
         let meridian = MeridianDistance::new(n);
         let distance = meridian.distance(latitude, sin(latitude), cos(latitude));
         prop_assert!((meridian.latitude(distance) - latitude).abs() < 1e-14);
+    }
+}
+
+#[test]
+fn authalic_series_matches_closed_formula() {
+    for ellipsoid in [
+        Ellipsoid::from_inverse_flattening(6_378_137.0, 298.257_223_563).unwrap(),
+        Ellipsoid::from_inverse_flattening(6_378_137.0, 298.257_222_101).unwrap(),
+    ] {
+        let authalic = AuthalicCoefficients::new(&ellipsoid);
+        let quotient_at_pole = AuthalicCoefficients::quotient(
+            1.0,
+            authalic.eccentricity(),
+            authalic.one_minus_eccentricity_squared(),
+        );
+        for degrees in [-80, -45, -10, 0, 10, 45, 80] {
+            let latitude = f64::from(degrees).to_radians();
+            let beta = authalic.latitude(latitude, sin(latitude), cos(latitude));
+            let exact = asin(
+                AuthalicCoefficients::quotient(
+                    sin(latitude),
+                    authalic.eccentricity(),
+                    authalic.one_minus_eccentricity_squared(),
+                ) / quotient_at_pole,
+            );
+            assert!((beta - exact).abs() < 1e-13, "{degrees}: {beta} vs {exact}");
+            let round = authalic.inverse(beta);
+            assert!((round - latitude).abs() < 1e-13, "{degrees}: {round}");
+        }
     }
 }
 

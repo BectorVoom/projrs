@@ -55,6 +55,7 @@ const COMPACT_CATALOG: &str = "projrs.catalog";
 #[derive(Default)]
 pub struct ContextBuilder {
     settings: Settings,
+    only_best_default: bool,
     database_path: Option<PathBuf>,
     #[cfg(feature = "sqlite")]
     auxiliary_paths: Vec<PathBuf>,
@@ -118,8 +119,8 @@ impl ContextBuilder {
     /// With `sqlite` it is opened as `proj.db`, with the auxiliary databases.
     /// Without `sqlite` it is opened as a compact catalog.
     #[must_use]
-    pub fn database_path(mut self, path: PathBuf) -> Self {
-        self.database_path = Some(path);
+    pub fn database_path(mut self, path: impl Into<PathBuf>) -> Self {
+        self.database_path = Some(path.into());
         self
     }
 
@@ -159,6 +160,15 @@ impl ContextBuilder {
         self
     }
 
+    /// Whether only the best operation for a point can be used, if a
+    /// [`crate::TransformerBuilder`] does not say it. Off by default, as in the
+    /// `proj.ini` that comes with upstream.
+    #[must_use]
+    pub fn only_best_default(mut self, only_best: bool) -> Self {
+        self.only_best_default = only_best;
+        self
+    }
+
     /// The folder for downloaded resources, as upstream's
     /// `proj_context_set_user_writable_directory`.
     ///
@@ -182,6 +192,7 @@ impl ContextBuilder {
         Context {
             shared: Arc::new(Shared {
                 settings: self.settings,
+                only_best_default: self.only_best_default,
                 explicit: self.database_path,
                 #[cfg(feature = "sqlite")]
                 auxiliary: self.auxiliary_paths,
@@ -217,6 +228,7 @@ impl fmt::Debug for Context {
 
 struct Shared {
     settings: Settings,
+    only_best_default: bool,
     explicit: Option<PathBuf>,
     #[cfg(feature = "sqlite")]
     auxiliary: Vec<PathBuf>,
@@ -524,6 +536,14 @@ pub fn builder_from_env(
             builder = builder.use_proj4_init_rules(Some(false));
         }
     }
+    // Any other value means no (filemanager.cpp 2025-2032).
+    if let Some(only_best) = get("PROJ_ONLY_BEST_DEFAULT")
+        && let Some(text) = only_best.to_str()
+    {
+        let yes = ["on", "yes", "true"];
+        let only_best = yes.iter().any(|yes| text.eq_ignore_ascii_case(yes));
+        builder = builder.only_best_default(only_best);
+    }
     #[cfg(feature = "sqlite")]
     if let Some(aux) = get("PROJ_AUX_DB") {
         // Auxiliary databases, used when no auxiliary paths were given
@@ -557,6 +577,12 @@ impl Context {
     #[must_use]
     pub fn settings(&self) -> &Settings {
         &self.shared.settings
+    }
+
+    /// Whether only the best operation for a point can be used by default.
+    #[must_use]
+    pub fn is_only_best_default(&self) -> bool {
+        self.shared.only_best_default
     }
 
     fn outcome(&self) -> &Outcome {

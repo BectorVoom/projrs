@@ -31,6 +31,8 @@ pub struct ConcatenatedOperation {
     interpolation: Option<Arc<Crs>>,
     accuracies: Vec<PositionalAccuracy>,
     version: Option<String>,
+    ballpark: bool,
+    computed_name: bool,
 }
 
 impl ConcatenatedOperation {
@@ -94,6 +96,9 @@ impl ConcatenatedOperation {
         {
             interpolation = Some(middle);
         }
+        let ballpark = operations
+            .iter()
+            .any(CoordinateOperation::has_ballpark_transformation);
         let (source, target) = (Arc::clone(source), Arc::clone(target));
         let interpolation = interpolation.map(Arc::clone);
         Ok(Self {
@@ -105,7 +110,59 @@ impl ConcatenatedOperation {
             interpolation,
             accuracies,
             version: None,
+            ballpark,
+            computed_name: false,
         })
+    }
+
+    /// Gives the operation the name made from its steps. An inverse then
+    /// makes its name from the inverted steps.
+    #[must_use]
+    pub fn with_computed_name(mut self) -> Self {
+        self.properties = self
+            .properties
+            .with_name(concatenated_name(&self.operations));
+        self.computed_name = true;
+        self
+    }
+
+    /// Whether a datum or height change is only guessed.
+    #[must_use]
+    pub const fn has_ballpark_transformation(&self) -> bool {
+        self.ballpark
+    }
+
+    pub(super) const fn properties_mut(&mut self) -> &mut ObjectProperties {
+        &mut self.properties
+    }
+
+    pub(super) const fn set_ballpark_transformation(&mut self, ballpark: bool) {
+        self.ballpark = ballpark;
+    }
+
+    /// This chain backwards, with the given steps.
+    pub(super) fn reversed(
+        &self,
+        properties: ObjectProperties,
+        operations: Vec<CoordinateOperation>,
+    ) -> Self {
+        let properties = if self.computed_name {
+            properties.with_name(concatenated_name(&operations))
+        } else {
+            properties
+        };
+        Self {
+            properties,
+            domains: self.domains.clone(),
+            operations,
+            source: Arc::clone(&self.target),
+            target: Arc::clone(&self.source),
+            interpolation: self.interpolation.clone(),
+            accuracies: self.accuracies.clone(),
+            version: None,
+            ballpark: self.ballpark,
+            computed_name: self.computed_name,
+        }
     }
 
     /// Sets the version of the operation.
@@ -170,10 +227,36 @@ impl ConcatenatedOperation {
         self.version.as_deref()
     }
 
+    /// Upstream's `setCRSsUpdateInverse`: the first and last steps follow.
     pub(super) fn set_crs(&mut self, source: Arc<Crs>, target: Arc<Crs>) {
+        if let Some(first) = self.operations.first_mut()
+            && let Some(first_target) = first.target_crs().map(Arc::clone)
+        {
+            first.set_crs(Arc::clone(&source), first_target);
+        }
+        if let Some(last) = self.operations.last_mut()
+            && let Some(last_source) = last.source_crs().map(Arc::clone)
+        {
+            last.set_crs(last_source, Arc::clone(&target));
+        }
         self.source = source;
         self.target = target;
     }
+}
+
+/// Upstream's `computeConcatenatedName`.
+fn concatenated_name(operations: &[CoordinateOperation]) -> String {
+    let names: Vec<String> = operations
+        .iter()
+        .map(|operation| {
+            let properties = operation.properties();
+            match properties.name() {
+                "" => "unnamed".to_owned(),
+                name => name.to_owned(),
+            }
+        })
+        .collect();
+    names.join(" + ")
 }
 
 const fn invalid(reason: &'static str) -> CoreError {

@@ -3,3 +3,7 @@ defaultTargets = ["Projrs"]
 
 [[lean_lib]]
 name = "Projrs"
+
+[[lean_exe]]
+name = "cases"
+root = "Cases"

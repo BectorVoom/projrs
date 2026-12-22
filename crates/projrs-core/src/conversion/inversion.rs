@@ -6,7 +6,7 @@
 
 use super::{
     OperationMethod, OperationParameter, OperationParameterValue, ParameterValue,
-    ProjBasedOperation, Transformation,
+    ProjBasedOperation, Transformation, codes,
 };
 use crate::metadata::PositionalAccuracy;
 use crate::object::ObjectProperties;
@@ -50,8 +50,27 @@ pub(super) fn inverse_transformation(
     forward: &Transformation,
     properties: ObjectProperties,
 ) -> Option<Transformation> {
-    let (parameters, in_si_units) = negated_parameters(forward.method())?;
+    if let Some(original) = forward.forward() {
+        return Some(original.clone());
+    }
+    let is_unit_change = forward.method().epsg_code() == Some(codes::METHOD_CHANGE_VERTICAL_UNIT);
+    let (parameters, in_si_units): (&[i32], bool) = if is_unit_change {
+        (&[], false)
+    } else {
+        negated_parameters(forward.method())?
+    };
     let mut values = Vec::with_capacity(parameters.len());
+    if is_unit_change {
+        let factor = forward
+            .operation()
+            .measure(codes::PARAMETER_UNIT_CONVERSION_SCALAR)?
+            .si_value();
+        let inverted = if factor == 0.0 { 0.0 } else { 1.0 / factor };
+        values.push(OperationParameterValue {
+            parameter: OperationParameter::from_code(codes::PARAMETER_UNIT_CONVERSION_SCALAR)?,
+            value: ParameterValue::Measure(Measure::new(inverted, UnitOfMeasure::SCALE_UNITY)),
+        });
+    }
     for &code in parameters {
         let measure = forward.operation().measure(code)?;
         let value = if in_si_units {
@@ -91,6 +110,8 @@ pub(super) fn inverse_transformation(
     for domain in forward.domains() {
         inverse = inverse.with_domain(domain.clone());
     }
+    inverse.set_ballpark(forward.ballpark());
+    inverse.set_forward(forward.clone());
     Some(inverse)
 }
 
@@ -103,19 +124,24 @@ pub(super) fn inverse_proj_based(
     forward: &ProjBasedOperation,
     properties: ObjectProperties,
 ) -> Option<ProjBasedOperation> {
-    let parsed = ProjString::parse(&forward.text).ok()?;
     let mut writer = ProjStringWriter::new(&ProjStringOptions::new());
     writer.start_inversion();
-    writer.ingest(&parsed);
+    match &forward.steps {
+        Some(steps) => writer.add_raw_steps(steps),
+        None => writer.ingest(&ProjString::parse(&forward.text).ok()?),
+    }
     writer.stop_inversion();
+    let steps = forward.steps.as_ref().map(|_| writer.raw_steps().to_vec());
     Some(ProjBasedOperation {
         properties,
         domains: forward.domains.clone(),
         text: writer.finish(),
-        source: Arc::clone(&forward.target),
-        target: Arc::clone(&forward.source),
+        steps,
+        source: forward.target.clone(),
+        target: forward.source.clone(),
         interpolation: forward.interpolation.clone(),
         accuracies: forward.accuracies.clone(),
         version: None,
+        ballpark: forward.ballpark,
     })
 }

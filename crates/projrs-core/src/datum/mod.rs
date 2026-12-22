@@ -7,6 +7,7 @@ mod ellipsoid;
 mod ellipsoid_table;
 mod ensemble;
 mod prime_meridian;
+mod proj_datum;
 
 pub use ellipsoid::{
     CelestialBodySource, EARTH, EllipsoidDefinition, NON_EARTH_BODY, ProjShape,
@@ -15,6 +16,7 @@ pub use ellipsoid::{
 pub use ellipsoid_table::ELLIPSOIDS;
 pub use ensemble::{DatumEnsemble, EnsembleProblem};
 pub use prime_meridian::{PRIME_MERIDIANS, PrimeMeridian};
+pub use proj_datum::{PROJ_DATUMS, ProjDatum};
 
 use crate::metadata::is_equivalent_name;
 use crate::object::{AliasSource, Criterion, DateTime, ObjectDomain, ObjectProperties};

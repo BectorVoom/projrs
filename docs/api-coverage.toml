@@ -64,196 +64,196 @@ finished_phase = 0
 "UnitOfMeasure::type" = { phase = 1, rust = "projrs_core::unit::UnitOfMeasure::kind", status = "done", test = "constants_match_upstream" }
 
 [headers."include/proj/coordinateoperation.hpp"]
-"ConcatenatedOperation::create" = { phase = 2, status = "planned" }
-"ConcatenatedOperation::createComputeMetadata" = { phase = 2, status = "planned" }
-"ConcatenatedOperation::gridsNeeded" = { phase = 2, status = "planned" }
-"ConcatenatedOperation::inverse" = { phase = 2, status = "planned" }
-"ConcatenatedOperation::operations" = { phase = 2, status = "planned" }
-"Conversion::convertToOtherMethod" = { phase = 2, status = "planned" }
-"Conversion::create" = { phase = 2, status = "planned" }
-"Conversion::createAffineParametric" = { phase = 2, status = "planned" }
-"Conversion::createAlbersEqualArea" = { phase = 2, status = "planned" }
-"Conversion::createAmericanPolyconic" = { phase = 2, status = "planned" }
-"Conversion::createAxisOrderReversal" = { phase = 2, status = "planned" }
-"Conversion::createAzimuthalEquidistant" = { phase = 2, status = "planned" }
-"Conversion::createBonne" = { phase = 2, status = "planned" }
-"Conversion::createCassiniSoldner" = { phase = 2, status = "planned" }
-"Conversion::createChangeVerticalUnit" = { phase = 2, status = "planned" }
-"Conversion::createEckertI" = { phase = 2, status = "planned" }
-"Conversion::createEckertII" = { phase = 2, status = "planned" }
-"Conversion::createEckertIII" = { phase = 2, status = "planned" }
-"Conversion::createEckertIV" = { phase = 2, status = "planned" }
-"Conversion::createEckertV" = { phase = 2, status = "planned" }
-"Conversion::createEckertVI" = { phase = 2, status = "planned" }
-"Conversion::createEqualEarth" = { phase = 2, status = "planned" }
-"Conversion::createEquidistantConic" = { phase = 2, status = "planned" }
-"Conversion::createEquidistantCylindrical" = { phase = 2, status = "planned" }
-"Conversion::createEquidistantCylindricalSpherical" = { phase = 2, status = "planned" }
-"Conversion::createGall" = { phase = 2, status = "planned" }
-"Conversion::createGaussSchreiberTransverseMercator" = { phase = 2, status = "planned" }
-"Conversion::createGeographic2DOffsets" = { phase = 2, status = "planned" }
-"Conversion::createGeographic2DWithHeightOffsets" = { phase = 2, status = "planned" }
-"Conversion::createGeographic3DOffsets" = { phase = 2, status = "planned" }
-"Conversion::createGeographicGeocentric" = { phase = 2, status = "planned" }
-"Conversion::createGeostationarySatelliteSweepX" = { phase = 2, status = "planned" }
-"Conversion::createGeostationarySatelliteSweepY" = { phase = 2, status = "planned" }
-"Conversion::createGnomonic" = { phase = 2, status = "planned" }
-"Conversion::createGoodeHomolosine" = { phase = 2, status = "planned" }
-"Conversion::createGuamProjection" = { phase = 2, status = "planned" }
-"Conversion::createHeightDepthReversal" = { phase = 2, status = "planned" }
-"Conversion::createHotineObliqueMercatorTwoPointNaturalOrigin" = { phase = 2, status = "planned" }
-"Conversion::createHotineObliqueMercatorVariantA" = { phase = 2, status = "planned" }
-"Conversion::createHotineObliqueMercatorVariantB" = { phase = 2, status = "planned" }
-"Conversion::createInternationalMapWorldPolyconic" = { phase = 2, status = "planned" }
-"Conversion::createInterruptedGoodeHomolosine" = { phase = 2, status = "planned" }
-"Conversion::createKrovak" = { phase = 2, status = "planned" }
-"Conversion::createKrovakNorthOriented" = { phase = 2, status = "planned" }
-"Conversion::createLabordeObliqueMercator" = { phase = 2, status = "planned" }
-"Conversion::createLambertAzimuthalEqualArea" = { phase = 2, status = "planned" }
-"Conversion::createLambertConicConformal_1SP" = { phase = 2, status = "planned" }
-"Conversion::createLambertConicConformal_1SP_VariantB" = { phase = 2, status = "planned" }
-"Conversion::createLambertConicConformal_2SP" = { phase = 2, status = "planned" }
-"Conversion::createLambertConicConformal_2SP_Belgium" = { phase = 2, status = "planned" }
-"Conversion::createLambertConicConformal_2SP_Michigan" = { phase = 2, status = "planned" }
-"Conversion::createLambertCylindricalEqualArea" = { phase = 2, status = "planned" }
-"Conversion::createLambertCylindricalEqualAreaSpherical" = { phase = 2, status = "planned" }
-"Conversion::createLocalOrthographic" = { phase = 2, status = "planned" }
-"Conversion::createMercatorSpherical" = { phase = 2, status = "planned" }
-"Conversion::createMercatorVariantA" = { phase = 2, status = "planned" }
-"Conversion::createMercatorVariantB" = { phase = 2, status = "planned" }
-"Conversion::createMillerCylindrical" = { phase = 2, status = "planned" }
-"Conversion::createMollweide" = { phase = 2, status = "planned" }
-"Conversion::createNewZealandMappingGrid" = { phase = 2, status = "planned" }
-"Conversion::createObliqueStereographic" = { phase = 2, status = "planned" }
-"Conversion::createOrthographic" = { phase = 2, status = "planned" }
-"Conversion::createPolarStereographicVariantA" = { phase = 2, status = "planned" }
-"Conversion::createPolarStereographicVariantB" = { phase = 2, status = "planned" }
-"Conversion::createPoleRotationGRIBConvention" = { phase = 2, status = "planned" }
-"Conversion::createPoleRotationNetCDFCFConvention" = { phase = 2, status = "planned" }
-"Conversion::createPopularVisualisationPseudoMercator" = { phase = 2, status = "planned" }
-"Conversion::createQuadrilateralizedSphericalCube" = { phase = 2, status = "planned" }
-"Conversion::createRobinson" = { phase = 2, status = "planned" }
-"Conversion::createSinusoidal" = { phase = 2, status = "planned" }
-"Conversion::createSphericalCrossTrackHeight" = { phase = 2, status = "planned" }
-"Conversion::createStereographic" = { phase = 2, status = "planned" }
-"Conversion::createTransverseMercator" = { phase = 2, status = "planned" }
-"Conversion::createTransverseMercatorSouthOriented" = { phase = 2, status = "planned" }
-"Conversion::createTunisiaMappingGrid" = { phase = 2, status = "planned" }
-"Conversion::createTunisiaMiningGrid" = { phase = 2, status = "planned" }
-"Conversion::createTwoPointEquidistant" = { phase = 2, status = "planned" }
-"Conversion::createUTM" = { phase = 2, status = "planned" }
-"Conversion::createVanDerGrinten" = { phase = 2, status = "planned" }
-"Conversion::createVerticalOffset" = { phase = 2, status = "planned" }
-"Conversion::createVerticalPerspective" = { phase = 2, status = "planned" }
-"Conversion::createWagnerI" = { phase = 2, status = "planned" }
-"Conversion::createWagnerII" = { phase = 2, status = "planned" }
-"Conversion::createWagnerIII" = { phase = 2, status = "planned" }
-"Conversion::createWagnerIV" = { phase = 2, status = "planned" }
-"Conversion::createWagnerV" = { phase = 2, status = "planned" }
-"Conversion::createWagnerVI" = { phase = 2, status = "planned" }
-"Conversion::createWagnerVII" = { phase = 2, status = "planned" }
-"Conversion::identify" = { phase = 2, status = "planned" }
-"Conversion::inverse" = { phase = 2, status = "planned" }
-"Conversion::isUTM" = { phase = 2, status = "planned" }
-"CoordinateOperation::OPERATION_VERSION_KEY" = { phase = 2, status = "planned" }
-"CoordinateOperation::coordinateOperationAccuracies" = { phase = 2, status = "planned" }
-"CoordinateOperation::coordinateTransformer" = { phase = 2, status = "planned" }
-"CoordinateOperation::gridsNeeded" = { phase = 2, status = "planned" }
-"CoordinateOperation::hasBallparkTransformation" = { phase = 2, status = "planned" }
+"ConcatenatedOperation::create" = { phase = 2, rust = "projrs_core::conversion::ConcatenatedOperation::new", status = "done", test = "a_chain_and_its_inverse" }
+"ConcatenatedOperation::createComputeMetadata" = { phase = 2, rust = "projrs_core::conversion::ConcatenatedOperation::with_computed_name", status = "done", test = "a_computed_name_follows_the_steps" }
+"ConcatenatedOperation::gridsNeeded" = { phase = 2, rust = "projrs_ops::planner::grid_names", status = "done", test = "grids_of_a_chain" }
+"ConcatenatedOperation::inverse" = { phase = 2, rust = "projrs_core::conversion::CoordinateOperation::inverse", status = "done", test = "a_chain_and_its_inverse" }
+"ConcatenatedOperation::operations" = { phase = 2, rust = "projrs_core::conversion::ConcatenatedOperation::operations", status = "done", test = "a_chain_and_its_inverse" }
+"Conversion::convertToOtherMethod" = { phase = 2, rust = "projrs_core::conversion::Conversion::to_method", status = "done", test = "mercator_a_becomes_b" }
+"Conversion::create" = { phase = 2, rust = "projrs_core::conversion::Conversion::from_method_code", status = "done", test = "conversions_need_the_right_number_of_values" }
+"Conversion::createAffineParametric" = { phase = 2, rust = "projrs_core::conversion::Conversion::affine", status = "done", test = "an_affine_conversion" }
+"Conversion::createAlbersEqualArea" = { phase = 2, rust = "projrs_core::conversion::Conversion::albers_equal_area", status = "done", test = "aea_export" }
+"Conversion::createAmericanPolyconic" = { phase = 2, rust = "projrs_core::conversion::Conversion::american_polyconic", status = "done", test = "american_polyconic_export" }
+"Conversion::createAxisOrderReversal" = { phase = 2, rust = "projrs_core::conversion::Conversion::axis_order_reversal", status = "done", test = "create_axis_order_reversal" }
+"Conversion::createAzimuthalEquidistant" = { phase = 2, rust = "projrs_core::conversion::Conversion::azimuthal_equidistant", status = "done", test = "azimuthal_equidistant_export" }
+"Conversion::createBonne" = { phase = 2, rust = "projrs_core::conversion::Conversion::bonne", status = "done", test = "bonne_export" }
+"Conversion::createCassiniSoldner" = { phase = 2, rust = "projrs_core::conversion::Conversion::cassini_soldner", status = "done", test = "cassini_soldner_export" }
+"Conversion::createChangeVerticalUnit" = { phase = 2, rust = "projrs_core::conversion::Conversion::change_vertical_unit", status = "done", test = "create_change_vertical_unit" }
+"Conversion::createEckertI" = { phase = 2, rust = "projrs_core::conversion::Conversion::eckert_i", status = "done", test = "eckert_export" }
+"Conversion::createEckertII" = { phase = 2, rust = "projrs_core::conversion::Conversion::eckert_ii", status = "done", test = "eckert_export" }
+"Conversion::createEckertIII" = { phase = 2, rust = "projrs_core::conversion::Conversion::eckert_iii", status = "done", test = "eckert_export" }
+"Conversion::createEckertIV" = { phase = 2, rust = "projrs_core::conversion::Conversion::eckert_iv", status = "done", test = "eckert_export" }
+"Conversion::createEckertV" = { phase = 2, rust = "projrs_core::conversion::Conversion::eckert_v", status = "done", test = "eckert_export" }
+"Conversion::createEckertVI" = { phase = 2, rust = "projrs_core::conversion::Conversion::eckert_vi", status = "done", test = "eckert_export" }
+"Conversion::createEqualEarth" = { phase = 2, rust = "projrs_core::conversion::Conversion::equal_earth", status = "done", test = "eqearth_export" }
+"Conversion::createEquidistantConic" = { phase = 2, rust = "projrs_core::conversion::Conversion::equidistant_conic", status = "done", test = "equidistant_conic_export" }
+"Conversion::createEquidistantCylindrical" = { phase = 2, rust = "projrs_core::conversion::Conversion::equidistant_cylindrical", status = "done", test = "create_equidistant_cylindrical" }
+"Conversion::createEquidistantCylindricalSpherical" = { phase = 2, rust = "projrs_core::conversion::Conversion::equidistant_cylindrical_spherical", status = "done", test = "create_equidistant_cylindrical_spherical" }
+"Conversion::createGall" = { phase = 2, rust = "projrs_core::conversion::Conversion::gall", status = "done", test = "gall_export" }
+"Conversion::createGaussSchreiberTransverseMercator" = { phase = 2, rust = "projrs_core::conversion::Conversion::gauss_schreiber_transverse_mercator", status = "done", test = "gstmerc_export" }
+"Conversion::createGeographic2DOffsets" = { phase = 2, rust = "projrs_core::conversion::Conversion::geographic_2d_offsets", status = "done", test = "other_conversions_validate_parameters" }
+"Conversion::createGeographic2DWithHeightOffsets" = { phase = 2, rust = "projrs_core::conversion::Conversion::geographic_2d_with_height_offsets", status = "done", test = "other_conversions_validate_parameters" }
+"Conversion::createGeographic3DOffsets" = { phase = 2, rust = "projrs_core::conversion::Conversion::geographic_3d_offsets", status = "done", test = "other_conversions_validate_parameters" }
+"Conversion::createGeographicGeocentric" = { phase = 2, rust = "projrs_core::conversion::Conversion::geographic_geocentric", status = "done", test = "create_geographic_geocentric" }
+"Conversion::createGeostationarySatelliteSweepX" = { phase = 2, rust = "projrs_core::conversion::Conversion::geostationary_satellite_sweep_x", status = "done", test = "geostationary_satellite_sweep_x_export" }
+"Conversion::createGeostationarySatelliteSweepY" = { phase = 2, rust = "projrs_core::conversion::Conversion::geostationary_satellite_sweep_y", status = "done", test = "geostationary_satellite_sweep_y_export" }
+"Conversion::createGnomonic" = { phase = 2, rust = "projrs_core::conversion::Conversion::gnomonic", status = "done", test = "gnomonic_export" }
+"Conversion::createGoodeHomolosine" = { phase = 2, rust = "projrs_core::conversion::Conversion::goode_homolosine", status = "done", test = "goode_homolosine_export" }
+"Conversion::createGuamProjection" = { phase = 2, rust = "projrs_core::conversion::Conversion::guam_projection", status = "done", test = "guam_projection_export" }
+"Conversion::createHeightDepthReversal" = { phase = 2, rust = "projrs_core::conversion::Conversion::height_depth_reversal", status = "done", test = "other_conversions_validate_parameters" }
+"Conversion::createHotineObliqueMercatorTwoPointNaturalOrigin" = { phase = 2, rust = "projrs_core::conversion::Conversion::hotine_oblique_mercator_two_point_natural_origin", status = "done", test = "hotine_oblique_mercator_two_point_natural_origin_export" }
+"Conversion::createHotineObliqueMercatorVariantA" = { phase = 2, rust = "projrs_core::conversion::Conversion::hotine_oblique_mercator_variant_a", status = "done", test = "hotine_oblique_mercator_variant_a_export" }
+"Conversion::createHotineObliqueMercatorVariantB" = { phase = 2, rust = "projrs_core::conversion::Conversion::hotine_oblique_mercator_variant_b", status = "done", test = "hotine_oblique_mercator_variant_b_export" }
+"Conversion::createInternationalMapWorldPolyconic" = { phase = 2, rust = "projrs_core::conversion::Conversion::international_map_world_polyconic", status = "done", test = "imw_polyconic_export" }
+"Conversion::createInterruptedGoodeHomolosine" = { phase = 2, rust = "projrs_core::conversion::Conversion::interrupted_goode_homolosine", status = "done", test = "interrupted_goode_homolosine_export" }
+"Conversion::createKrovak" = { phase = 2, rust = "projrs_core::conversion::Conversion::krovak", status = "done", test = "krovak_export" }
+"Conversion::createKrovakNorthOriented" = { phase = 2, rust = "projrs_core::conversion::Conversion::krovak_north_oriented", status = "done", test = "krovak_north_oriented_export" }
+"Conversion::createLabordeObliqueMercator" = { phase = 2, rust = "projrs_core::conversion::Conversion::laborde_oblique_mercator", status = "done", test = "laborde_oblique_mercator_export" }
+"Conversion::createLambertAzimuthalEqualArea" = { phase = 2, rust = "projrs_core::conversion::Conversion::lambert_azimuthal_equal_area", status = "done", test = "lambert_azimuthal_equal_area_export" }
+"Conversion::createLambertConicConformal_1SP" = { phase = 2, rust = "projrs_core::conversion::Conversion::lambert_conic_conformal_1sp", status = "done", test = "lcc1sp_export" }
+"Conversion::createLambertConicConformal_1SP_VariantB" = { phase = 2, rust = "projrs_core::conversion::Conversion::lambert_conic_conformal_1sp_variant_b", status = "done", test = "lcc1sp_variant_b_export" }
+"Conversion::createLambertConicConformal_2SP" = { phase = 2, rust = "projrs_core::conversion::Conversion::lambert_conic_conformal_2sp", status = "done", test = "lcc2sp_export" }
+"Conversion::createLambertConicConformal_2SP_Belgium" = { phase = 2, rust = "projrs_core::conversion::Conversion::lambert_conic_conformal_2sp_belgium", status = "done", test = "lcc2sp_belgium_export" }
+"Conversion::createLambertConicConformal_2SP_Michigan" = { phase = 2, rust = "projrs_core::conversion::Conversion::lambert_conic_conformal_2sp_michigan", status = "done", test = "lcc2sp_michigan_export" }
+"Conversion::createLambertCylindricalEqualArea" = { phase = 2, rust = "projrs_core::conversion::Conversion::lambert_cylindrical_equal_area", status = "done", test = "lambert_cylindrical_equal_area_export" }
+"Conversion::createLambertCylindricalEqualAreaSpherical" = { phase = 2, rust = "projrs_core::conversion::Conversion::lambert_cylindrical_equal_area_spherical", status = "done", test = "lambert_cylindrical_equal_area_spherical_export" }
+"Conversion::createLocalOrthographic" = { phase = 2, rust = "projrs_core::conversion::Conversion::local_orthographic", status = "done", test = "local_orthographic_export" }
+"Conversion::createMercatorSpherical" = { phase = 2, rust = "projrs_core::conversion::Conversion::mercator_spherical", status = "done", test = "mercator_spherical_export" }
+"Conversion::createMercatorVariantA" = { phase = 2, rust = "projrs_core::conversion::Conversion::mercator_variant_a", status = "done", test = "mercator_variant_a_export" }
+"Conversion::createMercatorVariantB" = { phase = 2, rust = "projrs_core::conversion::Conversion::mercator_variant_b", status = "done", test = "mercator_variant_b_export" }
+"Conversion::createMillerCylindrical" = { phase = 2, rust = "projrs_core::conversion::Conversion::miller_cylindrical", status = "done", test = "miller_cylindrical_export" }
+"Conversion::createMollweide" = { phase = 2, rust = "projrs_core::conversion::Conversion::mollweide", status = "done", test = "mollweide_export" }
+"Conversion::createNewZealandMappingGrid" = { phase = 2, rust = "projrs_core::conversion::Conversion::new_zealand_mapping_grid", status = "done", test = "nzmg_export" }
+"Conversion::createObliqueStereographic" = { phase = 2, rust = "projrs_core::conversion::Conversion::oblique_stereographic", status = "done", test = "oblique_stereographic_export" }
+"Conversion::createOrthographic" = { phase = 2, rust = "projrs_core::conversion::Conversion::orthographic", status = "done", test = "orthographic_export" }
+"Conversion::createPolarStereographicVariantA" = { phase = 2, rust = "projrs_core::conversion::Conversion::polar_stereographic_variant_a", status = "done", test = "polar_stereographic_variant_a_export" }
+"Conversion::createPolarStereographicVariantB" = { phase = 2, rust = "projrs_core::conversion::Conversion::polar_stereographic_variant_b", status = "done", test = "polar_stereographic_variant_b_export_positive_lat" }
+"Conversion::createPoleRotationGRIBConvention" = { phase = 2, rust = "projrs_core::conversion::Conversion::pole_rotation_grib_convention", status = "done", test = "pole_rotation_grib_convention" }
+"Conversion::createPoleRotationNetCDFCFConvention" = { phase = 2, rust = "projrs_core::conversion::Conversion::pole_rotation_net_cdfcf_convention", status = "done", test = "pole_rotation_netcdf_cf_convention" }
+"Conversion::createPopularVisualisationPseudoMercator" = { phase = 2, rust = "projrs_core::conversion::Conversion::popular_visualisation_pseudo_mercator", status = "done", test = "webmerc_export" }
+"Conversion::createQuadrilateralizedSphericalCube" = { phase = 2, rust = "projrs_core::conversion::Conversion::quadrilateralized_spherical_cube", status = "done", test = "qsc_export" }
+"Conversion::createRobinson" = { phase = 2, rust = "projrs_core::conversion::Conversion::robinson", status = "done", test = "robinson_export" }
+"Conversion::createSinusoidal" = { phase = 2, rust = "projrs_core::conversion::Conversion::sinusoidal", status = "done", test = "sinusoidal_export" }
+"Conversion::createSphericalCrossTrackHeight" = { phase = 2, rust = "projrs_core::conversion::Conversion::spherical_cross_track_height", status = "done", test = "sch_export" }
+"Conversion::createStereographic" = { phase = 2, rust = "projrs_core::conversion::Conversion::stereographic", status = "done", test = "stereographic_export" }
+"Conversion::createTransverseMercator" = { phase = 2, rust = "projrs_core::conversion::Conversion::transverse_mercator", status = "done", test = "tmerc_export" }
+"Conversion::createTransverseMercatorSouthOriented" = { phase = 2, rust = "projrs_core::conversion::Conversion::transverse_mercator_south_oriented", status = "done", test = "tmerc_south_oriented_export" }
+"Conversion::createTunisiaMappingGrid" = { phase = 2, rust = "projrs_core::conversion::Conversion::tunisia_mapping_grid", status = "done", test = "tunisia_mapping_grid_constructor" }
+"Conversion::createTunisiaMiningGrid" = { phase = 2, rust = "projrs_core::conversion::Conversion::tunisia_mining_grid", status = "done", test = "tmg_export" }
+"Conversion::createTwoPointEquidistant" = { phase = 2, rust = "projrs_core::conversion::Conversion::two_point_equidistant", status = "done", test = "tped_export" }
+"Conversion::createUTM" = { phase = 2, rust = "projrs_core::conversion::Conversion::utm", status = "done", test = "utm_export" }
+"Conversion::createVanDerGrinten" = { phase = 2, rust = "projrs_core::conversion::Conversion::van_der_grinten", status = "done", test = "vandergrinten_export" }
+"Conversion::createVerticalOffset" = { phase = 2, rust = "projrs_core::conversion::Conversion::vertical_offset", status = "done", test = "other_conversions_validate_parameters" }
+"Conversion::createVerticalPerspective" = { phase = 2, rust = "projrs_core::conversion::Conversion::vertical_perspective", status = "done", test = "vertical_perspective_export" }
+"Conversion::createWagnerI" = { phase = 2, rust = "projrs_core::conversion::Conversion::wagner_i", status = "done", test = "wagner_export" }
+"Conversion::createWagnerII" = { phase = 2, rust = "projrs_core::conversion::Conversion::wagner_ii", status = "done", test = "wagner_export" }
+"Conversion::createWagnerIII" = { phase = 2, rust = "projrs_core::conversion::Conversion::wagner_iii", status = "done", test = "wagner_iii_export" }
+"Conversion::createWagnerIV" = { phase = 2, rust = "projrs_core::conversion::Conversion::wagner_iv", status = "done", test = "wagner_export" }
+"Conversion::createWagnerV" = { phase = 2, rust = "projrs_core::conversion::Conversion::wagner_v", status = "done", test = "wagner_export" }
+"Conversion::createWagnerVI" = { phase = 2, rust = "projrs_core::conversion::Conversion::wagner_vi", status = "done", test = "wagner_export" }
+"Conversion::createWagnerVII" = { phase = 2, rust = "projrs_core::conversion::Conversion::wagner_vii", status = "done", test = "wagner_export" }
+"Conversion::identify" = { phase = 2, rust = "projrs_core::conversion::Conversion::identify", status = "done", test = "esri_methods_have_known_defaults" }
+"Conversion::inverse" = { phase = 2, rust = "projrs_core::conversion::CoordinateOperation::inverse", status = "done", test = "a_chain_and_its_inverse" }
+"Conversion::isUTM" = { phase = 2, rust = "projrs_core::conversion::Conversion::utm_zone", status = "done", test = "utm_has_the_known_parameters" }
+"CoordinateOperation::OPERATION_VERSION_KEY" = { phase = 2, reason = "a method sets this property, so no text key is needed", status = "language" }
+"CoordinateOperation::coordinateOperationAccuracies" = { phase = 2, rust = "projrs_core::conversion::CoordinateOperation::accuracies", status = "done", test = "a_chain_and_its_inverse" }
+"CoordinateOperation::coordinateTransformer" = { phase = 2, rust = "projrs::Transformer::from_operation", status = "done", test = "one_operation_from_a_text" }
+"CoordinateOperation::gridsNeeded" = { phase = 2, rust = "projrs_ops::planner::grid_names", status = "done", test = "grids_of_a_chain" }
+"CoordinateOperation::hasBallparkTransformation" = { phase = 2, rust = "projrs_core::conversion::CoordinateOperation::has_ballpark_transformation", status = "done", test = "ballpark_operations" }
 "CoordinateOperation::interpolationCRS" = { phase = 2, status = "planned" }
-"CoordinateOperation::inverse" = { phase = 2, status = "planned" }
-"CoordinateOperation::isPROJInstantiable" = { phase = 2, status = "planned" }
-"CoordinateOperation::normalizeForVisualization" = { phase = 2, status = "planned" }
-"CoordinateOperation::operationVersion" = { phase = 2, status = "planned" }
-"CoordinateOperation::requiresPerCoordinateInputTime" = { phase = 2, status = "planned" }
-"CoordinateOperation::sourceCRS" = { phase = 2, status = "planned" }
+"CoordinateOperation::inverse" = { phase = 2, rust = "projrs_core::conversion::CoordinateOperation::inverse", status = "done", test = "a_chain_and_its_inverse" }
+"CoordinateOperation::isPROJInstantiable" = { phase = 2, rust = "projrs::PlannedOperation::is_usable", status = "done", test = "normalized_with_several_operations" }
+"CoordinateOperation::normalizeForVisualization" = { phase = 2, rust = "projrs_core::conversion::CoordinateOperation::normalize_axis_order", status = "done", test = "swapped_ends_leave_no_steps" }
+"CoordinateOperation::operationVersion" = { phase = 2, rust = "projrs_core::conversion::CoordinateOperation::version", status = "done", test = "point_motion" }
+"CoordinateOperation::requiresPerCoordinateInputTime" = { phase = 2, rust = "projrs_ops::planner::requires_input_time", status = "done", test = "a_proj_string_can_need_the_time_of_each_point" }
+"CoordinateOperation::sourceCRS" = { phase = 2, rust = "projrs_core::conversion::CoordinateOperation::source_crs", status = "done", test = "a_chain_and_its_inverse" }
 "CoordinateOperation::sourceCoordinateEpoch" = { phase = 2, status = "planned" }
-"CoordinateOperation::targetCRS" = { phase = 2, status = "planned" }
+"CoordinateOperation::targetCRS" = { phase = 2, rust = "projrs_core::conversion::CoordinateOperation::target_crs", status = "done", test = "a_chain_and_its_inverse" }
 "CoordinateOperation::targetCoordinateEpoch" = { phase = 2, status = "planned" }
-"CoordinateOperationContext::clone" = { phase = 2, status = "planned" }
-"CoordinateOperationContext::create" = { phase = 2, status = "planned" }
-"CoordinateOperationContext::getAllowBallparkTransformations" = { phase = 2, status = "planned" }
-"CoordinateOperationContext::getAllowUseIntermediateCRS" = { phase = 2, status = "planned" }
-"CoordinateOperationContext::getAreaOfInterest" = { phase = 2, status = "planned" }
-"CoordinateOperationContext::getAuthorityFactory" = { phase = 2, status = "planned" }
-"CoordinateOperationContext::getDesiredAccuracy" = { phase = 2, status = "planned" }
-"CoordinateOperationContext::getDiscardSuperseded" = { phase = 2, status = "planned" }
-"CoordinateOperationContext::getGridAvailabilityUse" = { phase = 2, status = "planned" }
-"CoordinateOperationContext::getIntermediateCRS" = { phase = 2, status = "planned" }
-"CoordinateOperationContext::getSourceAndTargetCRSExtentUse" = { phase = 2, status = "planned" }
-"CoordinateOperationContext::getSourceCoordinateEpoch" = { phase = 2, status = "planned" }
-"CoordinateOperationContext::getSpatialCriterion" = { phase = 2, status = "planned" }
-"CoordinateOperationContext::getTargetCoordinateEpoch" = { phase = 2, status = "planned" }
-"CoordinateOperationContext::getUsePROJAlternativeGridNames" = { phase = 2, status = "planned" }
-"CoordinateOperationContext::setAllowBallparkTransformations" = { phase = 2, status = "planned" }
-"CoordinateOperationContext::setAllowUseIntermediateCRS" = { phase = 2, status = "planned" }
-"CoordinateOperationContext::setAreaOfInterest" = { phase = 2, status = "planned" }
-"CoordinateOperationContext::setDesiredAccuracy" = { phase = 2, status = "planned" }
-"CoordinateOperationContext::setDiscardSuperseded" = { phase = 2, status = "planned" }
-"CoordinateOperationContext::setGridAvailabilityUse" = { phase = 2, status = "planned" }
-"CoordinateOperationContext::setIntermediateCRS" = { phase = 2, status = "planned" }
-"CoordinateOperationContext::setSourceAndTargetCRSExtentUse" = { phase = 2, status = "planned" }
-"CoordinateOperationContext::setSourceCoordinateEpoch" = { phase = 2, status = "planned" }
-"CoordinateOperationContext::setSpatialCriterion" = { phase = 2, status = "planned" }
-"CoordinateOperationContext::setTargetCoordinateEpoch" = { phase = 2, status = "planned" }
-"CoordinateOperationContext::setUsePROJAlternativeGridNames" = { phase = 2, status = "planned" }
-"CoordinateOperationFactory::create" = { phase = 2, status = "planned" }
-"CoordinateOperationFactory::createOperation" = { phase = 2, status = "planned" }
-"CoordinateOperationFactory::createOperations" = { phase = 2, status = "planned" }
-"CoordinateTransformer::transform" = { phase = 2, status = "planned" }
-"OperationMethod::create" = { phase = 2, status = "planned" }
+"CoordinateOperationContext::clone" = { phase = 2, reason = "`Clone`", status = "language" }
+"CoordinateOperationContext::create" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::build", status = "done", test = "context_filter_accuracy" }
+"CoordinateOperationContext::getAllowBallparkTransformations" = { phase = 2, reason = "the caller has the values that it gave to `PlannerBuilder`", status = "language" }
+"CoordinateOperationContext::getAllowUseIntermediateCRS" = { phase = 2, reason = "the caller has the values that it gave to `PlannerBuilder`", status = "language" }
+"CoordinateOperationContext::getAreaOfInterest" = { phase = 2, reason = "the caller has the values that it gave to `PlannerBuilder`", status = "language" }
+"CoordinateOperationContext::getAuthorityFactory" = { phase = 2, reason = "the caller has the values that it gave to `PlannerBuilder`", status = "language" }
+"CoordinateOperationContext::getDesiredAccuracy" = { phase = 2, reason = "the caller has the values that it gave to `PlannerBuilder`", status = "language" }
+"CoordinateOperationContext::getDiscardSuperseded" = { phase = 2, reason = "the caller has the values that it gave to `PlannerBuilder`", status = "language" }
+"CoordinateOperationContext::getGridAvailabilityUse" = { phase = 2, reason = "the caller has the values that it gave to `PlannerBuilder`", status = "language" }
+"CoordinateOperationContext::getIntermediateCRS" = { phase = 2, reason = "the caller has the values that it gave to `PlannerBuilder`", status = "language" }
+"CoordinateOperationContext::getSourceAndTargetCRSExtentUse" = { phase = 2, reason = "the caller has the values that it gave to `PlannerBuilder`", status = "language" }
+"CoordinateOperationContext::getSourceCoordinateEpoch" = { phase = 2, reason = "the caller has the values that it gave to `PlannerBuilder`", status = "language" }
+"CoordinateOperationContext::getSpatialCriterion" = { phase = 2, reason = "the caller has the values that it gave to `PlannerBuilder`", status = "language" }
+"CoordinateOperationContext::getTargetCoordinateEpoch" = { phase = 2, reason = "the caller has the values that it gave to `PlannerBuilder`", status = "language" }
+"CoordinateOperationContext::getUsePROJAlternativeGridNames" = { phase = 2, reason = "the caller has the values that it gave to `PlannerBuilder`", status = "language" }
+"CoordinateOperationContext::setAllowBallparkTransformations" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::allow_ballpark", status = "done", test = "ballpark_operations" }
+"CoordinateOperationContext::setAllowUseIntermediateCRS" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::intermediate_use", status = "done", test = "context_concatenated_operation" }
+"CoordinateOperationContext::setAreaOfInterest" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::area_of_interest", status = "done", test = "context_filter_bbox" }
+"CoordinateOperationContext::setDesiredAccuracy" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::desired_accuracy", status = "done", test = "context_filter_accuracy" }
+"CoordinateOperationContext::setDiscardSuperseded" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::discard_superseded", status = "done", test = "superseded_operations" }
+"CoordinateOperationContext::setGridAvailabilityUse" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::grid_use", status = "done", test = "context_inverse_needed" }
+"CoordinateOperationContext::setIntermediateCRS" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::intermediates", status = "done", test = "crs_in_the_middle" }
+"CoordinateOperationContext::setSourceAndTargetCRSExtentUse" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::extent_use", status = "done", test = "engineering_crs_to_other_crs_through_intermediate_context" }
+"CoordinateOperationContext::setSourceCoordinateEpoch" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::source_epoch", status = "done", test = "coordinate_epochs_are_not_supported" }
+"CoordinateOperationContext::setSpatialCriterion" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::spatial_criterion", status = "done", test = "context_default" }
+"CoordinateOperationContext::setTargetCoordinateEpoch" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::target_epoch", status = "done", test = "coordinate_epochs_are_not_supported" }
+"CoordinateOperationContext::setUsePROJAlternativeGridNames" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::use_proj_grid_names", status = "done", test = "context_inverse_needed" }
+"CoordinateOperationFactory::create" = { phase = 2, rust = "projrs_ops::planner::OperationPlanner::builder", status = "done", test = "crs_in_the_middle" }
+"CoordinateOperationFactory::createOperation" = { phase = 2, rust = "projrs_ops::planner::OperationPlanner::operations", status = "done", test = "swapped_ends_leave_no_steps" }
+"CoordinateOperationFactory::createOperations" = { phase = 2, rust = "projrs_ops::planner::OperationPlanner::operations", status = "done", test = "context_default" }
+"CoordinateTransformer::transform" = { phase = 2, rust = "projrs::Transformer::transform", status = "done", test = "only_the_best_operation" }
+"OperationMethod::create" = { phase = 2, rust = "projrs_core::conversion::OperationMethod::new", status = "done", test = "a_vertical_crs_with_a_geoid_model" }
 "OperationMethod::formula" = { phase = 2, status = "planned" }
 "OperationMethod::formulaCitation" = { phase = 2, status = "planned" }
-"OperationMethod::getEPSGCode" = { phase = 2, status = "planned" }
+"OperationMethod::getEPSGCode" = { phase = 2, rust = "projrs_core::conversion::OperationMethod::epsg_code", status = "done", test = "utm_has_the_known_parameters" }
 "OperationMethod::parameters" = { phase = 2, status = "planned" }
-"OperationParameter::create" = { phase = 2, status = "planned" }
-"OperationParameter::getEPSGCode" = { phase = 2, status = "planned" }
+"OperationParameter::create" = { phase = 2, rust = "projrs_core::conversion::OperationParameter::new", status = "done", test = "a_parameter_name_that_differs_is_a_problem" }
+"OperationParameter::getEPSGCode" = { phase = 2, rust = "projrs_core::conversion::OperationParameter::epsg_code", status = "done", test = "utm_has_the_known_parameters" }
 "OperationParameter::getNameForEPSGCode" = { phase = 2, status = "planned" }
-"OperationParameterValue::create" = { phase = 2, status = "planned" }
-"OperationParameterValue::parameter" = { phase = 2, status = "planned" }
-"OperationParameterValue::parameterValue" = { phase = 2, status = "planned" }
-"ParameterValue::booleanValue" = { phase = 2, status = "planned" }
-"ParameterValue::create" = { phase = 2, status = "planned" }
-"ParameterValue::createFilename" = { phase = 2, status = "planned" }
-"ParameterValue::integerValue" = { phase = 2, status = "planned" }
-"ParameterValue::stringValue" = { phase = 2, status = "planned" }
-"ParameterValue::type" = { phase = 2, status = "planned" }
-"ParameterValue::value" = { phase = 2, status = "planned" }
-"ParameterValue::valueFile" = { phase = 2, status = "planned" }
+"OperationParameterValue::create" = { phase = 2, reason = "the fields of `OperationParameterValue` are public", status = "language" }
+"OperationParameterValue::parameter" = { phase = 2, reason = "the fields of `OperationParameterValue` are public", status = "language" }
+"OperationParameterValue::parameterValue" = { phase = 2, reason = "the fields of `OperationParameterValue` are public", status = "language" }
+"ParameterValue::booleanValue" = { phase = 2, reason = "`match` on `ParameterValue`", status = "language" }
+"ParameterValue::create" = { phase = 2, reason = "`match` on `ParameterValue`", status = "language" }
+"ParameterValue::createFilename" = { phase = 2, reason = "`match` on `ParameterValue`", status = "language" }
+"ParameterValue::integerValue" = { phase = 2, reason = "`match` on `ParameterValue`", status = "language" }
+"ParameterValue::stringValue" = { phase = 2, reason = "`match` on `ParameterValue`", status = "language" }
+"ParameterValue::type" = { phase = 2, reason = "`match` on `ParameterValue`", status = "language" }
+"ParameterValue::value" = { phase = 2, rust = "projrs_core::conversion::ParameterValue::as_measure", status = "done", test = "utm_has_the_known_parameters" }
+"ParameterValue::valueFile" = { phase = 2, reason = "`match` on `ParameterValue`", status = "language" }
 "PointMotionOperation::create" = { phase = 2, status = "planned" }
 "PointMotionOperation::inverse" = { phase = 2, status = "planned" }
-"PointMotionOperation::sourceCRS" = { phase = 2, status = "planned" }
-"PointMotionOperation::substitutePROJAlternativeGridNames" = { phase = 2, status = "planned" }
-"SingleOperation::createPROJBased" = { phase = 2, status = "planned" }
-"SingleOperation::gridsNeeded" = { phase = 2, status = "planned" }
-"SingleOperation::method" = { phase = 2, status = "planned" }
-"SingleOperation::parameterValue" = { phase = 2, status = "planned" }
-"SingleOperation::parameterValueMeasure" = { phase = 2, status = "planned" }
-"SingleOperation::parameterValues" = { phase = 2, status = "planned" }
-"SingleOperation::substitutePROJAlternativeGridNames" = { phase = 2, status = "planned" }
-"SingleOperation::validateParameters" = { phase = 2, status = "planned" }
-"Transformation::create" = { phase = 2, status = "planned" }
-"Transformation::createAbridgedMolodensky" = { phase = 2, status = "planned" }
-"Transformation::createCartesianGridOffsets" = { phase = 2, status = "planned" }
-"Transformation::createChangeVerticalUnit" = { phase = 2, status = "planned" }
-"Transformation::createCoordinateFrameRotation" = { phase = 2, status = "planned" }
-"Transformation::createGeocentricTranslations" = { phase = 2, status = "planned" }
-"Transformation::createGeographic2DOffsets" = { phase = 2, status = "planned" }
-"Transformation::createGeographic2DWithHeightOffsets" = { phase = 2, status = "planned" }
-"Transformation::createGeographic3DOffsets" = { phase = 2, status = "planned" }
+"PointMotionOperation::sourceCRS" = { phase = 2, rust = "projrs_core::conversion::CoordinateOperation::source_crs", status = "done", test = "inverses_with_other_values" }
+"PointMotionOperation::substitutePROJAlternativeGridNames" = { phase = 2, rust = "projrs_db::object_builder::ObjectCatalog::coordinate_operation", status = "done", test = "grid_names_of_proj" }
+"SingleOperation::createPROJBased" = { phase = 2, rust = "projrs_core::conversion::ProjBasedOperation::without_crs", status = "done", test = "a_proj_string_can_need_the_time_of_each_point" }
+"SingleOperation::gridsNeeded" = { phase = 2, rust = "projrs_ops::planner::grid_names", status = "done", test = "grids_of_a_chain" }
+"SingleOperation::method" = { phase = 2, rust = "projrs_core::conversion::Transformation::method", status = "done", test = "utm_has_the_known_parameters" }
+"SingleOperation::parameterValue" = { phase = 2, rust = "projrs_core::conversion::Transformation::value", status = "done", test = "parameters_are_found_by_any_name" }
+"SingleOperation::parameterValueMeasure" = { phase = 2, rust = "projrs_core::conversion::Conversion::measure", status = "done", test = "conversions_need_the_right_number_of_values" }
+"SingleOperation::parameterValues" = { phase = 2, rust = "projrs_core::conversion::Transformation::values", status = "done", test = "utm_has_the_known_parameters" }
+"SingleOperation::substitutePROJAlternativeGridNames" = { phase = 2, rust = "projrs_db::object_builder::ObjectCatalog::coordinate_operation", status = "done", test = "grid_names_of_proj" }
+"SingleOperation::validateParameters" = { phase = 2, rust = "projrs_core::conversion::Conversion::validate_parameters", status = "done", test = "other_conversions_validate_parameters" }
+"Transformation::create" = { phase = 2, rust = "projrs_core::conversion::Transformation::new", status = "done", test = "towgs84_values_come_from_any_matching_method" }
+"Transformation::createAbridgedMolodensky" = { phase = 2, rust = "projrs_core::conversion::Transformation::abridged_molodensky", status = "done", test = "molodensky" }
+"Transformation::createCartesianGridOffsets" = { phase = 2, rust = "projrs_core::conversion::Transformation::cartesian_grid_offsets", status = "done", test = "simple_methods" }
+"Transformation::createChangeVerticalUnit" = { phase = 2, rust = "projrs_core::conversion::Conversion::change_vertical_unit", status = "done", test = "create_change_vertical_unit" }
+"Transformation::createCoordinateFrameRotation" = { phase = 2, rust = "projrs_core::conversion::Transformation::helmert", status = "done", test = "helmert_methods_depend_on_the_axes" }
+"Transformation::createGeocentricTranslations" = { phase = 2, rust = "projrs_core::conversion::Transformation::helmert", status = "done", test = "helmert_methods_depend_on_the_axes" }
+"Transformation::createGeographic2DOffsets" = { phase = 2, rust = "projrs_core::conversion::Conversion::geographic_2d_offsets", status = "done", test = "other_conversions_validate_parameters" }
+"Transformation::createGeographic2DWithHeightOffsets" = { phase = 2, rust = "projrs_core::conversion::Conversion::geographic_2d_with_height_offsets", status = "done", test = "other_conversions_validate_parameters" }
+"Transformation::createGeographic3DOffsets" = { phase = 2, rust = "projrs_core::conversion::Conversion::geographic_3d_offsets", status = "done", test = "other_conversions_validate_parameters" }
 "Transformation::createGravityRelatedHeightToGeographic3D" = { phase = 2, status = "planned" }
-"Transformation::createLongitudeRotation" = { phase = 2, status = "planned" }
-"Transformation::createMolodensky" = { phase = 2, status = "planned" }
-"Transformation::createNTv2" = { phase = 2, status = "planned" }
-"Transformation::createPositionVector" = { phase = 2, status = "planned" }
-"Transformation::createTOWGS84" = { phase = 2, status = "planned" }
-"Transformation::createTimeDependentCoordinateFrameRotation" = { phase = 2, status = "planned" }
-"Transformation::createTimeDependentPositionVector" = { phase = 2, status = "planned" }
-"Transformation::createVERTCON" = { phase = 2, status = "planned" }
-"Transformation::createVerticalOffset" = { phase = 2, status = "planned" }
-"Transformation::inverse" = { phase = 2, status = "planned" }
-"Transformation::sourceCRS" = { phase = 2, status = "planned" }
-"Transformation::targetCRS" = { phase = 2, status = "planned" }
+"Transformation::createLongitudeRotation" = { phase = 2, rust = "projrs_core::conversion::Transformation::longitude_rotation", status = "done", test = "simple_methods" }
+"Transformation::createMolodensky" = { phase = 2, rust = "projrs_core::conversion::Transformation::molodensky", status = "done", test = "molodensky" }
+"Transformation::createNTv2" = { phase = 2, rust = "projrs_core::conversion::Transformation::ntv2", status = "done", test = "transformations_keep_their_parts" }
+"Transformation::createPositionVector" = { phase = 2, rust = "projrs_core::conversion::Transformation::helmert", status = "done", test = "helmert_methods_depend_on_the_axes" }
+"Transformation::createTOWGS84" = { phase = 2, rust = "projrs_core::conversion::Transformation::from_towgs84", status = "done", test = "towgs84_needs_3_or_7_values_and_a_geodetic_crs" }
+"Transformation::createTimeDependentCoordinateFrameRotation" = { phase = 2, rust = "projrs_core::conversion::Transformation::time_dependent_helmert", status = "done", test = "time_dependent_helmert" }
+"Transformation::createTimeDependentPositionVector" = { phase = 2, rust = "projrs_core::conversion::Transformation::time_dependent_helmert", status = "done", test = "time_dependent_helmert" }
+"Transformation::createVERTCON" = { phase = 2, rust = "projrs_core::conversion::Transformation::vertcon", status = "done", test = "simple_methods" }
+"Transformation::createVerticalOffset" = { phase = 2, rust = "projrs_core::conversion::Conversion::vertical_offset", status = "done", test = "other_conversions_validate_parameters" }
+"Transformation::inverse" = { phase = 2, rust = "projrs_core::conversion::CoordinateOperation::inverse", status = "done", test = "a_chain_and_its_inverse" }
+"Transformation::sourceCRS" = { phase = 2, rust = "projrs_core::conversion::Transformation::source_crs", status = "done", test = "towgs84_uses_the_form_that_fits_the_source" }
+"Transformation::targetCRS" = { phase = 2, rust = "projrs_core::conversion::Transformation::target_crs", status = "done", test = "towgs84_uses_the_form_that_fits_the_source" }
 
 [headers."include/proj/coordinates.hpp"]
 "CoordinateMetadata::coordinateEpoch" = { phase = 1, rust = "projrs_core::coordinate_metadata::CoordinateMetadata::epoch", status = "done", test = "static_crs_needs_no_epoch" }
@@ -641,37 +641,37 @@ finished_phase = 0
 "PropertyMap::set" = { phase = 1, reason = "methods of `ObjectProperties` replace a map with text keys", status = "language" }
 
 [headers."src/geodesic.h"]
-"geod_direct" = { phase = 2, status = "planned" }
-"geod_directline" = { phase = 2, status = "planned" }
-"geod_gendirect" = { phase = 2, status = "planned" }
-"geod_gendirectline" = { phase = 2, status = "planned" }
-"geod_geninverse" = { phase = 2, status = "planned" }
-"geod_genposition" = { phase = 2, status = "planned" }
-"geod_gensetdistance" = { phase = 2, status = "planned" }
-"geod_init" = { phase = 2, status = "planned" }
-"geod_inverse" = { phase = 2, status = "planned" }
-"geod_inverseline" = { phase = 2, status = "planned" }
-"geod_lineinit" = { phase = 2, status = "planned" }
-"geod_polygon_addedge" = { phase = 2, status = "planned" }
-"geod_polygon_addpoint" = { phase = 2, status = "planned" }
-"geod_polygon_clear" = { phase = 2, status = "planned" }
-"geod_polygon_compute" = { phase = 2, status = "planned" }
-"geod_polygon_init" = { phase = 2, status = "planned" }
-"geod_polygon_testedge" = { phase = 2, status = "planned" }
-"geod_polygon_testpoint" = { phase = 2, status = "planned" }
-"geod_polygonarea" = { phase = 2, status = "planned" }
-"geod_position" = { phase = 2, status = "planned" }
-"geod_setdistance" = { phase = 2, status = "planned" }
+"geod_direct" = { phase = 2, status = "done", rust = "projrs_core::geodesic::Geodesic::direct", test = "direct_finds_paris_from_jfk" }
+"geod_directline" = { phase = 2, status = "done", rust = "projrs_core::geodesic::GeodesicLine::direct", test = "direct_line_sets_reference" }
+"geod_gendirect" = { phase = 2, status = "done", rust = "projrs_core::geodesic::Geodesic::gen_direct", test = "direct_matches_the_table" }
+"geod_gendirectline" = { phase = 2, status = "done", rust = "projrs_core::geodesic::GeodesicLine::general_direct", test = "line_capabilities_gate_positions" }
+"geod_geninverse" = { phase = 2, status = "done", rust = "projrs_core::geodesic::Geodesic::gen_inverse", test = "inverse_matches_the_table" }
+"geod_genposition" = { phase = 2, status = "done", rust = "projrs_core::geodesic::GeodesicLine::gen_position", test = "line_tracks_sign_changes" }
+"geod_gensetdistance" = { phase = 2, status = "done", rust = "projrs_core::geodesic::GeodesicLine::set_span", test = "line_capabilities_gate_positions" }
+"geod_init" = { phase = 2, status = "done", rust = "projrs_core::geodesic::Geodesic::new", test = "new_builds_a_solver" }
+"geod_inverse" = { phase = 2, status = "done", rust = "projrs_core::geodesic::Geodesic::inverse", test = "inverse_finds_jfk_to_paris" }
+"geod_inverseline" = { phase = 2, status = "done", rust = "projrs_core::geodesic::GeodesicLine::inverse", test = "line_tracks_sign_changes" }
+"geod_lineinit" = { phase = 2, status = "done", rust = "projrs_core::geodesic::GeodesicLine::new", test = "line_reports_unrolled_longitude" }
+"geod_polygon_addedge" = { phase = 2, status = "done", rust = "projrs_core::geodesic::GeodesicPolygon::add_edge", test = "polygon_counts_transit_consistently" }
+"geod_polygon_addpoint" = { phase = 2, status = "done", rust = "projrs_core::geodesic::GeodesicPolygon::add_point", test = "polygon_circles_the_pole" }
+"geod_polygon_clear" = { phase = 2, status = "done", rust = "projrs_core::geodesic::GeodesicPolygon::clear", test = "polygon_handles_empty_shapes" }
+"geod_polygon_compute" = { phase = 2, status = "done", rust = "projrs_core::geodesic::GeodesicPolygon::compute", test = "polygon_circles_the_pole" }
+"geod_polygon_init" = { phase = 2, status = "done", rust = "projrs_core::geodesic::GeodesicPolygon::polygon", test = "polygon_handles_empty_shapes" }
+"geod_polygon_testedge" = { phase = 2, status = "done", rust = "projrs_core::geodesic::GeodesicPolygon::test_edge", test = "polygon_combines_reverse_and_sign" }
+"geod_polygon_testpoint" = { phase = 2, status = "done", rust = "projrs_core::geodesic::GeodesicPolygon::test_point", test = "polygon_combines_reverse_and_sign" }
+"geod_polygonarea" = { phase = 2, status = "done", rust = "projrs_core::geodesic::Geodesic::polygon_area", test = "polygon_combines_reverse_and_sign" }
+"geod_position" = { phase = 2, status = "done", rust = "projrs_core::geodesic::GeodesicLine::position", test = "direct_line_sets_reference" }
+"geod_setdistance" = { phase = 2, status = "done", rust = "projrs_core::geodesic::GeodesicLine::set_distance", test = "line_capabilities_gate_positions" }
 
 [headers."src/proj.h"]
 "proj_alter_id" = { phase = 1, rust = "projrs_core::crs::Crs::with_id", status = "done", test = "another_identifier" }
 "proj_alter_name" = { phase = 1, rust = "projrs_core::crs::Crs::with_name", status = "done", test = "another_name" }
-"proj_angular_input" = { phase = 2, status = "planned" }
-"proj_angular_output" = { phase = 2, status = "planned" }
-"proj_area_create" = { phase = 2, status = "planned" }
+"proj_angular_input" = { phase = 2, rust = "projrs::Operation::input_units", status = "done", test = "normalized_with_several_operations" }
+"proj_angular_output" = { phase = 2, rust = "projrs::Operation::output_units", status = "done", test = "normalized_with_several_operations" }
+"proj_area_create" = { phase = 2, rust = "projrs::AreaOfInterest::new", status = "done", test = "an_area_of_interest" }
 "proj_area_destroy" = { phase = 1, reason = "`Drop`", status = "language" }
-"proj_area_set_bbox" = { phase = 2, status = "planned" }
-"proj_area_set_name" = { phase = 2, status = "planned" }
+"proj_area_set_bbox" = { phase = 2, rust = "projrs::AreaOfInterest::new", status = "done", test = "an_area_of_interest" }
+"proj_area_set_name" = { phase = 2, rust = "projrs::AreaOfInterest::with_name", status = "done", test = "an_area_of_interest" }
 "proj_as_proj_string" = { phase = 1, rust = "projrs_core::proj_string::ProjStringExport::to_proj_string", status = "done", test = "wgs84_as_proj_strings" }
 "proj_as_projjson" = { phase = 1, rust = "projrs_core::projjson::ProjJsonExport::to_projjson", status = "done", test = "an_ellipsoid_as_projjson" }
 "proj_as_wkt" = { phase = 1, rust = "projrs_core::wkt::WktExport::to_wkt", status = "done", test = "a_bound_crs_with_an_unknown_method_has_no_wkt1" }
@@ -679,8 +679,8 @@ finished_phase = 0
 "proj_celestial_body_list_destroy" = { phase = 1, reason = "`Drop`", status = "language" }
 "proj_cleanup" = { phase = 1, reason = "projrs has no global state to free", status = "language" }
 "proj_clone" = { phase = 1, reason = "`Clone`", status = "language" }
-"proj_concatoperation_get_step" = { phase = 2, status = "planned" }
-"proj_concatoperation_get_step_count" = { phase = 2, status = "planned" }
+"proj_concatoperation_get_step" = { phase = 2, rust = "projrs_core::conversion::ConcatenatedOperation::operations", status = "done", test = "a_chain_and_its_inverse" }
+"proj_concatoperation_get_step_count" = { phase = 2, rust = "projrs_core::conversion::ConcatenatedOperation::operations", status = "done", test = "a_chain_and_its_inverse" }
 "proj_context_clone" = { phase = 1, rust = "projrs::Context", status = "done", test = "clones_share_the_result" }
 "proj_context_create" = { phase = 1, rust = "projrs::Context::builder", status = "done", test = "an_unknown_vfs_fails_and_the_default_one_works" }
 "proj_context_destroy" = { phase = 1, reason = "`Drop`", status = "language" }
@@ -706,102 +706,102 @@ finished_phase = 0
 "proj_context_set_url_endpoint" = { phase = 3, status = "planned" }
 "proj_context_set_user_writable_directory" = { phase = 1, rust = "projrs::ContextBuilder::user_writable_directory", status = "done", test = "the_builder_keeps_plain_settings" }
 "proj_context_use_proj4_init_rules" = { phase = 1, rust = "projrs_core::settings::Settings::set_use_proj4_init_rules", status = "done", test = "proj4_init_rules_default_to_the_legacy_path" }
-"proj_convert_conversion_to_other_method" = { phase = 2, status = "planned" }
-"proj_coord" = { phase = 2, status = "planned" }
+"proj_convert_conversion_to_other_method" = { phase = 2, rust = "projrs_core::conversion::Conversion::to_method", status = "done", test = "mercator_a_becomes_b" }
+"proj_coord" = { phase = 2, rust = "projrs::Coord::new", status = "done", test = "distance_xy_ignores_height" }
 "proj_coordinate_metadata_create" = { phase = 1, rust = "projrs_core::coordinate_metadata::CoordinateMetadata::create_with_epoch", status = "done", test = "a_static_crs_takes_no_epoch" }
 "proj_coordinate_metadata_get_epoch" = { phase = 1, rust = "projrs_core::coordinate_metadata::CoordinateMetadata::epoch", status = "done", test = "coordinate_metadata_gets_a_height" }
-"proj_coordoperation_create_inverse" = { phase = 2, status = "planned" }
-"proj_coordoperation_get_accuracy" = { phase = 2, status = "planned" }
+"proj_coordoperation_create_inverse" = { phase = 2, rust = "projrs_core::conversion::CoordinateOperation::inverse", status = "done", test = "a_chain_and_its_inverse" }
+"proj_coordoperation_get_accuracy" = { phase = 2, rust = "projrs_core::conversion::CoordinateOperation::accuracies", status = "done", test = "a_chain_and_its_inverse" }
 "proj_coordoperation_get_constituent" = { phase = 2, status = "planned" }
 "proj_coordoperation_get_constituent_count" = { phase = 2, status = "planned" }
-"proj_coordoperation_get_grid_used" = { phase = 2, status = "planned" }
-"proj_coordoperation_get_grid_used_count" = { phase = 2, status = "planned" }
-"proj_coordoperation_get_method_info" = { phase = 2, status = "planned" }
-"proj_coordoperation_get_param" = { phase = 2, status = "planned" }
-"proj_coordoperation_get_param_count" = { phase = 2, status = "planned" }
-"proj_coordoperation_get_param_index" = { phase = 2, status = "planned" }
-"proj_coordoperation_get_towgs84_values" = { phase = 2, status = "planned" }
-"proj_coordoperation_has_ballpark_transformation" = { phase = 2, status = "planned" }
-"proj_coordoperation_is_instantiable" = { phase = 2, status = "planned" }
-"proj_coordoperation_requires_per_coordinate_input_time" = { phase = 2, status = "planned" }
-"proj_create" = { phase = 2, status = "planned" }
-"proj_create_argv" = { phase = 2, status = "planned" }
+"proj_coordoperation_get_grid_used" = { phase = 2, rust = "projrs_ops::planner::grid_names", status = "done", test = "grids_of_a_chain" }
+"proj_coordoperation_get_grid_used_count" = { phase = 2, rust = "projrs_ops::planner::grid_names", status = "done", test = "grids_of_a_chain" }
+"proj_coordoperation_get_method_info" = { phase = 2, rust = "projrs_core::conversion::Transformation::method", status = "done", test = "utm_has_the_known_parameters" }
+"proj_coordoperation_get_param" = { phase = 2, rust = "projrs_core::conversion::Transformation::values", status = "done", test = "utm_has_the_known_parameters" }
+"proj_coordoperation_get_param_count" = { phase = 2, rust = "projrs_core::conversion::Transformation::values", status = "done", test = "utm_has_the_known_parameters" }
+"proj_coordoperation_get_param_index" = { phase = 2, rust = "projrs_core::conversion::Transformation::value", status = "done", test = "parameters_are_found_by_any_name" }
+"proj_coordoperation_get_towgs84_values" = { phase = 2, rust = "projrs_core::conversion::Transformation::towgs84_parameters", status = "done", test = "helmert_methods_depend_on_the_axes" }
+"proj_coordoperation_has_ballpark_transformation" = { phase = 2, rust = "projrs_core::conversion::CoordinateOperation::has_ballpark_transformation", status = "done", test = "ballpark_operations" }
+"proj_coordoperation_is_instantiable" = { phase = 2, rust = "projrs::PlannedOperation::is_usable", status = "done", test = "normalized_with_several_operations" }
+"proj_coordoperation_requires_per_coordinate_input_time" = { phase = 2, rust = "projrs_ops::planner::requires_input_time", status = "done", test = "a_proj_string_can_need_the_time_of_each_point" }
+"proj_create" = { phase = 2, rust = "projrs::Transformer::from_operation", status = "done", test = "one_operation_from_a_text" }
+"proj_create_argv" = { phase = 2, reason = "join the parameters with spaces", status = "language" }
 "proj_create_cartesian_2D_cs" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::easting_northing", status = "done", test = "the_cartesian_systems" }
 "proj_create_compound_crs" = { phase = 1, rust = "projrs_core::crs::CompoundCrs::new", status = "done", test = "a_compound_crs_from_parts" }
 "proj_create_conversion" = { phase = 1, rust = "projrs_core::conversion::Conversion::new", status = "done", test = "a_projected_crs_from_parts" }
-"proj_create_conversion_albers_equal_area" = { phase = 2, status = "planned" }
-"proj_create_conversion_american_polyconic" = { phase = 2, status = "planned" }
-"proj_create_conversion_azimuthal_equidistant" = { phase = 2, status = "planned" }
-"proj_create_conversion_bonne" = { phase = 2, status = "planned" }
-"proj_create_conversion_cassini_soldner" = { phase = 2, status = "planned" }
-"proj_create_conversion_eckert_i" = { phase = 2, status = "planned" }
-"proj_create_conversion_eckert_ii" = { phase = 2, status = "planned" }
-"proj_create_conversion_eckert_iii" = { phase = 2, status = "planned" }
-"proj_create_conversion_eckert_iv" = { phase = 2, status = "planned" }
-"proj_create_conversion_eckert_v" = { phase = 2, status = "planned" }
-"proj_create_conversion_eckert_vi" = { phase = 2, status = "planned" }
-"proj_create_conversion_equal_earth" = { phase = 2, status = "planned" }
-"proj_create_conversion_equidistant_conic" = { phase = 2, status = "planned" }
-"proj_create_conversion_equidistant_cylindrical" = { phase = 2, status = "planned" }
-"proj_create_conversion_equidistant_cylindrical_spherical" = { phase = 2, status = "planned" }
-"proj_create_conversion_gall" = { phase = 2, status = "planned" }
-"proj_create_conversion_gauss_schreiber_transverse_mercator" = { phase = 2, status = "planned" }
-"proj_create_conversion_geostationary_satellite_sweep_x" = { phase = 2, status = "planned" }
-"proj_create_conversion_geostationary_satellite_sweep_y" = { phase = 2, status = "planned" }
-"proj_create_conversion_gnomonic" = { phase = 2, status = "planned" }
-"proj_create_conversion_goode_homolosine" = { phase = 2, status = "planned" }
-"proj_create_conversion_guam_projection" = { phase = 2, status = "planned" }
-"proj_create_conversion_hotine_oblique_mercator_two_point_natural_origin" = { phase = 2, status = "planned" }
-"proj_create_conversion_hotine_oblique_mercator_variant_a" = { phase = 2, status = "planned" }
-"proj_create_conversion_hotine_oblique_mercator_variant_b" = { phase = 2, status = "planned" }
-"proj_create_conversion_international_map_world_polyconic" = { phase = 2, status = "planned" }
-"proj_create_conversion_interrupted_goode_homolosine" = { phase = 2, status = "planned" }
-"proj_create_conversion_krovak" = { phase = 2, status = "planned" }
-"proj_create_conversion_krovak_north_oriented" = { phase = 2, status = "planned" }
-"proj_create_conversion_laborde_oblique_mercator" = { phase = 2, status = "planned" }
-"proj_create_conversion_lambert_azimuthal_equal_area" = { phase = 2, status = "planned" }
-"proj_create_conversion_lambert_conic_conformal_1sp" = { phase = 2, status = "planned" }
-"proj_create_conversion_lambert_conic_conformal_1sp_variant_b" = { phase = 2, status = "planned" }
-"proj_create_conversion_lambert_conic_conformal_2sp" = { phase = 2, status = "planned" }
-"proj_create_conversion_lambert_conic_conformal_2sp_belgium" = { phase = 2, status = "planned" }
-"proj_create_conversion_lambert_conic_conformal_2sp_michigan" = { phase = 2, status = "planned" }
-"proj_create_conversion_lambert_cylindrical_equal_area" = { phase = 2, status = "planned" }
-"proj_create_conversion_lambert_cylindrical_equal_area_spherical" = { phase = 2, status = "planned" }
-"proj_create_conversion_local_orthographic" = { phase = 2, status = "planned" }
-"proj_create_conversion_mercator_variant_a" = { phase = 2, status = "planned" }
-"proj_create_conversion_mercator_variant_b" = { phase = 2, status = "planned" }
-"proj_create_conversion_miller_cylindrical" = { phase = 2, status = "planned" }
-"proj_create_conversion_mollweide" = { phase = 2, status = "planned" }
-"proj_create_conversion_new_zealand_mapping_grid" = { phase = 2, status = "planned" }
-"proj_create_conversion_oblique_stereographic" = { phase = 2, status = "planned" }
-"proj_create_conversion_orthographic" = { phase = 2, status = "planned" }
-"proj_create_conversion_polar_stereographic_variant_a" = { phase = 2, status = "planned" }
-"proj_create_conversion_polar_stereographic_variant_b" = { phase = 2, status = "planned" }
-"proj_create_conversion_pole_rotation_grib_convention" = { phase = 2, status = "planned" }
-"proj_create_conversion_pole_rotation_netcdf_cf_convention" = { phase = 2, status = "planned" }
-"proj_create_conversion_popular_visualisation_pseudo_mercator" = { phase = 2, status = "planned" }
-"proj_create_conversion_quadrilateralized_spherical_cube" = { phase = 2, status = "planned" }
-"proj_create_conversion_robinson" = { phase = 2, status = "planned" }
-"proj_create_conversion_sinusoidal" = { phase = 2, status = "planned" }
-"proj_create_conversion_spherical_cross_track_height" = { phase = 2, status = "planned" }
-"proj_create_conversion_stereographic" = { phase = 2, status = "planned" }
-"proj_create_conversion_transverse_mercator" = { phase = 2, status = "planned" }
-"proj_create_conversion_transverse_mercator_south_oriented" = { phase = 2, status = "planned" }
-"proj_create_conversion_tunisia_mapping_grid" = { phase = 2, status = "planned" }
-"proj_create_conversion_tunisia_mining_grid" = { phase = 2, status = "planned" }
-"proj_create_conversion_two_point_equidistant" = { phase = 2, status = "planned" }
-"proj_create_conversion_utm" = { phase = 2, status = "planned" }
-"proj_create_conversion_van_der_grinten" = { phase = 2, status = "planned" }
-"proj_create_conversion_vertical_perspective" = { phase = 2, status = "planned" }
-"proj_create_conversion_wagner_i" = { phase = 2, status = "planned" }
-"proj_create_conversion_wagner_ii" = { phase = 2, status = "planned" }
-"proj_create_conversion_wagner_iii" = { phase = 2, status = "planned" }
-"proj_create_conversion_wagner_iv" = { phase = 2, status = "planned" }
-"proj_create_conversion_wagner_v" = { phase = 2, status = "planned" }
-"proj_create_conversion_wagner_vi" = { phase = 2, status = "planned" }
-"proj_create_conversion_wagner_vii" = { phase = 2, status = "planned" }
-"proj_create_crs_to_crs" = { phase = 2, status = "planned" }
-"proj_create_crs_to_crs_from_pj" = { phase = 2, status = "planned" }
+"proj_create_conversion_albers_equal_area" = { phase = 2, rust = "projrs_core::conversion::Conversion::albers_equal_area", status = "done", test = "aea_export" }
+"proj_create_conversion_american_polyconic" = { phase = 2, rust = "projrs_core::conversion::Conversion::american_polyconic", status = "done", test = "american_polyconic_export" }
+"proj_create_conversion_azimuthal_equidistant" = { phase = 2, rust = "projrs_core::conversion::Conversion::azimuthal_equidistant", status = "done", test = "azimuthal_equidistant_export" }
+"proj_create_conversion_bonne" = { phase = 2, rust = "projrs_core::conversion::Conversion::bonne", status = "done", test = "bonne_export" }
+"proj_create_conversion_cassini_soldner" = { phase = 2, rust = "projrs_core::conversion::Conversion::cassini_soldner", status = "done", test = "cassini_soldner_export" }
+"proj_create_conversion_eckert_i" = { phase = 2, rust = "projrs_core::conversion::Conversion::eckert_i", status = "done", test = "eckert_export" }
+"proj_create_conversion_eckert_ii" = { phase = 2, rust = "projrs_core::conversion::Conversion::eckert_ii", status = "done", test = "eckert_export" }
+"proj_create_conversion_eckert_iii" = { phase = 2, rust = "projrs_core::conversion::Conversion::eckert_iii", status = "done", test = "eckert_export" }
+"proj_create_conversion_eckert_iv" = { phase = 2, rust = "projrs_core::conversion::Conversion::eckert_iv", status = "done", test = "eckert_export" }
+"proj_create_conversion_eckert_v" = { phase = 2, rust = "projrs_core::conversion::Conversion::eckert_v", status = "done", test = "eckert_export" }
+"proj_create_conversion_eckert_vi" = { phase = 2, rust = "projrs_core::conversion::Conversion::eckert_vi", status = "done", test = "eckert_export" }
+"proj_create_conversion_equal_earth" = { phase = 2, rust = "projrs_core::conversion::Conversion::equal_earth", status = "done", test = "eqearth_export" }
+"proj_create_conversion_equidistant_conic" = { phase = 2, rust = "projrs_core::conversion::Conversion::equidistant_conic", status = "done", test = "equidistant_conic_export" }
+"proj_create_conversion_equidistant_cylindrical" = { phase = 2, rust = "projrs_core::conversion::Conversion::equidistant_cylindrical", status = "done", test = "create_equidistant_cylindrical" }
+"proj_create_conversion_equidistant_cylindrical_spherical" = { phase = 2, rust = "projrs_core::conversion::Conversion::equidistant_cylindrical_spherical", status = "done", test = "create_equidistant_cylindrical_spherical" }
+"proj_create_conversion_gall" = { phase = 2, rust = "projrs_core::conversion::Conversion::gall", status = "done", test = "gall_export" }
+"proj_create_conversion_gauss_schreiber_transverse_mercator" = { phase = 2, rust = "projrs_core::conversion::Conversion::gauss_schreiber_transverse_mercator", status = "done", test = "gstmerc_export" }
+"proj_create_conversion_geostationary_satellite_sweep_x" = { phase = 2, rust = "projrs_core::conversion::Conversion::geostationary_satellite_sweep_x", status = "done", test = "geostationary_satellite_sweep_x_export" }
+"proj_create_conversion_geostationary_satellite_sweep_y" = { phase = 2, rust = "projrs_core::conversion::Conversion::geostationary_satellite_sweep_y", status = "done", test = "geostationary_satellite_sweep_y_export" }
+"proj_create_conversion_gnomonic" = { phase = 2, rust = "projrs_core::conversion::Conversion::gnomonic", status = "done", test = "gnomonic_export" }
+"proj_create_conversion_goode_homolosine" = { phase = 2, rust = "projrs_core::conversion::Conversion::goode_homolosine", status = "done", test = "goode_homolosine_export" }
+"proj_create_conversion_guam_projection" = { phase = 2, rust = "projrs_core::conversion::Conversion::guam_projection", status = "done", test = "guam_projection_export" }
+"proj_create_conversion_hotine_oblique_mercator_two_point_natural_origin" = { phase = 2, rust = "projrs_core::conversion::Conversion::hotine_oblique_mercator_two_point_natural_origin", status = "done", test = "hotine_oblique_mercator_two_point_natural_origin_export" }
+"proj_create_conversion_hotine_oblique_mercator_variant_a" = { phase = 2, rust = "projrs_core::conversion::Conversion::hotine_oblique_mercator_variant_a", status = "done", test = "hotine_oblique_mercator_variant_a_export" }
+"proj_create_conversion_hotine_oblique_mercator_variant_b" = { phase = 2, rust = "projrs_core::conversion::Conversion::hotine_oblique_mercator_variant_b", status = "done", test = "hotine_oblique_mercator_variant_b_export" }
+"proj_create_conversion_international_map_world_polyconic" = { phase = 2, rust = "projrs_core::conversion::Conversion::international_map_world_polyconic", status = "done", test = "imw_polyconic_export" }
+"proj_create_conversion_interrupted_goode_homolosine" = { phase = 2, rust = "projrs_core::conversion::Conversion::interrupted_goode_homolosine", status = "done", test = "interrupted_goode_homolosine_export" }
+"proj_create_conversion_krovak" = { phase = 2, rust = "projrs_core::conversion::Conversion::krovak", status = "done", test = "krovak_export" }
+"proj_create_conversion_krovak_north_oriented" = { phase = 2, rust = "projrs_core::conversion::Conversion::krovak_north_oriented", status = "done", test = "krovak_north_oriented_export" }
+"proj_create_conversion_laborde_oblique_mercator" = { phase = 2, rust = "projrs_core::conversion::Conversion::laborde_oblique_mercator", status = "done", test = "laborde_oblique_mercator_export" }
+"proj_create_conversion_lambert_azimuthal_equal_area" = { phase = 2, rust = "projrs_core::conversion::Conversion::lambert_azimuthal_equal_area", status = "done", test = "lambert_azimuthal_equal_area_export" }
+"proj_create_conversion_lambert_conic_conformal_1sp" = { phase = 2, rust = "projrs_core::conversion::Conversion::lambert_conic_conformal_1sp", status = "done", test = "lcc1sp_export" }
+"proj_create_conversion_lambert_conic_conformal_1sp_variant_b" = { phase = 2, rust = "projrs_core::conversion::Conversion::lambert_conic_conformal_1sp_variant_b", status = "done", test = "lcc1sp_variant_b_export" }
+"proj_create_conversion_lambert_conic_conformal_2sp" = { phase = 2, rust = "projrs_core::conversion::Conversion::lambert_conic_conformal_2sp", status = "done", test = "lcc2sp_export" }
+"proj_create_conversion_lambert_conic_conformal_2sp_belgium" = { phase = 2, rust = "projrs_core::conversion::Conversion::lambert_conic_conformal_2sp_belgium", status = "done", test = "lcc2sp_belgium_export" }
+"proj_create_conversion_lambert_conic_conformal_2sp_michigan" = { phase = 2, rust = "projrs_core::conversion::Conversion::lambert_conic_conformal_2sp_michigan", status = "done", test = "lcc2sp_michigan_export" }
+"proj_create_conversion_lambert_cylindrical_equal_area" = { phase = 2, rust = "projrs_core::conversion::Conversion::lambert_cylindrical_equal_area", status = "done", test = "lambert_cylindrical_equal_area_export" }
+"proj_create_conversion_lambert_cylindrical_equal_area_spherical" = { phase = 2, rust = "projrs_core::conversion::Conversion::lambert_cylindrical_equal_area_spherical", status = "done", test = "lambert_cylindrical_equal_area_spherical_export" }
+"proj_create_conversion_local_orthographic" = { phase = 2, rust = "projrs_core::conversion::Conversion::local_orthographic", status = "done", test = "local_orthographic_export" }
+"proj_create_conversion_mercator_variant_a" = { phase = 2, rust = "projrs_core::conversion::Conversion::mercator_variant_a", status = "done", test = "mercator_variant_a_export" }
+"proj_create_conversion_mercator_variant_b" = { phase = 2, rust = "projrs_core::conversion::Conversion::mercator_variant_b", status = "done", test = "mercator_variant_b_export" }
+"proj_create_conversion_miller_cylindrical" = { phase = 2, rust = "projrs_core::conversion::Conversion::miller_cylindrical", status = "done", test = "miller_cylindrical_export" }
+"proj_create_conversion_mollweide" = { phase = 2, rust = "projrs_core::conversion::Conversion::mollweide", status = "done", test = "mollweide_export" }
+"proj_create_conversion_new_zealand_mapping_grid" = { phase = 2, rust = "projrs_core::conversion::Conversion::new_zealand_mapping_grid", status = "done", test = "nzmg_export" }
+"proj_create_conversion_oblique_stereographic" = { phase = 2, rust = "projrs_core::conversion::Conversion::oblique_stereographic", status = "done", test = "oblique_stereographic_export" }
+"proj_create_conversion_orthographic" = { phase = 2, rust = "projrs_core::conversion::Conversion::orthographic", status = "done", test = "orthographic_export" }
+"proj_create_conversion_polar_stereographic_variant_a" = { phase = 2, rust = "projrs_core::conversion::Conversion::polar_stereographic_variant_a", status = "done", test = "polar_stereographic_variant_a_export" }
+"proj_create_conversion_polar_stereographic_variant_b" = { phase = 2, rust = "projrs_core::conversion::Conversion::polar_stereographic_variant_b", status = "done", test = "polar_stereographic_variant_b_export_positive_lat" }
+"proj_create_conversion_pole_rotation_grib_convention" = { phase = 2, rust = "projrs_core::conversion::Conversion::pole_rotation_grib_convention", status = "done", test = "pole_rotation_grib_convention" }
+"proj_create_conversion_pole_rotation_netcdf_cf_convention" = { phase = 2, rust = "projrs_core::conversion::Conversion::pole_rotation_net_cdfcf_convention", status = "done", test = "pole_rotation_netcdf_cf_convention" }
+"proj_create_conversion_popular_visualisation_pseudo_mercator" = { phase = 2, rust = "projrs_core::conversion::Conversion::popular_visualisation_pseudo_mercator", status = "done", test = "webmerc_export" }
+"proj_create_conversion_quadrilateralized_spherical_cube" = { phase = 2, rust = "projrs_core::conversion::Conversion::quadrilateralized_spherical_cube", status = "done", test = "qsc_export" }
+"proj_create_conversion_robinson" = { phase = 2, rust = "projrs_core::conversion::Conversion::robinson", status = "done", test = "robinson_export" }
+"proj_create_conversion_sinusoidal" = { phase = 2, rust = "projrs_core::conversion::Conversion::sinusoidal", status = "done", test = "sinusoidal_export" }
+"proj_create_conversion_spherical_cross_track_height" = { phase = 2, rust = "projrs_core::conversion::Conversion::spherical_cross_track_height", status = "done", test = "sch_export" }
+"proj_create_conversion_stereographic" = { phase = 2, rust = "projrs_core::conversion::Conversion::stereographic", status = "done", test = "stereographic_export" }
+"proj_create_conversion_transverse_mercator" = { phase = 2, rust = "projrs_core::conversion::Conversion::transverse_mercator", status = "done", test = "tmerc_export" }
+"proj_create_conversion_transverse_mercator_south_oriented" = { phase = 2, rust = "projrs_core::conversion::Conversion::transverse_mercator_south_oriented", status = "done", test = "tmerc_south_oriented_export" }
+"proj_create_conversion_tunisia_mapping_grid" = { phase = 2, rust = "projrs_core::conversion::Conversion::tunisia_mapping_grid", status = "done", test = "tunisia_mapping_grid_constructor" }
+"proj_create_conversion_tunisia_mining_grid" = { phase = 2, rust = "projrs_core::conversion::Conversion::tunisia_mining_grid", status = "done", test = "tmg_export" }
+"proj_create_conversion_two_point_equidistant" = { phase = 2, rust = "projrs_core::conversion::Conversion::two_point_equidistant", status = "done", test = "tped_export" }
+"proj_create_conversion_utm" = { phase = 2, rust = "projrs_core::conversion::Conversion::utm", status = "done", test = "utm_export" }
+"proj_create_conversion_van_der_grinten" = { phase = 2, rust = "projrs_core::conversion::Conversion::van_der_grinten", status = "done", test = "vandergrinten_export" }
+"proj_create_conversion_vertical_perspective" = { phase = 2, rust = "projrs_core::conversion::Conversion::vertical_perspective", status = "done", test = "vertical_perspective_export" }
+"proj_create_conversion_wagner_i" = { phase = 2, rust = "projrs_core::conversion::Conversion::wagner_i", status = "done", test = "wagner_export" }
+"proj_create_conversion_wagner_ii" = { phase = 2, rust = "projrs_core::conversion::Conversion::wagner_ii", status = "done", test = "wagner_export" }
+"proj_create_conversion_wagner_iii" = { phase = 2, rust = "projrs_core::conversion::Conversion::wagner_iii", status = "done", test = "wagner_iii_export" }
+"proj_create_conversion_wagner_iv" = { phase = 2, rust = "projrs_core::conversion::Conversion::wagner_iv", status = "done", test = "wagner_export" }
+"proj_create_conversion_wagner_v" = { phase = 2, rust = "projrs_core::conversion::Conversion::wagner_v", status = "done", test = "wagner_export" }
+"proj_create_conversion_wagner_vi" = { phase = 2, rust = "projrs_core::conversion::Conversion::wagner_vi", status = "done", test = "wagner_export" }
+"proj_create_conversion_wagner_vii" = { phase = 2, rust = "projrs_core::conversion::Conversion::wagner_vii", status = "done", test = "wagner_export" }
+"proj_create_crs_to_crs" = { phase = 2, rust = "projrs::Transformer::new", status = "done", test = "from_utm_to_utm" }
+"proj_create_crs_to_crs_from_pj" = { phase = 2, rust = "projrs::TransformerBuilder::between_crs", status = "done", test = "between_two_crs_objects" }
 "proj_create_cs" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::with_any_units", status = "done", test = "a_coordinate_system_from_axes" }
 "proj_create_derived_geographic_crs" = { phase = 1, rust = "projrs_core::crs::GeodeticCrs::derived", status = "done", test = "a_rotated_pole_grib" }
 "proj_create_derived_projected_crs" = { phase = 1, rust = "projrs_core::crs::DerivedProjectedCrs::new", status = "done", test = "a_derived_projected_crs" }
@@ -817,8 +817,8 @@ finished_phase = 0
 "proj_create_geographic_crs_from_datum" = { phase = 1, rust = "projrs_core::crs::GeodeticCrs::new", status = "done", test = "a_geographic_crs_from_names_and_numbers" }
 "proj_create_linear_3D_affine_parametric_conversion" = { phase = 1, rust = "projrs_core::conversion::Conversion::affine_3d", status = "done", test = "an_affine_conversion_of_3_axes" }
 "proj_create_linear_affine_parametric_conversion" = { phase = 1, rust = "projrs_core::conversion::Conversion::affine", status = "done", test = "an_affine_conversion" }
-"proj_create_operation_factory_context" = { phase = 2, status = "planned" }
-"proj_create_operations" = { phase = 2, status = "planned" }
+"proj_create_operation_factory_context" = { phase = 2, rust = "projrs_ops::planner::OperationPlanner::builder", status = "done", test = "crs_in_the_middle" }
+"proj_create_operations" = { phase = 2, rust = "projrs_ops::planner::OperationPlanner::operations", status = "done", test = "from_a_compound_crs" }
 "proj_create_projected_crs" = { phase = 1, rust = "projrs_core::crs::ProjectedCrs::new", status = "done", test = "a_projected_crs_from_parts" }
 "proj_create_transformation" = { phase = 1, rust = "projrs_core::conversion::Transformation::new", status = "done", test = "a_transformation_from_parts" }
 "proj_create_vertical_crs" = { phase = 1, rust = "projrs_core::crs::VerticalCrs::new", status = "done", test = "a_compound_crs_from_parts" }
@@ -852,10 +852,10 @@ finished_phase = 0
 "proj_datum_ensemble_get_accuracy" = { phase = 1, rust = "projrs_core::datum::DatumEnsemble::positional_accuracy", status = "done", test = "a_datum_ensemble_and_its_members" }
 "proj_datum_ensemble_get_member" = { phase = 1, rust = "projrs_core::datum::DatumEnsemble::members", status = "done", test = "a_datum_ensemble_and_its_members" }
 "proj_datum_ensemble_get_member_count" = { phase = 1, rust = "projrs_core::datum::DatumEnsemble::members", status = "done", test = "a_datum_ensemble_and_its_members" }
-"proj_degree_input" = { phase = 2, status = "planned" }
-"proj_degree_output" = { phase = 2, status = "planned" }
+"proj_degree_input" = { phase = 2, rust = "projrs::Operation::input_units", status = "done", test = "normalized_with_several_operations" }
+"proj_degree_output" = { phase = 2, rust = "projrs::Operation::output_units", status = "done", test = "normalized_with_several_operations" }
 "proj_destroy" = { phase = 1, reason = "`Drop`", status = "language" }
-"proj_dmstor" = { phase = 2, status = "planned" }
+"proj_dmstor" = { phase = 2, rust = "projrs_core::sexagesimal::parse_angle", status = "done", test = "angles_are_written" }
 "proj_download_file" = { phase = 3, status = "planned" }
 "proj_dynamic_datum_get_frame_reference_epoch" = { phase = 1, rust = "projrs_core::datum::GeodeticDatum::frame_reference_epoch", status = "done", test = "objects_by_code" }
 "proj_ellipsoid_get_parameters" = { phase = 1, rust = "projrs_core::datum::EllipsoidDefinition::computed_inverse_flattening", status = "done", test = "parts_of_a_projected_crs" }
@@ -864,9 +864,9 @@ finished_phase = 0
 "proj_errno_restore" = { phase = 1, reason = "`Result` carries the error of each call", status = "language" }
 "proj_errno_set" = { phase = 1, reason = "`Result` carries the error of each call", status = "language" }
 "proj_errno_string" = { phase = 1, reason = "`Display` of the error, and `Error::upstream_code` for the number", status = "language" }
-"proj_factors" = { phase = 2, status = "planned" }
-"proj_geod" = { phase = 2, status = "planned" }
-"proj_geod_direct" = { phase = 2, status = "planned" }
+"proj_factors" = { phase = 2, rust = "projrs_ops::ProjOperation::factors", status = "done", test = "utm_scales_match_at_the_equator" }
+"proj_geod" = { phase = 2, status = "done", rust = "projrs_core::geodesic::Geodesic::inverse_coords", test = "inverse_coords_reports_degrees" }
+"proj_geod_direct" = { phase = 2, status = "done", rust = "projrs_core::geodesic::Geodesic::direct_coords", test = "direct_coords_reports_radians" }
 "proj_get_area_of_use" = { phase = 1, rust = "projrs_core::crs::Crs::domains", status = "done", test = "the_area_of_use" }
 "proj_get_area_of_use_ex" = { phase = 1, rust = "projrs_core::crs::Crs::domains", status = "done", test = "the_domains_of_a_crs" }
 "proj_get_authorities_from_database" = { phase = 1, rust = "projrs_db::search::Search::authorities", status = "done", test = "authorities" }
@@ -889,7 +889,7 @@ finished_phase = 0
 "proj_get_scope" = { phase = 1, rust = "projrs_core::object::ObjectDomain::scope", status = "done", test = "scope_of_operations" }
 "proj_get_scope_ex" = { phase = 1, rust = "projrs_core::object::ObjectDomain::scope", status = "done", test = "the_domains_of_a_crs" }
 "proj_get_source_crs" = { phase = 1, rust = "projrs_core::conversion::Transformation::source_crs", status = "done", test = "ends_of_a_transformation" }
-"proj_get_suggested_operation" = { phase = 2, status = "planned" }
+"proj_get_suggested_operation" = { phase = 2, rust = "projrs::Transformer::transform_with_operation", status = "done", test = "an_operation_for_each_country" }
 "proj_get_target_crs" = { phase = 1, rust = "projrs_core::conversion::Transformation::target_crs", status = "done", test = "ends_of_a_transformation" }
 "proj_get_type" = { phase = 1, reason = "`match` on `WktObject`, `ObjectValue`, `Crs`, or `Datum`", status = "language" }
 "proj_get_units_from_database" = { phase = 1, rust = "projrs_db::search::Search::units", status = "done", test = "units" }
@@ -912,49 +912,49 @@ finished_phase = 0
 "proj_is_download_needed" = { phase = 3, status = "planned" }
 "proj_is_equivalent_to" = { phase = 1, rust = "projrs_core::crs::Crs::is_equivalent_to", status = "done", test = "a_crs_from_wkt_is_the_same_as_the_catalog_one" }
 "proj_is_equivalent_to_with_ctx" = { phase = 1, rust = "projrs_core::crs::Crs::is_equivalent_to", status = "done", test = "a_crs_from_wkt_is_the_same_as_the_catalog_one" }
-"proj_list_angular_units" = { phase = 2, status = "planned" }
+"proj_list_angular_units" = { phase = 2, rust = "projrs_core::unit::ANGULAR_UNITS", status = "done", test = "units" }
 "proj_list_destroy" = { phase = 1, reason = "`Drop`", status = "language" }
-"proj_list_ellps" = { phase = 2, status = "planned" }
-"proj_list_get" = { phase = 2, status = "planned" }
-"proj_list_get_count" = { phase = 2, status = "planned" }
-"proj_list_operations" = { phase = 2, status = "planned" }
-"proj_list_prime_meridians" = { phase = 2, status = "planned" }
-"proj_list_units" = { phase = 2, status = "planned" }
+"proj_list_ellps" = { phase = 2, rust = "projrs_core::datum::ELLIPSOIDS", status = "done", test = "ellipsoids" }
+"proj_list_get" = { phase = 2, reason = "a `Vec` holds the values, and their type is known", status = "language" }
+"proj_list_get_count" = { phase = 2, reason = "a `Vec` holds the values, and their type is known", status = "language" }
+"proj_list_operations" = { phase = 2, rust = "projrs_ops::operations", status = "done", test = "operations_are_listed_once" }
+"proj_list_prime_meridians" = { phase = 2, rust = "projrs_core::datum::PRIME_MERIDIANS", status = "done", test = "prime_meridians" }
+"proj_list_units" = { phase = 2, rust = "projrs_core::unit::LINEAR_UNITS", status = "done", test = "units" }
 "proj_log_func" = { phase = 1, reason = "the program sets up logging through `tracing`", status = "language" }
 "proj_log_level" = { phase = 1, reason = "the program sets up logging through `tracing`", status = "language" }
-"proj_lp_dist" = { phase = 2, status = "planned" }
-"proj_lpz_dist" = { phase = 2, status = "planned" }
-"proj_normalize_for_visualization" = { phase = 2, status = "planned" }
+"proj_lp_dist" = { phase = 2, status = "done", rust = "projrs_core::geodesic::Geodesic::lp_distance", test = "lp_distance_converts_radians" }
+"proj_lpz_dist" = { phase = 2, status = "done", rust = "projrs_core::geodesic::Geodesic::lpz_distance", test = "lpz_distance_combines_vertical_offset" }
+"proj_normalize_for_visualization" = { phase = 2, rust = "projrs::Transformer::normalize_axis_order", status = "done", test = "with_many_extra_points" }
 "proj_operation_factory_context_destroy" = { phase = 1, reason = "`Drop`", status = "language" }
-"proj_operation_factory_context_set_allow_ballpark_transformations" = { phase = 2, status = "planned" }
-"proj_operation_factory_context_set_allow_use_intermediate_crs" = { phase = 2, status = "planned" }
-"proj_operation_factory_context_set_allowed_intermediate_crs" = { phase = 2, status = "planned" }
-"proj_operation_factory_context_set_area_of_interest" = { phase = 2, status = "planned" }
-"proj_operation_factory_context_set_area_of_interest_name" = { phase = 2, status = "planned" }
-"proj_operation_factory_context_set_crs_extent_use" = { phase = 2, status = "planned" }
-"proj_operation_factory_context_set_desired_accuracy" = { phase = 2, status = "planned" }
-"proj_operation_factory_context_set_discard_superseded" = { phase = 2, status = "planned" }
-"proj_operation_factory_context_set_grid_availability_use" = { phase = 2, status = "planned" }
-"proj_operation_factory_context_set_spatial_criterion" = { phase = 2, status = "planned" }
-"proj_operation_factory_context_set_use_proj_alternative_grid_names" = { phase = 2, status = "planned" }
-"proj_pj_info" = { phase = 2, status = "planned" }
+"proj_operation_factory_context_set_allow_ballpark_transformations" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::allow_ballpark", status = "done", test = "ballpark_operations" }
+"proj_operation_factory_context_set_allow_use_intermediate_crs" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::intermediate_use", status = "done", test = "crs_in_the_middle" }
+"proj_operation_factory_context_set_allowed_intermediate_crs" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::intermediates", status = "done", test = "crs_in_the_middle" }
+"proj_operation_factory_context_set_area_of_interest" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::area_of_interest", status = "done", test = "context_filter_bbox" }
+"proj_operation_factory_context_set_area_of_interest_name" = { phase = 2, rust = "projrs::AreaOfInterest::with_name", status = "done", test = "an_area_of_interest" }
+"proj_operation_factory_context_set_crs_extent_use" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::extent_use", status = "done", test = "engineering_crs_to_other_crs_through_intermediate_context" }
+"proj_operation_factory_context_set_desired_accuracy" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::desired_accuracy", status = "done", test = "context_filter_accuracy" }
+"proj_operation_factory_context_set_discard_superseded" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::discard_superseded", status = "done", test = "superseded_operations" }
+"proj_operation_factory_context_set_grid_availability_use" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::grid_use", status = "done", test = "compound_crs_to_geog_crs_3d_context" }
+"proj_operation_factory_context_set_spatial_criterion" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::spatial_criterion", status = "done", test = "engineering_crs_to_other_crs_through_intermediate_context" }
+"proj_operation_factory_context_set_use_proj_alternative_grid_names" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::use_proj_grid_names", status = "done", test = "context_inverse_needed" }
+"proj_pj_info" = { phase = 2, rust = "projrs::PlannedOperation::definition", status = "done", test = "normalized_with_several_operations" }
 "proj_prime_meridian_get_parameters" = { phase = 1, rust = "projrs_core::datum::PrimeMeridian::longitude", status = "done", test = "the_prime_meridian_of_a_crs" }
 "proj_query_geodetic_crs_from_datum" = { phase = 1, rust = "projrs_db::search::Search::geodetic_ids_from_datum", status = "done", test = "geodetic_crss_of_a_datum" }
-"proj_roundtrip" = { phase = 2, status = "planned" }
-"proj_rtodms" = { phase = 2, status = "planned" }
-"proj_rtodms2" = { phase = 2, status = "planned" }
+"proj_roundtrip" = { phase = 2, rust = "projrs::Transformer::round_trip", status = "done", test = "there_and_back" }
+"proj_rtodms" = { phase = 2, rust = "projrs_core::sexagesimal::format_angle", status = "done", test = "angles_are_written" }
+"proj_rtodms2" = { phase = 2, rust = "projrs_core::sexagesimal::format_angle", status = "done", test = "angles_are_written" }
 "proj_string_destroy" = { phase = 1, reason = "`Drop`", status = "language" }
 "proj_string_list_destroy" = { phase = 1, reason = "`Drop`", status = "language" }
 "proj_suggests_code_for" = { phase = 1, rust = "projrs_db::insert::suggests_code_for", status = "done", test = "suggests_code_for_covers_every_kind" }
-"proj_todeg" = { phase = 2, status = "planned" }
-"proj_torad" = { phase = 2, status = "planned" }
-"proj_trans" = { phase = 2, status = "planned" }
-"proj_trans_array" = { phase = 2, status = "planned" }
-"proj_trans_bounds" = { phase = 2, status = "planned" }
-"proj_trans_bounds_3D" = { phase = 2, status = "planned" }
-"proj_trans_generic" = { phase = 2, status = "planned" }
-"proj_trans_get_last_used_operation" = { phase = 2, status = "planned" }
+"proj_todeg" = { phase = 2, reason = "divide by `DEG_TO_RAD`", status = "language" }
+"proj_torad" = { phase = 2, reason = "multiply with `DEG_TO_RAD`", status = "language" }
+"proj_trans" = { phase = 2, rust = "projrs::Transformer::transform", status = "done", test = "only_the_best_operation" }
+"proj_trans_array" = { phase = 2, rust = "projrs::Transformer::transform_batch", status = "done", test = "failures_in_a_batch" }
+"proj_trans_bounds" = { phase = 2, rust = "projrs::Transformer::transform_bounds", status = "done", test = "without_extra_points" }
+"proj_trans_bounds_3D" = { phase = 2, rust = "projrs::Transformer::transform_bounds", status = "done", test = "areas_with_heights" }
+"proj_trans_generic" = { phase = 2, rust = "projrs::Transformer::transform_batch", status = "done", test = "failures_in_a_batch" }
+"proj_trans_get_last_used_operation" = { phase = 2, rust = "projrs::Transformer::transform_with_operation", status = "done", test = "normalized_with_several_operations" }
 "proj_unit_list_destroy" = { phase = 1, reason = "`Drop`", status = "language" }
 "proj_uom_get_info_from_database" = { phase = 1, rust = "projrs_db::object_builder::ObjectCatalog::unit_of_measure", status = "done", test = "units_by_code" }
-"proj_xy_dist" = { phase = 2, status = "planned" }
-"proj_xyz_dist" = { phase = 2, status = "planned" }
+"proj_xy_dist" = { phase = 2, status = "done", rust = "projrs_core::Coord::distance_xy", test = "distance_xy_ignores_height" }
+"proj_xyz_dist" = { phase = 2, status = "done", rust = "projrs_core::Coord::distance_xyz", test = "distance_xyz_combines_height" }

@@ -1,14 +1,18 @@
 //! Pure-Rust coordinate transformations, ported from PROJ.
 //!
-//! This is an early development version: it offers three map projections, reads
-//! CRS texts, and finds catalogs through [`Context`]. Looking up CRS objects by
-//! code and planning transformations are not ported yet.
-//! `docs/DESIGN.md` describes the plan.
+//! A [`Transformer`] changes coordinates from one coordinate reference system
+//! (CRS) to another. It finds the CRSs and the operations between them in the
+//! catalog of a [`Context`].
+//!
+//! This is an early development version. Operations that read grid files are not
+//! ported yet. `docs/DESIGN.md` describes the plan.
 
 #![deny(unsafe_code)]
 
 mod context;
 mod error;
+mod resources;
+mod transformer;
 
 pub use context::{Context, ContextBuilder};
 
@@ -17,11 +21,16 @@ pub use context::{Context, ContextBuilder};
 #[doc(hidden)]
 pub mod testing {
     pub use crate::context::builder_from_env;
+    pub use crate::transformer::{bounds, candidates};
 }
 pub use error::Error;
 pub use projrs_core::file_system::{Access, File, FileFinder, FileSystem, StdFileSystem};
 pub use projrs_core::{Coord, DEG_TO_RAD, Ellipsoid, IoUnits, Operation, TransformError};
-pub use projrs_ops::projection;
+pub use projrs_ops::{NoResources, ProjOperation, Resources, projection};
+pub use transformer::bounds::Bounds;
+pub use transformer::{
+    AreaOfInterest, BatchError, Direction, PlannedOperation, Transformer, TransformerBuilder,
+};
 
 /// Compiles and runs the example in the README.
 #[cfg(doctest)]

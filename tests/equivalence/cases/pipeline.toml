@@ -1,0 +1,26 @@
+# Inputs for `cargo xtask gen-reference`. See projection.toml.
+#
+# A grid has `longitude` and `latitude` in degrees, or `x` and `y` as they are.
+# With `height` (z) or `time` (t), the points have four dimensions.
+
+[[case]]
+id = "pipeline-datum"
+definition = "+proj=pipeline +step +proj=cart +ellps=GRS80 +step +proj=helmert +x=0.06155 +rx=-0.0394924 +y=-0.01087 +ry=-0.0327221 +z=-0.04019 +rz=-0.0328979 +s=-0.009994 +convention=coordinate_frame +step +inv +proj=cart +ellps=GRS80"
+longitude = { start = -180, end = 180, count = 9 }
+latitude = { start = -85, end = 85, count = 9 }
+height = { start = -100, end = 9000, count = 3 }
+
+[[case]]
+id = "pipeline-units"
+definition = "+proj=pipeline +step +proj=axisswap +order=2,1 +step +proj=unitconvert +xy_in=deg +xy_out=rad +step +proj=tmerc +ellps=WGS84 +lon_0=9 +step +proj=unitconvert +xy_in=m +xy_out=us-ft"
+longitude = { start = 35, end = 70, count = 9 }
+latitude = { start = 1, end = 17, count = 9 }
+height = { start = 0, end = 1000, count = 3 }
+
+[[case]]
+id = "pipeline-keeps-height"
+definition = "+proj=pipeline +ellps=GRS80 +step +proj=push +v_3 +step +proj=cart +step +proj=affine +xoff=1000 +yoff=2000 +step +proj=cart +inv +step +proj=pop +v_3"
+longitude = { start = -180, end = 180, count = 9 }
+latitude = { start = -85, end = 85, count = 9 }
+height = { start = -100, end = 9000, count = 3 }
+

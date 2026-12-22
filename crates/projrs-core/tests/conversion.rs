@@ -7,9 +7,9 @@ mod crs_samples;
 use crs_samples::*;
 use projrs_core::CoreError;
 use projrs_core::conversion::{
-    Conversion, EsriMethod, EsriValue, HelmertConvention, MethodMapping, OperationMethod,
-    OperationParameter, OperationParameterValue, ParameterValue, Transformation, codes,
-    method_name, parameter_name,
+    Conversion, CoordinateOperation, EsriMethod, EsriValue, HelmertConvention, MethodMapping,
+    OperationMethod, OperationParameter, OperationParameterValue, ParameterValue, Transformation,
+    codes, method_name, parameter_name,
 };
 use projrs_core::crs::{Crs, GeodeticCrs};
 use projrs_core::datum::EllipsoidDefinition;
@@ -516,4 +516,28 @@ fn methods_without_an_epsg_code_have_no_identifier() {
     assert_eq!(mapping.epsg_code, 0);
     let conversion = Conversion::from_mapping(named("x"), mapping, sample_values(mapping)).unwrap();
     assert!(conversion.method().properties().identifiers().is_empty());
+}
+
+#[test]
+fn the_inverse_of_an_inverse_is_the_original() {
+    let from = shared(GeodeticCrs::epsg_4807());
+    let to = shared(GeodeticCrs::epsg_4326());
+    let rotation = Transformation::new(
+        named("NTF (Paris) to NTF (1)"),
+        from,
+        to,
+        OperationMethod::from_code(9601).unwrap(),
+        vec![OperationParameterValue {
+            parameter: OperationParameter::from_code(8602).unwrap(),
+            value: ParameterValue::Measure(Measure::new(2.5, UnitOfMeasure::DEGREE)),
+        }],
+    )
+    .with_accuracy(PositionalAccuracy::new("1.0"));
+    let forward = CoordinateOperation::Transformation(rotation);
+    let inverse = forward.inverse().unwrap();
+    // The inverse of a longitude rotation is taken as exact.
+    assert_eq!(inverse.accuracies(), [PositionalAccuracy::new("0")]);
+    let twice = inverse.inverse().unwrap();
+    assert_eq!(twice, forward);
+    assert_eq!(twice.accuracies(), [PositionalAccuracy::new("1.0")]);
 }

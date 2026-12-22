@@ -534,6 +534,8 @@ dependencies = [
  "projrs-data",
  "projrs-db",
  "projrs-ops",
+ "serde",
+ "serde_json",
  "tempfile",
  "thiserror",
  "xtask",
@@ -574,6 +576,7 @@ version = "0.0.0"
 dependencies = [
  "projrs-core",
  "projrs-db",
+ "projrs-ops",
  "proptest",
  "rusqlite",
  "sha2",
@@ -607,6 +610,8 @@ version = "0.0.0"
 dependencies = [
  "projrs-core",
  "proptest",
+ "serde",
+ "serde_json",
  "thiserror",
 ]
 

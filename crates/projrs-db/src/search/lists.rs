@@ -10,7 +10,7 @@ use projrs_core::unit::UnitOfMeasure;
 
 use crate::DatabaseError;
 use crate::row::{RowSource, TableId, Value};
-use crate::values::{is_set, number, opt_text, text};
+use crate::values::{as_sqlite_text, is_set, number, opt_text, text};
 
 use super::text::is_like;
 use super::{Search, id_at};
@@ -101,7 +101,7 @@ impl<R: RowSource + ?Sized> Search<'_, R> {
                 id: id_at(row, 0),
                 name: name.to_owned(),
                 category: unit_category(text(row.value(3)), name).to_owned(),
-                factor: number(row.value(4)).unwrap_or(0.0),
+                factor: number(row.value(4)).map_or(0.0, as_sqlite_text),
                 short_name: opt_text(row.value(5)),
                 is_deprecated: is_set(row.value(6)),
             }

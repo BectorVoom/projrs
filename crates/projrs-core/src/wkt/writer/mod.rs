@@ -79,7 +79,7 @@ impl<'a> WktWriter<'a> {
             depth: 0,
             groups: 0,
             has_child: Vec::new(),
-            has_id: false,
+            has_id: options.simulates_id,
             outermost_has_id: false,
             writes_id: options.writes_ids,
             writes_unit: true,

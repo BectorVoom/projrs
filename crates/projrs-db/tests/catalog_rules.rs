@@ -552,7 +552,7 @@ fn coordinate_metadata_reads_its_text_as_it_is() {
         assert!(matches!(found.crs(), Crs::Geodetic(_)));
         broken(
             catalog.coordinate_metadata(&test_id("UNTYPED")),
-            "coordinate operation",
+            "does not define a CRS",
         );
     }
 }

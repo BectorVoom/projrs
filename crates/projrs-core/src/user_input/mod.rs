@@ -18,12 +18,15 @@ use std::fmt;
 pub use error::UserInputError;
 
 use crate::catalog::{Catalog, NameCatalog};
-use crate::conversion::{Conversion, CoordinateOperation, Transformation};
+use crate::conversion::{Conversion, CoordinateOperation, ProjBasedOperation, Transformation};
 use crate::coordinate_metadata::CoordinateMetadata;
 use crate::coordinate_system::{Axis, CoordinateSystem};
 use crate::crs::Crs;
 use crate::datum::{Datum, DatumEnsemble, EllipsoidDefinition, PrimeMeridian};
 use crate::metadata::Identifier;
+use crate::object::ObjectProperties;
+use crate::parse_error::ParseErrorKind;
+use crate::proj_string::ProjString;
 use crate::proj_string::reader::ProjStringReader;
 use crate::projjson::{ProjJsonObject, ProjJsonReader};
 use crate::settings::Settings;
@@ -205,7 +208,13 @@ impl<'a> UserInputReader<'a> {
             if let Some(settings) = self.settings {
                 reader = reader.with_settings(settings);
             }
-            return Ok(UserObject::Crs(reader.read(text)?.value));
+            return match reader.read(text) {
+                Ok(crs) => Ok(UserObject::Crs(crs.value)),
+                Err(error) if error.kind() == ParseErrorKind::NeedsCatalogOrOperation => {
+                    proj_operation(text).ok_or_else(|| error.into())
+                }
+                Err(error) => Err(error.into()),
+            };
         }
         if let Some(catalog) = self.catalog
             && let Some(rest) = urn::url_path(text)
@@ -251,6 +260,23 @@ impl<'a> UserInputReader<'a> {
 fn starts_with_ignore_case(text: &str, start: &str) -> bool {
     text.get(..start.len())
         .is_some_and(|found| found.eq_ignore_ascii_case(start))
+}
+
+/// The operation of a PROJ string that describes no CRS. Whether its parameters
+/// make sense is not known here, because this crate has no operations.
+///
+/// Upstream: the end of `createFromPROJString`.
+fn proj_operation(text: &str) -> Option<UserObject> {
+    let string = ProjString::parse(text).ok()?;
+    // One step with `+init` stands for a CRS that could not be found.
+    if matches!(string.steps.as_slice(), [step] if step.is_init) {
+        return None;
+    }
+    let properties = ObjectProperties::new(string.title);
+    let operation = ProjBasedOperation::without_crs(properties, text).ok()?;
+    Some(UserObject::Operation(CoordinateOperation::ProjBased(
+        operation,
+    )))
 }
 
 fn is_proj_text(text: &str) -> bool {

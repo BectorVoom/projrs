@@ -3,28 +3,35 @@
 A pure-Rust port of [PROJ](https://proj.org), the coordinate transformation
 library.
 
-**Status: Phase 0 (foundation).** The library has three projections, `merc`,
-`tmerc`, and `lcc`, and no CRS support yet. [docs/DESIGN.md](docs/DESIGN.md)
+**Status: Phase 2 (operations) is in progress.** CRSs can be read, written, and
+looked up; points can be transformed between two CRSs, for now without grid files. [docs/DESIGN.md](docs/DESIGN.md)
 describes the plan.
 
 ```rust
-use projrs::projection::{MapProjection, ProjectionFrame, TransverseMercator};
-use projrs::{Coord, DEG_TO_RAD, Ellipsoid, Operation};
+use projrs::{Coord, DEG_TO_RAD, Operation, ProjOperation};
 
 fn main() -> Result<(), projrs::Error> {
-    let wgs84 = Ellipsoid::from_inverse_flattening(6_378_137.0, 298.257_223_563)?;
-    let projection = TransverseMercator::new(&wgs84, 0.0, 0.9996, Default::default())?;
-    let utm_zone_32 = ProjectionFrame {
-        central_meridian: 9.0 * DEG_TO_RAD,
-        false_easting: 500_000.0,
-        ..ProjectionFrame::new(wgs84.semi_major())
-    };
-    let operation = MapProjection::new(projection, utm_zone_32);
+    let operation = ProjOperation::new("+proj=utm +zone=32 +ellps=WGS84")?;
 
     let copenhagen = Coord::from_xy(12.0 * DEG_TO_RAD, 55.0 * DEG_TO_RAD);
     let projected = operation.forward(copenhagen)?;
     assert!((projected.x - 691_875.632).abs() < 0.001);
     assert!((projected.y - 6_098_907.825).abs() < 0.001);
+    Ok(())
+}
+```
+
+With a database, `Transformer` finds the operations between two CRSs:
+
+```rust,no_run
+use projrs::{Context, Coord, Direction, Transformer};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let context = Context::builder().database_path("proj.db").build();
+    let transformer = Transformer::new(&context, "EPSG:4326", "EPSG:32632")?;
+    // EPSG:4326 has the latitude first.
+    let projected = transformer.transform(Direction::Forward, Coord::from_xy(55.0, 12.0))?;
+    println!("{} {}", projected.x, projected.y);
     Ok(())
 }
 ```

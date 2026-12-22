@@ -38,20 +38,20 @@
 "CApi.proj_coordoperation_get_constituent" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
 "CApi.proj_coordoperation_get_grid_used" = { phase = 3, reason = "needs grid files or network settings", status = "planned" }
 "CApi.proj_coordoperation_get_grid_used_fullname_caching" = { phase = 3, reason = "needs grid files or network settings", status = "planned" }
-"CApi.proj_coordoperation_is_instantiable" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_coordoperation_requires_per_coordinate_input_time" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
+"CApi.proj_coordoperation_is_instantiable" = { phase = 2, status = "done", tests = ["one_operation_from_a_text"] }
+"CApi.proj_coordoperation_requires_per_coordinate_input_time" = { phase = 2, status = "done", tests = ["a_proj_string_can_need_the_time_of_each_point"] }
 "CApi.proj_create" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned" }
 "CApi.proj_create_cartesian_2D_cs" = { phase = 1, status = "done", tests = ["the_cartesian_systems"] }
 "CApi.proj_create_compound_crs" = { phase = 1, status = "done", tests = ["a_compound_crs_from_parts"] }
-"CApi.proj_create_crs_to_crs_coordinate_metadata_in_src" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_create_crs_to_crs_coordinate_metadata_in_src_normalized" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_create_crs_to_crs_coordinate_metadata_in_target" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_create_crs_to_crs_engineering_crs" = { phase = 3, reason = "needs grid files or network settings", status = "planned" }
+"CApi.proj_create_crs_to_crs_coordinate_metadata_in_src" = { phase = 2, status = "done", tests = ["the_epoch_of_a_crs_is_the_time"] }
+"CApi.proj_create_crs_to_crs_coordinate_metadata_in_src_normalized" = { phase = 2, status = "done", tests = ["the_epoch_of_a_crs_is_the_time"] }
+"CApi.proj_create_crs_to_crs_coordinate_metadata_in_target" = { phase = 2, status = "done", tests = ["the_epoch_of_a_crs_is_the_time"] }
+"CApi.proj_create_crs_to_crs_engineering_crs" = { phase = 2, status = "done", tests = ["only_the_best_operation"] }
 "CApi.proj_create_crs_to_crs_from_custom_compound_crs_with_NAD83_2011_and_geoidgrid_ref_against_NAD83_2011_to_WGS84_G1762" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
 "CApi.proj_create_crs_to_crs_from_custom_compound_crs_with_NAD83_2011_and_geoidgrid_ref_against_WGS84_to_WGS84_G1762" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_create_crs_to_crs_from_pj" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_create_crs_to_crs_from_pj_accuracy_filter" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_create_crs_to_crs_from_pj_ballpark_filter" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
+"CApi.proj_create_crs_to_crs_from_pj" = { phase = 2, status = "done", tests = ["from_utm_to_utm"] }
+"CApi.proj_create_crs_to_crs_from_pj_accuracy_filter" = { phase = 2, status = "done", tests = ["accuracy_and_ballpark_options"] }
+"CApi.proj_create_crs_to_crs_from_pj_ballpark_filter" = { phase = 2, status = "done", tests = ["accuracy_and_ballpark_options"] }
 "CApi.proj_create_crs_to_crs_with_only_ballpark_transformations" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
 "CApi.proj_create_derived_geographic_crs" = { phase = 1, status = "done", tests = ["a_rotated_pole_grib"] }
 "CApi.proj_create_derived_geographic_crs_netcdf_cf" = { phase = 1, status = "done", tests = ["a_rotated_pole_netcdf"] }
@@ -67,11 +67,11 @@
 "CApi.proj_create_linear_3D_affine_parametric_conversion" = { phase = 1, status = "done", tests = ["an_affine_conversion_of_3_axes"] }
 "CApi.proj_create_linear_affine_parametric_conversion" = { phase = 1, status = "done", tests = ["an_affine_conversion"] }
 "CApi.proj_create_operations" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_create_operations_allow_ballpark_transformations" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_create_operations_discard_superseded" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_create_operations_dont_discard_superseded" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
+"CApi.proj_create_operations_allow_ballpark_transformations" = { phase = 2, status = "done", tests = ["ballpark_operations"] }
+"CApi.proj_create_operations_discard_superseded" = { phase = 2, status = "done", tests = ["superseded_operations"] }
+"CApi.proj_create_operations_dont_discard_superseded" = { phase = 2, status = "done", tests = ["superseded_operations"] }
 "CApi.proj_create_operations_prime_meridian_non_greenwich" = { phase = 3, reason = "needs grid files or network settings", status = "planned" }
-"CApi.proj_create_operations_with_pivot" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
+"CApi.proj_create_operations_with_pivot" = { phase = 2, status = "done", tests = ["crs_in_the_middle"] }
 "CApi.proj_create_projected_crs" = { phase = 1, status = "done", tests = ["a_projected_crs_from_parts"] }
 "CApi.proj_create_projections" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
 "CApi.proj_create_transformation" = { phase = 1, status = "done", tests = ["a_transformation_from_parts"] }
@@ -124,38 +124,38 @@
 "CApi.proj_grid_get_info_from_database" = { phase = 1, status = "done", tests = ["grids_by_name"] }
 "CApi.proj_identify" = { phase = 1, status = "done", tests = ["the_catalog_entries_of_a_crs"] }
 "CApi.proj_is_equivalent_to_with_ctx" = { phase = 1, status = "done", tests = ["a_crs_from_wkt_is_the_same_as_the_catalog_one"] }
-"CApi.proj_normalize_for_visualization" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
+"CApi.proj_normalize_for_visualization" = { phase = 2, status = "done", tests = ["axis_order_of_the_crs"] }
 "CApi.proj_normalize_for_visualization_engineering_crs" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
 "CApi.proj_normalize_for_visualization_on_crs" = { phase = 1, status = "done", tests = ["longitude_first"] }
-"CApi.proj_normalize_for_visualization_with_alternatives" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_normalize_for_visualization_with_alternatives_reverse" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
+"CApi.proj_normalize_for_visualization_with_alternatives" = { phase = 2, status = "done", tests = ["normalized_with_several_operations"] }
+"CApi.proj_normalize_for_visualization_with_alternatives_reverse" = { phase = 2, status = "done", tests = ["normalized_with_several_operations"] }
 "CApi.proj_query_geodetic_crs_from_datum" = { phase = 1, status = "done", tests = ["geodetic_crss_of_a_datum"] }
-"CApi.proj_trans_bounds_3D_ignore_inf" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_trans_bounds_3d_densify_0_geog3D_to_proj2D" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_trans_bounds_3d_geocentric_to_geog2D_lon_lat_ordered" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_trans_bounds_3d_geocentric_to_geog3D" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_trans_bounds_3d_geog3D_to_geocentric" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_trans_bounds_3d_inverse_of_geog3D_to_geocentric" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_trans_bounds_3d_noop" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_trans_bounds__north_pole" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_trans_bounds__north_pole_xy" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_trans_bounds__south_pole" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_trans_bounds__south_pole_xy" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_trans_bounds_antimeridian" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_trans_bounds_antimeridian_xy" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_trans_bounds_beyond_global_bounds" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_trans_bounds_densify_0" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_trans_bounds_densify_100" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_trans_bounds_from_pipeline_lat_lon_to_x_y" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_trans_bounds_from_pipeline_lon_lat_to_x_y" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_trans_bounds_from_pipeline_x_y_to_lat_lon" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_trans_bounds_from_pipeline_x_y_to_lon_lat" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_trans_bounds_ignore_inf" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_trans_bounds_ignore_inf_geographic" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_trans_bounds_noop_geographic" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_trans_bounds_normalized" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_trans_bounds_to_compound_crs" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_trans_bounds_world_geodetic_to_spilhaus" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
+"CApi.proj_trans_bounds_3D_ignore_inf" = { phase = 5, reason = "needs the projection `gnom`", status = "planned" }
+"CApi.proj_trans_bounds_3d_densify_0_geog3D_to_proj2D" = { phase = 2, status = "done", tests = ["areas_with_heights"] }
+"CApi.proj_trans_bounds_3d_geocentric_to_geog2D_lon_lat_ordered" = { phase = 2, status = "done", tests = ["geocentric_areas"] }
+"CApi.proj_trans_bounds_3d_geocentric_to_geog3D" = { phase = 2, status = "done", tests = ["geocentric_areas"] }
+"CApi.proj_trans_bounds_3d_geog3D_to_geocentric" = { phase = 2, status = "done", tests = ["geocentric_areas"] }
+"CApi.proj_trans_bounds_3d_inverse_of_geog3D_to_geocentric" = { phase = 2, status = "done", tests = ["geocentric_areas"] }
+"CApi.proj_trans_bounds_3d_noop" = { phase = 2, status = "done", tests = ["areas_with_heights"] }
+"CApi.proj_trans_bounds__north_pole" = { phase = 2, status = "done", tests = ["around_the_north_pole"] }
+"CApi.proj_trans_bounds__north_pole_xy" = { phase = 2, status = "done", tests = ["around_the_north_pole"] }
+"CApi.proj_trans_bounds__south_pole" = { phase = 2, status = "done", tests = ["around_the_south_pole"] }
+"CApi.proj_trans_bounds__south_pole_xy" = { phase = 2, status = "done", tests = ["around_the_south_pole"] }
+"CApi.proj_trans_bounds_antimeridian" = { phase = 2, status = "done", tests = ["over_the_antimeridian"] }
+"CApi.proj_trans_bounds_antimeridian_xy" = { phase = 2, status = "done", tests = ["over_the_antimeridian"] }
+"CApi.proj_trans_bounds_beyond_global_bounds" = { phase = 5, reason = "needs the projection `cea`", status = "planned" }
+"CApi.proj_trans_bounds_densify_0" = { phase = 2, status = "done", tests = ["without_extra_points"] }
+"CApi.proj_trans_bounds_densify_100" = { phase = 2, status = "done", tests = ["with_many_extra_points"] }
+"CApi.proj_trans_bounds_from_pipeline_lat_lon_to_x_y" = { phase = 2, status = "done", tests = ["pipelines_without_crs"] }
+"CApi.proj_trans_bounds_from_pipeline_lon_lat_to_x_y" = { phase = 2, status = "done", tests = ["pipelines_without_crs"] }
+"CApi.proj_trans_bounds_from_pipeline_x_y_to_lat_lon" = { phase = 2, status = "done", tests = ["pipelines_without_crs"] }
+"CApi.proj_trans_bounds_from_pipeline_x_y_to_lon_lat" = { phase = 2, status = "done", tests = ["pipelines_without_crs"] }
+"CApi.proj_trans_bounds_ignore_inf" = { phase = 5, reason = "needs the projection `gnom`", status = "planned" }
+"CApi.proj_trans_bounds_ignore_inf_geographic" = { phase = 5, reason = "needs the projection `igh`", status = "planned" }
+"CApi.proj_trans_bounds_noop_geographic" = { phase = 2, status = "done", tests = ["the_same_geographic_crs"] }
+"CApi.proj_trans_bounds_normalized" = { phase = 2, status = "done", tests = ["with_many_extra_points"] }
+"CApi.proj_trans_bounds_to_compound_crs" = { phase = 2, status = "done", tests = ["to_a_compound_crs"] }
+"CApi.proj_trans_bounds_world_geodetic_to_spilhaus" = { phase = 5, reason = "needs the projection `spilhaus`", status = "planned" }
 "CApi.proj_uom_get_info_from_database" = { phase = 1, status = "done", tests = ["units_by_code"] }
 "CApi.transformation_from_boundCRS" = { phase = 1, status = "done", tests = ["parts_of_a_bound_crs"] }
 "CApi.use_proj4_init_rules" = { phase = 1, status = "done", tests = ["proj4_init_rules_allow_init_codes"] }

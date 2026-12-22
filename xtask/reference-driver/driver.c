@@ -4,9 +4,11 @@
  *   V                      print build information
  *   F <definition>         use <definition> in the forward direction
  *   I <definition>         use <definition> in the inverse direction
- *   P <x> <y>              transform a point
- * Output for P: <x> <y> <errno>. Coordinates are the 16 hexadecimal digits of
- * the IEEE 754 bits, so no precision is lost.
+ *   P <x> <y>              transform a point with z = 0 and t = 0
+ *   Q <x> <y> <z> <t>      transform a point in four dimensions
+ * Output for P: <x> <y> <errno>, and for Q: <x> <y> <z> <t> <errno>.
+ * Coordinates are the 16 hexadecimal digits of the IEEE 754 bits, so no
+ * precision is lost.
  */
 #include <gnu/libc-version.h>
 #include <inttypes.h>
@@ -62,6 +64,23 @@ int main(void) {
                 op, direction, proj_coord(from_bits(x), from_bits(y), 0, 0));
             printf("%016" PRIx64 " %016" PRIx64 " %d\n", to_bits(out.v[0]),
                    to_bits(out.v[1]), proj_errno(op));
+        } else if (line[0] == 'Q' && op) {
+            uint64_t in[4];
+            if (sscanf(line + 2,
+                       "%" SCNx64 " %" SCNx64 " %" SCNx64 " %" SCNx64, &in[0],
+                       &in[1], &in[2], &in[3]) != 4) {
+                fprintf(stderr, "bad point `%s`\n", line);
+                return 1;
+            }
+            proj_errno_reset(op);
+            PJ_COORD out = proj_trans(
+                op, direction,
+                proj_coord(from_bits(in[0]), from_bits(in[1]), from_bits(in[2]),
+                           from_bits(in[3])));
+            printf("%016" PRIx64 " %016" PRIx64 " %016" PRIx64 " %016" PRIx64
+                   " %d\n",
+                   to_bits(out.v[0]), to_bits(out.v[1]), to_bits(out.v[2]),
+                   to_bits(out.v[3]), proj_errno(op));
         } else {
             fprintf(stderr, "bad command `%s`\n", line);
             return 1;

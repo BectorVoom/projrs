@@ -74,6 +74,13 @@ fn with_proj_names(catalog: &ObjectCatalog<Rows>, code: &str) -> CoordinateOpera
 #[test]
 fn grid_names_of_proj() {
     for catalog in catalogs() {
+        // A velocity grid of a point motion.
+        let operation = with_proj_names(&catalog, "9483");
+        let CoordinateOperation::PointMotion(motion) = &operation else {
+            panic!("no point motion: {operation:?}");
+        };
+        let grid = ParameterValue::FileName("ca_nrc_NAD83v70VG.tif".into());
+        assert_eq!(motion.values()[0].value, grid);
         // A file that gives the opposite direction.
         let operation = with_proj_names(&catalog, "9890");
         assert!(matches!(operation, CoordinateOperation::Inverse(_)));

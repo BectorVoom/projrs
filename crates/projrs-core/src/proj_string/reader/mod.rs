@@ -12,6 +12,8 @@ mod projected;
 mod setup;
 mod units;
 
+pub use init::init_file_words;
+
 use std::fmt;
 
 use crate::catalog::Catalog;

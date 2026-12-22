@@ -12,12 +12,15 @@ mod datum_name;
 mod meta;
 mod names;
 mod operation;
+mod planning;
+mod planning_datums;
+mod planning_joins;
 mod projected;
 mod source;
 mod system;
 
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 
 use projrs_core::catalog::{AuthorityCode, Catalog, CatalogError, ObjectKind};
 use projrs_core::coordinate_metadata::CoordinateMetadata;
@@ -41,6 +44,8 @@ pub struct ObjectCatalog<R> {
     rows: Arc<R>,
     cache: Arc<Mutex<Cache>>,
     names: Arc<NameLists>,
+    /// The operations with their CRSs, read when a search needs them.
+    operations: Arc<OnceLock<planning::OperationList>>,
     /// How many text definitions are being read around this lookup.
     depth: usize,
 }
@@ -52,6 +57,7 @@ impl<R> Clone for ObjectCatalog<R> {
             rows: Arc::clone(&self.rows),
             cache: Arc::clone(&self.cache),
             names: Arc::clone(&self.names),
+            operations: Arc::clone(&self.operations),
             depth: self.depth,
         }
     }
@@ -69,6 +75,7 @@ impl<R: RowSource> ObjectCatalog<R> {
             rows: Arc::new(rows),
             cache: Arc::new(Mutex::new(Cache::default())),
             names: Arc::default(),
+            operations: Arc::default(),
             depth: 0,
         }
     }

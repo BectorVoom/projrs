@@ -3,9 +3,12 @@
 #![cfg(feature = "sqlite")]
 #![allow(clippy::panic, clippy::unwrap_used)]
 
+mod database;
+
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 
+use database::database;
 use projrs::{Context, Error};
 use projrs_core::catalog::{AuthorityCode, Catalog};
 use projrs_core::crs::Crs;
@@ -15,53 +18,19 @@ use projrs_core::user_input::{UserInputError, UserObject};
 use projrs_db::object_builder::ObjectCatalog;
 use projrs_db::row::RowSource;
 
-/// The real database, built once for this test program.
-///
-/// Nextest runs each test in its own process, so a lock decides which one
-/// builds. The build time of the program is part of the name, so a newer
-/// program never uses an older file.
-fn database() -> &'static PathBuf {
-    static DATABASE: OnceLock<PathBuf> = OnceLock::new();
-    DATABASE.get_or_init(|| {
-        let directory = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("context-catalog");
-        std::fs::create_dir_all(&directory).unwrap();
-        let lock = std::fs::File::create(directory.join("lock")).unwrap();
-        lock.lock().unwrap();
-        let program = std::env::current_exe().unwrap();
-        let compiled = program.metadata().unwrap().modified().unwrap();
-        let stamp = compiled
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_nanos();
-        let folder = directory.join(stamp.to_string());
-        let path = folder.join("proj.db");
-        if !path.exists() {
-            for entry in std::fs::read_dir(&directory).unwrap() {
-                let old = entry.unwrap().path();
-                if old.is_dir() {
-                    std::fs::remove_dir_all(old).unwrap();
-                }
-            }
-            std::fs::create_dir_all(&folder).unwrap();
-            xtask::build_db::build(&path).unwrap();
-            xtask::build_db::build_catalog(&path, &folder.join("projrs.catalog")).unwrap();
-        }
-        path
-    })
-}
-
 /// A folder that holds only the compact catalog.
 fn compact_folder() -> &'static Path {
     static FOLDER: OnceLock<PathBuf> = OnceLock::new();
     FOLDER.get_or_init(|| {
-        let folder = database().with_file_name("compact");
-        let lock = std::fs::File::create(database().with_file_name("lock")).unwrap();
+        let folder = database("context-catalog").with_file_name("compact");
+        let lock =
+            std::fs::File::create(database("context-catalog").with_file_name("lock")).unwrap();
         lock.lock().unwrap();
         if !folder.exists() {
-            let temporary = database().with_file_name("compact.part");
+            let temporary = database("context-catalog").with_file_name("compact.part");
             std::fs::create_dir_all(&temporary).unwrap();
             std::fs::copy(
-                database().with_file_name("projrs.catalog"),
+                database("context-catalog").with_file_name("projrs.catalog"),
                 temporary.join("projrs.catalog"),
             )
             .unwrap();
@@ -72,7 +41,9 @@ fn compact_folder() -> &'static Path {
 }
 
 fn sqlite_context() -> Context {
-    Context::builder().database_path(database().clone()).build()
+    Context::builder()
+        .database_path(database("context-catalog").clone())
+        .build()
 }
 
 fn compact_context() -> Context {
@@ -146,7 +117,9 @@ fn catalog_searches_the_same_rows() {
 fn contexts_with_rules(rules: bool) -> [Context; 2] {
     let builder = || Context::builder().use_proj4_init_rules(Some(rules));
     [
-        builder().database_path(database().clone()).build(),
+        builder()
+            .database_path(database("context-catalog").clone())
+            .build(),
         builder()
             .search_paths(vec![compact_folder().to_owned()])
             .build(),
@@ -237,7 +210,7 @@ fn a_string_without_init_needs_no_catalog() {
 
 #[test]
 fn a_broken_catalog_is_an_error_for_init_codes() {
-    let missing = database().with_file_name("missing.db");
+    let missing = database("context-catalog").with_file_name("missing.db");
     let context = Context::builder()
         .database_path(missing)
         .use_proj4_init_rules(Some(true))
@@ -249,7 +222,7 @@ fn a_broken_catalog_is_an_error_for_init_codes() {
 // Upstream: test_c_api.cpp CApi.proj_context_set_sqlite3_vfs_name
 #[test]
 fn an_unknown_vfs_fails_and_the_default_one_works() {
-    let builder = || Context::builder().database_path(database().clone());
+    let builder = || Context::builder().database_path(database("context-catalog").clone());
     let context = builder().sqlite_vfs("dummy_vfs_name").build();
     assert!(context.catalog().is_err());
     let catalog = builder().build().catalog().unwrap();
@@ -275,7 +248,7 @@ fn a_wrong_database_path_is_an_error() {
     let context = Context::builder().database_path(missing.clone()).build();
     assert!(context.catalog().is_err());
     let context = Context::builder()
-        .database_path(database().clone())
+        .database_path(database("context-catalog").clone())
         .auxiliary_database_paths(vec![missing])
         .build();
     assert!(context.catalog().is_err());
@@ -287,7 +260,7 @@ fn a_wrong_database_path_is_an_error() {
 // `proj_create` with an authority code is a catalog lookup here.
 #[test]
 fn contexts_work_on_several_threads() {
-    let _ = (database(), compact_folder());
+    let _ = (database("context-catalog"), compact_folder());
     let threads: Vec<_> = (0..4)
         .map(|thread| {
             std::thread::spawn(move || {
@@ -325,4 +298,42 @@ fn user_input_reads_codes_and_names() {
             Err(Error::UserInput(UserInputError::Unrecognized))
         ));
     }
+}
+
+#[test]
+fn operations_expand_init_names() {
+    use projrs::{Operation, ProjOperation};
+
+    let folder = tempfile::tempdir().unwrap();
+    std::fs::write(
+        folder.path().join("own"),
+        "# Comment\n<utm32> +proj=utm +zone=32\n  +ellps=GRS80 <>\n",
+    )
+    .unwrap();
+    let context = |use_rules| {
+        Context::builder()
+            .database_path(database("context-catalog").clone())
+            .search_paths(vec![folder.path().to_owned()])
+            .use_proj4_init_rules(Some(use_rules))
+            .build()
+    };
+    let point = projrs::Coord::from_xy(12_f64.to_radians(), 55_f64.to_radians());
+    let run = |context: &Context, definition: &str| {
+        ProjOperation::with_resources(definition, context)
+            .map(|operation| operation.forward(point).unwrap())
+    };
+    let expected = ProjOperation::new("+proj=utm +zone=32 +ellps=GRS80");
+    let expected = expected.unwrap().forward(point).unwrap();
+
+    let without_rules = context(false);
+    assert_eq!(run(&without_rules, "+init=own:utm32").unwrap(), expected);
+    assert!(run(&without_rules, "+init=own:other").is_err());
+    assert!(run(&without_rules, "+init=missing:utm32").is_err());
+    // Codes of the catalog need the rules of PROJ 4.
+    assert!(run(&without_rules, "+init=epsg:25832").is_err());
+    let with_rules = context(true);
+    assert_eq!(run(&with_rules, "+init=epsg:25832").unwrap(), expected);
+    assert!(run(&with_rules, "+init=epsg:0").is_err());
+    // Upstream only knows this name in small letters.
+    assert!(run(&with_rules, "+init=EPSG:25832").is_err());
 }

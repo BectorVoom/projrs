@@ -8,7 +8,7 @@ use crate::conversion::Conversion;
 use crate::coordinate_system::{AxisDirection, CoordinateSystem, CoordinateSystemKind};
 use crate::datum::{Datum, EllipsoidDefinition, GeodeticDatum, PrimeMeridian};
 use crate::metadata::Identifier;
-use crate::object::{AliasSource, Criterion, ObjectDomain, ObjectProperties};
+use crate::object::{Criterion, ObjectDomain, ObjectProperties};
 use crate::unit::{Measure, UnitOfMeasure};
 
 /// A geographic, geocentric, or spherical CRS.
@@ -262,8 +262,11 @@ impl GeodeticCrs {
     }
 
     /// Returns whether `other` is the same geographic CRS with a height added.
+    ///
+    /// As upstream, this compares the datums without aliases: EPSG has
+    /// `ETRS89` as an alias of all its national realizations.
     #[must_use]
-    pub fn is_2d_part_of(&self, other: &Self, aliases: Option<&dyn AliasSource>) -> bool {
+    pub fn is_2d_part_of(&self, other: &Self) -> bool {
         let criterion = Criterion::Equivalent;
         let ([first, second], [other_first, other_second, _]) = (
             self.coordinate_system.axes(),
@@ -277,7 +280,7 @@ impl GeodeticCrs {
             && second.is_equivalent_to(other_second, criterion)
             && self
                 .single_datum()
-                .is_equivalent_to(&other.single_datum(), criterion, aliases)
+                .is_equivalent_to(&other.single_datum(), criterion, None)
     }
 
     /// Returns whether the definition did not give the axes.

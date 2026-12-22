@@ -278,6 +278,16 @@ pub(crate) fn shrink_text(text: &str) -> String {
     token_text(&shrink(tracked_bytes(text)))
 }
 
+/// The parameters of a text, each without `+` and quotes, as upstream's
+/// `pj_trim_argc` and `pj_trim_argv` split them.
+#[must_use]
+pub fn definition_words(text: &str) -> Vec<String> {
+    trim_tokens(tracked_bytes(text))
+        .into_iter()
+        .map(|token| token.text)
+        .collect()
+}
+
 fn token_text(token: &[TrackedByte]) -> String {
     let bytes: Vec<u8> = token.iter().map(|byte| byte.value).collect();
     match String::from_utf8(bytes) {

@@ -3,6 +3,7 @@
 | File | Contents |
 | --- | --- |
 | `phase1.md` | CRS model and database |
+| `phase2.md` | Operations, pipelines, and planning |
 | `quint/` | Models of behavior over time |
 | `lean/` | Proofs about formats and searches |
 
@@ -15,6 +16,9 @@ quint verify --invariant=safe --max-steps=4 catalog_lookup.qnt # every run up to
 cd docs/design/lean
 lake build
 ```
+
+`cargo xtask gen-models` writes test cases from the models of Phase 2 to
+`tests/data/models`. Run it after changing one of them.
 
 Use `--max-steps=8` for `connection_pool.qnt` and `--max-steps=3` for
 `insert_session.qnt`. `quint verify` needs Java and downloads Apalache once. When

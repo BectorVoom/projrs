@@ -11,7 +11,7 @@ use crate::proj_string::{Parameter, ProjString};
 
 /// One step of the text being built.
 #[derive(Clone, Debug, Default, PartialEq)]
-pub(super) struct WriterStep {
+pub(crate) struct WriterStep {
     /// The operation name from `+proj=` or `+init=`.
     pub(super) name: String,
     /// Whether the name came from `+init=`.
@@ -156,12 +156,12 @@ impl ProjStringWriter {
     }
 
     /// Leaves height unit conversions out until the matching pop.
-    pub(crate) fn push_omit_z_unit(&mut self) {
+    pub fn push_omit_z_unit(&mut self) {
         self.omit_z_unit.push(true);
     }
 
     /// Undoes [`push_omit_z_unit`](Self::push_omit_z_unit).
-    pub(crate) fn pop_omit_z_unit(&mut self) {
+    pub fn pop_omit_z_unit(&mut self) {
         if self.omit_z_unit.len() > 1 {
             self.omit_z_unit.pop();
         }
@@ -359,6 +359,16 @@ impl ProjStringWriter {
         }
         self.global
             .extend(string.global_parameters.iter().map(ingested_param));
+    }
+
+    /// The steps as they were added, before they are shortened.
+    pub(crate) fn raw_steps(&self) -> &[WriterStep] {
+        &self.steps
+    }
+
+    /// Adds steps that another writer has collected.
+    pub(crate) fn add_raw_steps(&mut self, steps: &[WriterStep]) {
+        self.steps.extend_from_slice(steps);
     }
 
     /// The names of the grids that the steps read.

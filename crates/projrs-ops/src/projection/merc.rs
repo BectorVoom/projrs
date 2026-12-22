@@ -5,8 +5,11 @@ use projrs_core::float_math::{asinh, atan, atanh, cos, sin, sin_cos, sinh, tan};
 use projrs_core::latitude::{parallel_radius, tan_latitude_from_sinh_isometric};
 use projrs_core::{Ellipsoid, TransformError};
 
-use super::{Projection, validate_scale};
+use super::{Projection, relative_setup, validate_scale};
 use crate::OperationError;
+use crate::frame::Frame;
+use crate::parameters::Parameters;
+use crate::step::Setup;
 
 /// How the scale of a Mercator projection is given.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -81,4 +84,26 @@ impl Projection for Mercator {
         };
         Ok((x / self.scale, atan(tan_latitude)))
     }
+}
+
+pub(super) fn create(parameters: &Parameters, frame: &mut Frame) -> Result<Setup, OperationError> {
+    let scale = match parameters.angle("lat_ts")? {
+        Some(latitude) => MercatorScale::TrueScaleLatitude(latitude),
+        None => MercatorScale::Factor(frame.scale),
+    };
+    let projection = Mercator::new(&frame.ellipsoid, scale)?;
+    frame.scale = projection.scale;
+    Ok(relative_setup(projection))
+}
+
+/// Uses the formulas for a sphere on any ellipsoid.
+pub(super) fn create_web_mercator(
+    _: &Parameters,
+    frame: &mut Frame,
+) -> Result<Setup, OperationError> {
+    frame.scale = 1.0;
+    Ok(relative_setup(Mercator {
+        scale: 1.0,
+        eccentricity: 0.0,
+    }))
 }

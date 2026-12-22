@@ -1,3 +1,4 @@
+// Upstream: PROJ/src/aasincos.cpp
 // Upstream: PROJ/src/latitudes.cpp
 // Upstream: PROJ/src/mlfn.cpp
 // Upstream: PROJ/src/msfn.cpp
@@ -9,8 +10,10 @@
 //! Survey Review 56 (2024). They are sixth order in the third flattening and
 //! give full double precision for flattenings up to 1/150.
 
+use std::f64::consts::FRAC_PI_2;
+
 use crate::TransformError;
-use crate::float_math::{atan, atanh, cos, exp, sin, sinh};
+use crate::float_math::{asin, atan, atanh, cos, exp, sin, sinh};
 
 /// Order of the series expansions.
 pub const SERIES_ORDER: usize = 6;
@@ -65,6 +68,28 @@ const CONFORMAL_FROM_GEOGRAPHIC: [f64; 21] = [
 ];
 
 #[rustfmt::skip]
+const GEOGRAPHIC_FROM_AUTHALIC: [f64; 21] = [
+    4.0 / 3.0, 4.0 / 45.0, -16.0 / 35.0, -2582.0 / 14175.0,
+    60136.0 / 467775.0, 28112932.0 / 212837625.0, 46.0 / 45.0,
+    152.0 / 945.0, -11966.0 / 14175.0, -21016.0 / 51975.0,
+    251310128.0 / 638512875.0, 3044.0 / 2835.0, 3802.0 / 14175.0,
+    -94388.0 / 66825.0, -8797648.0 / 10945935.0, 6059.0 / 4725.0,
+    41072.0 / 93555.0, -1472637812.0 / 638512875.0, 768272.0 / 467775.0,
+    455935736.0 / 638512875.0, 4210684958.0 / 1915538625.0,
+];
+
+#[rustfmt::skip]
+const AUTHALIC_FROM_GEOGRAPHIC: [f64; 21] = [
+    -4.0 / 3.0, -4.0 / 45.0, 88.0 / 315.0, 538.0 / 4725.0,
+    20824.0 / 467775.0, -44732.0 / 2837835.0, 34.0 / 45.0,
+    8.0 / 105.0, -2482.0 / 14175.0, -37192.0 / 467775.0,
+    -12467764.0 / 212837625.0, -1532.0 / 2835.0, -898.0 / 14175.0,
+    54968.0 / 467775.0, 100320856.0 / 1915538625.0, 6007.0 / 14175.0,
+    24496.0 / 467775.0, -5884124.0 / 70945875.0, -23356.0 / 66825.0,
+    -839792.0 / 19348875.0, 570284222.0 / 1915538625.0,
+];
+
+#[rustfmt::skip]
 const CONFORMAL_FROM_RECTIFYING: [f64; 21] = [
     -1.0 / 2.0, 2.0 / 3.0, -37.0 / 96.0,
     1.0 / 360.0, 81.0 / 512.0, -96199.0 / 604800.0,
@@ -91,6 +116,10 @@ pub enum LatitudeConversion {
     GeographicToConformal,
     /// Rectifying latitude to conformal latitude.
     RectifyingToConformal,
+    /// Geographic latitude to authalic latitude.
+    GeographicToAuthalic,
+    /// Authalic latitude to geographic latitude.
+    AuthalicToGeographic,
 }
 
 /// Fourier coefficients that convert one kind of latitude to another.
@@ -111,6 +140,8 @@ impl LatitudeSeries {
             C::ConformalToRectifying => (&RECTIFYING_FROM_CONFORMAL, false),
             C::GeographicToConformal => (&CONFORMAL_FROM_GEOGRAPHIC, false),
             C::RectifyingToConformal => (&CONFORMAL_FROM_RECTIFYING, false),
+            C::GeographicToAuthalic => (&AUTHALIC_FROM_GEOGRAPHIC, false),
+            C::AuthalicToGeographic => (&GEOGRAPHIC_FROM_AUTHALIC, false),
         };
         let variable = if even_powers_only { n * n } else { n };
         let mut coefficients = [0.0; SERIES_ORDER];
@@ -278,4 +309,131 @@ pub fn tan_latitude_from_sinh_isometric(
 /// `a < b`, false if either is NaN.
 fn is_less(a: f64, b: f64) -> bool {
     a < b
+}
+
+/// Clamped arcsine that fails outside a small tolerance (`aasin`).
+///
+/// Values within `1 + 1e-14` of `±1` clamp to the pole, as upstream does.
+///
+/// # Errors
+/// Returns [`TransformError::OutsideDomain`] if the value is further out.
+pub fn clamped_asin(value: f64) -> Result<f64, TransformError> {
+    const ONE_TOLERANCE: f64 = 1.000_000_000_000_01;
+    if value.abs() < 1.0 {
+        Ok(asin(value))
+    } else if value.abs() <= ONE_TOLERANCE {
+        Ok(FRAC_PI_2.copysign(value))
+    } else {
+        Err(TransformError::OutsideDomain)
+    }
+}
+
+/// Coefficients that convert between geographic and authalic latitude.
+///
+/// Upstream uses the series only when the third flattening is below 0.01 and
+/// the analytic form otherwise (`PROJ_AUTHALIC_SERIES_VALID`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct AuthalicCoefficients {
+    to_authalic: LatitudeSeries,
+    to_geographic: LatitudeSeries,
+    third_flattening: f64,
+    eccentricity: f64,
+    eccentricity_squared: f64,
+    quotient_at_pole: f64,
+}
+
+impl AuthalicCoefficients {
+    /// The eccentricity of the ellipsoid.
+    #[must_use]
+    pub const fn eccentricity(&self) -> f64 {
+        self.eccentricity
+    }
+
+    /// One minus the squared eccentricity of the ellipsoid.
+    #[must_use]
+    pub const fn one_minus_eccentricity_squared(&self) -> f64 {
+        1.0 - self.eccentricity_squared
+    }
+
+    /// Prepares the coefficients for an ellipsoid.
+    #[must_use]
+    pub fn new(ellipsoid: &crate::Ellipsoid) -> Self {
+        let third_flattening = ellipsoid.third_flattening();
+        let eccentricity = ellipsoid.eccentricity();
+        let eccentricity_squared = ellipsoid.eccentricity_squared();
+        Self {
+            to_authalic: LatitudeSeries::new(
+                LatitudeConversion::GeographicToAuthalic,
+                third_flattening,
+            ),
+            to_geographic: LatitudeSeries::new(
+                LatitudeConversion::AuthalicToGeographic,
+                third_flattening,
+            ),
+            third_flattening,
+            eccentricity,
+            eccentricity_squared,
+            quotient_at_pole: Self::quotient(1.0, eccentricity, 1.0 - eccentricity_squared),
+        }
+    }
+
+    /// The coefficient `q` of the authalic latitude (`pj_authalic_lat_q`).
+    ///
+    /// Returns infinity when the divisor is zero, as upstream does with
+    /// `HUGE_VAL`.
+    #[must_use]
+    pub fn quotient(sin_phi: f64, eccentricity: f64, one_minus_es: f64) -> f64 {
+        const EPSILON: f64 = 1e-7;
+        if eccentricity >= EPSILON {
+            let scaled = eccentricity * sin_phi;
+            let divisor = 1.0 - scaled * scaled;
+            if divisor == 0.0 {
+                return f64::INFINITY;
+            }
+            one_minus_es * (sin_phi / divisor + atanh(scaled) / eccentricity)
+        } else {
+            2.0 * sin_phi
+        }
+    }
+
+    /// Authalic latitude from the geographic latitude (`pj_authalic_lat`).
+    #[must_use]
+    pub fn latitude(&self, latitude: f64, sin: f64, cos: f64) -> f64 {
+        if self.third_flattening.abs() < 0.01 {
+            return self.to_authalic.convert_with_sin_cos(latitude, sin, cos);
+        }
+        let mut ratio = Self::quotient(sin, self.eccentricity, 1.0 - self.eccentricity_squared)
+            / self.quotient_at_pole;
+        if ratio.abs() > 1.0 {
+            // Rounding error.
+            ratio = if ratio > 0.0 { 1.0 } else { -1.0 };
+        }
+        asin(ratio)
+    }
+
+    /// Geographic latitude from the authalic latitude (`pj_authalic_lat_inverse`).
+    #[must_use]
+    pub fn inverse(&self, beta: f64) -> f64 {
+        let mut phi = self.to_geographic.convert(beta);
+        if self.third_flattening.abs() < 0.01 {
+            return phi;
+        }
+        let one_minus_es = 1.0 - self.eccentricity_squared;
+        let scaled = sin(beta) * self.quotient_at_pole / one_minus_es;
+        for _ in 0..10 {
+            let sin_phi = sin(phi);
+            let cos_phi = cos(phi);
+            let divisor = 1.0 - self.eccentricity_squared * (sin_phi * sin_phi);
+            let step = divisor * divisor / (2.0 * cos_phi)
+                * (scaled
+                    - sin_phi / divisor
+                    - atanh(self.eccentricity * sin_phi) / self.eccentricity);
+            // A step that is not a number also ends the iteration.
+            if step.is_nan() || step.abs() < 1e-15 {
+                break;
+            }
+            phi += step;
+        }
+        phi
+    }
 }

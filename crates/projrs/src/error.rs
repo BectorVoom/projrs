@@ -8,6 +8,20 @@ pub enum Error {
     /// An error from creating an operation.
     #[error(transparent)]
     Operation(#[from] projrs_ops::OperationError),
+    /// An error from searching for the operations between two CRSs.
+    #[error(transparent)]
+    Planner(#[from] projrs_ops::planner::PlannerError),
+    /// No operation between two CRSs fits the options.
+    #[error("no operation between the CRSs fits the options")]
+    NoOperation,
+    /// A text describes something else than it should.
+    #[error("not a {expected}: {text}")]
+    WrongObject {
+        /// What the text should describe.
+        expected: &'static str,
+        /// The text.
+        text: String,
+    },
     /// An error from transforming a coordinate.
     #[error(transparent)]
     Transform(#[from] projrs_core::TransformError),
@@ -20,10 +34,10 @@ pub enum Error {
     /// An error from opening or reading a catalog.
     #[error(transparent)]
     Database(#[from] projrs_db::DatabaseError),
+    /// An area cannot be transformed as it was asked for.
+    #[error("wrong bounds: {0}")]
+    InvalidBounds(&'static str),
     /// No catalog was found: no file on the search paths, and no embedded copy.
-    ///
-    /// The `Catalog` trait and the object builder that read from the catalog
-    /// are not ported yet; lookups stop at the opened rows.
     #[error("no CRS catalog was found")]
     CatalogUnavailable,
 }

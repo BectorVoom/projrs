@@ -129,13 +129,13 @@ fn an_explicit_path_is_looked_up_in_the_file_system() {
         let files = Memory::with(&[("own", &catalog("3.0"))]);
         let context = Context::builder()
             .file_system(Arc::new(files))
-            .database_path("own".into())
+            .database_path("own")
             .build();
         assert_eq!(version(&context), Some("3.0".to_owned()));
     }
     let context = Context::builder()
         .file_system(Arc::new(Memory::default()))
-        .database_path("missing".into())
+        .database_path("missing")
         .build();
     assert_eq!(open_error_path(&context), Path::new("missing"));
 }

@@ -12,46 +12,25 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use walkdir::WalkDir;
 
+use crate::reference_inputs::{Case, Point};
 use crate::{output, repository_root, run, text_samples};
 
 const IMAGE: &str = "localhost/projrs-reference";
 const REFERENCE_DIRECTORY: &str = "tests/data/reference";
 const MANIFEST: &str = "tests/data/MANIFEST.json";
+/// The pairs of CRSs whose operations upstream lists.
+const CRS_PAIRS: &str = "tests/data/crs_pairs.txt";
+/// The files for these pairs, so that tests can share the work.
+const PAIR_PARTS: usize = 4;
 /// Full CRS texts, for finding differences. Too large for the repository.
 const CRS_TEXT_DIRECTORY: &str = "target/reference-build/crs";
 /// What upstream makes of the texts in its unit tests, for finding differences.
 const SAMPLE_DIRECTORY: &str = "target/reference-build/text";
-/// Degrees to radians, with upstream's digits.
-const DEG_TO_RAD: f64 = 0.017_453_292_519_943_296;
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct CaseFile {
     case: Vec<Case>,
-}
-
-#[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Case {
-    id: String,
-    definition: String,
-    longitude: Range,
-    latitude: Range,
-}
-
-#[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Range {
-    start: f64,
-    end: f64,
-    count: u32,
-}
-
-impl Range {
-    fn values(&self) -> impl Iterator<Item = f64> {
-        let step = (self.end - self.start) / f64::from(self.count.max(2) - 1);
-        (0..self.count).map(move |index| self.start + step * f64::from(index))
-    }
 }
 
 /// Describes how the reference files were made.
@@ -104,12 +83,15 @@ pub fn generate(jobs: usize) -> Result<()> {
         fs::remove_dir_all(&directory)?;
     }
     fs::create_dir_all(&directory)?;
-    let build_information = drive(&root, "V\n")?.trim().to_owned();
+    let build_information = drive(&root, "driver", "V\n")?.trim().to_owned();
     for case in &cases {
-        let forward = forward_inputs(case);
-        let forward_results = evaluate(&root, 'F', &case.definition, &forward)?;
-        let inverse = inverse_inputs(&forward_results);
-        let inverse_results = evaluate(&root, 'I', &case.definition, &inverse)?;
+        let dimensions = case.dimensions();
+        let forward = case
+            .forward_inputs()
+            .with_context(|| format!("bad case `{}`", case.id))?;
+        let forward_results = evaluate(&root, 'F', &case.definition, &forward, dimensions)?;
+        let inverse = case.inverse_inputs(&forward_results);
+        let inverse_results = evaluate(&root, 'I', &case.definition, &inverse, dimensions)?;
         for (direction, tolerance, inputs, results) in [
             ("forward", "closed-form", &forward, &forward_results),
             ("inverse", "iterative", &inverse, &inverse_results),
@@ -119,7 +101,7 @@ pub fn generate(jobs: usize) -> Result<()> {
                 case.definition
             );
             for (input, result) in inputs.iter().zip(results) {
-                writeln!(text, "{} {result}", hexadecimal(*input))?;
+                writeln!(text, "{} {result}", hexadecimal(input, dimensions))?;
             }
             fs::write(directory.join(format!("{}.{direction}.txt", case.id)), text)?;
         }
@@ -131,6 +113,7 @@ pub fn generate(jobs: usize) -> Result<()> {
         );
     }
     generate_crs(&root, "EPSG")?;
+    generate_pairs(&root)?;
     text_samples::generate(
         &root.join("PROJ/test/unit"),
         &root.join("tests/data/text_samples.txt"),
@@ -207,6 +190,45 @@ fn generate_crs(root: &Path, authority: &str) -> Result<()> {
     Ok(())
 }
 
+/// Writes what upstream finds between fixed pairs of CRSs: the operations, and
+/// some points that they transform.
+fn generate_pairs(root: &Path) -> Result<()> {
+    let text = fs::read_to_string(root.join(CRS_PAIRS))?;
+    let pairs: Vec<&str> = text.lines().filter(|line| !line.starts_with('#')).collect();
+    let mut parts = Vec::new();
+    for (name, program) in [("plans", "plan_driver"), ("transforms", "transform_driver")] {
+        let directory = root.join(REFERENCE_DIRECTORY).join(name);
+        fs::create_dir_all(&directory)?;
+        for part in 0..PAIR_PARTS {
+            let mut commands = String::new();
+            for pair in pairs.iter().skip(part).step_by(PAIR_PARTS) {
+                writeln!(commands, "{pair}")?;
+            }
+            let path = directory.join(format!("part-{}.txt", part + 1));
+            parts.push((path, program, commands));
+        }
+    }
+    // Upstream needs a few seconds for each part.
+    std::thread::scope(|scope| {
+        let threads: Vec<_> = parts
+            .iter()
+            .map(|(path, program, commands)| {
+                scope.spawn(move || -> Result<()> {
+                    Ok(fs::write(path, drive(root, program, commands)?)?)
+                })
+            })
+            .collect();
+        threads
+            .into_iter()
+            .try_for_each(|thread| match thread.join() {
+                Ok(result) => result,
+                Err(_) => bail!("a thread panicked"),
+            })
+    })?;
+    eprintln!("{} CRS pairs", pairs.len());
+    Ok(())
+}
+
 fn hash(bytes: &[u8]) -> Result<String> {
     let mut text = String::new();
     for byte in Sha256::digest(bytes) {
@@ -264,104 +286,23 @@ fn file_hashes(directory: &Path) -> Result<BTreeMap<String, String>> {
     Ok(hashes)
 }
 
-/// Forward inputs in radians.
-fn forward_inputs(case: &Case) -> Vec<[f64; 2]> {
-    let mut points: Vec<[f64; 2]> = case
-        .longitude
-        .values()
-        .flat_map(|longitude| {
-            case.latitude
-                .values()
-                .map(move |latitude| [longitude, latitude])
-        })
-        .map(|point| point.map(|degrees| degrees * DEG_TO_RAD))
-        .collect();
-    let (inf, nan) = (f64::INFINITY, f64::NAN);
-    let special = [
-        [0.0, 0.0],
-        [0.0, 90.0],
-        [0.0, -90.0],
-        [10.0, 90.0],
-        [10.0, -90.0],
-        [180.0, 10.0],
-        [-180.0, 10.0],
-        [180.0 + 1e-9, 10.0],
-        [190.0, 10.0],
-        [-350.0, 10.0],
-        [0.0, 90.0 + 1e-12],
-        [0.0, 90.0 + 1e-9],
-        [0.0, 91.0],
-        [0.0, -91.0],
-        [600.0, 0.0],
-        [90.0, 0.0],
-        [-90.0, 0.0],
-        [93.0, 0.0],
-        [89.999, 0.0],
-        [1e-9, 1e-9],
-        [inf, 0.0],
-        [-inf, 0.0],
-        [0.0, inf],
-        [0.0, -inf],
-        [inf, inf],
-        [nan, 0.0],
-        [0.0, nan],
-        [nan, nan],
-        [nan, inf],
-    ];
-    points.extend(special.map(|point| point.map(|degrees: f64| degrees * DEG_TO_RAD)));
-    points
-}
-
-/// Inverse inputs in metres: finite forward results, then special points.
-fn inverse_inputs(forward_results: &[String]) -> Vec<[f64; 2]> {
-    let mut points: Vec<[f64; 2]> = forward_results
-        .iter()
-        .filter_map(|line| {
-            let mut values = line
-                .split(' ')
-                .map(|digits| u64::from_str_radix(digits, 16));
-            let x = f64::from_bits(values.next()?.ok()?);
-            let y = f64::from_bits(values.next()?.ok()?);
-            (x.is_finite() && y.is_finite()).then_some([x, y])
-        })
-        .collect();
-    let (inf, nan) = (f64::INFINITY, f64::NAN);
-    points.extend([
-        [0.0, 0.0],
-        [1e7, 0.0],
-        [-1e7, 0.0],
-        [0.0, 1e7],
-        [0.0, -1e7],
-        [3e7, 3e7],
-        [1e9, 0.0],
-        [0.0, 1e9],
-        [1e9, 1e9],
-        [1e12, -1e12],
-        [inf, 0.0],
-        [-inf, 0.0],
-        [0.0, inf],
-        [0.0, -inf],
-        [inf, inf],
-        [nan, 0.0],
-        [0.0, nan],
-        [nan, nan],
-        [nan, inf],
-    ]);
-    points
-}
-
 /// Transforms points with upstream PROJ. Returns one output line per point.
 fn evaluate(
     root: &Path,
     direction: char,
     definition: &str,
-    points: &[[f64; 2]],
+    points: &[Point],
+    dimensions: usize,
 ) -> Result<Vec<String>> {
+    let command = if dimensions == 2 { 'P' } else { 'Q' };
     let mut commands = format!("{direction} {definition}\n");
     for point in points {
-        writeln!(commands, "P {}", hexadecimal(*point))?;
+        writeln!(commands, "{command} {}", hexadecimal(point, dimensions))?;
     }
-    let results: Vec<String> = drive(root, &commands)?.lines().map(str::to_owned).collect();
+    let results: Vec<String> = drive(root, "driver", &commands)?
+        .lines()
+        .map(str::to_owned)
+        .collect();
     ensure!(
         results.len() == points.len(),
         "expected {} results, got {}",
@@ -371,22 +312,24 @@ fn evaluate(
     Ok(results)
 }
 
-fn hexadecimal([x, y]: [f64; 2]) -> String {
+fn hexadecimal(point: &Point, dimensions: usize) -> String {
     // One spelling for NaN, as in the driver.
-    let bits = |value: f64| {
+    let bits = |value: &f64| {
         if value.is_nan() {
             0x7ff8_0000_0000_0000
         } else {
             value.to_bits()
         }
     };
-    format!("{:016x} {:016x}", bits(x), bits(y))
+    let words = point.iter().take(dimensions);
+    let words: Vec<_> = words.map(|value| format!("{:016x}", bits(value))).collect();
+    words.join(" ")
 }
 
 /// Sends commands to the driver and returns its output.
-fn drive(root: &Path, commands: &str) -> Result<String> {
+fn drive(root: &Path, program: &str, commands: &str) -> Result<String> {
     let mut child = container(root, "/build:ro")
-        .arg("/build/driver")
+        .arg(format!("/build/{program}"))
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()

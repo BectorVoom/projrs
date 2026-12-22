@@ -1,0 +1,149 @@
+# Inputs for `cargo xtask gen-reference`. See projection.toml.
+#
+# A grid has `longitude` and `latitude` in degrees, or `x` and `y` as they are.
+# With `height` (z) or `time` (t), the points have four dimensions.
+
+[[case]]
+id = "helmert-translation"
+definition = "+proj=helmert +x=674.374 +y=15.056 +z=405.346"
+x = { start = -6400000.0, end = 6400000.0, count = 7 }
+y = { start = -6400000.0, end = 6400000.0, count = 7 }
+height = { start = -6400000.0, end = 6400000.0, count = 5 }
+
+[[case]]
+id = "helmert-seven"
+definition = "+proj=helmert +x=0.67678 +y=0.65495 +z=-0.52827 +rx=-0.022742 +ry=0.012667 +rz=0.022704 +s=-0.01070 +convention=coordinate_frame"
+x = { start = -6400000.0, end = 6400000.0, count = 7 }
+y = { start = -6400000.0, end = 6400000.0, count = 7 }
+height = { start = -6400000.0, end = 6400000.0, count = 5 }
+
+[[case]]
+id = "helmert-exact"
+definition = "+proj=helmert +exact +x=-081.0703 +y=-089.3603 +z=-115.7526 +rx=-0.48488 +ry=-0.02436 +rz=-0.41321 +s=-0.540645 +convention=position_vector"
+x = { start = -6400000.0, end = 6400000.0, count = 7 }
+y = { start = -6400000.0, end = 6400000.0, count = 7 }
+height = { start = -6400000.0, end = 6400000.0, count = 5 }
+
+[[case]]
+id = "helmert-rates"
+definition = "+proj=helmert +x=0.0127 +y=0.0065 +z=-0.0209 +s=0.00195 +rx=-0.00039 +ry=0.00080 +rz=-0.00114 +dx=-0.0029 +dy=-0.0002 +dz=-0.0006 +ds=0.00001 +drx=-0.00011 +dry=-0.00019 +drz=0.00007 +t_epoch=1988.0 +convention=position_vector"
+x = { start = -6400000.0, end = 6400000.0, count = 7 }
+y = { start = -6400000.0, end = 6400000.0, count = 7 }
+height = { start = -6400000.0, end = 6400000.0, count = 5 }
+time = { start = 1980.0, end = 2040.0, count = 3 }
+
+[[case]]
+id = "helmert-exact-rates"
+definition = "+proj=helmert +exact +drx=0.00150379 +dry=0.00118346 +drz=0.00120716 +t_epoch=2020.0 +convention=coordinate_frame"
+x = { start = -6400000.0, end = 6400000.0, count = 7 }
+y = { start = -6400000.0, end = 6400000.0, count = 7 }
+height = { start = -6400000.0, end = 6400000.0, count = 5 }
+time = { start = 1980.0, end = 2040.0, count = 3 }
+
+[[case]]
+id = "helmert-plane"
+definition = "+proj=helmert +x=-9597.3572 +y=.6112 +s=0.304794780637 +theta=-1.244048"
+x = { start = 2400000.0, end = 2700000.0, count = 17 }
+y = { start = 400000.0, end = 700000.0, count = 17 }
+
+[[case]]
+id = "helmert-plane-rates"
+definition = "+proj=helmert +x=10 +y=20 +s=1.0001 +theta=3 +dtheta=0.5 +ds=0.0001 +t_epoch=2000"
+x = { start = -1000000.0, end = 1000000.0, count = 7 }
+y = { start = -1000000.0, end = 1000000.0, count = 7 }
+time = { start = 1980.0, end = 2040.0, count = 3 }
+
+[[case]]
+id = "helmert-towgs84"
+definition = "+proj=latlong +ellps=intl +towgs84=-081.07030,-089.36030,-115.75260,000.48488,000.02436,000.41321,-0.540645"
+longitude = { start = -10, end = 30, count = 9 }
+latitude = { start = 35, end = 70, count = 9 }
+height = { start = 0, end = 1000, count = 3 }
+
+[[case]]
+id = "helmert-towgs84-three"
+definition = "+proj=latlong +ellps=bessel +towgs84=674.374,15.056,405.346"
+longitude = { start = -10, end = 30, count = 9 }
+latitude = { start = 35, end = 70, count = 9 }
+height = { start = 0, end = 1000, count = 3 }
+
+[[case]]
+id = "molobadekas"
+definition = "+proj=molobadekas +convention=coordinate_frame +x=-270.933 +y=115.599 +z=-360.226 +rx=-5.266 +ry=-1.238 +rz=2.381 +s=-5.109 +px=2464351.59 +py=-5783466.61 +pz=974809.81"
+x = { start = -6400000.0, end = 6400000.0, count = 7 }
+y = { start = -6400000.0, end = 6400000.0, count = 7 }
+height = { start = -6400000.0, end = 6400000.0, count = 5 }
+
+[[case]]
+id = "molobadekas-exact"
+definition = "+proj=molobadekas +exact +convention=position_vector +x=10 +y=-20 +z=30 +rx=1 +ry=2 +rz=-3 +s=4 +px=1000000 +py=2000000 +pz=3000000"
+x = { start = -6400000.0, end = 6400000.0, count = 7 }
+y = { start = -6400000.0, end = 6400000.0, count = 7 }
+height = { start = -6400000.0, end = 6400000.0, count = 5 }
+
+[[case]]
+id = "molodensky-standard"
+definition = "+proj=molodensky +a=6378160 +rf=298.25 +da=-23 +df=-8.120449e-8 +dx=-134 +dy=-48 +dz=149"
+longitude = { start = -180, end = 180, count = 9 }
+latitude = { start = -85, end = 85, count = 9 }
+height = { start = -100, end = 9000, count = 3 }
+
+[[case]]
+id = "molodensky-abridged"
+definition = "+proj=molodensky +a=6378160 +rf=298.25 +da=-23 +df=-8.120449e-8 +dx=-134 +dy=-48 +dz=149 +abridged"
+longitude = { start = -180, end = 180, count = 9 }
+latitude = { start = -85, end = 85, count = 9 }
+height = { start = -100, end = 9000, count = 3 }
+
+[[case]]
+id = "affine-general"
+definition = "+proj=affine +xoff=1 +yoff=2 +zoff=3 +toff=4 +s11=11 +s12=12 +s13=13 +s21=21 +s22=22 +s23=23 +s31=-31 +s32=32 +s33=33 +tscale=34"
+x = { start = -6400000.0, end = 6400000.0, count = 7 }
+y = { start = -6400000.0, end = 6400000.0, count = 7 }
+height = { start = -6400000.0, end = 6400000.0, count = 5 }
+time = { start = 1980.0, end = 2040.0, count = 3 }
+
+[[case]]
+id = "geogoffset"
+definition = "+proj=geogoffset +dlon=3600 +dlat=-3600 +dh=3"
+longitude = { start = -180, end = 180, count = 9 }
+latitude = { start = -85, end = 85, count = 9 }
+height = { start = -100, end = 9000, count = 3 }
+
+[[case]]
+id = "vertoffset"
+definition = "+proj=vertoffset +lat_0=46.9166666666666666 +lon_0=8.183333333333334 +dh=-0.245 +slope_lat=-0.210 +slope_lon=-0.032 +ellps=GRS80"
+longitude = { start = -180, end = 180, count = 9 }
+latitude = { start = -85, end = 85, count = 9 }
+height = { start = -100, end = 9000, count = 3 }
+
+[[case]]
+id = "horner-real"
+definition = "+proj=horner +ellps=intl +range=500000 +fwd_origin=877605.269066,6125810.306769 +inv_origin=877605.760036,6125811.281773 +deg=4 +fwd_v=6.1258112678e+06,9.9999971567e-01,1.5372750011e-10,5.9300860915e-15,2.2609497633e-19,4.3188227445e-05,2.8225130416e-10,7.8740007114e-16,-1.7453997279e-19,1.6877465415e-10,-1.1234649773e-14,-1.7042333358e-18,-7.9303467953e-15,-5.2906832535e-19,3.9984284847e-19 +fwd_u=8.7760574982e+05,9.9999752475e-01,2.8817299305e-10,5.5641310680e-15,-1.5544700949e-18,-4.1357045890e-05,4.2106213519e-11,2.8525551629e-14,-1.9107771273e-18,3.3615590093e-10,2.4380247154e-14,-2.0241230315e-18,1.2429019719e-15,5.3886155968e-19,-1.0167505000e-18 +inv_v=6.1258103208e+06,1.0000002826e+00,-1.5372762184e-10,-5.9304261011e-15,-2.2612705361e-19,-4.3188331419e-05,-2.8225549995e-10,-7.8529116371e-16,1.7476576773e-19,-1.6875687989e-10,1.1236475299e-14,1.7042518057e-18,7.9300735257e-15,5.2881862699e-19,-3.9990736798e-19 +inv_u=8.7760527928e+05,1.0000024735e+00,-2.8817540032e-10,-5.5627059451e-15,1.5543637570e-18,4.1357152105e-05,-4.2114813612e-11,-2.8523713454e-14,1.9109017837e-18,-3.3616407783e-10,-2.4382678126e-14,2.0245020199e-18,-1.2441377565e-15,-5.3885232238e-19,1.0167203661e-18"
+x = { start = 850000.0, end = 900000.0, count = 11 }
+y = { start = 6100000.0, end = 6150000.0, count = 11 }
+
+[[case]]
+id = "horner-real-iterated"
+definition = "+proj=horner +ellps=bessel +fwd_origin=0.0, 0.0 +deg=2 +range=10000000 +fwd_u=370552.68, 0.9997155, -1.08e-09, 0.0175123, 2.04e-09, 1.63e-09 +fwd_v=4511927.23, 0.9996979, 5.60e-10, -0.0174755, -1.65e-09, -6.50e-10"
+x = { start = -20000.0, end = 20000.0, count = 11 }
+y = { start = -20000.0, end = 20000.0, count = 11 }
+
+[[case]]
+id = "horner-complex"
+definition = "+proj=horner +ellps=intl +range=500000 +tolerance=0.0005 +fwd_origin=4.94690026817276e+05,6.13342113183056e+06 +inv_origin=6.19480258923588e+05,6.13258568148837e+06 +deg=3 +fwd_c=6.13258562111350e+06,6.19480105709997e+05,9.99378966275206e-01,-2.82153291753490e-02,-2.27089979140026e-10,-1.77019590701470e-09,1.08522286274070e-14,2.11430298751604e-15 +inv_c=6.13342118787027e+06,4.94690181709311e+05,9.99824464710368e-01,2.82279070814774e-02,7.66123542220864e-11,1.78425334628927e-09,-1.05584823306400e-14,-3.32554258683744e-15"
+x = { start = 470000.0, end = 520000.0, count = 11 }
+y = { start = 6110000.0, end = 6160000.0, count = 11 }
+
+[[case]]
+id = "horner-complex-iterated"
+definition = "+proj=horner +ellps=intl +range=10000000 +fwd_origin=4.94690026817276e+05,6.13342113183056e+06 +deg=3 +fwd_c=6.13258562111350e+06,6.19480105709997e+05,9.99378966275206e-01,-2.82153291753490e-02,-2.27089979140026e-10,-1.77019590701470e-09,1.08522286274070e-14,2.11430298751604e-15"
+x = { start = 470000.0, end = 520000.0, count = 11 }
+y = { start = 6110000.0, end = 6160000.0, count = 11 }
+
+[[case]]
+id = "helmert-towgs84-direct"
+definition = "+proj=helmert +towgs84=598.1,73.7,418.2,0.202,0.045,-2.455,6.7 +convention=position_vector +ellps=bessel"
+x = { start = -6400000.0, end = 6400000.0, count = 7 }
+y = { start = -6400000.0, end = 6400000.0, count = 7 }
+height = { start = -6400000.0, end = 6400000.0, count = 5 }

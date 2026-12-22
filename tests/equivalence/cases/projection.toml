@@ -75,3 +75,321 @@ id = "lcc-sphere"
 definition = "+proj=lcc +R=6371229 +lat_0=25 +lon_0=-95 +lat_1=25 +lat_2=60"
 longitude = { start = -180.0, end = 0.0, count = 31 }
 latitude = { start = -60.0, end = 90.0, count = 33 }
+
+[[case]]
+id = "omerc-two-point"
+definition = "+proj=omerc +ellps=GRS80 +lat_1=0.5 +lat_2=2"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -89.0, end = 89.0, count = 21 }
+
+[[case]]
+id = "omerc-no-rot"
+definition = "+proj=omerc +ellps=GRS80 +lat_1=0.5 +lat_2=2 +no_rot"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -89.0, end = 89.0, count = 21 }
+
+[[case]]
+id = "omerc-azimuth"
+definition = "+proj=omerc +a=6400000 +lat_0=45 +alpha=35.264383770917604"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -89.0, end = 89.0, count = 21 }
+
+[[case]]
+id = "omerc-gamma-no-off"
+definition = "+proj=omerc +ellps=GRS80 +lat_0=45 +lonc=10 +gamma=20 +no_off"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -89.0, end = 89.0, count = 21 }
+
+[[case]]
+id = "somerc-grs80"
+definition = "+proj=somerc +ellps=GRS80"
+longitude = { start = -20.0, end = 20.0, count = 15 }
+latitude = { start = 30.0, end = 60.0, count = 21 }
+
+[[case]]
+id = "somerc-sphere"
+definition = "+proj=somerc +R=6400000"
+longitude = { start = -20.0, end = 20.0, count = 15 }
+latitude = { start = 30.0, end = 60.0, count = 21 }
+
+[[case]]
+id = "somerc-bern"
+definition = "+proj=somerc +ellps=GRS80 +lat_0=46.9524056 +lon_0=7.43958333 +x_0=2600000 +y_0=1200000"
+longitude = { start = 5.0, end = 11.0, count = 15 }
+latitude = { start = 45.0, end = 48.5, count = 21 }
+
+[[case]]
+id = "cass-grs80"
+definition = "+proj=cass +ellps=GRS80"
+longitude = { start = -60.0, end = 60.0, count = 15 }
+latitude = { start = -70.0, end = 70.0, count = 21 }
+
+[[case]]
+id = "cass-sphere"
+definition = "+proj=cass +R=6400000"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -85.0, end = 85.0, count = 21 }
+
+[[case]]
+id = "cass-hyperbolic"
+definition = "+proj=cass +hyperbolic +a=6378306.376305601 +rf=293.466307 +lat_0=-16.25 +lon_0=179.33333333333333 +x_0=251727.9155424 +y_0=334519.953768 +to_meter=20.1168"
+longitude = { start = 176.0, end = 183.0, count = 15 }
+latitude = { start = -20.0, end = -12.0, count = 21 }
+
+[[case]]
+id = "cass-airy"
+definition = "+proj=cass +lat_0=50.6177 +lon_0=-1.19725 +x_0=500000 +y_0=100000 +ellps=airy"
+longitude = { start = -8.0, end = 5.0, count = 15 }
+latitude = { start = 47.0, end = 56.0, count = 21 }
+
+[[case]]
+id = "stere-oblique"
+definition = "+proj=stere +ellps=GRS80"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "stere-sphere"
+definition = "+proj=stere +R=6400000"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "stere-north"
+definition = "+proj=stere +ellps=GRS80 +lat_0=90 +lat_ts=70"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "stere-south"
+definition = "+proj=stere +ellps=GRS80 +lat_0=-90 +lat_ts=-70"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "stere-south-scale"
+definition = "+proj=stere +ellps=GRS80 +lat_0=-90 +k_0=0.97"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "ups-north"
+definition = "+proj=ups +ellps=GRS80"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "ups-south"
+definition = "+proj=ups +ellps=GRS80 +south"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "sterea-grs80"
+definition = "+proj=sterea +ellps=GRS80"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "sterea-sphere"
+definition = "+proj=sterea +R=6400000"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "sterea-north"
+definition = "+proj=sterea +ellps=GRS80 +lat_0=89"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "aea-grs80"
+definition = "+proj=aea +ellps=GRS80 +lat_1=20 +lat_2=60 +lat_0=40 +lon_0=-100"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "aea-sphere"
+definition = "+proj=aea +R=6400000 +lat_1=20 +lat_2=60"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "leac-north"
+definition = "+proj=leac +ellps=GRS80 +lat_1=0 +lat_2=2"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "leac-south"
+definition = "+proj=leac +ellps=GRS80 +south +lat_1=0 +lat_2=2"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "laea-equatorial"
+definition = "+proj=laea +ellps=GRS80"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "laea-sphere"
+definition = "+proj=laea +R=6400000"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "laea-oblique"
+definition = "+proj=laea +ellps=GRS80 +lat_0=45"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "laea-north"
+definition = "+proj=laea +ellps=GRS80 +lat_0=90"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "laea-south"
+definition = "+proj=laea +R=1 +lat_0=-90"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "aeqd-equatorial"
+definition = "+proj=aeqd +ellps=GRS80 +lat_0=0"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "aeqd-sphere"
+definition = "+proj=aeqd +R=1 +lat_0=0"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "aeqd-north"
+definition = "+proj=aeqd +ellps=intl +lat_0=90"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "aeqd-south"
+definition = "+proj=aeqd +ellps=intl +lat_0=-90"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "aeqd-oblique"
+definition = "+proj=aeqd +ellps=clrk66 +lat_0=9.546708325068591 +lon_0=138.1687444500492 +x_0=40000.00 +y_0=60000.00"
+longitude = { start = 130.0, end = 146.0, count = 15 }
+latitude = { start = 0.0, end = 20.0, count = 21 }
+
+[[case]]
+id = "aeqd-guam"
+definition = "+proj=aeqd +guam +ellps=clrk66 +x_0=50000.00 +y_0=50000.00 +lon_0=144.74875069444445 +lat_0=13.47246633333333"
+longitude = { start = 143.0, end = 146.5, count = 15 }
+latitude = { start = 12.0, end = 15.0, count = 21 }
+
+[[case]]
+id = "aeqd-north-sphere"
+definition = "+proj=aeqd +R=1 +lat_0=90"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "col-urban-iogp"
+definition = "+proj=col_urban +lat_0=4.68048611111111 +lon_0=-74.1465916666667 +x_0=92334.879 +y_0=109320.965 +h_0=2550 +ellps=GRS80"
+longitude = { start = -74.25, end = -74.05, count = 15 }
+latitude = { start = 4.58, end = 4.78, count = 21 }
+
+[[case]]
+id = "col-urban-sphere"
+definition = "+proj=col_urban +R=6378137 +lat_0=4.68 +lon_0=-74.15 +h_0=2550"
+longitude = { start = -74.25, end = -74.05, count = 15 }
+latitude = { start = 4.58, end = 4.78, count = 21 }
+
+[[case]]
+id = "eqc-sphere"
+definition = "+proj=eqc +a=6400000"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "eqc-wgs84"
+definition = "+proj=eqc +ellps=WGS84 +lat_ts=0"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "eqc-parallel"
+definition = "+proj=eqc +ellps=WGS84 +lat_ts=45"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "eqc-origin"
+definition = "+proj=eqc +ellps=WGS84 +lat_ts=30 +lat_0=45"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "eqearth-wgs84"
+definition = "+proj=eqearth +ellps=WGS84"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "eqearth-sphere"
+definition = "+proj=eqearth +R=6378137"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "omerc-obtuse-azimuth"
+definition = "+proj=omerc +ellps=bessel +lat_0=4 +lonc=115 +alpha=126.7 +k=0.99984"
+longitude = { start = 90.0, end = 140.0, count = 15 }
+latitude = { start = -20.0, end = 30.0, count = 21 }
+
+[[case]]
+id = "omerc-south-azimuth"
+definition = "+proj=omerc +ellps=evrst30 +lat_0=-18.9 +lonc=46.4 +alpha=18.9 +k=0.9995"
+longitude = { start = 30.0, end = 60.0, count = 15 }
+latitude = { start = -35.0, end = 0.0, count = 21 }
+
+[[case]]
+id = "omerc-antimeridian"
+definition = "+proj=omerc +ellps=GRS80 +lat_0=40 +lon_1=170 +lat_1=30 +lon_2=-165 +lat_2=50"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -80.0, end = 80.0, count = 21 }
+
+[[case]]
+id = "aeqd-guam-false"
+definition = "+proj=aeqd +guam=f +ellps=clrk66 +lat_0=13.5 +lon_0=144.7"
+longitude = { start = 143.0, end = 146.5, count = 15 }
+latitude = { start = 12.0, end = 15.0, count = 21 }
+
+[[case]]
+id = "laea-flat-ellipsoid"
+definition = "+proj=laea +a=6400000 +rf=10 +lat_0=90 +lon_0=10"
+longitude = { start = -100.0, end = 120.0, count = 15 }
+latitude = { start = -80.0, end = 80.0, count = 21 }
+
+[[case]]
+id = "eqearth-flat-ellipsoid"
+definition = "+proj=eqearth +a=6400000 +rf=10"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "aea-flat-ellipsoid"
+definition = "+proj=aea +a=6400000 +rf=10 +lat_1=30 +lat_2=60"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 90.0, count = 21 }
+
+[[case]]
+id = "stere-true-scale"
+definition = "+proj=stere +ellps=WGS84 +lat_0=-90 +lat_ts=-71"
+longitude = { start = -180.0, end = 180.0, count = 15 }
+latitude = { start = -90.0, end = 0.0, count = 21 }

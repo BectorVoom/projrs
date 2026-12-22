@@ -1129,10 +1129,10 @@ fn flat_part_needs_the_same_axes_and_a_geographic_crs() {
         GeodeticCrs::new(named("x"), GeodeticDatum::epsg_6326(), system).unwrap()
     };
     let ellipsoidal = CoordinateSystemKind::Ellipsoidal;
-    assert!(flat.is_2d_part_of(&create(ellipsoidal, East), None));
-    assert!(!flat.is_2d_part_of(&create(ellipsoidal, West), None));
+    assert!(flat.is_2d_part_of(&create(ellipsoidal, East)));
+    assert!(!flat.is_2d_part_of(&create(ellipsoidal, West)));
     let spherical = create(CoordinateSystemKind::Spherical, East);
-    assert!(!flat.is_2d_part_of(&spherical, None));
+    assert!(!flat.is_2d_part_of(&spherical));
 }
 
 #[test]

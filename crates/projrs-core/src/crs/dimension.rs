@@ -8,14 +8,10 @@ use super::change::promoted_remarks;
 use super::{BoundCrs, Common, Crs, CrsSource, GeodeticCrs, ProjectedCrs};
 use crate::CoreError;
 use crate::coordinate_system::{Axis, AxisDirection, CoordinateSystem, CoordinateSystemKind};
-use crate::object::{AliasSource, Criterion, ObjectDomain, ObjectProperties};
+use crate::object::{Criterion, ObjectDomain, ObjectProperties};
 use crate::unit::UnitOfMeasure;
 
 type Source<'a> = Option<&'a dyn CrsSource>;
-
-fn aliases(source: Source<'_>) -> Option<&dyn AliasSource> {
-    source.map(|source| source as &dyn AliasSource)
-}
 
 impl Crs {
     /// Returns the CRS with a height above the ellipsoid.
@@ -55,10 +51,13 @@ impl Crs {
     }
 
     /// As [`Self::promote_to_3d`], with a given height axis.
-    pub(super) fn promote_with_axis(
+    ///
+    /// # Errors
+    /// Returns an error if the axes of the new CRS do not fit together.
+    pub fn promote_with_axis(
         &self,
         new_name: Option<&str>,
-        source: Source<'_>,
+        source: Option<&dyn CrsSource>,
         axis: &Axis,
     ) -> Result<Self, CoreError> {
         Ok(match self {
@@ -175,7 +174,7 @@ impl GeodeticCrs {
                 found.coordinate_system().axes(),
                 [_, _, height] if height.is_equivalent_to(axis, Criterion::Equivalent)
             )
-            && self.is_2d_part_of(&found, aliases(source))
+            && self.is_2d_part_of(&found)
         {
             return Ok(found);
         }
@@ -219,7 +218,7 @@ impl GeodeticCrs {
             return self.clone();
         }
         if let Some(found) = self.find_with_axes(source, 2)
-            && found.is_2d_part_of(self, aliases(source))
+            && found.is_2d_part_of(self)
         {
             return found;
         }

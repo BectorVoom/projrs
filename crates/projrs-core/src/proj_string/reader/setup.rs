@@ -11,7 +11,7 @@
 
 use std::f64::consts::{FRAC_PI_2, TAU};
 
-use crate::datum::{ELLIPSOIDS, PRIME_MERIDIANS, ProjShape};
+use crate::datum::{ELLIPSOIDS, PRIME_MERIDIANS, PROJ_DATUMS, ProjShape};
 use crate::number_format::leading_integer;
 use crate::parse_error::ParseErrorKind;
 use crate::sexagesimal::{leading_number, parse_angle};
@@ -37,20 +37,6 @@ const WITHOUT_ELLIPSOID: [&str; 16] = [
     "unitconvert",
     "vgridshift",
     "xyzgridshift",
-];
-
-/// The datums of `+datum`, with their ellipsoids.
-const DATUMS: [(&str, &str); 10] = [
-    ("WGS84", "WGS84"),
-    ("GGRS87", "GRS80"),
-    ("NAD83", "GRS80"),
-    ("NAD27", "clrk66"),
-    ("potsdam", "bessel"),
-    ("carthage", "clrk80ign"),
-    ("hermannskogel", "bessel"),
-    ("ire65", "mod_airy"),
-    ("nzgd49", "intl"),
-    ("OSGB36", "airy"),
 ];
 
 /// The squared eccentricity of WGS 84, as upstream calculates it.
@@ -124,11 +110,11 @@ pub fn set_up(operation: &str, parameters: &[(&str, &str)]) -> Check<Vec<bool>> 
     if !is_pipeline {
         add_default_ellipsoid(&mut list);
         if let Some(datum) = list.find("datum") {
-            let (_, ellipsoid) = DATUMS
+            let known = PROJ_DATUMS
                 .iter()
-                .find(|(name, _)| *name == datum)
+                .find(|known| known.id == datum)
                 .ok_or_else(|| invalid("datum"))?;
-            list.push("ellps", ellipsoid);
+            list.push("ellps", known.ellipsoid);
         }
     }
     // A string without a pipeline can repeat `+proj`. Upstream keeps the second.

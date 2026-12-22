@@ -131,7 +131,8 @@ pub(crate) fn round_epoch(year: f64) -> f64 {
 }
 
 /// Reads the integer at the start of a text, as `std::stoi` in C++ does.
-pub(crate) fn leading_integer(text: &str) -> Option<i32> {
+#[must_use]
+pub fn leading_integer(text: &str) -> Option<i32> {
     let text = text.trim_ascii_start();
     let sign = usize::from(text.starts_with(['+', '-']));
     let digits = text.bytes().skip(sign);

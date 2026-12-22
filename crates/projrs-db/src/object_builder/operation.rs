@@ -19,7 +19,7 @@ use projrs_core::unit::Measure;
 use projrs_core::wkt::{WktObject, WktReader};
 
 use crate::row::{Row, RowSource, TableId, Value};
-use crate::values::{code_value, row_text};
+use crate::values::{as_sqlite_text, code_value, row_text};
 
 use super::system::row_slots;
 use super::{Builder, is_set, number, opt_string, source, text};
@@ -99,6 +99,7 @@ impl<R: RowSource> Builder<'_, R> {
         };
         let measure = |column: usize, unit: &_| {
             number(row.value(column))
+                .map(as_sqlite_text)
                 .map(|value| Measure::new(value, Clone::clone(unit)))
                 .ok_or_else(|| self.invalid(code, KIND, "bad value of a parameter"))
         };

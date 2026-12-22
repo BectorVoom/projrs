@@ -56,6 +56,7 @@ pub struct WktOptions {
     pub(super) axis_rule: WktAxisRule,
     pub(super) is_strict: bool,
     pub(super) writes_ids: bool,
+    pub(super) simulates_id: bool,
     pub(super) allows_ellipsoidal_height: bool,
     pub(super) allows_linear_unit: bool,
     pub(super) source: Option<Arc<dyn CrsSource>>,
@@ -77,6 +78,7 @@ impl WktOptions {
             },
             is_strict: true,
             writes_ids: true,
+            simulates_id: false,
             allows_ellipsoidal_height: false,
             allows_linear_unit: is_esri,
             source: None,
@@ -122,6 +124,14 @@ impl WktOptions {
     #[must_use]
     pub const fn with_ids(mut self, writes_ids: bool) -> Self {
         self.writes_ids = writes_ids;
+        self
+    }
+
+    /// Sets whether the outermost node is treated as having an identifier, so
+    /// inner nodes omit theirs. The default is `false`.
+    #[must_use]
+    pub const fn with_simulated_id(mut self, simulates_id: bool) -> Self {
+        self.simulates_id = simulates_id;
         self
     }
 

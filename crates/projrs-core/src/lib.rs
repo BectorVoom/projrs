@@ -13,6 +13,7 @@ mod ellipsoid;
 mod error;
 pub mod file_system;
 pub mod float_math;
+pub mod geodesic;
 pub mod identification;
 pub mod latitude;
 pub mod metadata;
@@ -29,7 +30,7 @@ pub mod user_input;
 pub mod wkt;
 
 pub use coord::Coord;
-pub use ellipsoid::Ellipsoid;
+pub use ellipsoid::{Ellipsoid, EllipsoidParts};
 pub use error::{CoreError, ExportProblem, TransformError};
 pub use operation::{IoUnits, Operation};
 pub use parse_error::{Outcome, ParseError, ParseErrorKind, TextFormat};

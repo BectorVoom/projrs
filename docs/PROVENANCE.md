@@ -21,12 +21,70 @@ without a notice fall under `PROJ/COPYING`.
 
 | Rust file | Upstream file | Notes |
 | --- | --- | --- |
+| `crates/projrs-core/src/datum/proj_datum.rs` | `PROJ/src/datums.cpp` | |
+| `crates/projrs-ops/src/parameters.rs` | `PROJ/src/param.cpp` | |
+| `crates/projrs-ops/src/frame.rs` | `PROJ/src/init.cpp` | |
+| `crates/projrs-ops/src/frame.rs` | `PROJ/src/ell_set.cpp` | |
+| `crates/projrs-ops/src/frame.rs` | `PROJ/src/adjlon.cpp` | |
+| `crates/projrs-ops/src/step.rs` | `PROJ/src/fwd.cpp` | |
+| `crates/projrs-ops/src/step.rs` | `PROJ/src/inv.cpp` | |
+| `crates/projrs-ops/src/step.rs` | `PROJ/src/internal.cpp` | |
+| `crates/projrs-ops/src/step.rs` | `PROJ/src/conversions/geoc.cpp` | |
+| `crates/projrs-ops/src/pipeline.rs` | `PROJ/src/pipeline.cpp` | |
+| `crates/projrs-ops/src/operation.rs` | `PROJ/src/init.cpp` | |
+| `crates/projrs-ops/src/operation.rs` | `PROJ/src/create.cpp` | |
+| `crates/projrs-ops/src/operation.rs` | `PROJ/src/datum_set.cpp` | |
+| `crates/projrs-ops/src/operation.rs` | `PROJ/src/trans.cpp` | |
+| `crates/projrs-ops/src/registry.rs` | `PROJ/src/pj_list.h` | |
+| `crates/projrs-ops/src/registry.rs` | `PROJ/src/list.cpp` | |
+| `crates/projrs-ops/src/conversion/plain.rs` | `PROJ/src/projections/latlong.cpp` | |
+| `crates/projrs-ops/src/conversion/plain.rs` | `PROJ/src/conversions/noop.cpp` | |
+| `crates/projrs-ops/src/conversion/plain.rs` | `PROJ/src/conversions/set.cpp` | |
+| `crates/projrs-ops/src/conversion/cartesian.rs` | `PROJ/src/conversions/cart.cpp` | |
+| `crates/projrs-ops/src/conversion/cartesian.rs` | `PROJ/src/conversions/geocent.cpp` | |
+| `crates/projrs-ops/src/conversion/axis_swap.rs` | `PROJ/src/conversions/axisswap.cpp` | |
+| `crates/projrs/src/resources.rs` | `PROJ/src/init.cpp` | |
+| `crates/projrs/src/transformer/bounds.rs` | `PROJ/src/trans_bounds.cpp` | |
+| `crates/projrs/src/transformer/mod.rs` | `PROJ/src/trans.cpp` | |
+| `crates/projrs/src/transformer/mod.rs` | `PROJ/src/crs_to_crs.cpp` | © 2018 Even Rouault. |
+| `crates/projrs/src/transformer/mod.rs` | `PROJ/src/iso19111/c_api.cpp` | © 2018 Even Rouault. |
+| `crates/projrs/src/transformer/builder.rs` | `PROJ/src/crs_to_crs.cpp` | © 2018 Even Rouault. |
+| `crates/projrs/src/transformer/areas.rs` | `PROJ/src/crs_to_crs.cpp` | © 2018 Even Rouault. |
+| `crates/projrs/src/transformer/areas.rs` | `PROJ/src/coord_operation.cpp` | |
+| `crates/projrs/src/transformer/candidates.rs` | `PROJ/src/trans.cpp` | |
+| `crates/projrs/src/transformer/candidates.rs` | `PROJ/src/coord_operation.cpp` | |
+| `crates/projrs-ops/src/conversion/unitconvert.rs` | `PROJ/src/conversions/unitconvert.cpp` | |
+| `crates/projrs-ops/src/conversion/topocentric.rs` | `PROJ/src/conversions/topocentric.cpp` | © 2020 Even Rouault. |
+| `crates/projrs-ops/src/conversion/geoc.rs` | `PROJ/src/conversions/geoc.cpp` | © 2017 SDFE, Thomas Knudsen. |
+| `crates/projrs-ops/src/transformation/helmert.rs` | `PROJ/src/transformations/helmert.cpp` | © 2016 Thomas Knudsen / SDFE. |
+| `crates/projrs-ops/src/transformation/helmert.rs` | `PROJ/src/datum_set.cpp` | |
+| `crates/projrs-ops/src/transformation/molodensky.rs` | `PROJ/src/transformations/molodensky.cpp` | © 2017 Kristian Evers / SDFE. |
+| `crates/projrs-ops/src/transformation/affine.rs` | `PROJ/src/transformations/affine.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-ops/src/transformation/vertoffset.rs` | `PROJ/src/transformations/vertoffset.cpp` | © 2022 Even Rouault. |
+| `crates/projrs-ops/src/transformation/horner.rs` | `PROJ/src/transformations/horner.cpp` | © 2016 SDFE / Thomas Knudsen / Karsten Engsager. Algorithms by K. Poder and K. Engsager. |
 | `crates/projrs-core/src/ellipsoid.rs` | `PROJ/src/ell_set.cpp` | |
 | `crates/projrs-core/src/latitude.rs` | `PROJ/src/latitudes.cpp` | © 2025 Javier Jimenez Shaw. Series from C. F. F. Karney (2024). |
 | `crates/projrs-core/src/latitude.rs` | `PROJ/src/mlfn.cpp` | |
 | `crates/projrs-core/src/latitude.rs` | `PROJ/src/msfn.cpp` | |
 | `crates/projrs-core/src/latitude.rs` | `PROJ/src/tsfn.cpp` | |
 | `crates/projrs-core/src/latitude.rs` | `PROJ/src/phi2.cpp` | Algorithm from GeographicLib, C. F. F. Karney |
+| `crates/projrs-core/src/geodesic/mod.rs` | `PROJ/src/geodesic.h` | Algorithms by C. F. F. Karney. |
+| `crates/projrs-core/src/geodesic/mod.rs` | `PROJ/src/geodesic.c` | Algorithms by C. F. F. Karney. |
+| `crates/projrs-core/src/geodesic/series.rs` | `PROJ/src/geodesic.c` | Algorithms by C. F. F. Karney. |
+| `crates/projrs-core/src/geodesic/inverse.rs` | `PROJ/src/geodesic.c` | Algorithms by C. F. F. Karney. |
+| `crates/projrs-core/src/geodesic/lines.rs` | `PROJ/src/geodesic.h` | Algorithms by C. F. F. Karney. |
+| `crates/projrs-core/src/geodesic/lines.rs` | `PROJ/src/geodesic.c` | Algorithms by C. F. F. Karney. |
+| `crates/projrs-core/src/geodesic/polygons.rs` | `PROJ/src/geodesic.h` | Algorithms by C. F. F. Karney. |
+| `crates/projrs-core/src/geodesic/polygons.rs` | `PROJ/src/geodesic.c` | Algorithms by C. F. F. Karney. |
+| `crates/projrs-core/src/geodesic/mod.rs` | `PROJ/src/dist.cpp` | Distance wrappers. |
+| `crates/projrs-core/src/coord.rs` | `PROJ/src/dist.cpp` | Distance wrappers. |
+| `crates/projrs-core/tests/geodesic.rs` | `PROJ/src/tests/geodtest.c` | Expected values from upstream. |
+| `crates/projrs-core/tests/geodesic_points.rs` | `PROJ/src/geodesic.c` | Expected values computed with upstream's code. |
+| `crates/projrs-core/tests/geodesic_lines.rs` | `PROJ/src/tests/geodtest.c` | Expected values from upstream. |
+| `crates/projrs-core/tests/geodesic_polygons.rs` | `PROJ/src/tests/geodtest.c` | Expected values from upstream. |
+| `crates/projrs-core/tests/geodesic_distances.rs` | `PROJ/src/dist.cpp` | Distance wrappers. |
+| `crates/projrs-core/tests/geodesic_distances.rs` | `PROJ/src/tests/geodtest.c` | Expected values from upstream. |
+| `crates/projrs-core/src/latitude.rs` | `PROJ/src/aasincos.cpp` | |
 | `crates/projrs-core/src/conversion/codes.rs` | `PROJ/src/proj_constants.h` | © 2018 Even Rouault. EPSG codes. |
 | `crates/projrs-core/src/conversion/equivalence.rs` | `PROJ/src/iso19111/operation/singleoperation.cpp` | © 2018 Even Rouault. |
 | `crates/projrs-core/src/conversion/esri_table.rs` | `PROJ/src/iso19111/operation/esriparammappings.cpp` | © 2019 Even Rouault. Method and parameter names. |
@@ -41,6 +99,9 @@ without a notice fall under `PROJ/COPYING`.
 | `crates/projrs-core/src/conversion/parameter.rs` | `PROJ/src/iso19111/operation/parametervalue.cpp` | © 2018 Even Rouault. |
 | `crates/projrs-core/src/conversion/parameter.rs` | `PROJ/src/iso19111/operation/oputils.cpp` | © 2018 Even Rouault. |
 | `crates/projrs-core/src/conversion/transformation.rs` | `PROJ/src/iso19111/operation/transformation.cpp` | © 2018 Even Rouault. |
+| `crates/projrs-core/src/conversion/constructors/transformations.rs` | `PROJ/src/iso19111/operation/transformation.cpp` | © 2018 Even Rouault. Constructors. |
+| `crates/projrs-core/src/conversion/normalize.rs` | `PROJ/src/iso19111/operation/singleoperation.cpp` | © 2018 Even Rouault. Axis order for visualization. |
+| `crates/projrs-core/src/conversion/normalize.rs` | `PROJ/src/iso19111/crs.cpp` | © 2018 Even Rouault. Axis order for visualization. |
 | `crates/projrs-core/src/conversion/validate.rs` | `PROJ/src/iso19111/operation/singleoperation.cpp` | © 2018 Even Rouault. |
 | `crates/projrs-core/src/identification/mod.rs` | `PROJ/src/iso19111/crs.cpp` | © 2018 Even Rouault. Rules, confidence, and catalog interface of identify. |
 | `crates/projrs-core/src/identification/mod.rs` | `PROJ/src/iso19111/factory.cpp` | © 2018 Even Rouault. Candidate searches of identify. |
@@ -48,6 +109,19 @@ without a notice fall under `PROJ/COPYING`.
 | `crates/projrs-core/tests/identify.rs` | `PROJ/src/iso19111/crs.cpp` | © 2018 Even Rouault. Identify without a catalog. |
 | `crates/projrs-db/tests/identify.rs` | `PROJ/test/unit/test_crs.cpp` | © 2018 Even Rouault. Identify with a catalog. |
 | `crates/projrs-db/tests/identify.rs` | `PROJ/test/unit/test_c_api.cpp` | © 2018 Even Rouault. Identify with a catalog. |
+| `crates/projrs-core/tests/concatenated_operation.rs` | `PROJ/test/unit/test_operation.cpp` | © 2018 Even Rouault. Chains of operations. |
+| `crates/projrs-core/tests/transformation_constructors.rs` | `PROJ/test/unit/test_operation.cpp` | © 2018 Even Rouault. Constructors of transformations. |
+| `crates/projrs-core/tests/sexagesimal.rs` | `PROJ/test/unit/gie_self_tests.cpp` | Angles as texts. |
+| `crates/projrs-core/tests/proj_tables.rs` | `PROJ/src/ellps.cpp` | Read by the test. |
+| `crates/projrs-core/tests/proj_tables.rs` | `PROJ/src/units.cpp` | Read by the test. |
+| `crates/projrs-core/tests/proj_tables.rs` | `PROJ/src/datums.cpp` | Read by the test. |
+| `crates/projrs-db/tests/normalize_axis_order.rs` | `PROJ/test/unit/test_operation.cpp` | © 2018 Even Rouault. Axis order for visualization. |
+| `crates/projrs-db/tests/planner_options.rs` | `PROJ/test/unit/test_c_api.cpp` | © 2018 Even Rouault. Options of the planner. |
+| `crates/projrs/tests/transform_bounds.rs` | `PROJ/test/unit/test_c_api.cpp` | © 2018 Even Rouault. Areas. |
+| `crates/projrs/tests/transformer.rs` | `PROJ/test/unit/gie_self_tests.cpp` | Transformations between CRSs. |
+| `crates/projrs/tests/transformer.rs` | `PROJ/test/unit/test_c_api.cpp` | © 2018 Even Rouault. Transformations between CRSs. |
+| `crates/projrs/tests/transformer_pairs.rs` | `PROJ/src/crs_to_crs.cpp` | © 2018 Even Rouault. Compares 500 pairs of CRSs. |
+| `crates/projrs/tests/transformer_pairs.rs` | `PROJ/src/trans.cpp` | Compares 500 pairs of CRSs. |
 | `crates/projrs-db/tests/identify.rs` | `PROJ/src/iso19111/crs.cpp` | © 2018 Even Rouault. Identify with a catalog. |
 | `crates/projrs-db/tests/identify.rs` | `PROJ/src/iso19111/factory.cpp` | © 2018 Even Rouault. Identify with a catalog. |
 | `crates/projrs-db/tests/identify_compound.rs` | `PROJ/test/unit/test_crs.cpp` | © 2018 Even Rouault. Identify of compound and bound CRSs. |
@@ -84,6 +158,7 @@ without a notice fall under `PROJ/COPYING`.
 | `crates/projrs-core/src/number_format.rs` | `PROJ/src/iso19111/internal.cpp` | © 2018 Even Rouault. `toString`. |
 | `crates/projrs-core/src/object.rs` | `PROJ/src/iso19111/common.cpp` | © 2018 Even Rouault. |
 | `crates/projrs-core/src/sexagesimal.rs` | `PROJ/src/dmstor.cpp` | |
+| `crates/projrs-core/src/sexagesimal.rs` | `PROJ/src/rtodms.cpp` | |
 | `crates/projrs-core/src/proj_string/mod.rs` | `PROJ/src/iso19111/io.cpp` | © 2018 Even Rouault. |
 | `crates/projrs-core/src/proj_string/reader/axes.rs` | `PROJ/src/iso19111/io.cpp` | © 2018 Even Rouault. Axes of PROJ strings. |
 | `crates/projrs-core/src/proj_string/reader/datum.rs` | `PROJ/src/iso19111/io.cpp` | © 2018 Even Rouault. `buildDatum`, `buildPrimeMeridian`, ellipsoids. |
@@ -214,12 +289,21 @@ without a notice fall under `PROJ/COPYING`.
 | `crates/projrs-db/src/insert/vertical.rs` | `PROJ/src/iso19111/factory.cpp` | © 2018 Even Rouault. Vertical CRSs. |
 | `crates/projrs-db/src/insert/compound.rs` | `PROJ/src/iso19111/factory.cpp` | © 2018 Even Rouault. Compound CRSs. |
 | `crates/projrs-db/src/insert/conversion.rs` | `PROJ/src/iso19111/factory.cpp` | © 2018 Even Rouault. Conversions. |
-| `crates/projrs-ops/src/projection/frame.rs` | `PROJ/src/fwd.cpp` | © 2000 Frank Warmerdam, © 2018 Thomas Knudsen / SDFE |
-| `crates/projrs-ops/src/projection/frame.rs` | `PROJ/src/inv.cpp` | © 2000 Frank Warmerdam, © 2018 Thomas Knudsen / SDFE |
-| `crates/projrs-ops/src/projection/frame.rs` | `PROJ/src/adjlon.cpp` | |
 | `crates/projrs-ops/src/projection/lcc.rs` | `PROJ/src/projections/lcc.cpp` | |
 | `crates/projrs-ops/src/projection/merc.rs` | `PROJ/src/projections/merc.cpp` | |
 | `crates/projrs-ops/src/projection/tmerc.rs` | `PROJ/src/projections/tmerc.cpp` | Poder/Engsager part based on code by K. Poder and K. Engsager, used upstream by permission of KMS, Denmark |
+| `crates/projrs-ops/src/projection/aea.rs` | `PROJ/src/projections/aea.cpp` | |
+| `crates/projrs-ops/src/projection/aeqd.rs` | `PROJ/src/projections/aeqd.cpp` | |
+| `crates/projrs-ops/src/projection/cass.rs` | `PROJ/src/projections/cass.cpp` | |
+| `crates/projrs-ops/src/projection/col_urban.rs` | `PROJ/src/projections/col_urban.cpp` | |
+| `crates/projrs-ops/src/projection/eqc.rs` | `PROJ/src/projections/eqc.cpp` | |
+| `crates/projrs-ops/src/projection/eqearth.rs` | `PROJ/src/projections/eqearth.cpp` | Equal Earth projection from L. Šavrič, B. Jenny, D. Patterson, D. Hurni, and L. Hurni |
+| `crates/projrs-ops/src/projection/laea.rs` | `PROJ/src/projections/laea.cpp` | |
+| `crates/projrs-ops/src/projection/omerc.rs` | `PROJ/src/projections/omerc.cpp` | |
+| `crates/projrs-ops/src/projection/somerc.rs` | `PROJ/src/projections/somerc.cpp` | |
+| `crates/projrs-ops/src/projection/stere.rs` | `PROJ/src/projections/stere.cpp` | |
+| `crates/projrs-ops/src/projection/sterea.rs` | `PROJ/src/projections/sterea.cpp` | |
+| `crates/projrs-ops/src/projection/sterea.rs` | `PROJ/src/gauss.cpp` | |
 | `xtask/src/build_db.rs` | `PROJ/data/generate_proj_db.cmake` | |
 
 ## Ported tests
@@ -250,6 +334,10 @@ without a notice fall under `PROJ/COPYING`.
 | `crates/projrs-db/tests/proj_string_init.rs` | `PROJ/test/unit/test_io.cpp` | © 2018 Even Rouault. `io.projparse_init`. |
 | `crates/projrs-core/tests/proj_string_writer.rs` | `PROJ/test/unit/test_io.cpp` | © 2018 Even Rouault. `io.projstringformatter*`. |
 | `crates/projrs-core/tests/proj_string_writer_crs.rs` | `PROJ/test/unit/test_crs.cpp`, `test_datum.cpp` | © 2018 Even Rouault. PROJ string exports. |
+| `crates/projrs-ops/tests/conversion.rs` | `PROJ/test/unit/gie_self_tests.cpp`, `PROJ/test/gie/` | Values of the `unitconvert`, `topocentric`, and `geoc` tests. |
+| `crates/projrs-ops/tests/transformation.rs` | `PROJ/test/gie/` | Values of the transformation tests. |
+| `crates/projrs-ops/tests/horner.rs` | `PROJ/test/unit/gie_self_tests.cpp` | © 2017 Thomas Knudsen, © 2017 SDFE. Coefficients and values. |
+| `tests/equivalence/cases/transformation.toml` | `PROJ/test/unit/gie_self_tests.cpp`, `PROJ/test/gie/` | Coefficients and parameters of the cases. |
 | `tests/data/reference/text/` | `PROJ/test/unit/*.cpp` | © 2018 Even Rouault. The WKT and PROJJSON texts of the tests. |
 | `crates/projrs-core/tests/string_parsing_upstream.rs` | `PROJ/test/unit/gie_self_tests.cpp` | © 2017 Thomas Knudsen, © 2017 SDFE. `pj_shrink` normalization from `gie.info_functions`. |
 | `crates/projrs-db/tests/catalog.rs` | `PROJ/test/unit/test_factory.cpp` | © 2018 Even Rouault. Object tests of the factory. |
@@ -321,6 +409,13 @@ without a notice fall under `PROJ/COPYING`.
 | `crates/projrs-db/tests/data/fake_epsg.sql` | `PROJ/test/unit/test_factory.cpp` | © 2018 Even Rouault. Ported tests. |
 | `crates/projrs-db/tests/data/custom_geodetic_crs.sql` | `PROJ/test/unit/test_factory.cpp` | © 2018 Even Rouault. Ported tests. |
 | `crates/projrs-db/tests/data/custom_projected_crs.sql` | `PROJ/test/unit/test_factory.cpp` | © 2018 Even Rouault. Ported tests. |
+| `crates/projrs-core/src/conversion/constructors.rs` | `PROJ/src/iso19111/operation/conversion.cpp` | © 2018 Even Rouault. Conversion constructors and shared argument groups. |
+| `crates/projrs-core/src/conversion/constructors/projections.rs` | `PROJ/src/iso19111/operation/conversion.cpp` | © 2018 Even Rouault. Projection conversion constructors. |
+| `crates/projrs-core/src/conversion/constructors/projections_more.rs` | `PROJ/src/iso19111/operation/conversion.cpp` | © 2018 Even Rouault. Projection conversion constructors. |
+| `crates/projrs-core/src/conversion/constructors/other.rs` | `PROJ/src/iso19111/operation/conversion.cpp` | © 2018 Even Rouault. Non-projection conversion constructors. |
+| `crates/projrs-core/tests/conversion_constructors.rs` | `PROJ/test/unit/test_operation.cpp` | © 2018 Even Rouault. Ported `*_export` conversion tests. |
+| `crates/projrs-core/tests/conversion_constructors_crs.rs` | `PROJ/test/unit/test_operation.cpp` | © 2018 Even Rouault. Conversion tests with a whole CRS. |
+| `crates/projrs-core/tests/conversion_constructors_other.rs` | `PROJ/test/unit/test_operation.cpp`, `PROJ/test/unit/test_c_api.cpp` | © 2018 Even Rouault. Ported constructor and pole rotation tests. |
 | `crates/projrs-core/src/conversion/coordinate_operation.rs` | `PROJ/src/iso19111/operation/conversion.cpp` | © 2018 Even Rouault. Operations of any kind and their inverses. |
 | `crates/projrs-core/src/conversion/coordinate_operation.rs` | `PROJ/src/iso19111/operation/oputils.cpp` | © 2018 Even Rouault. Names of inverses. |
 | `crates/projrs-core/src/conversion/coordinate_operation.rs` | `PROJ/src/iso19111/operation/projbasedoperation.cpp` | © 2018 Even Rouault. PROJ-based operations. |
@@ -333,6 +428,57 @@ without a notice fall under `PROJ/COPYING`.
 | `crates/projrs-db/tests/factory_concatenated.rs` | `PROJ/test/unit/test_factory.cpp` | © 2018 Even Rouault. Operation tests. |
 | `crates/projrs-db/tests/operation_data.rs` | `PROJ/test/unit/test_factory.cpp` | © 2018 Even Rouault. Operation tests. |
 | `crates/projrs-db/tests/operation_helpers/mod.rs` | `PROJ/test/unit/test_factory.cpp` | © 2018 Even Rouault. Operation tests. |
+| `crates/projrs-ops/src/factors.rs` | `PROJ/src/factors.cpp` | Scale and distortion at a point. |
+| `crates/projrs-ops/src/factors.rs` | `PROJ/src/deriv.cpp` | Numeric derivatives. |
+| `crates/projrs-ops/tests/factors.rs` | `PROJ/test/unit/gie_self_tests.cpp` | `gie.proj_factors` without a CRS. |
+| `crates/projrs-ops/tests/operation.rs` | `PROJ/test/unit/gie_self_tests.cpp` | `gie.cart_selftest` and `gie.io_predicates` without a CRS. |
+| `crates/projrs-test-support/src/gie.rs` | `PROJ/src/apps/gie.cpp` | © 2017 Thomas Knudsen, SDFE. Commands, tolerances, and comparisons. |
+| `crates/projrs-test-support/src/gie.rs` | `PROJ/src/apps/proj_strtod.cpp` | © 2017 Thomas Knudsen, SDFE. Numbers with `_` separators. |
+| `crates/projrs-test-support/src/gie.rs` | `PROJ/src/dmstor.cpp` | Degrees, minutes, and seconds in input. |
+| `crates/projrs-test-support/tests/gie.rs` | `PROJ/src/apps/gie.cpp` | © 2017 Thomas Knudsen, SDFE. Tests for the `.gie` reader. |
+| `tests/equivalence/src/gie/mod.rs` | `PROJ/src/apps/gie.cpp` | © 2017 Thomas Knudsen, SDFE. Runs every `.gie` file. |
+| `tests/equivalence/src/gie/block.rs` | `PROJ/src/apps/gie.cpp` | © 2017 Thomas Knudsen, SDFE. One operation block. |
+| `tests/equivalence/src/gie/compare.rs` | `PROJ/src/apps/gie.cpp` | © 2017 Thomas Knudsen, SDFE. Tolerances and distances. |
+| `crates/projrs-ops/src/planner/bound.rs` | `PROJ/src/iso19111/operation/coordinateoperationfactory.cpp` | © 2018 Even Rouault. Operation planner. |
+| `crates/projrs-ops/src/planner/combine.rs` | `PROJ/src/iso19111/operation/coordinateoperationfactory.cpp` | © 2018 Even Rouault. Operation planner. |
+| `crates/projrs-ops/src/planner/compound.rs` | `PROJ/src/iso19111/operation/coordinateoperationfactory.cpp` | © 2018 Even Rouault. Operation planner. |
+| `crates/projrs-ops/src/planner/compound_pairs.rs` | `PROJ/src/iso19111/operation/coordinateoperationfactory.cpp` | © 2018 Even Rouault. Operation planner. |
+| `crates/projrs-ops/src/planner/vertical.rs` | `PROJ/src/iso19111/operation/coordinateoperationfactory.cpp` | © 2018 Even Rouault. Operation planner. |
+| `crates/projrs-ops/src/planner/database.rs` | `PROJ/src/iso19111/operation/coordinateoperationfactory.cpp` | © 2018 Even Rouault. Operation planner. |
+| `crates/projrs-ops/src/planner/dispatch.rs` | `PROJ/src/iso19111/operation/coordinateoperationfactory.cpp` | © 2018 Even Rouault. Operation planner. |
+| `crates/projrs-ops/src/planner/filter.rs` | `PROJ/src/iso19111/operation/coordinateoperationfactory.cpp` | © 2018 Even Rouault. Operation planner. |
+| `crates/projrs-ops/src/planner/geodetic.rs` | `PROJ/src/iso19111/operation/coordinateoperationfactory.cpp` | © 2018 Even Rouault. Operation planner. |
+| `crates/projrs-ops/src/planner/make.rs` | `PROJ/src/iso19111/operation/coordinateoperationfactory.cpp` | © 2018 Even Rouault. Operation planner. |
+| `crates/projrs-ops/src/planner/make.rs` | `PROJ/src/iso19111/operation/concatenatedoperation.cpp` | © 2018 Even Rouault. Operation planner. |
+| `crates/projrs-ops/src/planner/measures.rs` | `PROJ/src/iso19111/operation/oputils.cpp` | © 2018 Even Rouault. Operation planner. |
+| `crates/projrs-ops/src/planner/measures.rs` | `PROJ/src/iso19111/operation/coordinateoperationfactory.cpp` | © 2018 Even Rouault. Operation planner. |
+| `crates/projrs-ops/src/planner/mod.rs` | `PROJ/src/iso19111/operation/coordinateoperationfactory.cpp` | © 2018 Even Rouault. Operation planner. |
+| `crates/projrs-ops/src/planner/pivot.rs` | `PROJ/src/iso19111/operation/coordinateoperationfactory.cpp` | © 2018 Even Rouault. Operation planner. |
+| `crates/projrs-ops/src/planner/registry.rs` | `PROJ/src/iso19111/operation/coordinateoperationfactory.cpp` | © 2018 Even Rouault. Operation planner. |
+| `crates/projrs-ops/src/planner/resolve.rs` | `PROJ/src/iso19111/operation/coordinateoperationfactory.cpp` | © 2018 Even Rouault. Operation planner. |
+| `crates/projrs-ops/src/planner/settings.rs` | `PROJ/src/iso19111/operation/coordinateoperationfactory.cpp` | © 2018 Even Rouault. Operation planner. |
+| `crates/projrs-ops/src/planner/sort.rs` | `PROJ/src/iso19111/operation/coordinateoperationfactory.cpp` | © 2018 Even Rouault. Operation planner. |
+| `crates/projrs-ops/tests/planner.rs` | `PROJ/test/unit/test_operationfactory.cpp` | © 2018 Even Rouault. Ported tests. |
+| `crates/projrs-db/tests/planner_pairs.rs` | `PROJ/src/iso19111/operation/coordinateoperationfactory.cpp` | Expected operations computed with upstream. |
+| `crates/projrs-db/tests/planner_geographic.rs` | `PROJ/test/unit/test_operationfactory.cpp` | © 2018 Even Rouault. Ported tests. |
+| `crates/projrs-db/tests/planner_geocentric.rs` | `PROJ/test/unit/test_operationfactory.cpp` | © 2018 Even Rouault. Ported tests. |
+| `crates/projrs-db/tests/planner/mod.rs` | `PROJ/test/unit/test_operationfactory.cpp` | © 2018 Even Rouault. Ported tests. |
+| `crates/projrs-db/tests/planner_compound.rs` | `PROJ/test/unit/test_operationfactory.cpp` | © 2018 Even Rouault. Ported tests. |
+| `crates/projrs-core/src/catalog/operations.rs` | `PROJ/src/iso19111/factory.cpp` | © 2018 Even Rouault. Lookup of operations. |
+| `crates/projrs-core/src/proj_string/writer/operation.rs` | `PROJ/src/iso19111/operation/singleoperation.cpp` | © 2018 Even Rouault. Export of operations. |
+| `crates/projrs-core/src/proj_string/writer/operation.rs` | `PROJ/src/iso19111/operation/concatenatedoperation.cpp` | © 2018 Even Rouault. Export of operations. |
+| `crates/projrs-core/src/proj_string/writer/operation.rs` | `PROJ/src/iso19111/operation/projbasedoperation.cpp` | © 2018 Even Rouault. Export of operations. |
+| `crates/projrs-core/src/proj_string/writer/shift/datum.rs` | `PROJ/src/iso19111/operation/singleoperation.cpp` | © 2018 Even Rouault. Export of operations. |
+| `crates/projrs-core/src/proj_string/writer/shift/datum.rs` | `PROJ/src/iso19111/operation/transformation.cpp` | © 2018 Even Rouault. Export of operations. |
+| `crates/projrs-core/src/proj_string/writer/shift/grid.rs` | `PROJ/src/iso19111/operation/singleoperation.cpp` | © 2018 Even Rouault. Export of operations. |
+| `crates/projrs-core/src/proj_string/writer/shift/grid.rs` | `PROJ/src/iso19111/operation/transformation.cpp` | © 2018 Even Rouault. Export of operations. |
+| `crates/projrs-core/src/proj_string/writer/shift/model.rs` | `PROJ/src/iso19111/operation/singleoperation.cpp` | © 2018 Even Rouault. Export of operations. |
+| `crates/projrs-core/src/proj_string/writer/shift/mod.rs` | `PROJ/src/iso19111/operation/singleoperation.cpp` | © 2018 Even Rouault. Export of operations. |
+| `crates/projrs-core/src/proj_string/writer/shift/mod.rs` | `PROJ/src/iso19111/operation/transformation.cpp` | © 2018 Even Rouault. Export of operations. |
+| `crates/projrs-core/src/proj_string/writer/shift/mod.rs` | `PROJ/src/iso19111/crs.cpp` | © 2018 Even Rouault. Export of operations. |
+| `crates/projrs-db/src/object_builder/planning.rs` | `PROJ/src/iso19111/factory.cpp` | © 2018 Even Rouault. Lookup of operations. |
+| `crates/projrs-db/src/object_builder/planning_datums.rs` | `PROJ/src/iso19111/factory.cpp` | © 2018 Even Rouault. Lookup of operations. |
+| `crates/projrs-db/src/object_builder/planning_joins.rs` | `PROJ/src/iso19111/factory.cpp` | © 2018 Even Rouault. Lookup of operations. |
 
 ## Data in published packages
 

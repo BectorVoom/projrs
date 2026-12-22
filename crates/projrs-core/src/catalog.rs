@@ -15,7 +15,9 @@ use crate::crs::Crs;
 
 pub(crate) mod lookup;
 mod names;
+mod operations;
 pub use names::{NameCatalog, NameHit, NameSearch, NameType, Official};
+pub use operations::{GridFacts, Intermediates, OperationCatalog, OperationPair, OperationQuery};
 
 /// An authority and a code, such as `EPSG:4326`.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]

@@ -9,9 +9,9 @@ use crate::Tolerance;
 /// Direction in which a reference file applies its operation.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Direction {
-    /// Geographic to projected.
+    /// The forward direction of the operation.
     Forward,
-    /// Projected to geographic.
+    /// The inverse direction of the operation.
     Inverse,
 }
 
@@ -35,6 +35,9 @@ pub struct Reference {
     pub direction: Direction,
     /// Tolerance class to apply.
     pub tolerance: Tolerance,
+    /// Whether the points have `z` and `t`. Without them, both are 0, and the
+    /// outputs hold only `x` and `y`.
+    pub is_four_dimensional: bool,
     /// Inputs and outputs.
     pub points: Vec<ReferencePoint>,
 }
@@ -57,6 +60,7 @@ impl Reference {
     pub fn parse(text: &str) -> Result<Self> {
         let (mut definition, mut direction, mut tolerance) = (None, None, None);
         let mut points = Vec::new();
+        let mut is_four_dimensional = None;
         for line in text.lines() {
             if let Some(header) = line.strip_prefix("# ") {
                 let (key, value) = header.split_once(": ").context("malformed header")?;
@@ -73,7 +77,13 @@ impl Reference {
                     other => bail!("unknown header `{other}`"),
                 }
             } else {
-                points.push(parse_point(line).with_context(|| format!("bad line `{line}`"))?);
+                let (point, is_four) =
+                    parse_point(line).with_context(|| format!("bad line `{line}`"))?;
+                ensure!(
+                    *is_four_dimensional.get_or_insert(is_four) == is_four,
+                    "points with different dimensions"
+                );
+                points.push(point);
             }
         }
         ensure!(!points.is_empty(), "no points");
@@ -81,23 +91,40 @@ impl Reference {
             definition: definition.context("no definition")?,
             direction: direction.context("no direction")?,
             tolerance: tolerance.context("no tolerance")?,
+            is_four_dimensional: is_four_dimensional.unwrap_or(false),
             points,
         })
     }
 }
 
-fn parse_point(line: &str) -> Result<ReferencePoint> {
+/// Reads a line, and whether it has four dimensions.
+fn parse_point(line: &str) -> Result<(ReferencePoint, bool)> {
     let fields: Vec<&str> = line.split(' ').collect();
-    let [x, y, expected_x, expected_y, error_code] = fields[..] else {
-        bail!("expected 5 fields, found {}", fields.len());
+    let Some((error_code, numbers)) = fields.split_last() else {
+        bail!("empty line");
     };
-    let float = |digits: &str| -> Result<f64> {
+    let float = |digits: &&str| -> Result<f64> {
         ensure!(digits.len() == 16, "expected 16 hexadecimal digits");
         Ok(f64::from_bits(u64::from_str_radix(digits, 16)?))
     };
-    Ok(ReferencePoint {
-        input: Coord::from_xy(float(x)?, float(y)?),
-        expected: Coord::from_xy(float(expected_x)?, float(expected_y)?),
+    let numbers: Vec<f64> = numbers.iter().map(float).collect::<Result<_>>()?;
+    let (input, expected, is_four) = match numbers[..] {
+        [x, y, expected_x, expected_y] => (
+            Coord::from_xy(x, y),
+            Coord::from_xy(expected_x, expected_y),
+            false,
+        ),
+        [x, y, z, t, expected_x, expected_y, expected_z, expected_t] => (
+            Coord::new(x, y, z, t),
+            Coord::new(expected_x, expected_y, expected_z, expected_t),
+            true,
+        ),
+        _ => bail!("expected 5 or 9 fields, found {}", fields.len()),
+    };
+    let point = ReferencePoint {
+        input,
+        expected,
         error_code: error_code.parse()?,
-    })
+    };
+    Ok((point, is_four))
 }

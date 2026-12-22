@@ -406,3 +406,27 @@ fn esri_wkt1_to_esri_wkt1() {
         );
     });
 }
+
+// Upstream: test_operation.cpp operation.adams_ws2_export
+// Upstream: test_operation.cpp operation.spilhaus_esri_export
+#[test]
+fn esri_square_projections() {
+    use projrs_core::proj_string::{ProjStringExport, ProjStringOptions};
+
+    with_catalogs(|catalog| {
+        for (code, expected) in [
+            (
+                "54098",
+                r#"+proj=spilhaus +lat_0=0 +lon_0=0 +azi=0 +k_0=1.4142135623731 +rot=0 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs +type=crs"#,
+            ),
+            (
+                "54099",
+                r#"+proj=spilhaus +lat_0=-49.56371678 +lon_0=66.94970198 +azi=40.17823482 +k_0=1.4142135623731 +rot=45 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs +type=crs"#,
+            ),
+        ] {
+            let crs = crs(catalog, "ESRI", code);
+            let text = crs.to_proj_string(&ProjStringOptions::new()).unwrap();
+            assert_eq!(text, expected);
+        }
+    });
+}

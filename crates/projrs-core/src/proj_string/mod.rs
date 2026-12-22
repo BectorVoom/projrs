@@ -7,6 +7,8 @@ mod steps;
 mod web_mercator;
 pub mod writer;
 
+pub use reader::init_file_words;
+pub use steps::definition_words;
 pub(crate) use writer::wkt1_extension;
 pub use writer::{ProjConvention, ProjStringExport, ProjStringOptions, ProjStringWriter};
 

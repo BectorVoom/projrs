@@ -1,5 +1,5 @@
 // Upstream: PROJ/src/projections/tmerc.cpp
-use std::f64::consts::FRAC_PI_2;
+use std::f64::consts::{FRAC_PI_2, PI};
 
 use projrs_core::float_math::{asinh, atan2, cos, exp, hypot, sin, sinh, tan};
 use projrs_core::latitude::{
@@ -7,8 +7,13 @@ use projrs_core::latitude::{
 };
 use projrs_core::{Ellipsoid, TransformError};
 
-use super::{Projection, validate_origin_latitude, validate_scale};
+use super::{
+    Projection, needs_eccentricity, relative_setup, validate_origin_latitude, validate_scale,
+};
 use crate::OperationError;
+use crate::frame::{Frame, normalize_longitude};
+use crate::parameters::{Parameters, invalid_text};
+use crate::step::Setup;
 
 /// Largest easting of the Poder/Engsager series, about 150° of longitude.
 const MAX_NORMALIZED_EASTING: f64 = 2.623_395_162_778;
@@ -353,4 +358,79 @@ fn complex_clenshaw(
     let r = sin_r * cosh_i;
     let i = cos_r * sinh_i;
     (r * hr - i * hi, r * hi + i * hr)
+}
+
+/// Reads the algorithm.
+///
+/// Upstream takes the default from `proj.ini`; here it is always the exact one.
+fn algorithm(parameters: &Parameters) -> Result<TransverseMercatorAlgorithm, OperationError> {
+    use TransverseMercatorAlgorithm as Algorithm;
+    if parameters.flag("approx")? {
+        return Ok(Algorithm::EvendenSnyder);
+    }
+    match parameters.text("algo") {
+        None => Ok(Algorithm::default()),
+        Some("evenden_snyder") => Ok(Algorithm::EvendenSnyder),
+        Some("poder_engsager") => Ok(Algorithm::PoderEngsager),
+        Some("auto") => Ok(Algorithm::Auto),
+        Some(text) => Err(invalid_text("algo", text)),
+    }
+}
+
+fn setup(frame: &Frame, algorithm: TransverseMercatorAlgorithm) -> Result<Setup, OperationError> {
+    let origin = frame.origin_latitude;
+    let projection = TransverseMercator::new(&frame.ellipsoid, origin, frame.scale, algorithm)?;
+    Ok(relative_setup(projection))
+}
+
+pub(super) fn create(parameters: &Parameters, frame: &mut Frame) -> Result<Setup, OperationError> {
+    setup(frame, algorithm(parameters)?)
+}
+
+pub(super) fn create_etmerc(_: &Parameters, frame: &mut Frame) -> Result<Setup, OperationError> {
+    if frame.ellipsoid.is_sphere() {
+        return Err(needs_eccentricity());
+    }
+    setup(frame, TransverseMercatorAlgorithm::PoderEngsager)
+}
+
+pub(super) fn create_utm(
+    parameters: &Parameters,
+    frame: &mut Frame,
+) -> Result<Setup, OperationError> {
+    if frame.ellipsoid.is_sphere() {
+        return Err(needs_eccentricity());
+    }
+    let central_meridian = frame.central_meridian;
+    if !(-1000.0..=1000.0).contains(&central_meridian) {
+        return Err(OperationError::InvalidParameter {
+            parameter: "lon_0",
+            value: central_meridian,
+            requirement: "must be between -1000 and 1000",
+        });
+    }
+    frame.false_northing = if parameters.flag("south")? {
+        10_000_000.0
+    } else {
+        0.0
+    };
+    frame.false_easting = 500_000.0;
+    // Counted from 0 here.
+    let zone = match parameters.integer("zone")? {
+        Some(zone @ 1..=60) => f64::from(zone - 1),
+        Some(zone) => {
+            return Err(OperationError::InvalidParameter {
+                parameter: "zone",
+                value: f64::from(zone),
+                requirement: "must be between 1 and 60",
+            });
+        }
+        None => ((normalize_longitude(central_meridian) + PI) * 30.0 / PI)
+            .floor()
+            .clamp(0.0, 59.0),
+    };
+    frame.central_meridian = (zone + 0.5) * PI / 30.0 - PI;
+    frame.scale = 0.9996;
+    frame.origin_latitude = 0.0;
+    setup(frame, algorithm(parameters)?)
 }

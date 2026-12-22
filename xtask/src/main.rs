@@ -4,7 +4,9 @@ use std::path::PathBuf;
 
 use anyhow::Result;
 use clap::{Parser, Subcommand};
-use xtask::{api_coverage, bench_report, build_db, check, lint_source, reference, test_coverage};
+use xtask::{
+    api_coverage, bench_report, build_db, check, lint_source, models, reference, test_coverage,
+};
 
 #[derive(Parser)]
 #[command(about = "Development tasks for projrs")]
@@ -50,6 +52,8 @@ enum Task {
         #[arg(long, default_value_t = 4)]
         jobs: usize,
     },
+    /// Regenerate `tests/data/models` from the models. Needs `quint` and `lake`.
+    GenModels,
     /// Check that the reference files match `tests/data/MANIFEST.json`.
     VerifyReference,
     /// Save Criterion results, or compare them with saved ones.
@@ -78,6 +82,7 @@ fn main() -> Result<()> {
         Task::TestCoverage { update } => test_coverage::run(update),
         Task::BuildDb { output } => build_db::run(output),
         Task::GenReference { jobs } => reference::generate(jobs),
+        Task::GenModels => models::generate(),
         Task::VerifyReference => reference::verify(),
         Task::BenchReport {
             save: Some(path), ..

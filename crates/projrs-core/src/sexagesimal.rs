@@ -1,6 +1,9 @@
 // Upstream: PROJ/src/dmstor.cpp
+// Upstream: PROJ/src/rtodms.cpp
 
-//! Reading angles such as `2d20'14.025"E`.
+//! Reading and writing angles such as `2d20'14.025"E`.
+
+use std::fmt::Write;
 
 use crate::DEG_TO_RAD;
 
@@ -94,7 +97,8 @@ pub fn parse_angle(text: &str) -> Option<(f64, usize)> {
 
 /// Reads the decimal number at the start of a text. Returns the number, or 0 if
 /// there is none, and its length in bytes.
-pub(crate) fn leading_number(text: &str) -> (f64, usize) {
+#[must_use]
+pub fn leading_number(text: &str) -> (f64, usize) {
     let trimmed = text.trim_ascii_start();
     let (is_negative, digits) = match trimmed.as_bytes() {
         [b'-', digits @ ..] => (true, digits),
@@ -134,4 +138,48 @@ fn read_number(bytes: &[u8]) -> (f64, usize) {
         .and_then(|number| std::str::from_utf8(number).ok())
         .and_then(|number| number.parse().ok());
     value.map_or((0.0, 0), |value| (value, end))
+}
+
+/// Thousandths of a second in a radian and in a minute.
+const PER_RADIAN: f64 = 206_264_806.247_096_36;
+const PER_MINUTE: f64 = 60_000.0;
+
+/// Writes an angle in radians as degrees, minutes, and seconds, rounded to a
+/// thousandth of a second.
+///
+/// `letters` are those for positive and negative angles, such as `('E', 'W')`.
+/// Without letters, a negative angle starts with `-`. Parts that are 0 at the
+/// end are left out.
+///
+/// ```
+/// use projrs_core::sexagesimal::format_angle;
+///
+/// assert_eq!(format_angle(-2.0, Some(('N', 'S'))), "114d35'29.612\"S");
+/// assert_eq!(format_angle(-2.0, None), "-114d35'29.612\"");
+/// ```
+#[must_use]
+pub fn format_angle(radians: f64, letters: Option<(char, char)>) -> String {
+    let is_negative = radians < 0.0;
+    let total = (radians.abs() * PER_RADIAN + 0.5).floor();
+    let seconds = (total / 1000.0) % 60.0;
+    let total_minutes = (total / PER_MINUTE).floor();
+    let minutes = total_minutes % 60.0;
+    let degrees = (total_minutes / 60.0).floor();
+    let mut text = String::new();
+    if is_negative && letters.is_none() {
+        text.push('-');
+    }
+    // Writing to a `String` cannot fail.
+    let _ = write!(text, "{degrees}d");
+    if seconds != 0.0 {
+        let seconds = format!("{seconds:.3}");
+        let seconds = seconds.trim_end_matches('0').trim_end_matches('.');
+        let _ = write!(text, "{minutes}'{seconds}\"");
+    } else if minutes != 0.0 {
+        let _ = write!(text, "{minutes}'");
+    }
+    if let Some((positive, negative)) = letters {
+        text.push(if is_negative { negative } else { positive });
+    }
+    text
 }

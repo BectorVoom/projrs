@@ -8,6 +8,7 @@
 
 pub mod codes;
 mod concatenated;
+mod constructors;
 mod coordinate_operation;
 mod equivalence;
 mod esri_table;
@@ -15,13 +16,19 @@ mod grid_names;
 mod inversion;
 mod mapping;
 mod mapping_table;
+mod normalize;
 mod other_method;
 mod parameter;
 mod transformation;
 mod validate;
 
 pub use concatenated::{ConcatenatedOperation, fix_steps};
-pub use coordinate_operation::{ConversionOperation, CoordinateOperation, ProjBasedOperation};
+pub use constructors::{
+    FalseCoordinates, MolodenskyParameters, NaturalOriginPoints, TimeDependentHelmert,
+};
+pub use coordinate_operation::{
+    ConversionOperation, CoordinateOperation, ProjBasedOperation, operation_name,
+};
 pub use grid_names::{GridAlternative, substitute_grid_names, substitute_velocity_grid};
 pub(crate) use mapping::are_equivalent_parameters;
 pub use mapping::{
@@ -30,6 +37,7 @@ pub use mapping::{
 };
 pub use parameter::{OperationMethod, OperationParameter, OperationParameterValue, ParameterValue};
 pub(crate) use parameter::{is_crs_code_parameter, only_epsg_code};
+pub(crate) use transformation::is_geographic_3d_to_height;
 pub use transformation::{HelmertConvention, Transformation};
 
 use std::sync::Arc;

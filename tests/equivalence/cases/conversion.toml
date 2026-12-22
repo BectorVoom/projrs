@@ -1,0 +1,96 @@
+# Inputs for `cargo xtask gen-reference`. See projection.toml.
+#
+# A grid has `longitude` and `latitude` in degrees, or `x` and `y` as they are.
+# With `height` (z) or `time` (t), the points have four dimensions.
+
+[[case]]
+id = "unitconvert-lengths"
+definition = "+proj=unitconvert +xy_in=us-ft +xy_out=m +z_in=ft +z_out=km +t_in=decimalyear +t_out=gps_week"
+x = { start = -10000000.0, end = 10000000.0, count = 7 }
+y = { start = -10000000.0, end = 10000000.0, count = 7 }
+height = { start = -1000.0, end = 10000.0, count = 3 }
+time = { start = 1900.0, end = 2100.25, count = 9 }
+usual_times_only = true
+
+[[case]]
+id = "unitconvert-numbers"
+definition = "+proj=unitconvert +xy_in=2.5 +xy_out=fath +z_in=us-in +z_out=0.3 +t_in=gps_week +t_out=mjd"
+x = { start = -10000000.0, end = 10000000.0, count = 7 }
+y = { start = -10000000.0, end = 10000000.0, count = 7 }
+height = { start = -1000.0, end = 10000.0, count = 3 }
+time = { start = 0.0, end = 3000.5, count = 5 }
+
+[[case]]
+id = "unitconvert-dates"
+definition = "+proj=unitconvert +t_in=decimalyear +t_out=yyyymmdd"
+x = { start = -10000000.0, end = 10000000.0, count = 3 }
+y = { start = -10000000.0, end = 10000000.0, count = 2 }
+height = { start = -1000.0, end = 10000.0, count = 2 }
+time = { start = 1859.5, end = 2100.999, count = 23 }
+usual_times_only = true
+
+[[case]]
+id = "unitconvert-from-dates"
+definition = "+proj=unitconvert +t_in=yyyymmdd +t_out=decimalyear"
+x = { start = -10000000.0, end = 10000000.0, count = 3 }
+y = { start = -10000000.0, end = 10000000.0, count = 2 }
+height = { start = -1000.0, end = 10000.0, count = 2 }
+time = { start = 19000101.0, end = 21001231.0, count = 23 }
+usual_times_only = true
+
+[[case]]
+id = "unitconvert-degrees"
+definition = "+proj=unitconvert +xy_in=deg +xy_out=grad"
+longitude = { start = -180, end = 180, count = 9 }
+latitude = { start = -85, end = 85, count = 9 }
+height = { start = -100, end = 9000, count = 3 }
+
+[[case]]
+id = "unitconvert-radians"
+definition = "+proj=unitconvert +xy_in=rad +xy_out=deg"
+longitude = { start = -180, end = 180, count = 9 }
+latitude = { start = -85, end = 85, count = 9 }
+height = { start = -100, end = 9000, count = 3 }
+
+[[case]]
+id = "cart-wgs84"
+definition = "+proj=cart +ellps=WGS84"
+longitude = { start = -180, end = 180, count = 9 }
+latitude = { start = -85, end = 85, count = 9 }
+height = { start = -100, end = 9000, count = 3 }
+
+[[case]]
+id = "cart-sphere"
+definition = "+proj=cart +R=6370997"
+longitude = { start = -180, end = 180, count = 9 }
+latitude = { start = -85, end = 85, count = 9 }
+height = { start = -100, end = 9000, count = 3 }
+
+[[case]]
+id = "geoc-grs80"
+definition = "+proj=geoc +ellps=GRS80"
+longitude = { start = -180, end = 180, count = 9 }
+latitude = { start = -85, end = 85, count = 9 }
+
+[[case]]
+id = "axisswap-signs"
+definition = "+proj=axisswap +order=2,-1,3,4"
+x = { start = -6400000.0, end = 6400000.0, count = 7 }
+y = { start = -6400000.0, end = 6400000.0, count = 7 }
+height = { start = -6400000.0, end = 6400000.0, count = 5 }
+time = { start = 1980.0, end = 2040.0, count = 3 }
+
+[[case]]
+id = "topocentric-geocentric"
+definition = "+proj=topocentric +ellps=WGS84 +X_0=3652755.3058 +Y_0=319574.6799 +Z_0=5201547.3536"
+x = { start = -6400000.0, end = 6400000.0, count = 7 }
+y = { start = -6400000.0, end = 6400000.0, count = 7 }
+height = { start = -6400000.0, end = 6400000.0, count = 5 }
+
+[[case]]
+id = "topocentric-geographic"
+definition = "+proj=topocentric +ellps=WGS84 +lon_0=5 +lat_0=55 +h_0=200"
+x = { start = -6400000.0, end = 6400000.0, count = 7 }
+y = { start = -6400000.0, end = 6400000.0, count = 7 }
+height = { start = -6400000.0, end = 6400000.0, count = 5 }
+
