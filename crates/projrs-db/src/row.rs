@@ -142,16 +142,22 @@ impl FromIterator<Value> for Row {
 ///
 /// Everything else in this crate is built on this interface, so two sources
 /// with the same rows give the same results.
+///
+/// Rows are in ascending key order, where `Null < Integer < Text`, integers
+/// compare by value, and text compares by bytes. This is SQLite's `BINARY`
+/// order. Rows with equal keys keep the order of the database: the main
+/// database first, then each additional one, each by `rowid`. Tables without
+/// a key keep that database order for all rows.
 pub trait RowSource: Send + Sync {
-    /// The row with the given primary key, or the first one in the order of
-    /// [`sort_rows`] if a key with null belongs to several rows.
+    /// The row with the given primary key, or the first one in database order
+    /// if a key with null belongs to several rows.
     ///
     /// # Errors
     /// Returns an error if the key has the wrong length or reading fails.
     fn row(&self, table: TableId, key: &[Value]) -> Result<Option<Row>, DatabaseError>;
 
-    /// The rows whose first index columns equal `key`, in the order of
-    /// [`sort_rows`]. The key may be shorter than the index.
+    /// The rows whose first index columns equal `key`, in table order. The
+    /// key may be shorter than the index.
     ///
     /// # Errors
     /// Returns an error if the key has the wrong length or reading fails.
@@ -164,15 +170,29 @@ pub trait RowSource: Send + Sync {
     fn scan(&self, table: TableId) -> Result<Vec<Row>, DatabaseError>;
 }
 
-/// Sorts rows by the key of their table, then by all columns.
-///
-/// The second part is needed because some tables have no key.
+/// Reads through a shared reference, so a catalog can be built over borrowed
+/// rows such as an [`crate::insert::InsertSession`].
+impl<R: RowSource + ?Sized> RowSource for &R {
+    fn row(&self, table: TableId, key: &[Value]) -> Result<Option<Row>, DatabaseError> {
+        (**self).row(table, key)
+    }
+
+    fn rows_by(&self, index: IndexId, key: &[Value]) -> Result<Vec<Row>, DatabaseError> {
+        (**self).rows_by(index, key)
+    }
+
+    fn scan(&self, table: TableId) -> Result<Vec<Row>, DatabaseError> {
+        (**self).scan(table)
+    }
+}
+
+/// Sorts rows by the key columns of their table, keeping the order of rows
+/// with equal keys. Tables without a key keep their order.
 pub fn sort_rows(table: TableId, rows: &mut [Row]) {
     let key = table.positions(table.key_columns());
     rows.sort_by(|a, b| {
         key.iter()
             .copied()
-            .chain(0..table.columns().len())
             .map(|column| a.value(column).compare(b.value(column)))
             .find(|order| order.is_ne())
             .unwrap_or(Ordering::Equal)
@@ -209,6 +229,27 @@ macro_rules! tables {
             #[must_use]
             pub const fn columns(self) -> &'static [&'static str] {
                 match self { $(Self::$variant => &[$($column),*],)* }
+            }
+
+            /// Whether the SQL table keeps a `rowid`.
+            ///
+            /// The 31 `WITHOUT ROWID` tables have unique keys, so their rows
+            /// have no other order. The rest keep the order in which rows
+            /// were added.
+            #[must_use]
+            pub const fn has_rowid(self) -> bool {
+                match self {
+                    Self::CoordinateSystem
+                    | Self::Usage
+                    | Self::GeodeticDatumEnsembleMember
+                    | Self::VerticalDatumEnsembleMember
+                    | Self::AliasName
+                    | Self::Supersession
+                    | Self::Deprecation
+                    | Self::AuthorityToAuthorityPreference
+                    | Self::VersionedAuthNameMapping => true,
+                    _ => false,
+                }
             }
         }
     };
@@ -262,6 +303,26 @@ impl TableId {
     #[must_use]
     pub fn from_name(name: &str) -> Option<Self> {
         Self::ALL.iter().copied().find(|table| table.name() == name)
+    }
+
+    /// The name that other tables use for this table. A few tables are known by
+    /// the name of their SQL view.
+    #[must_use]
+    pub const fn view_name(self) -> &'static str {
+        match self {
+            Self::ConversionTable => "conversion",
+            Self::HelmertTransformationTable => "helmert_transformation",
+            _ => self.name(),
+        }
+    }
+
+    /// The position of a column, or a position without a value if the table
+    /// does not have it.
+    pub(crate) fn position(self, column: &str) -> usize {
+        self.columns()
+            .iter()
+            .position(|name| *name == column)
+            .unwrap_or(usize::MAX)
     }
 
     /// The positions of columns given by name.
@@ -334,9 +395,31 @@ indexes! {
     OtherTransformationByCrs = OtherTransformation, ["source_crs_auth_name", "source_crs_code", "target_crs_auth_name", "target_crs_code"];
     ConcatenatedOperationByCrs = ConcatenatedOperation, ["source_crs_auth_name", "source_crs_code", "target_crs_auth_name", "target_crs_code"];
     VersionedAuthNameByName = VersionedAuthNameMapping, ["auth_name", "priority"];
+    PrimeMeridianByName = PrimeMeridian, ["name"];
+    EllipsoidByName = Ellipsoid, ["name"];
+    GeodeticDatumByName = GeodeticDatum, ["name"];
+    VerticalDatumByName = VerticalDatum, ["name"];
+    GeodeticCrsByName = GeodeticCrs, ["name"];
+    ProjectedCrsByName = ProjectedCrs, ["name"];
+    VerticalCrsByName = VerticalCrs, ["name"];
 }
 
 impl IndexId {
+    /// The index of the names in a table, if it has one.
+    #[must_use]
+    pub const fn by_name(table: TableId) -> Option<Self> {
+        Some(match table {
+            TableId::PrimeMeridian => Self::PrimeMeridianByName,
+            TableId::Ellipsoid => Self::EllipsoidByName,
+            TableId::GeodeticDatum => Self::GeodeticDatumByName,
+            TableId::VerticalDatum => Self::VerticalDatumByName,
+            TableId::GeodeticCrs => Self::GeodeticCrsByName,
+            TableId::ProjectedCrs => Self::ProjectedCrsByName,
+            TableId::VerticalCrs => Self::VerticalCrsByName,
+            _ => return None,
+        })
+    }
+
     /// Checks the length of a key, and returns its columns.
     pub(crate) fn key_columns(
         self,
@@ -350,5 +433,21 @@ impl IndexId {
                 found: key.len(),
             }),
         }
+    }
+}
+
+/// Reads through a shared pointer, so a catalog can be built over the rows
+/// that a `Context` opened.
+impl<T: RowSource + ?Sized> RowSource for Arc<T> {
+    fn row(&self, table: TableId, key: &[Value]) -> Result<Option<Row>, DatabaseError> {
+        (**self).row(table, key)
+    }
+
+    fn rows_by(&self, index: IndexId, key: &[Value]) -> Result<Vec<Row>, DatabaseError> {
+        (**self).rows_by(index, key)
+    }
+
+    fn scan(&self, table: TableId) -> Result<Vec<Row>, DatabaseError> {
+        (**self).scan(table)
     }
 }

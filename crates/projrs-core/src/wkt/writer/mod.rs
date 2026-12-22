@@ -5,8 +5,10 @@
 //! Writes objects as WKT.
 
 mod conversion;
+mod coordinate_metadata;
 mod crs;
 mod datum;
+mod esri;
 
 use std::mem::replace;
 
@@ -342,7 +344,14 @@ impl<'a> WktWriter<'a> {
     }
 
     fn id(&mut self, id: &Identifier) -> Written {
-        let code_space = id.code_space().unwrap_or("");
+        let original = id.code_space().unwrap_or("");
+        let split = self
+            .source()
+            .and_then(|source| source.split_authority(original));
+        let (code_space, version) = match &split {
+            Some((authority, version)) => (authority.as_str(), Some(version.as_str())),
+            None => (original, id.version()),
+        };
         if code_space.is_empty() || id.code().is_empty() {
             return Ok(());
         }
@@ -356,7 +365,7 @@ impl<'a> WktWriter<'a> {
         self.node("ID", false, |w| {
             w.quoted(code_space);
             w.code(id.code());
-            if let Some(version) = id.version().filter(|version| !version.is_empty()) {
+            if let Some(version) = version.filter(|version| !version.is_empty()) {
                 if parse_number(version).is_some() {
                     w.raw(version);
                 } else {
@@ -364,7 +373,7 @@ impl<'a> WktWriter<'a> {
                 }
             }
             if let Some(title) = id.authority().and_then(|authority| authority.title())
-                && title != code_space
+                && title != original
             {
                 w.text_node("CITATION", title)?;
             }
@@ -473,19 +482,4 @@ fn esri_unit_name(name: &str) -> &str {
         .iter()
         .find(|(other, _)| other.eq_ignore_ascii_case(name))
         .map_or(name, |(_, esri_name)| esri_name)
-}
-
-/// Writes a name as Esri does: every run of other characters than letters,
-/// digits, `+`, and `-` becomes an underscore.
-fn esri_name(name: &str) -> String {
-    for suffix in ["(m)", "(ftUS)", "(E-N)", "(N-E)"] {
-        if let Some(start) = name.strip_suffix(suffix) {
-            return esri_name(start) + suffix;
-        }
-    }
-    let is_kept = |c: char| c.is_ascii_alphanumeric() || matches!(c, '+' | '-');
-    name.split(|c| !is_kept(c))
-        .filter(|part| !part.is_empty())
-        .collect::<Vec<_>>()
-        .join("_")
 }

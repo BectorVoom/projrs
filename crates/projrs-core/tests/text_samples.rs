@@ -1,4 +1,4 @@
-//! Reads the WKT and PROJJSON in upstream's unit tests and compares what is
+//! Reads the WKT, PROJJSON, and PROJ strings in upstream's unit tests and compares what is
 //! written with upstream's results.
 //!
 //! The samples come from `cargo xtask gen-reference`. The full texts of upstream
@@ -9,6 +9,8 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
+use projrs_core::parse_error::ParseErrorKind;
+use projrs_core::proj_string::reader::ProjStringReader;
 use projrs_core::projjson::{ProjJsonExport, ProjJsonObject, ProjJsonOptions, ProjJsonReader};
 use projrs_core::wkt::{WktExport, WktObject, WktOptions, WktReader, WktVersion};
 use sha2::{Digest, Sha256};
@@ -27,33 +29,22 @@ const VERSIONS: [WktVersion; 6] = [
 enum Difference {
     /// The object has a kind that does not exist yet.
     OtherKind,
-    /// A PROJ string inside the WKT is not read or written yet.
-    ProjString,
 }
-
-/// Tests with a text that only upstream's strict reader refuses. It checks the
-/// order and number of all nodes in a second step.
-const ONLY_UPSTREAM_REFUSES: &[&str] = &[
-    "-",
-    "-",
-    "-",
-    "-",
-    "-",
-    "a geoid in the name and in a node",
-    "crs.EPSG_4979_as_WKT1_GDAL_with_axis_not_strict_mode",
-    "crs.crs_alterCSLinearUnit",
-    "crs.projectedCRS_3D_is_WKT1_equivalent_to_WKT2",
-    "crs.projectedCRS_identify_wrong_auth_name_case",
-    "crs.temporalCountCRSWithoutConvFactor_WKT2_2019",
-    "feet with few digits",
-    "operation.webmerc_import_from_broken_esri_WGS_84_Pseudo_Mercator",
-    "wkt_parse.LOCAL_CS_short",
-];
 
 fn expected_difference(text: &str) -> Option<Difference> {
     let has_keyword = |keyword: &str| text.trim_start().starts_with(keyword);
+    // Upstream has its own kind for an operation that is only a PROJ string.
+    if has_keyword("CONVERSION") && text.contains("PROJ-based operation method") {
+        return Some(Difference::OtherKind);
+    }
     if has_keyword("CONCATENATEDOPERATION") || has_keyword("POINTMOTIONOPERATION") {
         return Some(Difference::OtherKind);
+    }
+    if is_proj_string(text) {
+        // Upstream reads a string that is no CRS as an operation.
+        let error = ProjStringReader::new().read(text).err()?;
+        let is_operation = error.kind() == ParseErrorKind::NeedsCatalogOrOperation;
+        return (is_operation && !text.contains("init=")).then_some(Difference::OtherKind);
     }
     let later_kinds = [
         "ConcatenatedOperation",
@@ -63,15 +54,7 @@ fn expected_difference(text: &str) -> Option<Difference> {
     if text.starts_with('{') && later_kinds.iter().any(|kind| text.contains(kind)) {
         return Some(Difference::OtherKind);
     }
-    let has_proj_string = [
-        "\"custom_proj4\"",
-        "+proj=ob_tran",
-        "PROJ-based operation method",
-    ];
-    has_proj_string
-        .iter()
-        .any(|part| text.contains(part))
-        .then_some(Difference::ProjString)
+    None
 }
 
 /// Writes an object in every format. `None` stands for an object that the format
@@ -94,8 +77,15 @@ fn write_json(object: &impl ProjJsonExport) -> String {
     object.to_projjson(&ProjJsonOptions::new().with_multi_line(false))
 }
 
+fn is_proj_string(text: &str) -> bool {
+    !text.contains(['[', '{'])
+}
+
 /// Reads a text and writes it in every format.
 fn convert(text: &str) -> Option<Vec<Option<String>>> {
+    if is_proj_string(text) {
+        return Some(write(&ProjStringReader::new().read(text).ok()?.value));
+    }
     if !text.trim_start().starts_with('{') {
         let reader = WktReader::new().with_strict(false);
         return Some(write_wkt_object(&reader.read(text).ok()?.value));
@@ -427,18 +417,18 @@ fn strict_reader_refuses_what_upstream_refuses() {
     {
         let is_strict = if sample.text.starts_with('{') {
             ProjJsonReader::new().read(&sample.text).is_ok()
+        } else if is_proj_string(&sample.text) {
+            ProjStringReader::new().read(&sample.text).is_ok()
         } else {
             WktReader::new().read(&sample.text).is_ok()
         };
         if is_strict == sample.is_strict || expected_difference(&sample.text).is_some() {
             continue;
         }
-        // The only allowed difference is that upstream refuses more.
-        assert!(is_strict, "{}\n{}", sample.tests, sample.text);
         differences.push(sample.tests.as_str());
     }
     differences.sort_unstable();
-    assert_eq!(differences, ONLY_UPSTREAM_REFUSES);
+    assert_eq!(differences, Vec::<&str>::new());
 }
 
 /// Tests with a PROJJSON text that upstream also writes in another way, such as

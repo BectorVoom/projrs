@@ -1,0 +1,41 @@
+# Texts from upstream's unit tests and from text_samples.txt, and what upstream makes
+# of them.
+# Each sample has three lines: the tests, or - for other functions, the text, and
+# the results.
+# In the text, \n is a new line and \\ is a backslash.
+# The results are 1 if the strict reader accepts the text, else 0, then the start
+# of the SHA-256 of WKT2:2015, its simplified form, WKT2:2019, its simplified
+# form, WKT1 of GDAL, WKT1 of Esri, and PROJJSON. They are - if upstream cannot
+# write it.
+
+factory.AuthorityFactory_createGeodeticCRS_geographic2D
++proj=longlat +datum=WGS84 +no_defs +type=crs
+1 c6082a2c291408bc 1e0423321afc2aeb 1d3ab987147f2bde b5be19f7fc52412a 74b2ddaae32b0187 c69b41ee32e7bda0 d18f780d55612374
+
+factory.AuthorityFactory_test_uom_9110
++proj=sterea +lat_0=53.0019444444444 +lon_0=21.5027777777778 +k=0.9998 +x_0=4603000 +y_0=5806000 +ellps=krass +units=m +no_defs +type=crs
+1 f9a0304060088d52 3e69e9c3ff2e9417 8d09f2afde551dad b06eec0e151fc576 969b8b93f9387182 8b0d5b1418cfca52 8bd0e671ebcbfe23
+
+-
++proj=mbt_s +datum=WGS84 +units=m +no_defs +type=crs
+1 00f88e9dd134b9bd b4da91c7dfc03384 a41661726235638d 40e5bef0490de4b0 a19246fdd95c5b53 0a1b5f06690c1a3a eb262f1be279e993
+
+-
++proj=merc +a=1 +b=1 +type=crs
+1 4bd99a0da8218deb fcd8bb2ccf0e73d3 5f031951325fe975 c51b27059589eb11 bf3b47252fb23ad3 b69a4a081b878032 7c61a38b92b80dc0
+
+-
++proj=merc +ellps=GRS80 +type=crs
+1 791b7baa87a91be8 c80d5ce50fdcbf8d dda6e422ed979b01 3a5e9e8529fcb4c2 f15a90590f02709e 9597c255130fb694 02c34802ad538709
+
+-
++proj=merc +a=6378137 +rf=298.257222101 +type=crs
+1 94fd13fdd94ccf17 f86c705f8b9f7e9f b55eb34652e71ef3 deb8116856c76647 d18afee26c516d38 9597c255130fb694 a065fabc96de2050
+
+-
++proj=merc +ellps=WGS84 +type=crs
+1 53b5d2005e9fce48 bf05ff33b20d0e2d 56b36a8de0f268e9 bbf2be95479f25ff 625f4161bc491cdd 745c7a83ab0edd44 3c4b0367e855b93e
+
+factory.objectInsertion
++proj=sinu +lon_0=195 +x_0=0 +y_0=0 +R=3396000 +units=m +no_defs +type=crs
+1 e40990ae3730df23 b9d7ade95f584635 aedaecc10e665818 c7c6d0766fbff27e 4b32bbab6152b270 002fadc5a75ed82e 642dd5eb239225de

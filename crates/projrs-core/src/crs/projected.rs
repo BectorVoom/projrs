@@ -68,6 +68,13 @@ impl ProjectedCrs {
         self
     }
 
+    /// Sets whether the definition did not give the axes.
+    #[must_use]
+    pub const fn with_implicit_axes(mut self, has_implicit_axes: bool) -> Self {
+        self.common.has_implicit_axes = has_implicit_axes;
+        self
+    }
+
     /// Returns the CRS with another unit for the lengths in the projection. See
     /// [`Conversion::with_linear_unit`].
     #[must_use]

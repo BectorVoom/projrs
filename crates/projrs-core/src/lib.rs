@@ -2,14 +2,18 @@
 
 #![deny(unsafe_code)]
 
+pub mod catalog;
 pub mod conversion;
 mod coord;
+pub mod coordinate_metadata;
 pub mod coordinate_system;
 pub mod crs;
 pub mod datum;
 mod ellipsoid;
 mod error;
+pub mod file_system;
 pub mod float_math;
+pub mod identification;
 pub mod latitude;
 pub mod metadata;
 pub mod number_format;
@@ -18,8 +22,10 @@ pub mod operation;
 pub mod parse_error;
 pub mod proj_string;
 pub mod projjson;
+pub mod settings;
 pub mod sexagesimal;
 pub mod unit;
+pub mod user_input;
 pub mod wkt;
 
 pub use coord::Coord;
@@ -30,3 +36,7 @@ pub use parse_error::{Outcome, ParseError, ParseErrorKind, TextFormat};
 
 /// Radians per degree, with the same digits as upstream's `DEG_TO_RAD`.
 pub const DEG_TO_RAD: f64 = 0.017_453_292_519_943_296;
+
+/// Degrees per radian, with the digits of upstream. Dividing by [`DEG_TO_RAD`]
+/// can give another last digit.
+pub const RAD_TO_DEG: f64 = 57.295_779_513_082_32;

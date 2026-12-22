@@ -4,6 +4,8 @@
 
 //! Writes conversions and transformations.
 
+use std::sync::Arc;
+
 use super::{ProjJsonExport, ProjJsonWriter, has_id};
 use crate::conversion::{
     Conversion, OperationMethod, OperationParameterValue, ParameterValue, Transformation,
@@ -85,8 +87,12 @@ impl ProjJsonExport for Conversion {
         w.object(Some("Conversion"), has_id(properties), |w| {
             w.name_member(properties);
             w.method(self.method());
-            if !self.values().is_empty() {
-                w.parameters(self.values());
+            let crs = self.interpolation_crs().map(Arc::as_ref);
+            let extra = self.interpolation_parameter(crs);
+            if !self.values().is_empty() || extra.is_some() {
+                let mut values = self.values().to_vec();
+                values.extend(extra);
+                w.parameters(&values);
             }
             w.ids_if_needed(properties);
         });

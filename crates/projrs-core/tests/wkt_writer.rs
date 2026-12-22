@@ -777,7 +777,7 @@ PROJCS["WGS 84 / UTM zone 31N",
     );
 }
 
-// Upstream: test_crs.cpp crs.cs_with_MERIDIAN
+// Upstream: test_crs.cpp datum.cs_with_MERIDIAN
 #[test]
 fn axes_with_meridians_are_written() {
     check(
@@ -821,7 +821,7 @@ GEODCRS["WGS 84",
 // Upstream: test_crs.cpp crs.verticalCRS_as_WKT2
 // Upstream: test_crs.cpp crs.verticalCRS_as_WKT1_GDAL
 // Upstream: test_crs.cpp crs.verticalCRS_as_WKT1_ESRI
-// Upstream: test_crs.cpp crs.vdatum_with_anchor
+// Upstream: test_crs.cpp datum.vdatum_with_anchor
 #[test]
 fn vertical_crs_are_written() {
     check(

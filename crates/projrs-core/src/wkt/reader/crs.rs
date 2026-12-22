@@ -4,12 +4,14 @@
 
 use std::sync::Arc;
 
+use super::catalog::ProjectedBase;
 use super::coordinate_system::ellipsoidal_height;
 use super::operation::DefaultUnits;
-use super::projection::is_web_mercator;
+use super::projection::{derived_geographic_crs, is_web_mercator};
 use super::property::Details;
 use super::{Read, State, checked, error, extension, required};
 use crate::ParseErrorKind;
+use crate::catalog::ObjectKind;
 use crate::conversion::{Conversion, OperationMethod, Transformation, codes};
 use crate::coordinate_system::{Axis, AxisDirection, CoordinateSystem, CoordinateSystemKind};
 use crate::crs::{
@@ -57,7 +59,7 @@ fn check_cs_node(node: &WktNode, optional_in: &[&str]) -> Read<()> {
     required(node, &["CS"]).map(|_| ())
 }
 
-impl State {
+impl State<'_> {
     /// Reads a CRS. Returns `None` if the keyword is not one of a CRS.
     pub(super) fn crs(&mut self, node: &WktNode) -> Read<Option<Crs>> {
         let keyword = node.value().to_ascii_uppercase();
@@ -71,8 +73,11 @@ impl State {
                 self.with_wkt1_transformation(node, crs.into())?
             }
             "PROJCS" | "PROJCRS" | "PROJECTEDCRS" => {
-                let crs = self.projected_crs(node)?;
-                self.with_wkt1_transformation(node, crs.into())?
+                let crs = match derived_geographic_crs(node) {
+                    Some(crs) => crs,
+                    None => self.projected_crs(node)?.into(),
+                };
+                self.with_wkt1_transformation(node, crs)?
             }
             "VERT_CS" | "VERTCS" | "VERTCRS" | "VERTICALCRS" => {
                 if node.child("BASEVERTCRS").is_some() {
@@ -134,14 +139,27 @@ impl State {
                 meridian.longitude().unit().clone()
             });
         }
+        let mut details = details;
+        if self.is_esri
+            && let Some(name) = node.children().first()
+            && let Some(official) = self.esri_name(name.text(), ObjectKind::GeodeticCrs)
+        {
+            details.properties = details.properties.with_name(official);
+        }
         let datum = self.geodetic_datum_ref(node, datum_node, meridian.as_ref())?;
         let system = if is_geocentric && node.child("CS").is_none() {
             CoordinateSystem::geocentric(UnitOfMeasure::METRE)
         } else {
-            self.coordinate_system(node, &angular_unit)?
+            let text_system = self.coordinate_system(node, &angular_unit)?;
+            self.base_system(node).unwrap_or(text_system)
         };
         check_geodetic_system(node, &system)?;
-        let crs = checked(node, GeodeticCrs::new(details.properties, datum, system))?
+        let mut properties = details.properties;
+        let mut system = system;
+        if system.kind() == CoordinateSystemKind::Ellipsoidal {
+            (properties, system) = self.checked_system(node, properties, system, &angular_unit)?;
+        }
+        let crs = checked(node, GeodeticCrs::new(properties, datum, system))?
             .with_implicit_axes(node.child("AXIS").is_none())
             .with_proj_extension(extension(node, "PROJ4").unwrap_or_default());
         Ok(Details::add_domains(
@@ -167,6 +185,17 @@ impl State {
         })
     }
 
+    /// Adds a height to a 2D base CRS.
+    fn promoted_base(&self, node: &WktNode, crs: GeodeticCrs) -> Read<GeodeticCrs> {
+        if crs.coordinate_system().axes().len() != 2 {
+            return Ok(crs);
+        }
+        match self.promoted(node, Crs::from(crs))? {
+            Crs::Geodetic(crs) => Ok(crs),
+            _ => Err(error(node, ParseErrorKind::UnexpectedContent)),
+        }
+    }
+
     fn derived_geodetic_crs(&mut self, node: &WktNode) -> Read<GeodeticCrs> {
         let conversion = self.deriving_conversion(node)?;
         check_cs_node(node, &[])?;
@@ -181,7 +210,7 @@ impl State {
         let is_geocentric = is_geocentric && base_node.is_one_of(&["BASEGEODCRS"]);
         let mut base = self.geodetic_crs(base_node, is_geocentric)?;
         if system.kind() == CoordinateSystemKind::Ellipsoidal && system.axes().len() == 3 {
-            base = promoted(node, base)?;
+            base = self.promoted_base(node, base)?;
         }
         let details = self.details(node)?;
         let crs = GeodeticCrs::derived(details.properties, base, conversion, system);
@@ -197,46 +226,66 @@ impl State {
         if conversion_node.is_none() && node.child("PROJECTION").is_none() {
             required(node, &["CONVERSION"])?;
         }
-        let mut base = self.geodetic_crs(
+        let base = self.geodetic_crs(
             required(node, &["BASEGEODCRS", "BASEGEOGCRS", "GEOGCS"])?,
             false,
         )?;
         let details = self.details(node)?;
         check_cs_node(node, &["PROJCS", "BASEPROJCRS"])?;
-        let mut system = self.projected_system(node, conversion_node)?;
-        let is_cartesian = system.kind() == CoordinateSystemKind::Cartesian;
         let name = node.children().first().map_or("", WktNode::text);
+        let mut system = self.projected_system(node, conversion_node, name)?;
+        let is_cartesian = system.kind() == CoordinateSystemKind::Cartesian;
+        let mut found = ProjectedBase {
+            name: name.to_owned(),
+            base,
+            properties: details.properties,
+        };
+        self.realized_base(&mut found);
+        if let Some(official) = self.esri_projected_name(&found.name, &system) {
+            found.properties = found.properties.with_name(official.as_str());
+            found.name = official;
+        }
+        let ProjectedBase {
+            name,
+            mut base,
+            properties,
+        } = found;
         let is_pseudo_mercator = is_cartesian
             && (conversion_node.is_none() && is_web_mercator(node)?
-                || is_equivalent_name(name, "WGS_84_Pseudo_Mercator")
-                || is_equivalent_name(name, "WGS_1984_Web_Mercator"));
+                || is_equivalent_name(&name, "WGS_84_Pseudo_Mercator")
+                || is_equivalent_name(&name, "WGS_1984_Web_Mercator"));
+        let mut linear = UnitOfMeasure::METRE;
         let conversion = if is_pseudo_mercator {
             self.towgs84 = None;
             base = GeodeticCrs::epsg_4326();
             checked(node, pseudo_mercator())?
         } else if let Some(node) = conversion_node {
-            self.conversion(node, &UnitOfMeasure::METRE, &UnitOfMeasure::DEGREE)?
+            self.conversion(node, &linear, &UnitOfMeasure::DEGREE)?
         } else {
-            let linear = self.child_unit(node, UnitKind::Linear)?;
+            linear = self.child_unit(node, UnitKind::Linear)?;
             let angular = first_unit(base.coordinate_system());
             let units = DefaultUnits {
                 linear: &linear,
                 angular: &angular,
             };
-            let conversion = self.projection(node, &base, &units)?;
-            if node.child("CS").is_none() && node.child("AXIS").is_none() {
-                system = checked(node, usual_system(&conversion, &linear))?.unwrap_or(system);
-            }
-            conversion
+            self.projection(node, &base, &units)?
         };
+        // Some methods have their own axes if the text gives none, also in the
+        // base of a derived projected CRS.
+        if !is_pseudo_mercator && node.child("CS").is_none() && node.child("AXIS").is_none() {
+            system = checked(node, usual_system(&conversion, &linear))?.unwrap_or(system);
+        }
         if system.kind() != CoordinateSystemKind::Cartesian {
             return Err(error(node, ParseErrorKind::UnsuitableCoordinateSystem));
         }
         if system.axes().len() == 3 && !is_pseudo_mercator {
-            base = promoted(node, base)?;
+            base = self.promoted_base(node, base)?;
         }
-        let crs = ProjectedCrs::new(details.properties, base, conversion, system);
-        let mut crs = checked(node, crs)?;
+        let crs = ProjectedCrs::new(properties, base, conversion, system);
+        // Without an AXIS node the axes were not given. Upstream marks the
+        // CRS as such, but not the ready-made Pseudo-Mercator one.
+        let is_implicit = !is_pseudo_mercator && node.child("AXIS").is_none();
+        let mut crs = checked(node, crs)?.with_implicit_axes(is_implicit);
         if !is_pseudo_mercator {
             crs = crs.with_proj_extension(extension(node, "PROJ4").unwrap_or_default());
         }
@@ -253,11 +302,15 @@ impl State {
         &mut self,
         node: &WktNode,
         conversion: Option<&WktNode>,
+        name: &str,
     ) -> Read<CoordinateSystem> {
         if let Some(conversion) = conversion
             && node.child("CS").is_none()
             && node.is_one_of(&["BASEPROJCRS"])
         {
+            if let Some(system) = self.projected_base_system(node, name) {
+                return Ok(system);
+            }
             let conversion =
                 self.conversion(conversion, &UnitOfMeasure::METRE, &UnitOfMeasure::DEGREE)?;
             let mut units = conversion
@@ -284,7 +337,7 @@ impl State {
         check_cs_node(node, &[])?;
         let system = self.coordinate_system(node, &UnitOfMeasure::NONE)?;
         if system.axes().len() == 3 && base.coordinate_system().axes().len() == 2 {
-            let promoted = checked(node, Crs::from(base.clone()).promote_to_3d(None, None))?;
+            let promoted = self.promoted(node, Crs::from(base.clone()))?;
             if let Crs::Projected(promoted) = promoted {
                 base = promoted;
             }
@@ -337,6 +390,12 @@ impl State {
             domains,
             ..
         } = self.details(node)?;
+        if self.is_esri
+            && let Some(name) = node.children().first()
+            && let Some(official) = self.esri_name(name.text(), ObjectKind::VerticalCrs)
+        {
+            properties = properties.with_name(official);
+        }
         let mut models = Vec::new();
         if node.is_one_of(&["VERT_CS", "VERTCS"])
             && let Some(model) = self.navd88_geoid(properties.name())
@@ -425,7 +484,7 @@ impl State {
                 && first_unit(crs.coordinate_system()) == UnitOfMeasure::DEGREE
         });
         let hub: Arc<Crs> = Arc::new(match geographic {
-            Some(crs) => checked(node, Crs::from(crs.clone()).promote_to_3d(None, None))?,
+            Some(crs) => self.promoted(node, Crs::from(crs.clone()))?,
             None => GeodeticCrs::epsg_4979().into(),
         });
         let source = checked(node, transformation_source(&crs, &hub))?;
@@ -473,9 +532,10 @@ impl State {
         }
         let details = self.details(node)?;
         let crs = if node.is_one_of(&["COMPD_CS"]) {
+            let source = self.lookup.map(|lookup| lookup as _);
             checked(
                 node,
-                CompoundCrs::new_or_3d(details.properties, components, None),
+                CompoundCrs::new_or_3d(details.properties, components, source),
             )?
         } else {
             checked(node, CompoundCrs::new(details.properties, components))?.into()
@@ -590,17 +650,6 @@ fn check_geodetic_system(node: &WktNode, system: &CoordinateSystem) -> Read<()> 
         Ok(())
     } else {
         Err(error(node, ParseErrorKind::UnsuitableCoordinateSystem))
-    }
-}
-
-/// Adds a height to a 2D base CRS.
-fn promoted(node: &WktNode, crs: GeodeticCrs) -> Read<GeodeticCrs> {
-    if crs.coordinate_system().axes().len() != 2 {
-        return Ok(crs);
-    }
-    match checked(node, Crs::from(crs).promote_to_3d(None, None))? {
-        Crs::Geodetic(crs) => Ok(crs),
-        _ => Err(error(node, ParseErrorKind::UnexpectedContent)),
     }
 }
 

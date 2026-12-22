@@ -2,12 +2,14 @@
 
 //! Reads ellipsoids, prime meridians, datums, and axes.
 
+use super::catalog::{ensemble_members, member_datum};
 use super::member::{
     Details, Object, details, measure_or_number, member, number, object, objects, optional,
     properties, text, unit,
 };
 use super::{Read, State, checked, error};
 use crate::ParseErrorKind;
+use crate::catalog::lookup::Lookup;
 use crate::coordinate_system::{
     Axis, AxisDirection, CoordinateSystem, CoordinateSystemKind, RangeMeaning,
 };
@@ -19,15 +21,16 @@ use crate::metadata::PositionalAccuracy;
 use crate::object::{DateTime, ObjectProperties};
 use crate::unit::{Measure, UnitOfMeasure};
 
-pub(super) fn ellipsoid(json: &Object) -> Read<EllipsoidDefinition> {
+pub(super) fn ellipsoid(json: &Object, lookup: Option<&Lookup<'_>>) -> Read<EllipsoidDefinition> {
+    let bodies = lookup.map(|lookup| lookup as _);
     if !json.contains_key("semi_major_axis") {
         let radius = measure_or_number(json, "radius", UnitOfMeasure::METRE)?;
-        let body = guess_celestial_body(radius.si_value(), "", None);
+        let body = guess_celestial_body(radius.si_value(), "", bodies);
         return Ok(EllipsoidDefinition::sphere(properties(json)?, radius, body));
     }
     let major = measure_or_number(json, "semi_major_axis", UnitOfMeasure::METRE)?;
     let properties = properties(json)?;
-    let body = guess_celestial_body(major.si_value(), properties.name(), None);
+    let body = guess_celestial_body(major.si_value(), properties.name(), bodies);
     Ok(if json.contains_key("semi_minor_axis") {
         let minor = measure_or_number(json, "semi_minor_axis", UnitOfMeasure::METRE)?;
         EllipsoidDefinition::two_axis(properties, major, minor, body)
@@ -48,10 +51,15 @@ fn year(json: &Object, key: &'static str) -> Read<Measure> {
 
 /// Reads a datum with one of the types for datums, and returns `None` for other
 /// types. `model` is the deformation model that the CRS gives for the datum.
-pub(super) fn datum_of_kind(json: &Object, kind: &str, model: Option<&str>) -> Read<Option<Datum>> {
+pub(super) fn datum_of_kind(
+    json: &Object,
+    kind: &str,
+    model: Option<&str>,
+    lookup: Option<&Lookup<'_>>,
+) -> Read<Option<Datum>> {
     Ok(Some(match kind {
-        "GeodeticReferenceFrame" => Datum::Geodetic(geodetic(json, None)?),
-        "DynamicGeodeticReferenceFrame" => Datum::Geodetic(geodetic(json, Some(model))?),
+        "GeodeticReferenceFrame" => Datum::Geodetic(geodetic(json, None, lookup)?),
+        "DynamicGeodeticReferenceFrame" => Datum::Geodetic(geodetic(json, Some(model), lookup)?),
         "VerticalReferenceFrame" => Datum::Vertical(vertical(json, None)?),
         "DynamicVerticalReferenceFrame" => Datum::Vertical(vertical(json, Some(model))?),
         "EngineeringDatum" => Datum::Engineering(engineering(json)?),
@@ -69,8 +77,12 @@ fn motion(json: &Object, model: Option<&str>) -> Read<(Measure, Option<String>)>
 }
 
 /// `model` is `None` if the datum is not dynamic.
-fn geodetic(json: &Object, model: Option<Option<&str>>) -> Read<GeodeticDatum> {
-    let ellipsoid = ellipsoid(object(json, "ellipsoid")?)?;
+fn geodetic(
+    json: &Object,
+    model: Option<Option<&str>>,
+    lookup: Option<&Lookup<'_>>,
+) -> Read<GeodeticDatum> {
+    let ellipsoid = ellipsoid(object(json, "ellipsoid")?, lookup)?;
     let meridian = optional(json, "prime_meridian", |json, key| {
         prime_meridian(object(json, key)?)
     })?
@@ -144,25 +156,32 @@ pub(super) fn temporal(json: &Object) -> Read<TemporalDatum> {
 
 /// Reads a datum ensemble. Its members are geodetic datums if it has an
 /// ellipsoid, and vertical ones otherwise.
-pub(super) fn ensemble(json: &Object) -> Read<DatumEnsemble> {
-    if !json.contains_key("members") {
-        text(json, "name")?;
-        return Err(error(ParseErrorKind::EmptyEnsemble));
-    }
-    let members = objects(json, "members")?
-        .into_iter()
-        .map(|member| {
-            let properties = properties(member)?;
-            Ok(match optional(json, "ellipsoid", object)? {
-                Some(json) => Datum::Geodetic(GeodeticDatum::new(
-                    properties,
-                    ellipsoid(json)?,
-                    PrimeMeridian::greenwich(),
-                )),
-                None => Datum::Vertical(VerticalDatum::new(properties)),
+pub(super) fn ensemble(json: &Object, lookup: Option<&Lookup<'_>>) -> Read<DatumEnsemble> {
+    let members = if json.contains_key("members") {
+        objects(json, "members")?
+            .into_iter()
+            .map(|member| {
+                let name = text(member, "name")?;
+                if let Some(datum) = member_datum(member, name, lookup) {
+                    return Ok(datum);
+                }
+                let properties = properties(member)?;
+                Ok(match optional(json, "ellipsoid", object)? {
+                    Some(json) => Datum::Geodetic(GeodeticDatum::new(
+                        properties,
+                        ellipsoid(json, lookup)?,
+                        PrimeMeridian::greenwich(),
+                    )),
+                    None => Datum::Vertical(VerticalDatum::new(properties)),
+                })
             })
-        })
-        .collect::<Read<Vec<_>>>()?;
+            .collect::<Read<Vec<_>>>()?
+    } else {
+        let name = text(json, "name")?;
+        lookup
+            .and_then(|lookup| ensemble_members(name, lookup))
+            .ok_or_else(|| error(ParseErrorKind::EmptyEnsemble))?
+    };
     let details = details(json)?;
     let accuracy = PositionalAccuracy::new(text(json, "accuracy")?);
     let ensemble = checked(DatumEnsemble::new(details.properties, members, accuracy))?;
@@ -197,7 +216,7 @@ pub(super) fn axis(json: &Object) -> Read<Axis> {
     })
 }
 
-impl State {
+impl State<'_> {
     pub(super) fn coordinate_system(&mut self, json: &Object) -> Read<CoordinateSystem> {
         let subtype = text(json, "subtype")?;
         member(json, "axis")?;

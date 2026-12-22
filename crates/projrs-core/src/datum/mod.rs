@@ -463,6 +463,18 @@ pub enum Datum {
 }
 
 impl Datum {
+    /// The celestial body, for a geodetic or vertical datum. Another datum has
+    /// none.
+    #[must_use]
+    pub fn celestial_body(&self) -> Option<&str> {
+        match self {
+            Self::Geodetic(datum) => Some(datum.ellipsoid().celestial_body()),
+            // Upstream takes a vertical datum to be on the Earth.
+            Self::Vertical(_) => Some("Earth"),
+            _ => None,
+        }
+    }
+
     /// The name and identifiers.
     #[must_use]
     pub const fn properties(&self) -> &ObjectProperties {

@@ -1,0 +1,57 @@
+# Texts from upstream's unit tests and from text_samples.txt, and what upstream makes
+# of them.
+# Each sample has three lines: the tests, or - for other functions, the text, and
+# the results.
+# In the text, \n is a new line and \\ is a backslash.
+# The results are 1 if the strict reader accepts the text, else 0, then the start
+# of the SHA-256 of WKT2:2015, its simplified form, WKT2:2019, its simplified
+# form, WKT1 of GDAL, WKT1 of Esri, and PROJJSON. They are - if upstream cannot
+# write it.
+
+operation.tmerc_south_oriented_export
++proj=tmerc +axis=wsu +lat_0=0 +lon_0=29 +k=1 +x_0=0 +y_0=0 +ellps=WGS84 +units=m +no_defs +type=crs
+1 2ecf611562e1d1be c9e7ba7e6d02b9d9 2c7c7a1aa0f5bde9 8c6a21aa3d2ce252 1c9b3f47e652ab8f aaeb7b37e9b3dfe8 cca3d154719d1213
+
+operation.tmerc_south_oriented_export_esri_102470
++proj=tmerc +axis=wsu +lat_0=0 +lon_0=15 +k=1 +x_0=0 +y_0=0 +a=6378249.145 +rf=293.4663077 +units=m +no_defs +type=crs
+1 e69138403aa2965d 9605e5be786fb8b5 335a7b3d196d8260 04a63fe7dfc7627e 21574b287eb9a59d 0ccfa33863aea902 7e046f46ea69cdbf
+
+operation.bonne_export
++proj=bonne +lat_1=1 +lon_0=2 +x_0=3 +y_0=4 +ellps=WGS84 +units=m +no_defs +type=crs
+1 6cd2d1fb1331453e fba883835791bd68 7cd91ae5a6153330 f890c372e9ce78d2 c1048b30f5e61489 049ade91ae02ed13 55ff6231cc9dc4c0
+
+operation.equidistant_cylindrical_lat_0
++proj=eqc +ellps=sphere +lat_0=-2 +lat_ts=1 +lon_0=-10 +type=crs
+1 0c0b676f35396062 33387e5699d2b29d 89fdedce240497a3 7ac7353f81cab586 ddca680a214dda0f 052cece3cafc3038 045116b6fb8b19ab
+
+operation.equidistant_cylindrical_lat_0
++proj=eqc +lat_ts=1 +lat_0=-2 +lon_0=-10 +x_0=0 +y_0=0 +ellps=sphere +units=m +no_defs +type=crs
+1 0c0b676f35396062 33387e5699d2b29d 89fdedce240497a3 7ac7353f81cab586 ddca680a214dda0f 052cece3cafc3038 045116b6fb8b19ab
+
+operation.webmerc_export
++proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=2 +x_0=3 +y_0=4 +k=1 +units=m +nadgrids=@null +wktext +no_defs +type=crs
+1 b07626695216a540 33c5314b3b1431b3 9c4a341f6c69065b a3aa84f09af0c501 d865b19a4ccd4b77 01185211f70468f0 a7f8a132ff49fd03
+
+operation.webmerc_import_from_GDAL_wkt1_EPSG_3785_deprecated operation.webmerc_import_from_WKT2_EPSG_3785_deprecated
++proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null +wktext +no_defs +type=crs
+1 420de2c4281e37df ee0ba6b0a84e6166 c7703431547572e1 767cc9748117f271 ded7f52c6c82792f 92b776b2d9b05228 424d47df12894d91
+
+operation.mercator_spherical_import
++proj=merc +R_C +lat_0=0 +lon_0=0 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs +type=crs
+1 a0a12fdce00780ac 18c5790eb5d1c20a 306d1ac4232a9e40 3448c20d7d162ea5 - - 5cdf5570860b8c51
+
+operation.laborde_oblique_mercator
++proj=labrd +lat_0=-18.9 +lon_0=44.1 +azi=18.9 +k=0.9995 +x_0=400000 +y_0=800000 +ellps=intl +pm=paris +units=m +no_defs +type=crs
+1 0db41ec4af0e19ec e3a4a6f2b3a98258 21cbe4b161774cd7 5e46b985f7935c68 da0dd336a01cc71c edb37e843cf6fbce 8ccad6a5486a35be
+
+operation.adams_ws2_export
++proj=spilhaus +lat_0=0 +lon_0=0 +azi=0 +k_0=1.4142135623731 +rot=0 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs +type=crs
+1 e04e98e018edb38a 9e6c184c3a62f4a0 9d82b3d957c56903 74ac89cf7697d6dc 6a1bc8dafb9553ac 55a4aca905c19ad4 57855b2db0d3b16e
+
+operation.spilhaus_esri_export
++proj=spilhaus +lat_0=-49.56371678 +lon_0=66.94970198 +azi=40.17823482 +k_0=1.4142135623731 +rot=45 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs +type=crs
+1 95bde59206f7cc1f 105ecd466d03d314 5a1eeeec0c53b48a b94eeba4f3029de5 ec6a9321040d75b7 f6188895ed75985c 29300a29a79e0257
+
+operation.hyperbolic_cassini_soldner
++proj=cass +hyperbolic +lat_0=-16.25 +lon_0=179.333333333333 +x_0=251727.9155424 +y_0=334519.953768 +a=6378306.3696 +b=6356571.996 +units=link +no_defs +type=crs
+1 496f6297e7e70b56 df7f8f4e79bb00cb 942744b2a955617e e2f99409d5aab14f - - 8be381477a23bb46

@@ -6,13 +6,13 @@ use std::mem::{replace, take};
 use std::sync::Arc;
 
 use super::datum::ELLIPSOIDAL_HEIGHT_TYPE;
-use super::{WktExport, WktWriter, Written, esri_name};
+use super::{WktExport, WktWriter, Written};
 use crate::CoreError;
 use crate::conversion::{Conversion, codes};
 use crate::coordinate_system::{Axis, AxisDirection, CoordinateSystem, CoordinateSystemKind};
 use crate::crs::{
     BoundCrs, CompoundCrs, Crs, CrsKind, DatumRef, DerivedProjectedCrs, EngineeringCrs,
-    GeodeticCrs, ParametricCrs, ProjectedCrs, TemporalCrs, VerticalCrs,
+    GeodeticCrs, NamedKind, ParametricCrs, ProjectedCrs, TemporalCrs, VerticalCrs,
 };
 use crate::datum::{EngineeringDatum, VerticalDatum};
 use crate::error::ExportProblem;
@@ -179,8 +179,17 @@ impl WktWriter<'_> {
     /// no option allows that.
     fn projected_3d(&mut self, crs: &ProjectedCrs, vertical_axis: &Axis) -> Written {
         let source = self.source();
-        if !self.is_esri() {
-            let horizontal = || Crs::from(crs.clone()).demote_to_2d(None, source);
+        let horizontal = || -> Result<Crs, CoreError> {
+            let horizontal = Crs::from(crs.clone()).demote_to_2d(None, source)?;
+            let found = source.and_then(|source| source.epsg_match(&horizontal));
+            Ok(found.unwrap_or(horizontal))
+        };
+        if self.is_esri() {
+            let plain = Crs::from(crs.clone()).demote_to_2d(None, source)?;
+            if self.esri_with_height(&plain, crs.base(), vertical_axis)? {
+                return Ok(());
+            }
+        } else {
             if crs.common().allows_nonconformant_wkt1 {
                 let base = Crs::from(GeodeticCrs::clone(crs.base()));
                 let name = format!("{} + {}", crs.properties().name(), base.properties().name());
@@ -202,7 +211,12 @@ impl WktWriter<'_> {
 
     /// Writes a geographic 3D CRS in WKT 1 of GDAL.
     fn geographic_3d(&mut self, crs: &GeodeticCrs, vertical_axis: &Axis) -> Written {
-        let horizontal = || Crs::from(crs.clone()).demote_to_2d(None, self.source());
+        let source = self.source();
+        let horizontal = || -> Result<Crs, CoreError> {
+            let horizontal = Crs::from(crs.clone()).demote_to_2d(None, source)?;
+            let found = source.and_then(|source| source.epsg_match(&horizontal));
+            Ok(found.unwrap_or(horizontal))
+        };
         if crs.common().allows_nonconformant_wkt1 {
             let horizontal = horizontal()?;
             let name = crs.properties().name();
@@ -256,6 +270,12 @@ impl WktExport for GeodeticCrs {
                     return Err(ExportProblem::GeocentricInEsriWkt.into());
                 }
                 if !w.options.allows_linear_unit {
+                    if w.source().is_some() {
+                        let plain = Crs::from(self.clone()).demote_to_2d(None, w.source())?;
+                        if w.esri_with_height(&plain, self, axis)? {
+                            return Ok(());
+                        }
+                    }
                     return Err(ExportProblem::Geographic3d.into());
                 }
             } else if !w.is_wkt2()
@@ -281,10 +301,8 @@ impl WktExport for GeodeticCrs {
             if w.is_wkt2() {
                 w.quoted(properties.name());
             } else if w.is_esri() {
-                w.quoted(&esri_geographic_name(
-                    properties.name(),
-                    vertical_axis.is_some(),
-                ));
+                let name = w.esri_geodetic_name(self, vertical_axis.is_some());
+                w.quoted(&name);
             } else {
                 w.quoted(&with_deprecation(properties));
             }
@@ -310,18 +328,6 @@ impl WktExport for GeodeticCrs {
     }
 }
 
-fn esri_geographic_name(name: &str, is_3d: bool) -> String {
-    if name == "WGS 84" {
-        return if is_3d { "WGS_1984_3D" } else { "GCS_WGS_1984" }.to_owned();
-    }
-    let name = esri_name(name);
-    if name.starts_with("GCS_") {
-        name
-    } else {
-        format!("GCS_{name}")
-    }
-}
-
 impl WktExport for ProjectedCrs {
     fn write_wkt(&self, w: &mut WktWriter<'_>) -> Result<(), CoreError> {
         let properties = self.properties();
@@ -337,12 +343,21 @@ impl WktExport for ProjectedCrs {
         {
             return w.popular_visualisation(self);
         }
+        let esri_name = if w.is_esri() {
+            let name = w.esri_projected_name(self);
+            if w.esri_definition(self, name.as_deref())? {
+                return Ok(());
+            }
+            Some(name.unwrap_or_else(|| super::esri::esri_name(properties.name())))
+        } else {
+            None
+        };
         let keyword = if w.is_wkt2() { "PROJCRS" } else { "PROJCS" };
         w.node(keyword, has_id(properties), |w| {
             if w.is_wkt2() {
                 w.quoted(properties.name());
-            } else if w.is_esri() {
-                w.quoted(&esri_name(properties.name()));
+            } else if let Some(name) = &esri_name {
+                w.quoted(name);
             } else {
                 w.quoted(&with_deprecation(properties));
             }
@@ -390,8 +405,17 @@ impl WktExport for DerivedProjectedCrs {
                 // assume metres.
                 let system = base.coordinate_system();
                 let is_metre = first_unit(system).name() == UnitOfMeasure::METRE.name();
+                // They are not needed if the database has the base CRS, so that
+                // readers find its axes by name.
                 if !is_metre && !base_has_id {
-                    w.coordinate_system(system)?;
+                    let name = base.properties().name();
+                    let is_known = w.source().is_some_and(|source| {
+                        let ids = source.ids_of_name(NamedKind::ProjectedCrs, "", name, false);
+                        ids.len() == 1
+                    });
+                    if !is_known {
+                        w.coordinate_system(system)?;
+                    }
                 }
                 if !has_id(properties) {
                     w.ids(base.properties())?;
@@ -435,11 +459,15 @@ impl WktExport for VerticalCrs {
         };
         w.node(keyword, has_id(properties), |w| {
             if w.is_esri() {
-                w.quoted(&esri_name(properties.name()));
+                let name = w.esri_object_name(NamedKind::VerticalCrs, properties.name());
+                w.quoted(&name);
             } else {
                 w.quoted(properties.name());
             }
-            self.datum().write_wkt(w)?;
+            match w.esri_height_datum(self) {
+                Some(datum) => datum.write_wkt(w)?,
+                None => self.datum().write_wkt(w)?,
+            }
             let axis = system.axes().first();
             if w.is_esri() {
                 let is_up = axis.is_some_and(|axis| axis.direction() == AxisDirection::Up);

@@ -2,10 +2,13 @@
 
 //! Reading a PROJ string into its steps and parameters.
 
+pub mod reader;
 mod steps;
 mod web_mercator;
+pub mod writer;
 
-pub(crate) use web_mercator::web_mercator_text;
+pub(crate) use writer::wkt1_extension;
+pub use writer::{ProjConvention, ProjStringExport, ProjStringOptions, ProjStringWriter};
 
 use crate::number_format::format_number;
 
@@ -55,7 +58,7 @@ pub struct Parameter {
 }
 
 /// Writes the value of a parameter. Rounding noise after one decimal is removed.
-fn format_parameter(value: f64) -> String {
+pub(crate) fn format_parameter(value: f64) -> String {
     let tenths = value * 10.0;
     format_number(if (tenths - tenths.round()).abs() < 1e-8 {
         tenths.round() / 10.0

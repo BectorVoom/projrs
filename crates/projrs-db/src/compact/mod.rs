@@ -16,7 +16,7 @@ use crate::DatabaseError;
 use crate::row::{IndexId, Row, RowSource, TableId, Value, ValueView};
 
 const MAGIC: [u8; 8] = *b"PROJRSC\0";
-const FORMAT_VERSION: u32 = 1;
+const FORMAT_VERSION: u32 = 2;
 
 /// Where the parts of the header start.
 mod header {

@@ -1,6 +1,6 @@
 //! Tests for identifiers and extents, ported from upstream.
 
-#![allow(clippy::unwrap_used)]
+#![allow(clippy::panic, clippy::unwrap_used)]
 
 use projrs_core::metadata::{Citation, Extent, GeographicBoundingBox, Identifier};
 
@@ -186,4 +186,23 @@ fn identifiers_have_optional_parts() {
     assert_eq!(id.description(), Some("description"));
     assert_eq!(id.uri(), Some("uri"));
     assert_eq!(Identifier::from_code(1234), Identifier::from_code("1234"));
+}
+
+// Upstream: test_metadata.cpp metadata.id
+#[test]
+fn an_identifier_is_read_and_written() {
+    let text = "ID[\"EPSG\",4946,1.5,\n    CITATION[\"my citation\"],\n    URI[\"urn:ogc:def:crs:EPSG::4946\"]]";
+    let read = projrs_core::wkt::WktReader::new().read(text).unwrap().value;
+    let projrs_core::wkt::WktObject::Identifier(id) = read else {
+        panic!("expected an identifier");
+    };
+    let title = id.authority().and_then(|authority| authority.title());
+    assert_eq!(title, Some("my citation"));
+    assert_eq!(id.code_space(), Some("EPSG"));
+    assert_eq!(id.code(), "4946");
+    assert_eq!(id.version(), Some("1.5"));
+    assert_eq!(id.uri(), Some("urn:ogc:def:crs:EPSG::4946"));
+    let options = projrs_core::wkt::WktOptions::new(projrs_core::wkt::WktVersion::Wkt2_2015);
+    let written = projrs_core::wkt::WktExport::to_wkt(&id, &options).unwrap();
+    assert_eq!(written, text);
 }

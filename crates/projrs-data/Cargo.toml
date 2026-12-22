@@ -1,0 +1,22 @@
+[package]
+name = "projrs-data"
+description = "The compact CRS catalog of projrs, as data for the feature `embedded-db`"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+# The data file is made by `cargo xtask build-db` and is not in Git. This list
+# puts it into the published package.
+include = ["Cargo.toml", "build.rs", "src/lib.rs", "data/projrs.catalog"]
+
+[lints]
+workspace = true
+
+[features]
+# The catalog. Needs `data/projrs.catalog`. Without it this crate is empty, so
+# that a build of the whole workspace needs no data file.
+catalog = []
+
+[dependencies]

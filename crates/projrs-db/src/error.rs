@@ -80,10 +80,34 @@ pub enum DatabaseError {
         /// The part of the file that is wrong.
         part: &'static str,
     },
+    /// An alias belongs to a table that does not exist.
+    #[error("there is no table `{name}`")]
+    UnknownTable {
+        /// The name of the table.
+        name: String,
+    },
+    /// The limits of an area are not valid.
+    #[error("the area is not valid")]
+    InvalidArea {
+        /// The reason.
+        source: projrs_core::CoreError,
+    },
+    /// No object matches.
+    #[error("no match found")]
+    NoMatch,
+    /// Objects with different names match.
+    #[error("more than one match found")]
+    SeveralMatches,
     /// The rows do not fit into a compact catalog.
     #[error("table {} is too large for a compact catalog", table.name())]
     TooLarge {
         /// The table that does not fit.
         table: TableId,
+    },
+    /// A value is not valid for this operation.
+    #[error("{reason}")]
+    Invalid {
+        /// What is not valid.
+        reason: String,
     },
 }

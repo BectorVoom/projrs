@@ -15,13 +15,30 @@ const MAX_RELATIVE_ERROR: f64 = 2e-10;
 #[derive(Clone, Debug, PartialEq)]
 pub struct OperationMethod {
     properties: ObjectProperties,
+    approx: bool,
 }
 
 impl OperationMethod {
     /// Creates a method.
     #[must_use]
     pub const fn new(properties: ObjectProperties) -> Self {
-        Self { properties }
+        Self {
+            properties,
+            approx: false,
+        }
+    }
+
+    /// Sets whether PROJ strings ask for the approximate form of the method.
+    #[must_use]
+    pub const fn with_approx(mut self, approx: bool) -> Self {
+        self.approx = approx;
+        self
+    }
+
+    /// Whether PROJ strings ask for the approximate form of the method.
+    #[must_use]
+    pub const fn is_approx(&self) -> bool {
+        self.approx
     }
 
     /// The method with an EPSG code, if its name is known.

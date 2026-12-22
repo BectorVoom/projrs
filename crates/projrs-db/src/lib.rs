@@ -4,11 +4,16 @@
 
 pub mod compact;
 mod error;
+pub mod identify;
+pub mod insert;
+pub mod object_builder;
 #[cfg(any(feature = "sqlite", feature = "testing"))]
 mod pool;
 pub mod row;
+pub mod search;
 #[cfg(feature = "sqlite")]
 pub mod sqlite;
+mod values;
 
 pub use error::DatabaseError;
 

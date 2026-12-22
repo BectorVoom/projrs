@@ -135,6 +135,17 @@ pub fn canonicalize_name(name: &str) -> String {
 /// This ignores the same differences as [`canonicalize_name`].
 #[must_use]
 pub fn is_equivalent_name(a: &str, b: &str) -> bool {
+    are_equivalent(a, b, true)
+}
+
+/// Like [`is_equivalent_name`], but `zone`, `height`, `north`, and `south` must
+/// be the same in both names.
+#[must_use]
+pub fn is_closely_equivalent_name(a: &str, b: &str) -> bool {
+    are_equivalent(a, b, false)
+}
+
+fn are_equivalent(a: &str, b: &str, with_words: bool) -> bool {
     let mut a = Cursor {
         text: a.as_bytes(),
         position: 0,
@@ -174,11 +185,13 @@ pub fn is_equivalent_name(a: &str, b: &str) -> bool {
             previous_b = b'9';
             continue;
         }
-        if skip_word(&mut a, &mut b, b"zone") || skip_word(&mut a, &mut b, b"height") {
+        if with_words
+            && (skip_word(&mut a, &mut b, b"zone") || skip_word(&mut a, &mut b, b"height"))
+        {
             continue;
         }
-        let (byte_a, length_a) = next_letter(&a);
-        let (byte_b, length_b) = next_letter(&b);
+        let (byte_a, length_a) = next_letter(&a, with_words);
+        let (byte_b, length_b) = next_letter(&b, with_words);
         if byte_a != byte_b {
             return false;
         }
@@ -213,8 +226,8 @@ fn skip_word<'a>(a: &mut Cursor<'a>, b: &mut Cursor<'a>, word: &[u8]) -> bool {
 }
 
 /// The next letter for a comparison, and its length in the name.
-fn next_letter(cursor: &Cursor<'_>) -> (u8, usize) {
-    if let Some(length) = cursor.hemisphere() {
+fn next_letter(cursor: &Cursor<'_>, with_words: bool) -> (u8, usize) {
+    if with_words && let Some(length) = cursor.hemisphere() {
         return (cursor.lower(), length);
     }
     cursor

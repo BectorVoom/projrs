@@ -61,6 +61,7 @@ macro_rules! coordinate_system_method {
 
 mod axis_order;
 mod bound;
+mod build;
 mod change;
 mod compound;
 mod dimension;
@@ -68,6 +69,7 @@ mod equivalence;
 mod geodetic;
 mod other;
 mod projected;
+mod source;
 mod vertical;
 
 use std::sync::Arc;
@@ -78,27 +80,17 @@ pub use compound::CompoundCrs;
 pub use geodetic::GeodeticCrs;
 pub use other::{EngineeringCrs, ParametricCrs, TemporalCrs};
 pub use projected::{DerivedProjectedCrs, ProjectedCrs};
+pub use source::{CrsSource, NamedKind};
 pub use vertical::VerticalCrs;
 
 use crate::CoreError;
 use crate::conversion::Conversion;
 use crate::coordinate_system::{CoordinateSystem, CoordinateSystemKind};
 use crate::datum::{DatumEnsemble, GeodeticDatum, VerticalDatum};
-use crate::metadata::Identifier;
-use crate::object::{AliasSource, ObjectDomain, ObjectProperties};
+use crate::object::{ObjectDomain, ObjectProperties};
 
 /// What [`CoordinateSystemKind`]s a CRS allows.
 type AllowedSystems = fn(CoordinateSystemKind) -> bool;
-
-/// Finds CRSs, usually in a database.
-pub trait CrsSource: AliasSource {
-    /// The first geographic CRS of an authority that has a name and a number of
-    /// axes.
-    fn geographic_crs(&self, authority: &str, name: &str, axes: usize) -> Option<GeodeticCrs>;
-
-    /// The CRSs that replace a deprecated one.
-    fn replacements(&self, kind: CrsKind, id: &Identifier) -> Vec<Crs>;
-}
 
 /// The kind of a CRS.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
@@ -254,6 +246,11 @@ impl Crs {
     #[must_use]
     pub fn proj_extension(&self) -> &str {
         &self.common().proj_extension
+    }
+
+    /// Returns whether the definition did not give the axes.
+    pub(crate) fn has_implicit_axes(&self) -> bool {
+        for_any_crs!(self, crs => crs.common.has_implicit_axes)
     }
 
     /// The axes. Compound and bound CRSs have none of their own.

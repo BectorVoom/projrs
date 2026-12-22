@@ -7,14 +7,22 @@
 //! crates with the operations compute coordinates from it.
 
 pub mod codes;
+mod concatenated;
+mod coordinate_operation;
 mod equivalence;
 mod esri_table;
+mod grid_names;
+mod inversion;
 mod mapping;
 mod mapping_table;
 mod other_method;
 mod parameter;
 mod transformation;
+mod validate;
 
+pub use concatenated::{ConcatenatedOperation, fix_steps};
+pub use coordinate_operation::{ConversionOperation, CoordinateOperation, ProjBasedOperation};
+pub use grid_names::{GridAlternative, substitute_grid_names, substitute_velocity_grid};
 pub(crate) use mapping::are_equivalent_parameters;
 pub use mapping::{
     EsriMethod, EsriParameter, EsriValue, MethodMapping, ParameterMapping, method_name,
@@ -23,6 +31,10 @@ pub use mapping::{
 pub use parameter::{OperationMethod, OperationParameter, OperationParameterValue, ParameterValue};
 pub(crate) use parameter::{is_crs_code_parameter, only_epsg_code};
 pub use transformation::{HelmertConvention, Transformation};
+
+use std::sync::Arc;
+
+use crate::crs::Crs;
 
 use crate::CoreError;
 use crate::metadata::{Identifier, is_equivalent_name};
@@ -43,6 +55,7 @@ pub struct Conversion {
     domains: Vec<ObjectDomain>,
     method: OperationMethod,
     values: Vec<OperationParameterValue>,
+    interpolation_crs: Option<Arc<Crs>>,
 }
 
 impl Conversion {
@@ -58,6 +71,7 @@ impl Conversion {
             domains: Vec::new(),
             method,
             values,
+            interpolation_crs: None,
         }
     }
 
@@ -122,6 +136,39 @@ impl Conversion {
         Self::from_mapping(properties, mapping, values)
     }
 
+    /// Creates an affine conversion of 2 axes from `A0`, `A1`, `A2`, `B0`,
+    /// `B1`, and `B2`. `A0` and `B0` are lengths, the others are scales.
+    ///
+    /// # Errors
+    /// Never, as long as the method is in the table of methods.
+    pub fn affine(properties: ObjectProperties, values: [Measure; 6]) -> Result<Self, CoreError> {
+        Self::affine_method(properties, "Affine parametric transformation", &values)
+    }
+
+    /// Creates an affine conversion of 3 axes from `A0` to `A3`, `B0` to `B3`,
+    /// and `C0` to `C3`. `A0`, `B0`, and `C0` are lengths, the others are
+    /// scales.
+    ///
+    /// # Errors
+    /// Never, as long as the method is in the table of methods.
+    pub fn affine_3d(
+        properties: ObjectProperties,
+        values: [Measure; 12],
+    ) -> Result<Self, CoreError> {
+        Self::affine_method(properties, "3D Affine parametric transformation", &values)
+    }
+
+    fn affine_method(
+        properties: ObjectProperties,
+        method: &str,
+        values: &[Measure],
+    ) -> Result<Self, CoreError> {
+        let mapping = MethodMapping::from_wkt2_name(method).ok_or(CoreError::UnknownMethod {
+            code: codes::METHOD_AFFINE_PARAMETRIC_TRANSFORMATION,
+        })?;
+        Self::from_mapping(properties, mapping, values.to_vec())
+    }
+
     /// Creates the conversion of a UTM zone. Without a name in `properties`, it
     /// gets the name and code from EPSG.
     ///
@@ -163,6 +210,19 @@ impl Conversion {
         self
     }
 
+    /// Returns the conversion with another name. Identifiers, values, and
+    /// uses stay the same.
+    #[must_use]
+    pub fn with_name(&self, name: &str) -> Self {
+        let mut renamed = Self::new(
+            self.properties.clone().with_name(name),
+            self.method.clone(),
+            self.values.clone(),
+        );
+        renamed.domains.clone_from(&self.domains);
+        renamed
+    }
+
     /// The name and identifiers.
     #[must_use]
     pub const fn properties(&self) -> &ObjectProperties {
@@ -173,6 +233,50 @@ impl Conversion {
     #[must_use]
     pub fn domains(&self) -> &[ObjectDomain] {
         &self.domains
+    }
+
+    /// Sets the CRS in which the parameters are interpolated.
+    #[must_use]
+    pub fn with_interpolation_crs(mut self, crs: Arc<Crs>) -> Self {
+        self.interpolation_crs = Some(crs);
+        self
+    }
+
+    /// The CRS in which the parameters are interpolated.
+    #[must_use]
+    pub const fn interpolation_crs(&self) -> Option<&Arc<Crs>> {
+        self.interpolation_crs.as_ref()
+    }
+
+    /// `crs`, the interpolation CRS, as a parameter. There is none if the CRS
+    /// has no EPSG code or a parameter for it exists.
+    pub(crate) fn interpolation_parameter(
+        &self,
+        crs: Option<&Crs>,
+    ) -> Option<OperationParameterValue> {
+        let crs_code = crs?.properties().epsg_code()?;
+        let is_present = self.values.iter().any(|value| {
+            matches!(
+                value.parameter.epsg_code(),
+                Some(
+                    codes::PARAMETER_EPSG_CODE_FOR_INTERPOLATION_CRS
+                        | codes::PARAMETER_EPSG_CODE_FOR_HORIZONTAL_CRS
+                )
+            )
+        });
+        let code = match self.method.epsg_code() {
+            Some(codes::METHOD_VERTICAL_OFFSET_AND_SLOPE) => {
+                codes::PARAMETER_EPSG_CODE_FOR_HORIZONTAL_CRS
+            }
+            _ => codes::PARAMETER_EPSG_CODE_FOR_INTERPOLATION_CRS,
+        };
+        if is_present || crs_code == 0 {
+            return None;
+        }
+        Some(OperationParameterValue {
+            parameter: OperationParameter::from_code(code)?,
+            value: ParameterValue::Integer(crs_code),
+        })
     }
 
     /// The method.

@@ -4,7 +4,7 @@
 
 use projrs_core::metadata::{
     Extent, GeographicBoundingBox, Identifier, TemporalExtent, VerticalExtent, canonicalize_name,
-    is_equivalent_name,
+    is_closely_equivalent_name, is_equivalent_name,
 };
 use projrs_core::unit::UnitOfMeasure;
 
@@ -167,4 +167,19 @@ fn times_are_compared() {
 #[test]
 fn code_spaces_have_constants() {
     assert_eq!((Identifier::EPSG, Identifier::OGC), ("EPSG", "OGC"));
+}
+
+#[test]
+fn close_names_keep_words_for_zones_and_directions() {
+    for (a, b) in [("WGS_1984", "wgs84"), ("A (b) / C", "a-b c")] {
+        assert!(is_closely_equivalent_name(a, b), "{a} {b}");
+    }
+    for (a, b) in [
+        ("UTM zone 31", "UTM 31"),
+        ("EGM96 height", "EGM96"),
+        ("UTM 31 North", "UTM 31N"),
+    ] {
+        assert!(is_equivalent_name(a, b), "{a} {b}");
+        assert!(!is_closely_equivalent_name(a, b), "{a} {b}");
+    }
 }

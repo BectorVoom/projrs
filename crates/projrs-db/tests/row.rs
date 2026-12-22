@@ -1,8 +1,10 @@
 //! Tests for values, their order, and the list of tables.
 
+#![allow(clippy::indexing_slicing, clippy::unwrap_used)]
+
 use std::cmp::Ordering;
 
-use projrs_db::row::{IndexId, TableId, Value};
+use projrs_db::row::{IndexId, RowSource, TableId, Value};
 
 #[test]
 fn values_sort_as_in_sqlite() {
@@ -69,4 +71,71 @@ fn tables_and_indexes_are_described() {
             );
         }
     }
+}
+
+#[test]
+fn rows_with_equal_keys_keep_database_order() {
+    // `alias_name` has no key. Rows with equal index keys keep the order of
+    // the database: the main database first, then each additional one, each
+    // by `rowid`.
+    use projrs_db::sqlite::SqliteRows;
+
+    let directory = tempfile::tempdir().unwrap();
+    let main = directory.path().join("main.db");
+    let extra = directory.path().join("extra.db");
+    let layout = "CREATE TABLE metadata(key TEXT PRIMARY KEY, value TEXT); \
+        INSERT INTO metadata VALUES('DATABASE.LAYOUT.VERSION.MAJOR', 1), \
+        ('DATABASE.LAYOUT.VERSION.MINOR', 7)";
+    let table = "CREATE TABLE alias_name(table_name TEXT, auth_name TEXT, \
+        code INTEGER, alt_name TEXT, source TEXT)";
+    let insert = "INSERT INTO alias_name VALUES('geodetic_datum', 'EPSG', 6326, ?1, 'EPSG')";
+    let connection = rusqlite::Connection::open(&main).unwrap();
+    connection
+        .execute_batch(&format!("{layout}; {table}"))
+        .unwrap();
+    connection.execute(insert, ["b"]).unwrap();
+    connection.execute(insert, ["a"]).unwrap();
+    connection
+        .execute_batch(
+            "CREATE TABLE unit_of_measure(auth_name TEXT, code INTEGER, \
+            name TEXT, type TEXT, conv_factor REAL, proj_short_name TEXT, \
+            deprecated INTEGER, PRIMARY KEY(auth_name, code)) WITHOUT ROWID; \
+            INSERT INTO unit_of_measure VALUES('EPSG', 9002, 'b', 'length', 1.0, NULL, 0), \
+            ('EPSG', 9001, 'a', 'length', 1.0, NULL, 0)",
+        )
+        .unwrap();
+    drop(connection);
+    let connection = rusqlite::Connection::open(&extra).unwrap();
+    connection.execute_batch(table).unwrap();
+    connection.execute(insert, ["d"]).unwrap();
+    connection.execute(insert, ["c"]).unwrap();
+    drop(connection);
+
+    let rows = SqliteRows::open(&main, &[extra]).unwrap();
+    let names = |rows: &[projrs_db::row::Row]| {
+        rows.iter()
+            .map(|row| row.value(3).clone())
+            .collect::<Vec<_>>()
+    };
+    let expected = [
+        Value::text("b"),
+        Value::text("a"),
+        Value::text("d"),
+        Value::text("c"),
+    ];
+    assert_eq!(names(&rows.scan(TableId::AliasName).unwrap()), expected);
+    let key = [
+        Value::text("geodetic_datum"),
+        Value::text("EPSG"),
+        Value::Integer(6326),
+    ];
+    assert_eq!(
+        names(&rows.rows_by(IndexId::AliasByObject, &key).unwrap()),
+        expected
+    );
+    // Rows with unique keys come back in ascending key order.
+    let units = rows.scan(TableId::UnitOfMeasure).unwrap();
+    assert_eq!(units.len(), 2);
+    assert_eq!(units[0].value(1), &Value::Integer(9001));
+    assert_eq!(units[1].value(1), &Value::Integer(9002));
 }

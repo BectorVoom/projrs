@@ -152,6 +152,7 @@ projrs/
 │                           # test-coverage.toml, design/ (phase details, Quint, Lean)
 ├── crates/
 │   ├── projrs-core/
+│   ├── projrs-data/        # the compact catalog for `embedded-db`
 │   ├── projrs-db/
 │   ├── projrs-grids/
 │   ├── projrs-ops/
@@ -176,12 +177,13 @@ projrs/
 | Crate | Responsibility | Internal dependencies |
 | --- | --- | --- |
 | `projrs-core` | CRS model, WKT, PROJJSON, PROJ strings, geodesics, scalar math, `Operation` and `Catalog` traits, settings | none |
+| `projrs-data` | The compact catalog as bytes, for `embedded-db` (`docs/design/phase1.md` section 5.8) | none |
 | `projrs-db` | `Catalog` implementations: `CompactCatalog` (pure Rust, always built) and `SqliteCatalog` (feature `sqlite`); all SQL lives here | `projrs-core` |
 | `projrs-grids` | Grid formats, interpolation, virtual file system, caches | `projrs-core` |
 | `projrs-ops` | Projections, conversions, transformations, pipelines, operation planner | `projrs-core`, `projrs-grids` |
 | `projrs-kernels` | CubeCL kernels and f64 transcendentals; no device management | `projrs-core` |
 | `projrs-compute` | Device probing, dispatch, buffers, fallback | `projrs-core`, `projrs-grids`, `projrs-ops`, `projrs-kernels` |
-| `projrs` | Facade: `Context`, `Transformer`, `Error`, re-exports | all of the above; `projrs-kernels` and `projrs-compute` are optional |
+| `projrs` | Facade: `Context`, `Transformer`, `Error`, re-exports | all of the above; `projrs-data`, `projrs-kernels`, and `projrs-compute` are optional |
 | `projrs-cli` | Command-line programs | `projrs` |
 | `projrs-test-support` | `.gie` parser, reference loader, comparators; never published | `projrs-core` |
 
@@ -225,7 +227,7 @@ Features are additive: enabling one never removes an API or changes a CPU result
 | full | default, `embedded-db,network,vulkan,testing` | default, `embedded-db,network,metal,testing` | default, `embedded-db,network,vulkan,testing` |
 | vendor | `cuda` and `rocm`, checked separately on SDK runners | none | `cuda` on an SDK runner |
 
-**What the minimal build does.** It parses WKT, PROJJSON, and PROJ strings; runs pipelines; reads NTv1, NTv2, CTable2, and GTX grids; and resolves codes such as `EPSG:4326` through `CompactCatalog`. The catalog file is found on the search paths. `--no-default-features --features embedded-db` needs no data file and is still free of C. If no catalog is found, code lookups return `Error::CatalogUnavailable`. The minimal build cannot read `proj.db`, `PROJ_AUX_DB`, or GeoPackage files.
+**What the minimal build does.** It parses WKT, PROJJSON, and PROJ strings; runs pipelines; reads NTv1, NTv2, CTable2, and GTX grids; and resolves codes such as `EPSG:4326` through `CompactCatalog`. The catalog file is found on the search paths. `--no-default-features --features embedded-db` needs no data file at run time and is still free of C. A build from this repository needs `cargo xtask build-db` first. If no catalog is found, code lookups return `Error::CatalogUnavailable`. The minimal build cannot read `proj.db`, `PROJ_AUX_DB`, or GeoPackage files.
 
 ### 3.5 Naming and Lints
 
@@ -416,7 +418,7 @@ There are two sources for the same data: upstream's `proj.db`, and `projrs.catal
 - `xtask build-db` then writes `projrs.catalog` from the finished `proj.db`. The file has a magic number, a format version, the source SQL MD5, the EPSG version, and a checksum, followed by sorted tables with indexes for authority code, name, and bounding box. The same input always gives the same bytes.
 - `CompactCatalog` reads that file in safe Rust with bounds checks. It rejects an unknown format version or a bad checksum.
 - Both catalogs must return the same records in the same order when built from the same data. This keeps the `sqlite` feature from changing results. Both only give access to rows; the code that turns rows into objects and searches them is shared (`docs/design/phase1.md` section 5).
-- Lookup order: explicit path, then each search path, then the embedded copy. Within one search path, `proj.db` comes before `projrs.catalog` when `sqlite` is enabled. The first file that exists is used, and a damaged one is an error rather than a reason to continue, because a later file could hold different data. `Context::database_info()` reports the source and the EPSG version.
+- Lookup order: explicit path, then a path from the file finder, then each search path, then the embedded copy. Within one search path, `proj.db` comes before `projrs.catalog` when `sqlite` is enabled. The first file that exists is used, and a damaged one is an error rather than a reason to continue, because a later file could hold different data. `Context::database_info()` reports the source and the EPSG version.
 - SQLite connections are read-only and pooled, because a `rusqlite::Connection` is `Send` but not `Sync`.
 - Upstream's two SQL functions, `pseudo_area_from_swne` and `intersects_bbox`, are Rust functions in the shared search code.
 
@@ -556,7 +558,7 @@ Phase 0 provides `lint` and `test-cpu`. The GPU jobs start in Phase 4 with the f
 | Results drift between system math libraries | Platform-dependent output | Use the `libm` crate everywhere on CPU; compare hashes across platforms; keep the remaining difference from glibc within section 7.4 |
 | `libm` is slower than the system library | Slower single-point transforms | Track it in the `single` benchmarks. `float_math` is the only place to change if a replacement is needed. |
 | EPSG updates change results | References go stale | Pin the database to the upstream snapshot; change snapshot, database, and references in one PR |
-| The embedded catalog makes binaries large and may exceed the crates.io package size limit | Crate cannot be published | `embedded-db` is off by default; measure the size in Phase 1 before choosing a publishing method |
+| The embedded catalog makes binaries 13.9 MB larger, and may grow | Large programs; a package over the crates.io limit of 10 MB | `embedded-db` is off by default. The data is its own package, `projrs-data`, 1.6 MB packed (`docs/design/phase1.md` section 5.8). |
 | The two catalogs return different results | The `sqlite` feature changes behavior | Full comparison in CI; both are generated from the same `build-db` run |
 | Full API coverage grows the scope, especially the C++ classes | Later phases slip | Track progress with `xtask api-coverage`; assign each item to a phase before that phase starts |
 | CubeCL API churn (0.12 is in pre-release) | Kernel rewrites | Pin `=0.11.4`; only `projrs-kernels` and `projrs-compute` may import CubeCL; upgrade in separate PRs with full GPU runs |

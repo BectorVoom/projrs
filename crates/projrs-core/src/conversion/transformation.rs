@@ -285,10 +285,22 @@ impl Transformation {
         self.operation.value(code)
     }
 
+    /// The conversion of the parameters.
+    #[must_use]
+    pub(crate) const fn operation(&self) -> &Conversion {
+        &self.operation
+    }
+
     /// The CRS of the input.
     #[must_use]
     pub const fn source_crs(&self) -> &Arc<Crs> {
         &self.source
+    }
+
+    /// Replaces the two CRSs.
+    pub(super) fn set_crs(&mut self, source: Arc<Crs>, target: Arc<Crs>) {
+        self.source = source;
+        self.target = target;
     }
 
     /// The CRS of the output.

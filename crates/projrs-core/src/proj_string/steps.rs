@@ -38,7 +38,7 @@ fn tracked_bytes(text: &str) -> Vec<TrackedByte> {
 }
 
 /// Upstream's `pj_double_quote_string_param_if_needed`.
-fn double_quote_string_param_if_needed(text: &str) -> Option<String> {
+pub(crate) fn double_quote_string_param_if_needed(text: &str) -> Option<String> {
     if !text.contains(' ') {
         return None;
     }
@@ -271,6 +271,11 @@ fn unquote_string(token: &mut Vec<TrackedByte>) {
         source += 1;
     }
     *token = result;
+}
+
+/// The text after upstream's `pj_shrink`.
+pub(crate) fn shrink_text(text: &str) -> String {
+    token_text(&shrink(tracked_bytes(text)))
 }
 
 fn token_text(token: &[TrackedByte]) -> String {

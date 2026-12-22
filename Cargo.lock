@@ -529,9 +529,14 @@ dependencies = [
 name = "projrs"
 version = "0.0.0"
 dependencies = [
+ "projrs",
  "projrs-core",
+ "projrs-data",
+ "projrs-db",
  "projrs-ops",
+ "tempfile",
  "thiserror",
+ "xtask",
 ]
 
 [[package]]
@@ -555,8 +560,13 @@ dependencies = [
  "proptest",
  "serde_json",
  "sha2",
+ "tempfile",
  "thiserror",
 ]
+
+[[package]]
+name = "projrs-data"
+version = "0.0.0"
 
 [[package]]
 name = "projrs-db"
@@ -569,6 +579,7 @@ dependencies = [
  "sha2",
  "tempfile",
  "thiserror",
+ "xtask",
 ]
 
 [[package]]

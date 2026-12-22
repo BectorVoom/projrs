@@ -3,13 +3,15 @@
 //! Well-known text (WKT) for CRSs and their parts.
 
 mod dialect;
+mod grammar;
 mod node;
 mod options;
 mod reader;
 mod writer;
 
 pub use dialect::WktDialect;
+pub(crate) use dialect::starts_with_wkt_node;
 pub use node::WktNode;
 pub use options::{WktAxisRule, WktOptions, WktVersion};
-pub use reader::{WktObject, WktReader};
+pub use reader::{ReadReport, WktObject, WktReader};
 pub use writer::WktExport;

@@ -2,6 +2,8 @@
 
 //! Reads objects from WKT.
 
+mod catalog;
+mod coordinate_metadata;
 mod coordinate_system;
 mod crs;
 mod datum;
@@ -9,7 +11,12 @@ mod operation;
 mod projection;
 mod property;
 
+use std::fmt;
+
+use super::grammar;
 use super::{WktDialect, WktNode};
+use crate::catalog::NameCatalog;
+use crate::catalog::lookup::Lookup;
 use crate::conversion::{Conversion, Transformation};
 use crate::crs::{CompoundCrs, Crs, GeodeticCrs};
 use crate::datum::{Datum, DatumEnsemble, EllipsoidDefinition};
@@ -26,6 +33,8 @@ type Read<T> = Result<T, ParseError>;
 #[non_exhaustive]
 #[allow(clippy::large_enum_variant)] // There are never many of these at a time.
 pub enum WktObject {
+    /// Coordinate metadata: a CRS with an epoch.
+    CoordinateMetadata(crate::coordinate_metadata::CoordinateMetadata),
     /// A CRS.
     Crs(Crs),
     /// A datum.
@@ -42,23 +51,104 @@ pub enum WktObject {
     Identifier(Identifier),
 }
 
-/// Reads WKT.
-#[derive(Clone, Debug)]
-pub struct WktReader {
-    is_strict: bool,
+/// An object with all that a reader that is not strict found wrong with the
+/// text.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ReadReport {
+    /// The object.
+    pub value: WktObject,
+    /// The problems with the contents.
+    pub warnings: Vec<ParseError>,
+    /// The first place where the text does not follow the grammar of WKT.
+    pub grammar_errors: Vec<ParseError>,
+    /// What [`Conversion::validate_parameters`] says about the conversion of a
+    /// projected or derived CRS, or about an operation.
+    pub parameter_problems: Vec<String>,
 }
 
-impl Default for WktReader {
-    fn default() -> Self {
-        Self { is_strict: true }
+/// Upstream's `pj_obj_create`: the radius is positive, and the squared
+/// eccentricity is at least 0 and less than 1.
+fn has_possible_ellipsoid(object: &WktObject) -> bool {
+    let WktObject::Crs(crs) = object else {
+        return true;
+    };
+    crs.geodetic_crs().is_none_or(|crs| {
+        let ellipsoid = crs.ellipsoid();
+        let e2 = ellipsoid.squared_eccentricity();
+        ellipsoid.semi_major_axis().si_value() > 0.0 && (0.0..1.0).contains(&e2)
+    })
+}
+
+/// Upstream adds these to the warnings of `proj_create_from_wkt`.
+fn parameter_problems(object: &WktObject) -> Vec<String> {
+    let conversion = match object {
+        WktObject::Crs(crs) => match crs {
+            Crs::Geodetic(crs) => crs.conversion(),
+            Crs::Projected(crs) => Some(crs.conversion()),
+            Crs::DerivedProjected(crs) => Some(crs.conversion()),
+            Crs::Vertical(crs) => crs.conversion(),
+            Crs::Temporal(crs) => crs.conversion(),
+            Crs::Engineering(crs) => crs.conversion(),
+            Crs::Parametric(crs) => crs.conversion(),
+            Crs::Compound(_) | Crs::Bound(_) => None,
+        },
+        WktObject::Conversion(conversion) => return conversion.validate_parameters(),
+        WktObject::Transformation(operation) => return operation.validate_parameters(),
+        _ => None,
+    };
+    conversion.map_or_else(Vec::new, |conversion| conversion.validate_parameters())
+}
+
+/// Reads WKT.
+#[derive(Clone, Copy)]
+pub struct WktReader<'a> {
+    is_strict: bool,
+    unsets_identifiers: bool,
+    catalog: Option<&'a dyn NameCatalog>,
+}
+
+impl fmt::Debug for WktReader<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("WktReader")
+            .field("is_strict", &self.is_strict)
+            .field("unsets_identifiers", &self.unsets_identifiers)
+            .field("has_catalog", &self.catalog.is_some())
+            .finish()
     }
 }
 
-impl WktReader {
-    /// Creates a strict reader.
+impl Default for WktReader<'_> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl<'a> WktReader<'a> {
+    /// Creates a strict reader without a catalog.
     #[must_use]
-    pub fn new() -> Self {
-        Self::default()
+    pub const fn new() -> Self {
+        Self {
+            is_strict: true,
+            unsets_identifiers: true,
+            catalog: None,
+        }
+    }
+
+    /// Sets the catalog that gives official names, and definitions that a text
+    /// leaves out.
+    #[must_use]
+    pub const fn with_catalog(mut self, catalog: &'a dyn NameCatalog) -> Self {
+        self.catalog = Some(catalog);
+        self
+    }
+
+    /// Sets whether an identifier is removed from a geographic CRS whose axes
+    /// or units differ from those of the catalog. The default is `true`, as in
+    /// upstream's `setUnsetIdentifiersIfIncompatibleDef`.
+    #[must_use]
+    pub const fn with_unset_identifiers(mut self, unsets_identifiers: bool) -> Self {
+        self.unsets_identifiers = unsets_identifiers;
+        self
     }
 
     /// Sets whether small problems are errors. Otherwise they become warnings.
@@ -73,12 +163,46 @@ impl WktReader {
     ///
     /// # Errors
     /// Returns an error with the place in the text if the text is not WKT, or if
-    /// it does not describe a possible object.
+    /// it does not describe a possible object. A strict reader also refuses a
+    /// text that does not follow the grammar of WKT.
     pub fn read(&self, text: &str) -> Result<Outcome<WktObject>, ParseError> {
-        let is_esri_dialect = WktDialect::guess(text) == Some(WktDialect::Wkt1Esri);
+        let ReadReport {
+            value, warnings, ..
+        } = self.report_without_parameters(text, self.is_strict)?;
+        Ok(Outcome { value, warnings })
+    }
+
+    /// As [`Self::read`], and also tells where the text does not follow the
+    /// grammar and which parameters are wrong, as upstream's
+    /// `proj_create_from_wkt` does.
+    ///
+    /// # Errors
+    /// As [`Self::read`]. A CRS whose ellipsoid cannot be calculated with is an
+    /// error too.
+    pub fn read_with_report(&self, text: &str) -> Result<ReadReport, ParseError> {
+        let mut report = self.report_without_parameters(text, true)?;
+        // Upstream's C function refuses a CRS that it cannot calculate with.
+        if !has_possible_ellipsoid(&report.value) {
+            return Err(ParseError::wkt(0, ParseErrorKind::InvalidValue));
+        }
+        report.parameter_problems = parameter_problems(&report.value);
+        Ok(report)
+    }
+
+    /// Only a strict reader and a report need the grammar check.
+    fn report_without_parameters(
+        &self,
+        text: &str,
+        checks_grammar: bool,
+    ) -> Result<ReadReport, ParseError> {
+        let dialect = WktDialect::guess(text);
+        let is_esri_dialect = dialect == Some(WktDialect::Wkt1Esri);
         // Esri has no parameter with this name in projections that others use.
         let is_esri = is_esri_dialect && text.contains("PARAMETER[\"X_Scale\",");
+        let lookup = self.catalog.map(Lookup::new);
         let mut state = State {
+            lookup: lookup.as_ref(),
+            unsets_identifiers: self.unsets_identifiers,
             is_strict: self.is_strict,
             warnings: Vec::new(),
             is_esri,
@@ -87,10 +211,33 @@ impl WktReader {
             horizontal_grids: None,
             compound_geographic: None,
         };
-        let value = state.document(text)?;
-        Ok(Outcome {
+        let value = state.document(text);
+        let warnings = state.warnings;
+        if lookup.and_then(Lookup::into_failure).is_some() {
+            return Err(ParseError::wkt(0, ParseErrorKind::CatalogFailed));
+        }
+        let value = value?;
+        // Upstream checks the grammar after it has made the object.
+        let version = dialect.map(|dialect| match dialect {
+            WktDialect::Wkt1Gdal | WktDialect::Wkt1Esri => grammar::Version::One,
+            WktDialect::Wkt2_2015 | WktDialect::Wkt2_2019 => grammar::Version::Two,
+        });
+        let mut grammar_errors = Vec::new();
+        if let Some(version) = version
+            && checks_grammar
+            && let Err(position) = grammar::check(text, version)
+        {
+            let problem = ParseError::wkt(position, ParseErrorKind::Grammar);
+            if self.is_strict {
+                return Err(problem);
+            }
+            grammar_errors.push(problem);
+        }
+        Ok(ReadReport {
             value,
-            warnings: state.warnings,
+            warnings,
+            grammar_errors,
+            parameter_problems: Vec::new(),
         })
     }
 
@@ -108,7 +255,9 @@ impl WktReader {
 }
 
 /// What is known about the text while it is read.
-struct State {
+struct State<'a> {
+    lookup: Option<&'a Lookup<'a>>,
+    unsets_identifiers: bool,
     is_strict: bool,
     warnings: Vec<ParseError>,
     /// The text comes from Esri software.
@@ -123,7 +272,7 @@ struct State {
     compound_geographic: Option<GeodeticCrs>,
 }
 
-impl State {
+impl State<'_> {
     fn document(&mut self, text: &str) -> Read<WktObject> {
         let (root, end) = WktNode::parse_at(text, 0)?;
         // Two nodes of WKT 1 may belong together without a common node.
@@ -162,7 +311,8 @@ impl State {
                 vertical.properties().name()
             );
             let components = vec![horizontal.into(), vertical.into()];
-            let crs = CompoundCrs::new_or_3d(ObjectProperties::new(name), components, None);
+            let source = self.lookup.map(|lookup| lookup as _);
+            let crs = CompoundCrs::new_or_3d(ObjectProperties::new(name), components, source);
             return checked(&root, crs).map(WktObject::Crs);
         }
         let object = self.object(&root)?;
@@ -182,6 +332,11 @@ impl State {
     fn object(&mut self, node: &WktNode) -> Read<WktObject> {
         if let Some(crs) = self.crs(node)? {
             return Ok(WktObject::Crs(crs));
+        }
+        if node.value().eq_ignore_ascii_case("COORDINATEMETADATA") {
+            return self
+                .coordinate_metadata(node)
+                .map(WktObject::CoordinateMetadata);
         }
         let keyword = node.value().to_ascii_uppercase();
         Ok(match keyword.as_str() {
@@ -207,7 +362,7 @@ impl State {
                 &UnitOfMeasure::DEGREE,
             )?),
             "ID" | "AUTHORITY" => WktObject::Identifier(
-                property::identifier(None, node)
+                property::identifier(None, node, self.lookup)
                     .ok_or_else(|| error(node, ParseErrorKind::NotEnoughChildren))?,
             ),
             _ => return Err(error(node, ParseErrorKind::UnknownKeyword)),

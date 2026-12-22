@@ -10,14 +10,14 @@ use crs_samples::*;
 use projrs_core::CoreError;
 use projrs_core::conversion::ParameterValue;
 use projrs_core::coordinate_system::{Axis, AxisDirection, CoordinateSystem, CoordinateSystemKind};
-use projrs_core::crs::{BoundCrs, CompoundCrs, Crs, EngineeringCrs, GeodeticCrs, VerticalCrs};
+use projrs_core::crs::{BoundCrs, CompoundCrs, Crs, GeodeticCrs, VerticalCrs};
 use projrs_core::datum::{
-    Datum, DatumEnsemble, EllipsoidDefinition, EngineeringDatum, GeodeticDatum, PrimeMeridian,
-    VerticalDatum,
+    Datum, DatumEnsemble, EllipsoidDefinition, GeodeticDatum, PrimeMeridian, VerticalDatum,
 };
 use projrs_core::metadata::PositionalAccuracy;
 use projrs_core::object::Criterion;
 use projrs_core::unit::{Measure, UnitOfMeasure};
+use projrs_core::wkt::{WktExport, WktOptions, WktReader, WktVersion};
 
 use Criterion::{Equivalent, EquivalentExceptAxisOrder, Strict};
 
@@ -173,7 +173,8 @@ fn geographic_2d_is_part_of_3d() {
 
 // Upstream: test_crs.cpp crs.projectedCRS_derivingConversion
 // Upstream: test_crs.cpp crs.projectedCRS_shallowClone
-// Partial: the PROJ string
+// The PROJ string of the base: proj_string_writer_crs.rs,
+// `geocentric_base_of_a_projected_crs_writes`.
 #[test]
 fn projected_crs_owns_its_base() {
     // Conversions hold no link back to their CRS, so a copy cannot break one.
@@ -269,7 +270,8 @@ fn compound_crs_is_named_after_its_components() {
 }
 
 // Upstream: test_crs.cpp crs.boundCRS_crs_link
-// Partial: createBoundCRSToWGS84IfPossible
+// Partial: createBoundCRSToWGS84IfPossible (test_crs.cpp, the third block) comes
+// with the operation search of Phase 2.
 #[test]
 fn base_crs_remembers_its_bound_crs() {
     let nad27 = shared(GeodeticCrs::epsg_4267());
@@ -328,26 +330,18 @@ fn derived_crs_differ_from_their_base() {
 }
 
 // Upstream: test_crs.cpp crs.engineeringCRS_unknown_equivalence
-// Partial: reading the WKT
 #[test]
 fn planes_without_a_datum_are_equivalent() {
-    let create = |datum: &str, system| {
-        EngineeringCrs::new(
-            named("Undefined Cartesian SRS with unknown unit"),
-            EngineeringDatum::new(named(datum)),
-            system,
-        )
-    };
-    let usual = create("", CoordinateSystem::easting_northing(METRE));
-    let unspecified = |name| axis(name, name, AxisDirection::Unspecified);
-    let axes = vec![unspecified("X"), unspecified("Y")];
-    let plain = create(
-        "Unknown engineering datum",
-        system(CoordinateSystemKind::Cartesian, axes),
+    let read = |text| WktReader::new().read_crs(text).unwrap().value;
+    let first = read(
+        "ENGCRS[\"Undefined Cartesian SRS with unknown unit\",\n    EDATUM[\"\"],\n    CS[Cartesian,2],\n        AXIS[\"(E)\",east,\n            ORDER[1],\n            LENGTHUNIT[\"metre\",1,\n                ID[\"EPSG\",9001]]],\n        AXIS[\"(N)\",north,\n            ORDER[2],\n            LENGTHUNIT[\"metre\",1,\n                ID[\"EPSG\",9001]]]]",
     );
-    assert!(is_same(usual.clone(), plain.clone(), Equivalent));
-    assert!(is_same(plain.clone(), usual.clone(), Equivalent));
-    assert!(!is_same(plain, usual, Strict));
+    let second = read(
+        "ENGCRS[\"Undefined Cartesian SRS with unknown unit\",\n    EDATUM[\"Unknown engineering datum\"],\n    CS[Cartesian,2],\n        AXIS[\"x\",unspecified,\n            ORDER[1],\n            LENGTHUNIT[\"metre\",1,\n                ID[\"EPSG\",9001]]],\n        AXIS[\"y\",unspecified,\n            ORDER[2],\n            LENGTHUNIT[\"metre\",1,\n                ID[\"EPSG\",9001]]]]",
+    );
+    assert!(first.is_equivalent_to(&second, Equivalent, None));
+    assert!(second.is_equivalent_to(&first, Equivalent, None));
+    assert!(!first.is_equivalent_to(&second, Strict, None));
 }
 
 // Upstream: test_crs.cpp crs.crs_stripVerticalComponent
@@ -403,7 +397,6 @@ fn crs_get_another_geodetic_crs() {
 }
 
 // Upstream: test_crs.cpp crs.crs_alterCSLinearUnit
-// Partial: an engineering CRS from WKT
 #[test]
 fn crs_get_another_linear_unit() {
     let change = |crs: Crs| crs.with_linear_unit(&my_unit()).unwrap();
@@ -443,6 +436,16 @@ fn crs_get_another_linear_unit() {
     assert_eq!(units(changed.base()), [new(), new()]);
 
     assert_eq!(change(parametric().into()), parametric().into());
+
+    let local = WktReader::new()
+        .read_crs("LOCAL_CS[\"foo\"]")
+        .unwrap()
+        .value;
+    let options = WktOptions::new(WktVersion::Wkt1Gdal).with_multi_line(false);
+    assert_eq!(
+        change(local).to_wkt(&options).unwrap(),
+        "LOCAL_CS[\"foo\",UNIT[\"my unit\",2],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH]]"
+    );
 }
 
 // Upstream: test_crs.cpp crs.alterParametersLinearUnit
@@ -464,7 +467,7 @@ fn projection_parameters_get_another_unit() {
 }
 
 // Upstream: test_crs.cpp crs.promoteTo3D_and_demoteTo2D
-// Partial: the database and WKT
+// With a catalog: projrs-db, `crs_gain_and_lose_a_height_with_a_catalog`.
 #[test]
 fn crs_gain_and_lose_a_height() {
     let samples: [Crs; 5] = [
@@ -508,10 +511,41 @@ fn crs_gain_and_lose_a_height() {
         directions(&high),
         [AxisDirection::North, AxisDirection::East, AxisDirection::Up]
     );
+
+    let read = |text: &str| WktReader::new().read_crs(text).unwrap().value;
+    let local = read(
+        "LOCAL_CS[\"Engineering CRS (ft)\",\n    LOCAL_DATUM[\"Engineering datum\",12345],\n    UNIT[\"foot\",0.3048],\n    AXIS[\"Northing\",NORTH],\n    AXIS[\"Easting\",EAST]]",
+    );
+    let high = promote(&local);
+    assert!(matches!(high, Crs::Engineering(_)));
+    let axes = high.coordinate_system().unwrap().axes();
+    assert_eq!(axes.len(), 3);
+    assert_eq!(axes[2].unit().conversion_to_si(), 0.3048);
+    assert_eq!(
+        directions(&high),
+        [AxisDirection::North, AxisDirection::East, AxisDirection::Up]
+    );
+    assert_eq!(axes[2].properties().name(), "Up");
+    assert_eq!(axes[2].abbreviation(), "Z");
+    let flat = demote(&high);
+    assert_eq!(axis_count(&flat), 2);
+    assert!(flat.is_equivalent_to(&local, Equivalent, None));
+    assert!(demote(&flat).is_equivalent_to(&flat, Equivalent, None));
+
+    // The 3D aspect of the base survives a trip through WKT 2.
+    for flat in [projected().into(), derived_projected().into()] {
+        let options = WktOptions::new(WktVersion::Wkt2_2019);
+        let again = read(&promote(&flat).to_wkt(&options).unwrap());
+        assert_eq!(again.kind(), flat.kind());
+        assert_eq!(axis_count(&again), 3);
+        let base = again.geodetic_crs().unwrap();
+        assert_eq!(base.coordinate_system().axes().len(), 3);
+    }
 }
 
 // Upstream: test_crs.cpp crs.promoteTo3D_and_demoteTo2D_bound_feetUS
-// Partial: reading the WKT, and the database
+// With the WKT of upstream and a catalog: projrs-db,
+// `bound_crs_in_us_feet_gain_and_lose_a_height`.
 #[test]
 fn bound_crs_gain_and_lose_a_height() {
     let check = |bound: &Crs, axes: usize| {
@@ -565,7 +599,7 @@ fn bound_crs_puts_longitude_first() {
 }
 
 // Upstream: test_crs.cpp crs.engineeringCRS_normalizeForVisualization
-// Partial: the CRSs from the database
+// The CRSs from the database: projrs-db, `engineering_grids_put_easting_first`.
 #[test]
 fn engineering_crs_puts_easting_first() {
     use AxisDirection::{East, North, Up, West};
@@ -617,7 +651,7 @@ fn engineering_crs_puts_easting_first() {
 }
 
 // Upstream: test_crs.cpp crs.is_dynamic
-// Partial: the CRS from the database
+// The CRS from the database: projrs-db, `wgs84_from_a_catalog_is_not_dynamic`.
 #[test]
 fn crs_with_moving_datums_are_dynamic() {
     let wgs84 = crs(GeodeticCrs::epsg_4326());

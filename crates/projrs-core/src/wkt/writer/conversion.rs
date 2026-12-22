@@ -5,17 +5,19 @@
 
 //! Writes conversions and transformations.
 
+use std::sync::Arc;
+
 use std::mem::replace;
 
 use super::{WktExport, WktWriter, Written};
 use crate::CoreError;
 use crate::conversion::{
     Conversion, EsriMethod, EsriParameter, EsriValue, MethodMapping, OperationMethod,
-    OperationParameter, OperationParameterValue, ParameterValue, Transformation, codes,
+    OperationParameterValue, ParameterValue, Transformation, codes,
 };
 use crate::crs::{Crs, ProjectedCrs};
 use crate::error::ExportProblem;
-use crate::proj_string::web_mercator_text;
+use crate::proj_string::wkt1_extension;
 use crate::unit::{Measure, UnitKind, UnitOfMeasure};
 
 /// The start of the names of methods that only a PROJ string describes.
@@ -42,6 +44,10 @@ impl WktWriter<'_> {
                 w.quoted(properties.name());
                 w.method(conversion.method())?;
                 w.conversion_values(conversion, conversion.method().epsg_code(), None)?;
+                let crs = conversion.interpolation_crs().map(Arc::as_ref);
+                if let Some(value) = conversion.interpolation_parameter(crs) {
+                    w.parameter_value(&value, None)?;
+                }
                 w.ids_if_needed(properties)
             });
         }
@@ -313,11 +319,7 @@ impl WktWriter<'_> {
 
     /// Writes what is needed to rebuild projections that WKT 1 cannot describe.
     pub(super) fn proj_extension(&mut self, crs: &ProjectedCrs) -> Written {
-        let conversion = crs.conversion();
-        let is_web_mercator = conversion.method().epsg_code()
-            == Some(codes::METHOD_POPULAR_VISUALISATION_PSEUDO_MERCATOR)
-            || conversion.properties().name() == "Popular Visualisation Mercator";
-        match web_mercator_text(crs).filter(|_| is_web_mercator) {
+        match wkt1_extension(crs)? {
             Some(text) => self.extension("PROJ4", &text),
             None => Ok(()),
         }
@@ -440,6 +442,21 @@ fn esri_method(
     }
 }
 
+impl Conversion {
+    /// The name that Esri gives to the method, if it has one. The CRS that
+    /// uses the conversion can change it.
+    #[must_use]
+    pub fn esri_method_name(&self, crs: Option<&ProjectedCrs>) -> Option<&'static str> {
+        let code = self.method().epsg_code();
+        let name = self.method().properties().name();
+        let mapping = EsriMethod::all().iter().find(|method| {
+            method.epsg_code != 0 && code == Some(method.epsg_code)
+                || method.wkt2_name.eq_ignore_ascii_case(name)
+        })?;
+        Some(esri_method(mapping, self, crs).0)
+    }
+}
+
 impl WktExport for Conversion {
     fn write_wkt(&self, writer: &mut WktWriter<'_>) -> Result<(), CoreError> {
         writer.conversion(self, None)
@@ -475,7 +492,8 @@ impl WktExport for Transformation {
                 w.parameter_value(value, None)?;
             }
             if is_abridged {
-                if let Some(value) = interpolation_parameter(self) {
+                let crs = self.interpolation_crs().map(Arc::as_ref);
+                if let Some(value) = self.operation().interpolation_parameter(crs) {
                     w.parameter_value(&value, None)?;
                 }
             } else {
@@ -492,35 +510,4 @@ impl WktExport for Transformation {
             w.ending(properties, self.domains())
         })
     }
-}
-
-/// The interpolation CRS as a parameter, if it has an EPSG code and no parameter
-/// for it exists.
-fn interpolation_parameter(transformation: &Transformation) -> Option<OperationParameterValue> {
-    let crs_code = transformation
-        .interpolation_crs()?
-        .properties()
-        .epsg_code()?;
-    let is_present = transformation.values().iter().any(|value| {
-        matches!(
-            value.parameter.epsg_code(),
-            Some(
-                codes::PARAMETER_EPSG_CODE_FOR_INTERPOLATION_CRS
-                    | codes::PARAMETER_EPSG_CODE_FOR_HORIZONTAL_CRS
-            )
-        )
-    });
-    let code = match transformation.method().epsg_code() {
-        Some(codes::METHOD_VERTICAL_OFFSET_AND_SLOPE) => {
-            codes::PARAMETER_EPSG_CODE_FOR_HORIZONTAL_CRS
-        }
-        _ => codes::PARAMETER_EPSG_CODE_FOR_INTERPOLATION_CRS,
-    };
-    if is_present || crs_code == 0 {
-        return None;
-    }
-    Some(OperationParameterValue {
-        parameter: OperationParameter::from_code(code)?,
-        value: ParameterValue::Integer(crs_code),
-    })
 }

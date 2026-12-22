@@ -6,12 +6,13 @@
 use super::property::Details;
 use super::{Read, State, checked, child_text, error, extension, number, required};
 use crate::ParseErrorKind;
+use crate::catalog::ObjectKind;
 use crate::datum::{
     Datum, DatumEnsemble, EARTH, EllipsoidDefinition, EngineeringDatum, GeodeticDatum,
     ParametricDatum, PrimeMeridian, TemporalDatum, VerticalDatum, guess_celestial_body,
 };
-use crate::metadata::{Identifier, PositionalAccuracy};
-use crate::object::{DateTime, ObjectProperties};
+use crate::metadata::PositionalAccuracy;
+use crate::object::DateTime;
 use crate::unit::{Measure, UnitKind, UnitOfMeasure};
 use crate::wkt::WktNode;
 
@@ -48,7 +49,7 @@ fn motion(node: &WktNode) -> Read<Motion> {
     Ok((Measure::new(number(year)?, UnitOfMeasure::YEAR), model))
 }
 
-impl State {
+impl State<'_> {
     fn anchor_epoch(&mut self, node: &WktNode) -> Read<Option<Measure>> {
         let Some(epoch) = node.child("ANCHOREPOCH") else {
             return Ok(None);
@@ -76,7 +77,8 @@ impl State {
             number(flattening)?
         };
         let properties = self.properties(node)?;
-        let body = guess_celestial_body(axis.si_value(), properties.name(), None);
+        let bodies = self.lookup.map(|lookup| lookup as _);
+        let body = guess_celestial_body(axis.si_value(), properties.name(), bodies);
         Ok(EllipsoidDefinition::flattened(
             properties,
             axis,
@@ -126,8 +128,14 @@ impl State {
                 unit = UnitOfMeasure::DEGREE;
             }
         }
+        let mut properties = self.properties(node)?;
+        if self.is_esri
+            && let Some((official, id)) = self.official(name, ObjectKind::PrimeMeridian)
+        {
+            properties = properties.with_name(official).replace_id(id);
+        }
         Ok(PrimeMeridian::new(
-            self.properties(node)?,
+            properties,
             Measure::new(longitude, unit),
         ))
     }
@@ -146,8 +154,7 @@ impl State {
             domains,
             ..
         } = self.details(node)?;
-        let name = node.children().first().map_or("", WktNode::text);
-        let properties = self.geodetic_datum_properties(name, properties);
+        let properties = self.geodetic_datum_properties(node, properties, prime_meridian);
         let ellipsoid = self.ellipsoid(ellipsoid)?;
         let meridian = prime_meridian.cloned().unwrap_or_else(|| {
             if ellipsoid.celestial_body() == EARTH {
@@ -157,7 +164,13 @@ impl State {
             }
         });
         if let Some(parameters) = node.child("TOWGS84") {
-            self.towgs84 = Some(towgs84(parameters)?);
+            let mut values = towgs84(parameters)?;
+            if parameters.children().len() == 7
+                && let Some(lookup) = self.lookup
+            {
+                lookup.get(lookup.catalog().correct_towgs84(&mut values));
+            }
+            self.towgs84 = Some(values);
         }
         if let Some(grids) = extension(node, "PROJ4_GRIDS") {
             self.horizontal_grids = Some(grids.to_owned());
@@ -177,44 +190,6 @@ impl State {
             datum,
             GeodeticDatum::with_domain,
         ))
-    }
-
-    /// Replaces the names that WKT 1 and Esri use.
-    fn geodetic_datum_properties(
-        &mut self,
-        name: &str,
-        properties: ObjectProperties,
-    ) -> ObjectProperties {
-        const WGS_84: &str = "World Geodetic System 1984";
-        const ETRS89: &str = "European Terrestrial Reference System 1989";
-        let known = match name {
-            "WGS_1984" | "World Geodetic System 1984 ensemble" => Some(WGS_84),
-            "European Terrestrial Reference System 1989 ensemble" => Some(ETRS89),
-            "Greenland Reference 1996 ensemble" => Some("Greenland 1996"),
-            _ => None,
-        };
-        if let Some(name) = known {
-            return properties.with_name(name);
-        }
-        if !name.starts_with("D_") && !self.is_esri {
-            return properties;
-        }
-        self.is_esri = true;
-        let epsg = |name: &str, code: u32| {
-            properties
-                .clone()
-                .with_name(name)
-                .replace_id(Identifier::new(Identifier::EPSG, code))
-        };
-        match name {
-            "D_WGS_1984" => epsg(WGS_84, 6326),
-            "D_ETRS_1989" => epsg(ETRS89, 6258),
-            "D_unknown" => properties.with_name("unknown"),
-            "D_Unknown_based_on_WGS_84_ellipsoid" => {
-                properties.with_name("Unknown based on WGS 84 ellipsoid")
-            }
-            _ => properties.with_name(name),
-        }
     }
 
     /// Reads a datum ensemble. Its members are geodetic or vertical datums.
@@ -252,7 +227,8 @@ impl State {
             });
         }
         if members.is_empty() {
-            return Err(error(node, ParseErrorKind::EmptyEnsemble));
+            let name = node.children().first().map_or("", WktNode::text);
+            members = self.ensemble_members(node, name)?;
         }
         let accuracy = required(node, &["ENSEMBLEACCURACY"])?;
         let accuracy = accuracy
@@ -277,7 +253,15 @@ impl State {
             self.warn(node, ParseErrorKind::NotEnoughChildren)?;
         }
         let details = self.details(node)?;
-        let mut datum = VerticalDatum::new(details.properties);
+        let mut properties = details.properties;
+        if self.is_esri
+            && dynamic.is_none()
+            && let Some(name) = node.children().first()
+            && let Some(official) = self.esri_name(name.text(), ObjectKind::VerticalDatum)
+        {
+            properties = properties.with_name(official);
+        }
+        let mut datum = VerticalDatum::new(properties);
         if let Some(anchor) = child_text(node, "ANCHOR") {
             datum = datum.with_anchor(anchor);
         }

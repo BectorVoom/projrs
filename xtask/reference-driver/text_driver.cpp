@@ -1,4 +1,4 @@
-// Reads WKT or PROJJSON with upstream and writes it again in every format.
+// Reads WKT, PROJJSON, or PROJ strings with upstream and writes it again in every format.
 //
 // Input: texts that each end with a NUL byte. Output for each text: 1 if the
 // strict reader accepts it, else 0, then one text per version of WKT, and
@@ -16,6 +16,7 @@ using osgeo::proj::io::createFromUserInput;
 using osgeo::proj::io::IJSONExportable;
 using osgeo::proj::io::IWKTExportable;
 using osgeo::proj::io::JSONFormatter;
+using osgeo::proj::io::PROJStringParser;
 using osgeo::proj::io::WKTFormatter;
 using osgeo::proj::io::WKTParser;
 using osgeo::proj::util::BaseObjectNNPtr;
@@ -23,6 +24,9 @@ using osgeo::proj::util::BaseObjectNNPtr;
 static BaseObjectNNPtr read(const std::string &text, bool strict) {
     if (text.find_first_not_of(" \n") == text.find('{')) {
         return createFromUserInput(text, nullptr);
+    }
+    if (text.find('[') == std::string::npos) {
+        return PROJStringParser().createFromPROJString(text);
     }
     WKTParser parser;
     parser.setStrict(strict);

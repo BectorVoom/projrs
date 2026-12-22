@@ -419,6 +419,8 @@ fn container(root: &Path, build_mount: &str) -> Command {
         "--network=none",
         "--security-opt",
         "label=disable",
+        "--env",
+        "PROJ_DATA=/build/proj/data",
     ]);
     for (source, target) in [
         ("PROJ", "/src:ro"),

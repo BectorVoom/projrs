@@ -3,8 +3,9 @@
 
 //! Writes ellipsoids, datums, and axes.
 
-use super::{WktExport, WktWriter, Written, esri_name};
+use super::{WktExport, WktWriter, Written};
 use crate::coordinate_system::{Axis, AxisDirection, CoordinateSystem};
+use crate::crs::NamedKind;
 use crate::datum::{
     Datum, DatumEnsemble, EllipsoidDefinition, EngineeringDatum, GeodeticDatum, ParametricDatum,
     PrimeMeridian, TemporalDatum, VerticalDatum,
@@ -246,7 +247,8 @@ impl WktExport for PrimeMeridian {
         w.node("PRIMEM", !properties.identifiers().is_empty(), |w| {
             let longitude = self.longitude();
             if w.is_esri() {
-                w.quoted(&esri_name(name));
+                let name = w.esri_object_name(NamedKind::PrimeMeridian, name);
+                w.quoted(&name);
             } else {
                 w.quoted(name);
             }
@@ -272,7 +274,10 @@ impl WktExport for EllipsoidDefinition {
         w.node(keyword, !properties.identifiers().is_empty(), |w| {
             match properties.name() {
                 "WGS 84" if w.is_esri() => w.quoted("WGS_1984"),
-                name if w.is_esri() && !name.is_empty() => w.quoted(&esri_name(name)),
+                name if w.is_esri() && !name.is_empty() => {
+                    let name = w.esri_object_name(NamedKind::Ellipsoid, name);
+                    w.quoted(&name);
+                }
                 name => w.quoted(name_or_unnamed(name)),
             }
             let axis = self.semi_major_axis();
@@ -300,9 +305,11 @@ impl WktExport for GeodeticDatum {
             if w.is_wkt2() {
                 w.quoted(name);
             } else if w.is_esri() {
-                w.quoted(&esri_datum_name(name));
+                let name = w.esri_datum_name(properties, name);
+                w.quoted(&name);
             } else {
-                w.quoted(&gdal_datum_name(self, name));
+                let name = w.gdal_datum_name(self, name);
+                w.quoted(&name);
             }
             self.ellipsoid().write_wkt(w)?;
             if w.is_wkt2() {
@@ -331,30 +338,6 @@ impl WktExport for GeodeticDatum {
     }
 }
 
-fn esri_datum_name(name: &str) -> String {
-    if name == "World Geodetic System 1984" {
-        return "D_WGS_1984".to_owned();
-    }
-    let name = esri_name(name);
-    if name.starts_with("D_") {
-        name
-    } else {
-        format!("D_{name}")
-    }
-}
-
-fn gdal_datum_name(datum: &GeodeticDatum, name: &str) -> String {
-    let name = match datum.properties().identifiers() {
-        [id] if id.code_space() == Some("EPSG") => esri_name(name),
-        _ => name.to_owned(),
-    };
-    if name == "World_Geodetic_System_1984" {
-        "WGS_1984".to_owned()
-    } else {
-        name
-    }
-}
-
 impl WktExport for VerticalDatum {
     fn write_wkt(&self, w: &mut WktWriter<'_>) -> Result<(), CoreError> {
         w.motion(self.frame_reference_epoch(), self.deformation_model_name())?;
@@ -366,7 +349,10 @@ impl WktExport for VerticalDatum {
         };
         w.node(keyword, !properties.identifiers().is_empty(), |w| {
             match properties.name() {
-                name if w.is_esri() && !name.is_empty() => w.quoted(&esri_name(name)),
+                name if w.is_esri() && !name.is_empty() => {
+                    let name = w.esri_object_name(NamedKind::VerticalDatum, name);
+                    w.quoted(&name);
+                }
                 name => w.quoted(name_or_unnamed(name)),
             }
             if w.is_wkt2() {

@@ -2,7 +2,9 @@
 
 //! Reads map projections from WKT 1.
 
+use std::borrow::Cow;
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 use super::coordinate_system::AxisContext;
 use super::operation::DefaultUnits;
@@ -13,10 +15,11 @@ use crate::conversion::{
     OperationParameterValue, ParameterMapping, ParameterValue, are_equivalent_parameters, codes,
 };
 use crate::coordinate_system::AxisDirection;
-use crate::crs::GeodeticCrs;
+use crate::crs::{Crs, GeodeticCrs};
 use crate::metadata::{Identifier, is_equivalent_name};
 use crate::number_format::parse_number;
 use crate::object::ObjectProperties;
+use crate::proj_string::reader::ProjStringReader;
 use crate::unit::{Measure, UnitKind, UnitOfMeasure};
 use crate::wkt::WktNode;
 
@@ -46,6 +49,30 @@ pub(super) fn is_web_mercator(node: &WktNode) -> Read<bool> {
         && has_default("+lat_ts=", "0")
         && has_default("+k=", "1")
         && has_default("+units=", "m"))
+}
+
+/// The CRS that GDAL added to WKT 1 as a PROJ string. `None` if it has none.
+fn crs_of_proj_string(text: &str) -> Option<Crs> {
+    if !text.starts_with("+proj=") {
+        return None;
+    }
+    let text = if text.contains(" +type=crs") {
+        Cow::Borrowed(text)
+    } else {
+        Cow::Owned(format!("{text} +type=crs"))
+    };
+    Some(ProjStringReader::new().read(&text).ok()?.value)
+}
+
+/// The CRS of a node for a projected CRS that really stands for a derived
+/// geographic CRS.
+pub(super) fn derived_geographic_crs(node: &WktNode) -> Option<Crs> {
+    let text = extension(node, "PROJ4")?;
+    let operation = text.strip_prefix("+proj=ob_tran +o_proj=")?;
+    ["longlat", "lonlat", "latlong", "latlon"]
+        .iter()
+        .any(|name| operation.starts_with(name))
+        .then(|| crs_of_proj_string(text))?
 }
 
 fn projection_name(node: &WktNode) -> Read<&str> {
@@ -84,36 +111,6 @@ fn known(code: i32, value: f64, unit: UnitOfMeasure) -> Option<OperationParamete
     })
 }
 
-/// Some methods have different codes for a sphere and for an ellipsoid.
-fn for_shape(mapping: &'static MethodMapping, base: &GeodeticCrs) -> &'static MethodMapping {
-    const PAIRS: [(i32, i32); 3] = [
-        (
-            codes::METHOD_LAMBERT_CYLINDRICAL_EQUAL_AREA_SPHERICAL,
-            codes::METHOD_LAMBERT_CYLINDRICAL_EQUAL_AREA,
-        ),
-        (
-            codes::METHOD_LAMBERT_AZIMUTHAL_EQUAL_AREA_SPHERICAL,
-            codes::METHOD_LAMBERT_AZIMUTHAL_EQUAL_AREA,
-        ),
-        (
-            codes::METHOD_EQUIDISTANT_CYLINDRICAL_SPHERICAL,
-            codes::METHOD_EQUIDISTANT_CYLINDRICAL,
-        ),
-    ];
-    let code = mapping.epsg_code;
-    PAIRS
-        .iter()
-        .find(|(sphere, ellipsoid)| code == *sphere || code == *ellipsoid)
-        .and_then(|(sphere, ellipsoid)| {
-            MethodMapping::from_code(if base.ellipsoid().is_sphere() {
-                *sphere
-            } else {
-                *ellipsoid
-            })
-        })
-        .unwrap_or(mapping)
-}
-
 fn conversion(
     name: &str,
     method: ObjectProperties,
@@ -127,7 +124,7 @@ fn conversion(
     .identify()
 }
 
-impl State {
+impl State<'_> {
     pub(super) fn projection(
         &mut self,
         node: &WktNode,
@@ -223,6 +220,10 @@ impl State {
                 return Ok(conversion);
             }
             is_known_method = false;
+        } else if let Some(text) = extension(node, "PROJ4")
+            && let Some(Crs::Projected(crs)) = crs_of_proj_string(text)
+        {
+            return Ok(Arc::unwrap_or_clone(Arc::clone(crs.conversion())));
         }
 
         let mapping = MethodMapping::from_wkt1_name(name).filter(|_| is_known_method);
@@ -232,7 +233,7 @@ impl State {
             return esri_projection(node, name, base, units, method, values);
         }
         let mut mapping = match mapping {
-            Some(mapping) => Some(for_shape(mapping, base)),
+            Some(mapping) => Some(mapping.for_shape(base.ellipsoid().is_sphere())),
             None if is_equivalent_name(name, "Lambert Conformal Conic") => {
                 lambert_conformal_conic(node)?
             }
@@ -435,7 +436,7 @@ fn esri_projection(
         MethodMapping::from_wkt2_name(method.wkt2_name)
     };
     let mapping = mapping.ok_or_else(|| error(node, ParseErrorKind::UnexpectedContent))?;
-    let mapping = for_shape(mapping, base);
+    let mapping = mapping.for_shape(base.ellipsoid().is_sphere());
 
     let mut esri_names: BTreeMap<&str, &str> = method
         .parameters

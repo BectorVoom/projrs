@@ -44,6 +44,18 @@ pub struct MethodMapping {
 }
 
 impl MethodMapping {
+    /// All projection methods.
+    #[must_use]
+    pub fn projections() -> &'static [Self] {
+        &PROJECTION_METHODS
+    }
+
+    /// The methods that are not map projections.
+    #[must_use]
+    pub fn others() -> &'static [Self] {
+        &OTHER_METHODS
+    }
+
     /// The projection method with an EPSG code.
     #[must_use]
     pub fn from_code(code: i32) -> Option<&'static Self> {
@@ -90,6 +102,33 @@ impl MethodMapping {
         PROJECTION_METHODS.iter().find(|mapping| {
             code == Some(mapping.epsg_code) || is_equivalent_name(mapping.wkt2_name, name)
         })
+    }
+
+    /// Some methods have different codes for a sphere and for an ellipsoid.
+    /// Returns the one that fits.
+    pub(crate) fn for_shape(&'static self, is_sphere: bool) -> &'static Self {
+        const PAIRS: [(i32, i32); 3] = [
+            (
+                codes::METHOD_LAMBERT_CYLINDRICAL_EQUAL_AREA_SPHERICAL,
+                codes::METHOD_LAMBERT_CYLINDRICAL_EQUAL_AREA,
+            ),
+            (
+                codes::METHOD_LAMBERT_AZIMUTHAL_EQUAL_AREA_SPHERICAL,
+                codes::METHOD_LAMBERT_AZIMUTHAL_EQUAL_AREA,
+            ),
+            (
+                codes::METHOD_EQUIDISTANT_CYLINDRICAL_SPHERICAL,
+                codes::METHOD_EQUIDISTANT_CYLINDRICAL,
+            ),
+        ];
+        let code = self.epsg_code;
+        PAIRS
+            .iter()
+            .find(|(sphere, ellipsoid)| code == *sphere || code == *ellipsoid)
+            .and_then(|(sphere, ellipsoid)| {
+                Self::from_code(if is_sphere { *sphere } else { *ellipsoid })
+            })
+            .unwrap_or(self)
     }
 
     /// The names of one of the parameters.

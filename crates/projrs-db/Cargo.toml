@@ -27,3 +27,4 @@ thiserror.workspace = true
 projrs-db = { path = ".", features = ["sqlite", "testing"] }
 proptest.workspace = true
 tempfile.workspace = true
+xtask = { path = "../../xtask" }

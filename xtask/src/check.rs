@@ -6,11 +6,12 @@ use std::process::Command;
 use anyhow::{Result, ensure};
 use serde::Deserialize;
 
-use crate::output;
+use crate::{build_db, output};
 
 /// Allowed dependencies between crates, from docs/DESIGN.md section 3.2.
 const ALLOWED_DEPENDENCIES: &[(&str, &[&str])] = &[
     ("projrs-core", &[]),
+    ("projrs-data", &[]),
     ("projrs-db", &["projrs-core"]),
     ("projrs-grids", &["projrs-core"]),
     ("projrs-ops", &["projrs-core", "projrs-grids"]),
@@ -28,6 +29,7 @@ const ALLOWED_DEPENDENCIES: &[(&str, &[&str])] = &[
         "projrs",
         &[
             "projrs-core",
+            "projrs-data",
             "projrs-db",
             "projrs-grids",
             "projrs-ops",
@@ -43,6 +45,15 @@ const NATIVE_BUILD_TOOLS: &[&str] = &["cc", "cmake", "bindgen", "pkg-config"];
 
 /// Packages that set `links` only to prevent duplicates, without native code.
 const LINKS_WITHOUT_NATIVE_CODE: &[&str] = &["rayon-core"];
+
+/// The minimal build with the catalog in the binary.
+const EMBEDDED_MINIMAL: [&str; 5] = [
+    "--package",
+    "projrs",
+    "--no-default-features",
+    "--features",
+    "embedded-db",
+];
 
 /// The parts of `cargo metadata` that the checks need.
 #[derive(Debug, Deserialize)]
@@ -90,12 +101,17 @@ pub fn run(options: Options) -> Result<()> {
         "dependencies not allowed by docs/DESIGN.md: {extra:?}"
     );
 
+    // The feature `embedded-db` compiles in a file that is not in Git.
+    build_db::run(None)?;
+
     let tree = output(Command::new("cargo").args([
         "tree",
         "--locked",
         "--package",
         "projrs",
         "--no-default-features",
+        "--features",
+        "embedded-db",
         "--edges",
         "normal,build",
         "--target",
@@ -127,8 +143,23 @@ pub fn run(options: Options) -> Result<()> {
         crate::run(&mut command)
     };
     compile(&["--package", "projrs", "--no-default-features"])?;
+    compile(&EMBEDDED_MINIMAL)?;
+    // The feature changes what a lookup gives, so it is tested and not only
+    // compiled.
+    crate::run(
+        Command::new("cargo")
+            .args(["test", "--locked"])
+            .args(EMBEDDED_MINIMAL),
+    )?;
     if !minimal {
         compile(&["--workspace", "--all-targets"])?;
+        compile(&[
+            "--package",
+            "projrs",
+            "--all-targets",
+            "--features",
+            "embedded-db,testing",
+        ])?;
     }
     Ok(())
 }
@@ -143,7 +174,8 @@ pub fn extra_dependencies(metadata: &Metadata) -> Vec<String> {
             continue;
         };
         for dependency in &package.dependencies {
-            let is_internal = dependency.name == "projrs" || dependency.name.starts_with("projrs-");
+            let is_internal = matches!(dependency.name.as_str(), "projrs" | "xtask")
+                || dependency.name.starts_with("projrs-");
             let is_development = dependency.kind.as_deref() == Some("dev");
             if is_internal && !is_development && !allowed.contains(&dependency.name.as_str()) {
                 extra.push(format!("{} -> {}", package.name, dependency.name));

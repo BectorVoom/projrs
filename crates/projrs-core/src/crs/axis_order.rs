@@ -62,6 +62,12 @@ impl Crs {
         self.swap_axes(REVERSED)
     }
 
+    /// Swaps the first two axes, also if they are in the usual order already.
+    /// The name tells that the order is normalized.
+    pub(crate) fn swap_axes_for_visualization(&self) -> Result<Self, CoreError> {
+        self.swap_axes(NORMALIZED)
+    }
+
     fn swap_axes(&self, suffix: &str) -> Result<Self, CoreError> {
         let common = self.common();
         let error = CoreError::NoAxisOrder { crs: self.kind() };

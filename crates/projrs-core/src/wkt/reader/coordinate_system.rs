@@ -192,7 +192,7 @@ pub(super) struct AxisContext<'a> {
     pub is_geocentric: bool,
 }
 
-impl State {
+impl State<'_> {
     /// Reads the coordinate system of `parent`. WKT 1 and base CRSs have no
     /// `CS` node.
     pub(super) fn coordinate_system(

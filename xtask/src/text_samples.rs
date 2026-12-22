@@ -1,4 +1,4 @@
-//! WKT and PROJJSON texts from upstream's unit tests, for `cargo xtask gen-reference`.
+//! WKT, PROJJSON, and PROJ strings from upstream's unit tests, for `cargo xtask gen-reference`.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -25,7 +25,8 @@ const FORMATS: [&str; 7] = [
 const OUTSIDE_TESTS: &str = "-";
 
 const HEADER: &str = "\
-# WKT and PROJJSON from upstream's unit tests, and what upstream makes of it.
+# Texts from upstream's unit tests and from text_samples.txt, and what upstream makes
+# of them.
 # Each sample has three lines: the tests, or - for other functions, the text, and
 # the results.
 # In the text, \\n is a new line and \\\\ is a backslash.
@@ -35,7 +36,7 @@ const HEADER: &str = "\
 # write it.
 ";
 
-/// Finds string literals that look like WKT or PROJJSON, with the tests that contain them.
+/// Finds string literals that look like WKT, PROJJSON, or a CRS as a PROJ string, with the tests that contain them.
 #[must_use]
 pub fn find_samples(source: &str) -> Vec<(String, Vec<String>)> {
     let mut samples: Vec<(String, Vec<String>)> = Vec::new();
@@ -59,7 +60,9 @@ pub fn find_samples(source: &str) -> Vec<(String, Vec<String>)> {
         } else if first == '"' {
             let (text, after) = read_literals(rest);
             rest = after;
-            if let Some(text) = text.filter(|text| looks_like_wkt(text) || looks_like_json(text)) {
+            if let Some(text) = text.filter(|text| {
+                looks_like_wkt(text) || looks_like_json(text) || looks_like_proj_string(text)
+            }) {
                 let place = *places.entry(text.clone()).or_insert_with(|| {
                     samples.push((text, Vec::new()));
                     samples.len() - 1
@@ -127,6 +130,11 @@ fn looks_like_json(text: &str) -> bool {
     text.trim_start().starts_with('{') && text.contains("\"type\"")
 }
 
+fn looks_like_proj_string(text: &str) -> bool {
+    let is_other = text.contains(['[', '{', '\n']);
+    !is_other && text.contains("proj=") && text.contains("type=crs")
+}
+
 fn looks_like_wkt(text: &str) -> bool {
     let is_word = |c: char| c.is_ascii_alphanumeric() || c == '_';
     let text = text.trim_start();
@@ -151,7 +159,7 @@ fn additional_samples(source: &str) -> Vec<(String, Vec<String>)> {
         .collect()
 }
 
-/// Runs the driver and writes the WKT and the PROJJSON of each file with tests, and
+/// Runs the driver and writes the WKT, the PROJJSON, and the PROJ strings of each file with tests, and
 /// of `additional`, to a file each.
 ///
 /// # Errors
@@ -184,10 +192,17 @@ pub fn generate(
         } else {
             find_samples(&source)
         };
-        let (json, wkt): (Vec<_>, Vec<_>) = samples
+        let (json, others): (Vec<_>, Vec<_>) = samples
             .into_iter()
             .partition(|(text, _)| looks_like_json(text));
-        for (name, samples) in [(name.to_owned(), wkt), (format!("{name}_json"), json)] {
+        let (proj, wkt): (Vec<_>, Vec<_>) = others
+            .into_iter()
+            .partition(|(text, _)| looks_like_proj_string(text));
+        for (name, samples) in [
+            (name.to_owned(), wkt),
+            (format!("{name}_json"), json),
+            (format!("{name}_proj"), proj),
+        ] {
             if samples.is_empty() {
                 continue;
             }

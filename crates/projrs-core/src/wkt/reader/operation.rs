@@ -74,7 +74,7 @@ impl DefaultUnits<'_> {
 }
 
 /// Reads the CRS that is the only child of a node.
-fn wrapped_crs(state: &mut State, node: &WktNode, keyword: &'static str) -> Read<Crs> {
+fn wrapped_crs(state: &mut State<'_>, node: &WktNode, keyword: &'static str) -> Read<Crs> {
     let wrapper = required(node, &[keyword])?;
     let inner =
         only_child(wrapper).ok_or_else(|| error(wrapper, ParseErrorKind::WrongChildCount))?;
@@ -83,7 +83,7 @@ fn wrapped_crs(state: &mut State, node: &WktNode, keyword: &'static str) -> Read
         .ok_or_else(|| error(inner, ParseErrorKind::UnexpectedContent))
 }
 
-impl State {
+impl State<'_> {
     fn method(&mut self, node: &WktNode, keywords: &[&'static str]) -> Read<OperationMethod> {
         let method = required(node, keywords)?;
         if method.children().is_empty() {
@@ -100,11 +100,18 @@ impl State {
         angular: &UnitOfMeasure,
     ) -> Read<Conversion> {
         let method = self.method(node, &["METHOD", "PROJECTION"])?;
-        let values = self.parameter_values(node, false, &DefaultUnits { linear, angular })?;
+        let mut values = self.parameter_values(node, false, &DefaultUnits { linear, angular })?;
+        let interpolation = self
+            .lookup
+            .and_then(|lookup| lookup.take_interpolation_crs(&mut values));
         let details = self.details(node)?;
+        let mut conversion = Conversion::new(details.properties, method, values);
+        if let Some(crs) = interpolation {
+            conversion = conversion.with_interpolation_crs(Arc::new(crs));
+        }
         Ok(Details::add_domains(
             details.domains,
-            Conversion::new(details.properties, method, values),
+            conversion,
             Conversion::with_domain,
         ))
     }
@@ -202,7 +209,11 @@ impl State {
             Some(crs) => self.crs(crs)?,
             None => None,
         };
-        let values = self.parameter_values(node, false, &DefaultUnits::NONE)?;
+        let mut values = self.parameter_values(node, false, &DefaultUnits::NONE)?;
+        let interpolation = interpolation.or_else(|| {
+            self.lookup
+                .and_then(|lookup| lookup.take_interpolation_crs(&mut values))
+        });
         let details = self.details(node)?;
         let mut transformation = Transformation::new(
             details.properties,
@@ -232,13 +243,19 @@ impl State {
         let method = self.method(abridged, &["METHOD"])?;
         let base = wrapped_crs(self, node, "SOURCECRS")?;
         let hub = Arc::new(wrapped_crs(self, node, "TARGETCRS")?);
-        let values = self.parameter_values(abridged, true, &DefaultUnits::NONE)?;
+        let mut values = self.parameter_values(abridged, true, &DefaultUnits::NONE)?;
+        let interpolation = self
+            .lookup
+            .and_then(|lookup| lookup.take_interpolation_crs(&mut values));
         let details = self.details(abridged)?;
         let transformation =
             Transformation::to_hub(details.properties, &base, Arc::clone(&hub), method, values);
         let mut transformation = checked(node, transformation)?;
         if let Some(version) = details.version {
             transformation = transformation.with_version(version);
+        }
+        if let Some(crs) = interpolation {
+            transformation = transformation.with_interpolation_crs(Arc::new(crs));
         }
         let transformation =
             Details::add_domains(details.domains, transformation, Transformation::with_domain);

@@ -11,7 +11,24 @@ publish.workspace = true
 [lints]
 workspace = true
 
+[features]
+default = ["sqlite"]
+# Reads `proj.db`. Links C code for SQLite.
+sqlite = ["projrs-db/sqlite"]
+# Uses a catalog compiled into the binary when no file is found.
+embedded-db = ["dep:projrs-data", "projrs-data/catalog"]
+# Private items for tests. Not covered by semantic versioning.
+testing = []
+
 [dependencies]
 projrs-core.workspace = true
+projrs-data = { workspace = true, optional = true }
+projrs-db.workspace = true
 projrs-ops.workspace = true
 thiserror.workspace = true
+
+[dev-dependencies]
+projrs = { path = ".", features = ["testing"] }
+projrs-db.workspace = true
+xtask = { path = "../../xtask" }
+tempfile.workspace = true

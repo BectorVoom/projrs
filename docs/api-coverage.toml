@@ -6,7 +6,7 @@ finished_phase = 0
 
 [headers."include/proj/common.hpp"]
 "Angle::Angle" = { phase = 1, rust = "projrs_core::unit::Measure::new", status = "done", test = "measures_convert_between_units" }
-"DataEpoch::coordinateEpoch" = { phase = 1, status = "planned" }
+"DataEpoch::coordinateEpoch" = { phase = 1, rust = "projrs_core::coordinate_metadata::CoordinateMetadata::epoch", status = "done", test = "coordinate_metadata_gets_a_height" }
 "DateTime::create" = { phase = 1, rust = "projrs_core::object::DateTime::new", status = "done", test = "date_times_are_checked_loosely" }
 "DateTime::isISO_8601" = { phase = 1, rust = "projrs_core::object::DateTime::is_iso_8601", status = "done", test = "date_times_are_checked_loosely" }
 "DateTime::toString" = { phase = 1, rust = "projrs_core::object::DateTime::as_str", status = "done", test = "anchors_count_in_strict_comparisons" }
@@ -256,11 +256,11 @@ finished_phase = 0
 "Transformation::targetCRS" = { phase = 2, status = "planned" }
 
 [headers."include/proj/coordinates.hpp"]
-"CoordinateMetadata::coordinateEpoch" = { phase = 1, status = "planned" }
-"CoordinateMetadata::coordinateEpochAsDecimalYear" = { phase = 1, status = "planned" }
-"CoordinateMetadata::create" = { phase = 1, status = "planned" }
-"CoordinateMetadata::crs" = { phase = 1, status = "planned" }
-"CoordinateMetadata::promoteTo3D" = { phase = 1, status = "planned" }
+"CoordinateMetadata::coordinateEpoch" = { phase = 1, rust = "projrs_core::coordinate_metadata::CoordinateMetadata::epoch", status = "done", test = "static_crs_needs_no_epoch" }
+"CoordinateMetadata::coordinateEpochAsDecimalYear" = { phase = 1, rust = "projrs_core::coordinate_metadata::CoordinateMetadata::epoch_decimal_year", status = "done", test = "dynamic_crs_needs_an_epoch" }
+"CoordinateMetadata::create" = { phase = 1, rust = "projrs_core::coordinate_metadata::CoordinateMetadata::create", status = "done", test = "static_crs_needs_no_epoch" }
+"CoordinateMetadata::crs" = { phase = 1, rust = "projrs_core::coordinate_metadata::CoordinateMetadata::crs", status = "done", test = "static_crs_needs_no_epoch" }
+"CoordinateMetadata::promoteTo3D" = { phase = 1, rust = "projrs_core::coordinate_metadata::CoordinateMetadata::promote_to_3d", status = "done", test = "epoch_survives_promotion_to_3d" }
 
 [headers."include/proj/coordinatesystem.hpp"]
 "AffineCS::create" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::new", status = "done", test = "the_number_of_axes_is_checked" }
@@ -347,19 +347,19 @@ finished_phase = 0
 "BoundCRS::hubCRS" = { phase = 1, rust = "projrs_core::crs::BoundCrs::hub", status = "done", test = "bound_crs_are_named_after_their_base" }
 "BoundCRS::transformation" = { phase = 1, rust = "projrs_core::crs::BoundCrs::transformation", status = "done", test = "bound_crs_compare_all_parts" }
 "CRS::canonicalBoundCRS" = { phase = 1, rust = "projrs_core::crs::Crs::canonical_bound_crs", status = "done", test = "base_crs_remembers_its_bound_crs" }
-"CRS::createBoundCRSToWGS84IfPossible" = { phase = 1, status = "planned" }
+"CRS::createBoundCRSToWGS84IfPossible" = { phase = 2, status = "planned" }
 "CRS::demoteTo2D" = { phase = 1, rust = "projrs_core::crs::Crs::demote_to_2d", status = "done", test = "promoted_crs_tell_where_they_come_from" }
 "CRS::extractGeodeticCRS" = { phase = 1, rust = "projrs_core::crs::Crs::geodetic_crs", status = "done", test = "crs_find_geodetic_and_vertical_parts" }
 "CRS::extractGeographicCRS" = { phase = 1, rust = "projrs_core::crs::Crs::geographic_crs", status = "done", test = "crs_find_geodetic_and_vertical_parts" }
 "CRS::extractVerticalCRS" = { phase = 1, rust = "projrs_core::crs::Crs::vertical_crs", status = "done", test = "crs_find_geodetic_and_vertical_parts" }
-"CRS::getNonDeprecated" = { phase = 1, status = "planned" }
-"CRS::identify" = { phase = 1, status = "planned" }
+"CRS::getNonDeprecated" = { phase = 1, rust = "projrs_core::crs::Crs::replacements", status = "done", test = "replacements_of_a_deprecated_crs" }
+"CRS::identify" = { phase = 1, rust = "projrs_core::crs::Crs::identify", status = "done", test = "other_kinds_have_no_entries" }
 "CRS::isDynamic" = { phase = 1, rust = "projrs_core::crs::Crs::is_dynamic", status = "done", test = "wgs84_ensemble_counts_as_dynamic_on_request" }
 "CRS::promoteTo3D" = { phase = 1, rust = "projrs_core::crs::Crs::promote_to_3d", status = "done", test = "promoted_crs_tell_where_they_come_from" }
 "CRS::stripVerticalComponent" = { phase = 1, rust = "projrs_core::crs::Crs::demote_to_2d", status = "done", test = "promoted_crs_tell_where_they_come_from" }
 "CompoundCRS::componentReferenceSystems" = { phase = 1, rust = "projrs_core::crs::CompoundCrs::components", status = "done", test = "swapped_axes_change_the_name_and_remarks" }
 "CompoundCRS::create" = { phase = 1, rust = "projrs_core::crs::CompoundCrs::new", status = "done", test = "swapped_axes_change_the_name_and_remarks" }
-"CompoundCRS::identify" = { phase = 1, status = "planned" }
+"CompoundCRS::identify" = { phase = 1, rust = "projrs_core::crs::CompoundCrs::identify", status = "done", test = "compound_crs_with_a_catalog" }
 "DerivedCRS::baseCRS" = { phase = 1, rust = "projrs_core::crs::GeodeticCrs::base", status = "done", test = "coordinate_systems_must_fit" }
 "DerivedCRS::derivingConversion" = { phase = 1, rust = "projrs_core::crs::GeodeticCrs::conversion", status = "done", test = "projected_crs_compare_all_parts" }
 "DerivedCRSTraits::baseCRS" = { phase = 1, rust = "projrs_core::crs::GeodeticCrs::base", status = "done", test = "coordinate_systems_must_fit" }
@@ -381,7 +381,7 @@ finished_phase = 0
 "GeodeticCRS::create" = { phase = 1, rust = "projrs_core::crs::GeodeticCrs::new", status = "done", test = "coordinate_systems_must_fit" }
 "GeodeticCRS::datum" = { phase = 1, rust = "projrs_core::crs::GeodeticCrs::datum", status = "done", test = "coordinate_systems_must_fit" }
 "GeodeticCRS::ellipsoid" = { phase = 1, rust = "projrs_core::crs::GeodeticCrs::ellipsoid", status = "done", test = "known_crs_have_the_known_parts" }
-"GeodeticCRS::identify" = { phase = 1, status = "planned" }
+"GeodeticCRS::identify" = { phase = 1, rust = "projrs_core::crs::GeodeticCrs::identify", status = "done", test = "geodetic_crs_with_a_catalog" }
 "GeodeticCRS::isGeocentric" = { phase = 1, rust = "projrs_core::crs::GeodeticCrs::is_geocentric", status = "done", test = "geographic_geocentric_and_spherical_crs_differ" }
 "GeodeticCRS::isSphericalPlanetocentric" = { phase = 1, rust = "projrs_core::crs::GeodeticCrs::is_spherical_planetocentric", status = "done", test = "geographic_geocentric_and_spherical_crs_differ" }
 "GeodeticCRS::primeMeridian" = { phase = 1, rust = "projrs_core::crs::GeodeticCrs::prime_meridian", status = "done", test = "known_crs_have_the_known_parts" }
@@ -402,7 +402,7 @@ finished_phase = 0
 "ProjectedCRS::coordinateSystem" = { phase = 1, rust = "projrs_core::crs::ProjectedCrs::coordinate_system", status = "done", test = "crs_lose_their_height" }
 "ProjectedCRS::create" = { phase = 1, rust = "projrs_core::crs::ProjectedCrs::new", status = "done", test = "coordinate_systems_must_fit" }
 "ProjectedCRS::demoteTo2D" = { phase = 1, rust = "projrs_core::crs::Crs::demote_to_2d", status = "done", test = "promoted_crs_tell_where_they_come_from" }
-"ProjectedCRS::identify" = { phase = 1, status = "planned" }
+"ProjectedCRS::identify" = { phase = 1, rust = "projrs_core::crs::ProjectedCrs::identify", status = "done", test = "projected_crs_by_code_and_name" }
 "SingleCRS::coordinateSystem" = { phase = 1, rust = "projrs_core::crs::GeodeticCrs::coordinate_system", status = "done", test = "known_crs_have_the_known_parts" }
 "SingleCRS::datum" = { phase = 1, rust = "projrs_core::crs::GeodeticCrs::datum", status = "done", test = "coordinate_systems_must_fit" }
 "SingleCRS::datumEnsemble" = { phase = 1, rust = "projrs_core::crs::DatumRef::as_ensemble", status = "done", test = "ensembles_compare_like_the_datum_that_they_stand_for" }
@@ -413,7 +413,7 @@ finished_phase = 0
 "VerticalCRS::create" = { phase = 1, rust = "projrs_core::crs::VerticalCrs::new", status = "done", test = "coordinate_systems_must_fit" }
 "VerticalCRS::datum" = { phase = 1, rust = "projrs_core::crs::VerticalCrs::datum", status = "done", test = "coordinate_systems_must_fit" }
 "VerticalCRS::geoidModel" = { phase = 1, rust = "projrs_core::crs::VerticalCrs::geoid_models", status = "done", test = "vertical_crs_know_their_geoid_models" }
-"VerticalCRS::identify" = { phase = 1, status = "planned" }
+"VerticalCRS::identify" = { phase = 1, rust = "projrs_core::crs::VerticalCrs::identify", status = "done", test = "vertical_crs_with_a_catalog" }
 "VerticalCRS::velocityModel" = { phase = 1, reason = "upstream never sets it, so it is always empty", status = "language" }
 
 [headers."include/proj/datum.hpp"]
@@ -473,73 +473,73 @@ finished_phase = 0
 "VerticalReferenceFrame::realizationMethod" = { phase = 1, rust = "projrs_core::datum::VerticalDatum::realization_method", status = "done", test = "dynamic_datums_are_compared" }
 
 [headers."include/proj/io.hpp"]
-"AuthorityFactory::create" = { phase = 1, status = "planned" }
-"AuthorityFactory::createCompoundCRS" = { phase = 1, status = "planned" }
-"AuthorityFactory::createConversion" = { phase = 1, status = "planned" }
-"AuthorityFactory::createCoordinateMetadata" = { phase = 1, status = "planned" }
-"AuthorityFactory::createCoordinateOperation" = { phase = 1, status = "planned" }
-"AuthorityFactory::createCoordinateReferenceSystem" = { phase = 1, status = "planned" }
-"AuthorityFactory::createCoordinateSystem" = { phase = 1, status = "planned" }
-"AuthorityFactory::createDatum" = { phase = 1, status = "planned" }
-"AuthorityFactory::createDatumEnsemble" = { phase = 1, status = "planned" }
-"AuthorityFactory::createDerivedProjectedCRS" = { phase = 1, status = "planned" }
-"AuthorityFactory::createEllipsoid" = { phase = 1, status = "planned" }
-"AuthorityFactory::createEngineeringCRS" = { phase = 1, status = "planned" }
-"AuthorityFactory::createEngineeringDatum" = { phase = 1, status = "planned" }
-"AuthorityFactory::createExtent" = { phase = 1, status = "planned" }
-"AuthorityFactory::createFromCRSCodesWithIntermediates" = { phase = 1, status = "planned" }
-"AuthorityFactory::createFromCoordinateReferenceSystemCodes" = { phase = 1, status = "planned" }
-"AuthorityFactory::createGeodeticCRS" = { phase = 1, status = "planned" }
-"AuthorityFactory::createGeodeticDatum" = { phase = 1, status = "planned" }
-"AuthorityFactory::createGeographicCRS" = { phase = 1, status = "planned" }
-"AuthorityFactory::createObject" = { phase = 1, status = "planned" }
-"AuthorityFactory::createObjectsFromName" = { phase = 1, status = "planned" }
-"AuthorityFactory::createPrimeMeridian" = { phase = 1, status = "planned" }
-"AuthorityFactory::createProjectedCRS" = { phase = 1, status = "planned" }
-"AuthorityFactory::createUnitOfMeasure" = { phase = 1, status = "planned" }
-"AuthorityFactory::createVerticalCRS" = { phase = 1, status = "planned" }
-"AuthorityFactory::createVerticalDatum" = { phase = 1, status = "planned" }
-"AuthorityFactory::databaseContext" = { phase = 1, status = "planned" }
-"AuthorityFactory::getAuthority" = { phase = 1, status = "planned" }
-"AuthorityFactory::getAuthorityCodes" = { phase = 1, status = "planned" }
-"AuthorityFactory::getCRSInfoList" = { phase = 1, status = "planned" }
-"AuthorityFactory::getCelestialBodyList" = { phase = 1, status = "planned" }
-"AuthorityFactory::getDescriptionText" = { phase = 1, status = "planned" }
-"AuthorityFactory::getGeoidModels" = { phase = 1, status = "planned" }
-"AuthorityFactory::getOfficialNameFromAlias" = { phase = 1, status = "planned" }
-"AuthorityFactory::getUnitList" = { phase = 1, status = "planned" }
-"AuthorityFactory::identifyBodyFromSemiMajorAxis" = { phase = 1, status = "planned" }
-"AuthorityFactory::listAreaOfUseFromName" = { phase = 1, status = "planned" }
-"DatabaseContext::create" = { phase = 1, status = "planned" }
-"DatabaseContext::getAuthorities" = { phase = 1, status = "planned" }
-"DatabaseContext::getDatabaseStructure" = { phase = 1, status = "planned" }
-"DatabaseContext::getInsertStatementsFor" = { phase = 1, status = "planned" }
-"DatabaseContext::getMetadata" = { phase = 1, status = "planned" }
-"DatabaseContext::getPath" = { phase = 1, status = "planned" }
-"DatabaseContext::startInsertStatementsSession" = { phase = 1, status = "planned" }
-"DatabaseContext::stopInsertStatementsSession" = { phase = 1, status = "planned" }
-"DatabaseContext::suggestsCodeFor" = { phase = 1, status = "planned" }
+"AuthorityFactory::create" = { phase = 1, rust = "projrs_db::object_builder::ObjectCatalog::new", status = "done", test = "linear_unit" }
+"AuthorityFactory::createCompoundCRS" = { phase = 1, rust = "projrs_db::object_builder::ObjectCatalog::compound_crs", status = "done", test = "compound_crs" }
+"AuthorityFactory::createConversion" = { phase = 1, rust = "projrs_db::object_builder::ObjectCatalog::conversion", status = "done", test = "conversion" }
+"AuthorityFactory::createCoordinateMetadata" = { phase = 1, rust = "projrs_core::catalog::Catalog::coordinate_metadata", status = "done", test = "coordinate_metadata_by_code_and_urn" }
+"AuthorityFactory::createCoordinateOperation" = { phase = 1, rust = "projrs_db::object_builder::ObjectCatalog::coordinate_operation", status = "done", test = "added_geocentric_step" }
+"AuthorityFactory::createCoordinateReferenceSystem" = { phase = 1, rust = "projrs_core::catalog::Catalog::crs", status = "done", test = "crs_of_any_kind" }
+"AuthorityFactory::createCoordinateSystem" = { phase = 1, rust = "projrs_db::object_builder::ObjectCatalog::coordinate_system", status = "done", test = "ellipsoidal_coordinate_system" }
+"AuthorityFactory::createDatum" = { phase = 1, rust = "projrs_db::object_builder::ObjectCatalog::datum", status = "done", test = "datum_of_any_kind" }
+"AuthorityFactory::createDatumEnsemble" = { phase = 1, rust = "projrs_db::object_builder::ObjectCatalog::datum_ensemble", status = "done", test = "geodetic_datum_ensemble" }
+"AuthorityFactory::createDerivedProjectedCRS" = { phase = 1, rust = "projrs_db::object_builder::ObjectCatalog::derived_projected_crs", status = "done", test = "unnamed_conversions_take_the_name_of_the_crs" }
+"AuthorityFactory::createEllipsoid" = { phase = 1, rust = "projrs_db::object_builder::ObjectCatalog::ellipsoid", status = "done", test = "ellipsoid" }
+"AuthorityFactory::createEngineeringCRS" = { phase = 1, rust = "projrs_db::object_builder::ObjectCatalog::engineering_crs", status = "done", test = "engineering_crs" }
+"AuthorityFactory::createEngineeringDatum" = { phase = 1, rust = "projrs_db::object_builder::ObjectCatalog::engineering_datum", status = "done", test = "engineering_datum" }
+"AuthorityFactory::createExtent" = { phase = 1, rust = "projrs_db::object_builder::ObjectCatalog::extent", status = "done", test = "extent_with_box" }
+"AuthorityFactory::createFromCRSCodesWithIntermediates" = { phase = 2, status = "planned" }
+"AuthorityFactory::createFromCoordinateReferenceSystemCodes" = { phase = 2, status = "planned" }
+"AuthorityFactory::createGeodeticCRS" = { phase = 1, rust = "projrs_db::object_builder::ObjectCatalog::geodetic_crs", status = "done", test = "geographic_2d_crs" }
+"AuthorityFactory::createGeodeticDatum" = { phase = 1, rust = "projrs_db::object_builder::ObjectCatalog::geodetic_datum", status = "done", test = "geodetic_datum" }
+"AuthorityFactory::createGeographicCRS" = { phase = 1, rust = "projrs_db::object_builder::ObjectCatalog::geographic_crs", status = "done", test = "geographic_crs_by_code" }
+"AuthorityFactory::createObject" = { phase = 1, rust = "projrs_db::object_builder::ObjectCatalog::object", status = "done", test = "object_of_every_kind" }
+"AuthorityFactory::createObjectsFromName" = { phase = 1, rust = "projrs_db::search::Search::objects_by_name", status = "done", test = "objects_of_a_name" }
+"AuthorityFactory::createPrimeMeridian" = { phase = 1, rust = "projrs_db::object_builder::ObjectCatalog::prime_meridian", status = "done", test = "prime_meridian" }
+"AuthorityFactory::createProjectedCRS" = { phase = 1, rust = "projrs_db::object_builder::ObjectCatalog::projected_crs", status = "done", test = "projected_crs" }
+"AuthorityFactory::createUnitOfMeasure" = { phase = 1, rust = "projrs_db::object_builder::ObjectCatalog::unit_of_measure", status = "done", test = "linear_unit" }
+"AuthorityFactory::createVerticalCRS" = { phase = 1, rust = "projrs_db::object_builder::ObjectCatalog::vertical_crs", status = "done", test = "vertical_crs" }
+"AuthorityFactory::createVerticalDatum" = { phase = 1, rust = "projrs_db::object_builder::ObjectCatalog::vertical_datum", status = "done", test = "vertical_datum" }
+"AuthorityFactory::databaseContext" = { phase = 1, rust = "projrs_db::object_builder::ObjectCatalog::rows", status = "done", test = "rows_work_with_a_catalog_of_their_own" }
+"AuthorityFactory::getAuthority" = { phase = 1, reason = "the caller passes the authority to `ObjectCatalog::search`", status = "language" }
+"AuthorityFactory::getAuthorityCodes" = { phase = 1, rust = "projrs_db::search::Search::authority_codes", status = "done", test = "codes_of_an_authority" }
+"AuthorityFactory::getCRSInfoList" = { phase = 1, rust = "projrs_db::search::Search::crs_list", status = "done", test = "list_of_all_crs" }
+"AuthorityFactory::getCelestialBodyList" = { phase = 1, rust = "projrs_db::search::Search::bodies", status = "done", test = "bodies" }
+"AuthorityFactory::getDescriptionText" = { phase = 1, rust = "projrs_db::search::Search::description", status = "done", test = "descriptions" }
+"AuthorityFactory::getGeoidModels" = { phase = 1, rust = "projrs_db::search::Search::geoid_models", status = "done", test = "geoid_models" }
+"AuthorityFactory::getOfficialNameFromAlias" = { phase = 1, rust = "projrs_db::search::Search::official_name", status = "done", test = "official_name_of_an_alias" }
+"AuthorityFactory::getUnitList" = { phase = 1, rust = "projrs_db::search::Search::units", status = "done", test = "units" }
+"AuthorityFactory::identifyBodyFromSemiMajorAxis" = { phase = 1, rust = "projrs_db::search::Search::body_by_radius", status = "done", test = "body_by_radius" }
+"AuthorityFactory::listAreaOfUseFromName" = { phase = 1, rust = "projrs_db::search::Search::areas_by_name", status = "done", test = "areas_by_name" }
+"DatabaseContext::create" = { phase = 1, rust = "projrs_db::sqlite::SqliteRows::open", status = "done", test = "an_additional_database_adds_a_crs" }
+"DatabaseContext::getAuthorities" = { phase = 1, rust = "projrs_db::search::Search::authorities", status = "done", test = "authorities" }
+"DatabaseContext::getDatabaseStructure" = { phase = 1, rust = "projrs_db::sqlite::SqliteRows::structure", status = "done", test = "database_structure" }
+"DatabaseContext::getInsertStatementsFor" = { phase = 1, rust = "projrs_db::insert::get_insert_statements_for", status = "done", test = "insert_top_function_covers_every_kind" }
+"DatabaseContext::getMetadata" = { phase = 1, rust = "projrs_db::search::Search::metadata", status = "done", test = "metadata" }
+"DatabaseContext::getPath" = { phase = 1, rust = "projrs::Context::database_path", status = "done", test = "the_first_file_that_exists_wins" }
+"DatabaseContext::startInsertStatementsSession" = { phase = 1, reason = "an owned InsertSession needs no start call", status = "language" }
+"DatabaseContext::stopInsertStatementsSession" = { phase = 1, reason = "an owned InsertSession needs no stop call", status = "language" }
+"DatabaseContext::suggestsCodeFor" = { phase = 1, rust = "projrs_db::insert::suggests_code_for", status = "done", test = "suggests_code_for_covers_every_kind" }
 "IJSONExportable::exportToJSON" = { phase = 1, rust = "projrs_core::projjson::ProjJsonExport::to_projjson", status = "done", test = "prime_meridians_are_written" }
-"IPROJStringExportable::exportToPROJString" = { phase = 1, status = "planned" }
+"IPROJStringExportable::exportToPROJString" = { phase = 1, rust = "projrs_core::proj_string::writer::ProjStringExport::to_proj_string", status = "done", test = "geographic_crs_writes_datum" }
 "IWKTExportable::exportToWKT" = { phase = 1, rust = "projrs_core::wkt::WktExport::to_wkt", status = "done", test = "known_geographic_crs_are_written" }
 "JSONFormatter::create" = { phase = 1, rust = "projrs_core::projjson::ProjJsonOptions::new", status = "done", test = "layout_can_be_chosen" }
 "JSONFormatter::setIndentationWidth" = { phase = 1, rust = "projrs_core::projjson::ProjJsonOptions::with_indentation", status = "done", test = "layout_can_be_chosen" }
 "JSONFormatter::setMultiLine" = { phase = 1, rust = "projrs_core::projjson::ProjJsonOptions::with_multi_line", status = "done", test = "layout_can_be_chosen" }
 "JSONFormatter::setSchema" = { phase = 1, rust = "projrs_core::projjson::ProjJsonOptions::with_schema", status = "done", test = "coordinate_systems_are_written_with_their_identifier" }
 "JSONFormatter::toString" = { phase = 1, rust = "projrs_core::projjson::ProjJsonExport::to_projjson", status = "done", test = "layout_can_be_chosen" }
-"NoSuchAuthorityCodeException::getAuthority" = { phase = 1, status = "planned" }
-"NoSuchAuthorityCodeException::getAuthorityCode" = { phase = 1, status = "planned" }
-"PROJStringFormatter::create" = { phase = 1, status = "planned" }
-"PROJStringFormatter::setIndentationWidth" = { phase = 1, status = "planned" }
-"PROJStringFormatter::setMaxLineLength" = { phase = 1, status = "planned" }
-"PROJStringFormatter::setMultiLine" = { phase = 1, status = "planned" }
-"PROJStringFormatter::setUseApproxTMerc" = { phase = 1, status = "planned" }
-"PROJStringFormatter::toString" = { phase = 1, status = "planned" }
-"PROJStringParser::PROJStringParser" = { phase = 1, status = "planned" }
-"PROJStringParser::attachDatabaseContext" = { phase = 1, status = "planned" }
-"PROJStringParser::createFromPROJString" = { phase = 1, status = "planned" }
-"PROJStringParser::setUsePROJ4InitRules" = { phase = 1, status = "planned" }
-"PROJStringParser::warningList" = { phase = 1, status = "planned" }
+"NoSuchAuthorityCodeException::getAuthority" = { phase = 1, rust = "projrs_core::catalog::AuthorityCode::authority", status = "done", test = "objects_by_code" }
+"NoSuchAuthorityCodeException::getAuthorityCode" = { phase = 1, rust = "projrs_core::catalog::AuthorityCode::code", status = "done", test = "objects_by_code" }
+"PROJStringFormatter::create" = { phase = 1, rust = "projrs_core::proj_string::writer::ProjStringWriter::new", status = "done", test = "single_steps_need_no_pipeline" }
+"PROJStringFormatter::setIndentationWidth" = { phase = 1, rust = "projrs_core::proj_string::writer::ProjStringOptions::with_indentation", status = "done", test = "options_shape_the_text" }
+"PROJStringFormatter::setMaxLineLength" = { phase = 1, rust = "projrs_core::proj_string::writer::ProjStringOptions::with_line_length", status = "done", test = "long_lines_wrap" }
+"PROJStringFormatter::setMultiLine" = { phase = 1, rust = "projrs_core::proj_string::writer::ProjStringOptions::with_multi_line", status = "done", test = "options_shape_the_text" }
+"PROJStringFormatter::setUseApproxTMerc" = { phase = 1, rust = "projrs_core::proj_string::writer::ProjStringOptions::with_approx_tmerc", status = "done", test = "approx_option_reaches_utm" }
+"PROJStringFormatter::toString" = { phase = 1, rust = "projrs_core::proj_string::writer::ProjStringWriter::finish", status = "done", test = "single_steps_need_no_pipeline" }
+"PROJStringParser::PROJStringParser" = { phase = 1, rust = "projrs_core::proj_string::reader::ProjStringReader::new", status = "done", test = "strings_that_are_not_a_crs" }
+"PROJStringParser::attachDatabaseContext" = { phase = 1, rust = "projrs_core::proj_string::reader::ProjStringReader::with_catalog", status = "done", test = "init_codes_are_read_with_the_axis_order_of_proj4" }
+"PROJStringParser::createFromPROJString" = { phase = 1, rust = "projrs_core::proj_string::reader::ProjStringReader::read", status = "done", test = "samples_are_written_as_upstream_writes_them" }
+"PROJStringParser::setUsePROJ4InitRules" = { phase = 1, rust = "projrs_core::proj_string::reader::ProjStringReader::with_settings", status = "done", test = "codes_in_a_file_still_need_the_rules" }
+"PROJStringParser::warningList" = { phase = 1, rust = "projrs_core::proj_string::reader::ProjStringReader::read", status = "done", test = "proj_strings_give_no_warnings" }
 "WKTFormatter::create" = { phase = 1, rust = "projrs_core::wkt::WktOptions::new", status = "done", test = "options_change_the_text" }
 "WKTFormatter::isAllowedEllipsoidalHeightAsVerticalCRS" = { phase = 1, rust = "projrs_core::wkt::WktOptions::allows_ellipsoidal_height_as_vertical_crs", status = "done", test = "options_can_be_read" }
 "WKTFormatter::isAllowedLINUNITNode" = { phase = 1, rust = "projrs_core::wkt::WktOptions::allows_linear_unit_node", status = "done", test = "options_can_be_read" }
@@ -560,12 +560,12 @@ finished_phase = 0
 "WKTNode::toString" = { phase = 1, reason = "`Display`", status = "language" }
 "WKTNode::value" = { phase = 1, rust = "projrs_core::wkt::WktNode::value", status = "done", test = "nodes_and_children" }
 "WKTParser::WKTParser" = { phase = 1, rust = "projrs_core::wkt::WktReader::new", status = "done", test = "small_problems_are_warnings_unless_the_reader_is_strict" }
-"WKTParser::attachDatabaseContext" = { phase = 1, status = "planned" }
+"WKTParser::attachDatabaseContext" = { phase = 1, rust = "projrs_core::wkt::WktReader::with_catalog", status = "done", test = "readers_report_it" }
 "WKTParser::createFromWKT" = { phase = 1, rust = "projrs_core::wkt::WktReader::read", status = "done", test = "small_problems_are_warnings_unless_the_reader_is_strict" }
 "WKTParser::grammarErrorList" = { phase = 1, reason = "`Outcome::warnings`: there is no separate grammar check", status = "language" }
 "WKTParser::guessDialect" = { phase = 1, rust = "projrs_core::wkt::WktDialect::guess", status = "done", test = "dialects_are_guessed" }
 "WKTParser::setStrict" = { phase = 1, rust = "projrs_core::wkt::WktReader::with_strict", status = "done", test = "small_problems_are_warnings_unless_the_reader_is_strict" }
-"WKTParser::setUnsetIdentifiersIfIncompatibleDef" = { phase = 1, status = "planned" }
+"WKTParser::setUnsetIdentifiersIfIncompatibleDef" = { phase = 1, rust = "projrs_core::wkt::WktReader::with_unset_identifiers", status = "done", test = "base_unit_that_differs_from_the_authority" }
 "WKTParser::warningList" = { phase = 1, reason = "`Outcome::warnings`", status = "language" }
 "createFromUserInput" = { phase = 1, status = "planned" }
 
@@ -621,24 +621,24 @@ finished_phase = 0
 "VerticalExtent::unit" = { phase = 1, rust = "projrs_core::metadata::VerticalExtent::unit", status = "done", test = "heights_are_compared_in_metres" }
 
 [headers."include/proj/util.hpp"]
-"ArrayOfBaseObject::add" = { phase = 1, status = "planned" }
-"ArrayOfBaseObject::create" = { phase = 1, status = "planned" }
-"BoxedValue::BoxedValue" = { phase = 1, status = "planned" }
-"Exception::what" = { phase = 1, status = "planned" }
-"GenericName::scope" = { phase = 1, status = "planned" }
-"GenericName::toFullyQualifiedName" = { phase = 1, status = "planned" }
-"GenericName::toString" = { phase = 1, status = "planned" }
-"IComparable::isEquivalentTo" = { phase = 1, status = "planned" }
-"LocalName::scope" = { phase = 1, status = "planned" }
-"LocalName::toFullyQualifiedName" = { phase = 1, status = "planned" }
-"LocalName::toString" = { phase = 1, status = "planned" }
-"NameFactory::createGenericName" = { phase = 1, status = "planned" }
-"NameFactory::createLocalName" = { phase = 1, status = "planned" }
-"NameFactory::createNameSpace" = { phase = 1, status = "planned" }
-"NameSpace::isGlobal" = { phase = 1, status = "planned" }
-"NameSpace::name" = { phase = 1, status = "planned" }
-"PropertyMap::PropertyMap" = { phase = 1, status = "planned" }
-"PropertyMap::set" = { phase = 1, status = "planned" }
+"ArrayOfBaseObject::add" = { phase = 1, reason = "a `Vec` holds the values, and their type is known", status = "language" }
+"ArrayOfBaseObject::create" = { phase = 1, reason = "a `Vec` holds the values, and their type is known", status = "language" }
+"BoxedValue::BoxedValue" = { phase = 1, reason = "a Rust value keeps its type, so it needs no box", status = "language" }
+"Exception::what" = { phase = 1, reason = "`Display` of the error types", status = "language" }
+"GenericName::scope" = { phase = 1, reason = "names and aliases are strings; projrs has no name spaces", status = "language" }
+"GenericName::toFullyQualifiedName" = { phase = 1, reason = "names and aliases are strings; projrs has no name spaces", status = "language" }
+"GenericName::toString" = { phase = 1, reason = "names and aliases are strings; projrs has no name spaces", status = "language" }
+"IComparable::isEquivalentTo" = { phase = 1, reason = "each type has its own `is_equivalent_to` method", status = "language" }
+"LocalName::scope" = { phase = 1, reason = "names and aliases are strings; projrs has no name spaces", status = "language" }
+"LocalName::toFullyQualifiedName" = { phase = 1, reason = "names and aliases are strings; projrs has no name spaces", status = "language" }
+"LocalName::toString" = { phase = 1, reason = "names and aliases are strings; projrs has no name spaces", status = "language" }
+"NameFactory::createGenericName" = { phase = 1, reason = "names and aliases are strings; projrs has no name spaces", status = "language" }
+"NameFactory::createLocalName" = { phase = 1, reason = "names and aliases are strings; projrs has no name spaces", status = "language" }
+"NameFactory::createNameSpace" = { phase = 1, reason = "names and aliases are strings; projrs has no name spaces", status = "language" }
+"NameSpace::isGlobal" = { phase = 1, reason = "names and aliases are strings; projrs has no name spaces", status = "language" }
+"NameSpace::name" = { phase = 1, reason = "names and aliases are strings; projrs has no name spaces", status = "language" }
+"PropertyMap::PropertyMap" = { phase = 1, reason = "methods of `ObjectProperties` replace a map with text keys", status = "language" }
+"PropertyMap::set" = { phase = 1, reason = "methods of `ObjectProperties` replace a map with text keys", status = "language" }
 
 [headers."src/geodesic.h"]
 "geod_direct" = { phase = 2, status = "planned" }
@@ -664,52 +664,52 @@ finished_phase = 0
 "geod_setdistance" = { phase = 2, status = "planned" }
 
 [headers."src/proj.h"]
-"proj_alter_id" = { phase = 1, status = "planned" }
-"proj_alter_name" = { phase = 1, status = "planned" }
+"proj_alter_id" = { phase = 1, rust = "projrs_core::crs::Crs::with_id", status = "done", test = "another_identifier" }
+"proj_alter_name" = { phase = 1, rust = "projrs_core::crs::Crs::with_name", status = "done", test = "another_name" }
 "proj_angular_input" = { phase = 2, status = "planned" }
 "proj_angular_output" = { phase = 2, status = "planned" }
 "proj_area_create" = { phase = 2, status = "planned" }
-"proj_area_destroy" = { phase = 1, status = "planned" }
+"proj_area_destroy" = { phase = 1, reason = "`Drop`", status = "language" }
 "proj_area_set_bbox" = { phase = 2, status = "planned" }
 "proj_area_set_name" = { phase = 2, status = "planned" }
-"proj_as_proj_string" = { phase = 1, status = "planned" }
-"proj_as_projjson" = { phase = 1, status = "planned" }
-"proj_as_wkt" = { phase = 1, status = "planned" }
-"proj_assign_context" = { phase = 1, status = "planned" }
-"proj_celestial_body_list_destroy" = { phase = 1, status = "planned" }
-"proj_cleanup" = { phase = 1, status = "planned" }
-"proj_clone" = { phase = 1, status = "planned" }
+"proj_as_proj_string" = { phase = 1, rust = "projrs_core::proj_string::ProjStringExport::to_proj_string", status = "done", test = "wgs84_as_proj_strings" }
+"proj_as_projjson" = { phase = 1, rust = "projrs_core::projjson::ProjJsonExport::to_projjson", status = "done", test = "an_ellipsoid_as_projjson" }
+"proj_as_wkt" = { phase = 1, rust = "projrs_core::wkt::WktExport::to_wkt", status = "done", test = "a_bound_crs_with_an_unknown_method_has_no_wkt1" }
+"proj_assign_context" = { phase = 1, reason = "objects hold no context", status = "language" }
+"proj_celestial_body_list_destroy" = { phase = 1, reason = "`Drop`", status = "language" }
+"proj_cleanup" = { phase = 1, reason = "projrs has no global state to free", status = "language" }
+"proj_clone" = { phase = 1, reason = "`Clone`", status = "language" }
 "proj_concatoperation_get_step" = { phase = 2, status = "planned" }
 "proj_concatoperation_get_step_count" = { phase = 2, status = "planned" }
-"proj_context_clone" = { phase = 1, status = "planned" }
-"proj_context_create" = { phase = 1, status = "planned" }
-"proj_context_destroy" = { phase = 1, status = "planned" }
-"proj_context_errno" = { phase = 1, status = "planned" }
-"proj_context_errno_string" = { phase = 1, status = "planned" }
-"proj_context_get_database_metadata" = { phase = 1, status = "planned" }
-"proj_context_get_database_path" = { phase = 1, status = "planned" }
-"proj_context_get_database_structure" = { phase = 1, status = "planned" }
+"proj_context_clone" = { phase = 1, rust = "projrs::Context", status = "done", test = "clones_share_the_result" }
+"proj_context_create" = { phase = 1, rust = "projrs::Context::builder", status = "done", test = "an_unknown_vfs_fails_and_the_default_one_works" }
+"proj_context_destroy" = { phase = 1, reason = "`Drop`", status = "language" }
+"proj_context_errno" = { phase = 1, reason = "`Result` carries the error of each call", status = "language" }
+"proj_context_errno_string" = { phase = 1, reason = "`Display` of the error, and `Error::upstream_code` for the number", status = "language" }
+"proj_context_get_database_metadata" = { phase = 1, rust = "projrs::Context::database_info", status = "done", test = "database_metadata_reports_known_keys_only" }
+"proj_context_get_database_path" = { phase = 1, rust = "projrs::Context::database_path", status = "done", test = "the_first_file_that_exists_wins" }
+"proj_context_get_database_structure" = { phase = 1, rust = "projrs::Context::database_structure", status = "done", test = "database_structure_lists_the_tables" }
 "proj_context_get_url_endpoint" = { phase = 3, status = "planned" }
-"proj_context_get_use_proj4_init_rules" = { phase = 1, status = "planned" }
-"proj_context_get_user_writable_directory" = { phase = 1, status = "planned" }
-"proj_context_guess_wkt_dialect" = { phase = 1, status = "planned" }
+"proj_context_get_use_proj4_init_rules" = { phase = 1, rust = "projrs_core::settings::Settings::resolve_proj4_init_rules", status = "done", test = "proj4_init_rules_default_to_the_legacy_path" }
+"proj_context_get_user_writable_directory" = { phase = 1, rust = "projrs_core::settings::Settings::resolve_user_writable_directory", status = "done", test = "user_writable_directory_comes_from_the_environment" }
+"proj_context_guess_wkt_dialect" = { phase = 1, rust = "projrs_core::wkt::WktDialect::guess", status = "done", test = "dialects_are_guessed" }
 "proj_context_is_network_enabled" = { phase = 3, status = "planned" }
-"proj_context_set_autoclose_database" = { phase = 1, status = "planned" }
+"proj_context_set_autoclose_database" = { phase = 1, reason = "upstream does nothing here (c_api.cpp 343-346)", status = "language" }
 "proj_context_set_ca_bundle_path" = { phase = 3, status = "planned" }
-"proj_context_set_database_path" = { phase = 1, status = "planned" }
+"proj_context_set_database_path" = { phase = 1, rust = "projrs::ContextBuilder::database_path", status = "done", test = "auxiliary_databases_join_the_main_one" }
 "proj_context_set_enable_network" = { phase = 3, status = "planned" }
-"proj_context_set_file_finder" = { phase = 1, status = "planned" }
-"proj_context_set_fileapi" = { phase = 1, status = "planned" }
+"proj_context_set_file_finder" = { phase = 1, rust = "projrs::ContextBuilder::file_finder", status = "done", test = "the_finder_gives_init_files" }
+"proj_context_set_fileapi" = { phase = 1, rust = "projrs::ContextBuilder::file_system", status = "done", test = "the_catalog_is_found_and_read_through_the_file_system" }
 "proj_context_set_network_callbacks" = { phase = 3, status = "planned" }
-"proj_context_set_search_paths" = { phase = 1, status = "planned" }
-"proj_context_set_sqlite3_vfs_name" = { phase = 1, status = "planned" }
+"proj_context_set_search_paths" = { phase = 1, rust = "projrs_core::settings::Settings::set_search_paths", status = "done", test = "search_paths_start_empty_and_grow" }
+"proj_context_set_sqlite3_vfs_name" = { phase = 1, rust = "projrs::ContextBuilder::sqlite_vfs", status = "done", test = "an_unknown_vfs_fails_and_the_default_one_works" }
 "proj_context_set_url_endpoint" = { phase = 3, status = "planned" }
-"proj_context_set_user_writable_directory" = { phase = 1, status = "planned" }
-"proj_context_use_proj4_init_rules" = { phase = 1, status = "planned" }
-"proj_convert_conversion_to_other_method" = { phase = 1, status = "planned" }
+"proj_context_set_user_writable_directory" = { phase = 1, rust = "projrs::ContextBuilder::user_writable_directory", status = "done", test = "the_builder_keeps_plain_settings" }
+"proj_context_use_proj4_init_rules" = { phase = 1, rust = "projrs_core::settings::Settings::set_use_proj4_init_rules", status = "done", test = "proj4_init_rules_default_to_the_legacy_path" }
+"proj_convert_conversion_to_other_method" = { phase = 2, status = "planned" }
 "proj_coord" = { phase = 2, status = "planned" }
-"proj_coordinate_metadata_create" = { phase = 1, status = "planned" }
-"proj_coordinate_metadata_get_epoch" = { phase = 1, status = "planned" }
+"proj_coordinate_metadata_create" = { phase = 1, rust = "projrs_core::coordinate_metadata::CoordinateMetadata::create_with_epoch", status = "done", test = "a_static_crs_takes_no_epoch" }
+"proj_coordinate_metadata_get_epoch" = { phase = 1, rust = "projrs_core::coordinate_metadata::CoordinateMetadata::epoch", status = "done", test = "coordinate_metadata_gets_a_height" }
 "proj_coordoperation_create_inverse" = { phase = 2, status = "planned" }
 "proj_coordoperation_get_accuracy" = { phase = 2, status = "planned" }
 "proj_coordoperation_get_constituent" = { phase = 2, status = "planned" }
@@ -726,9 +726,9 @@ finished_phase = 0
 "proj_coordoperation_requires_per_coordinate_input_time" = { phase = 2, status = "planned" }
 "proj_create" = { phase = 2, status = "planned" }
 "proj_create_argv" = { phase = 2, status = "planned" }
-"proj_create_cartesian_2D_cs" = { phase = 1, status = "planned" }
-"proj_create_compound_crs" = { phase = 1, status = "planned" }
-"proj_create_conversion" = { phase = 1, status = "planned" }
+"proj_create_cartesian_2D_cs" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::easting_northing", status = "done", test = "the_cartesian_systems" }
+"proj_create_compound_crs" = { phase = 1, rust = "projrs_core::crs::CompoundCrs::new", status = "done", test = "a_compound_crs_from_parts" }
+"proj_create_conversion" = { phase = 1, rust = "projrs_core::conversion::Conversion::new", status = "done", test = "a_projected_crs_from_parts" }
 "proj_create_conversion_albers_equal_area" = { phase = 2, status = "planned" }
 "proj_create_conversion_american_polyconic" = { phase = 2, status = "planned" }
 "proj_create_conversion_azimuthal_equidistant" = { phase = 2, status = "planned" }
@@ -802,130 +802,130 @@ finished_phase = 0
 "proj_create_conversion_wagner_vii" = { phase = 2, status = "planned" }
 "proj_create_crs_to_crs" = { phase = 2, status = "planned" }
 "proj_create_crs_to_crs_from_pj" = { phase = 2, status = "planned" }
-"proj_create_cs" = { phase = 1, status = "planned" }
-"proj_create_derived_geographic_crs" = { phase = 1, status = "planned" }
-"proj_create_derived_projected_crs" = { phase = 1, status = "planned" }
-"proj_create_ellipsoidal_2D_cs" = { phase = 1, status = "planned" }
-"proj_create_ellipsoidal_3D_cs" = { phase = 1, status = "planned" }
-"proj_create_engineering_crs" = { phase = 1, status = "planned" }
-"proj_create_from_database" = { phase = 1, status = "planned" }
-"proj_create_from_name" = { phase = 1, status = "planned" }
-"proj_create_from_wkt" = { phase = 1, status = "planned" }
-"proj_create_geocentric_crs" = { phase = 1, status = "planned" }
-"proj_create_geocentric_crs_from_datum" = { phase = 1, status = "planned" }
-"proj_create_geographic_crs" = { phase = 1, status = "planned" }
-"proj_create_geographic_crs_from_datum" = { phase = 1, status = "planned" }
-"proj_create_linear_3D_affine_parametric_conversion" = { phase = 1, status = "planned" }
-"proj_create_linear_affine_parametric_conversion" = { phase = 1, status = "planned" }
+"proj_create_cs" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::with_any_units", status = "done", test = "a_coordinate_system_from_axes" }
+"proj_create_derived_geographic_crs" = { phase = 1, rust = "projrs_core::crs::GeodeticCrs::derived", status = "done", test = "a_rotated_pole_grib" }
+"proj_create_derived_projected_crs" = { phase = 1, rust = "projrs_core::crs::DerivedProjectedCrs::new", status = "done", test = "a_derived_projected_crs" }
+"proj_create_ellipsoidal_2D_cs" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::latitude_longitude", status = "done", test = "a_coordinate_system_from_axes" }
+"proj_create_ellipsoidal_3D_cs" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::latitude_longitude_height", status = "done", test = "the_ellipsoidal_3d_systems" }
+"proj_create_engineering_crs" = { phase = 1, rust = "projrs_core::crs::EngineeringCrs::new", status = "done", test = "an_engineering_crs_with_an_unknown_datum" }
+"proj_create_from_database" = { phase = 1, rust = "projrs_db::object_builder::ObjectCatalog::coordinate_operation", status = "done", test = "objects_by_code" }
+"proj_create_from_name" = { phase = 1, rust = "projrs_db::search::Search::objects_by_name", status = "done", test = "objects_of_a_name" }
+"proj_create_from_wkt" = { phase = 1, rust = "projrs_core::wkt::WktReader::read_with_report", status = "done", test = "proj_create_from_wkt" }
+"proj_create_geocentric_crs" = { phase = 1, rust = "projrs_core::crs::GeodeticCrs::new", status = "done", test = "a_geocentric_crs_from_names_and_numbers" }
+"proj_create_geocentric_crs_from_datum" = { phase = 1, rust = "projrs_core::crs::GeodeticCrs::new", status = "done", test = "a_geocentric_crs_from_names_and_numbers" }
+"proj_create_geographic_crs" = { phase = 1, rust = "projrs_core::crs::GeodeticCrs::new", status = "done", test = "a_geographic_crs_from_names_and_numbers" }
+"proj_create_geographic_crs_from_datum" = { phase = 1, rust = "projrs_core::crs::GeodeticCrs::new", status = "done", test = "a_geographic_crs_from_names_and_numbers" }
+"proj_create_linear_3D_affine_parametric_conversion" = { phase = 1, rust = "projrs_core::conversion::Conversion::affine_3d", status = "done", test = "an_affine_conversion_of_3_axes" }
+"proj_create_linear_affine_parametric_conversion" = { phase = 1, rust = "projrs_core::conversion::Conversion::affine", status = "done", test = "an_affine_conversion" }
 "proj_create_operation_factory_context" = { phase = 2, status = "planned" }
 "proj_create_operations" = { phase = 2, status = "planned" }
-"proj_create_projected_crs" = { phase = 1, status = "planned" }
-"proj_create_transformation" = { phase = 1, status = "planned" }
-"proj_create_vertical_crs" = { phase = 1, status = "planned" }
-"proj_create_vertical_crs_ex" = { phase = 1, status = "planned" }
-"proj_crs_add_horizontal_derived_conversion" = { phase = 1, status = "planned" }
-"proj_crs_alter_cs_angular_unit" = { phase = 1, status = "planned" }
-"proj_crs_alter_cs_linear_unit" = { phase = 1, status = "planned" }
-"proj_crs_alter_geodetic_crs" = { phase = 1, status = "planned" }
-"proj_crs_alter_parameters_linear_unit" = { phase = 1, status = "planned" }
-"proj_crs_create_bound_crs" = { phase = 1, status = "planned" }
-"proj_crs_create_bound_crs_to_WGS84" = { phase = 1, status = "planned" }
-"proj_crs_create_bound_vertical_crs" = { phase = 1, status = "planned" }
-"proj_crs_create_projected_3D_crs_from_2D" = { phase = 1, status = "planned" }
-"proj_crs_demote_to_2D" = { phase = 1, status = "planned" }
-"proj_crs_get_coordinate_system" = { phase = 1, status = "planned" }
+"proj_create_projected_crs" = { phase = 1, rust = "projrs_core::crs::ProjectedCrs::new", status = "done", test = "a_projected_crs_from_parts" }
+"proj_create_transformation" = { phase = 1, rust = "projrs_core::conversion::Transformation::new", status = "done", test = "a_transformation_from_parts" }
+"proj_create_vertical_crs" = { phase = 1, rust = "projrs_core::crs::VerticalCrs::new", status = "done", test = "a_compound_crs_from_parts" }
+"proj_create_vertical_crs_ex" = { phase = 1, rust = "projrs_core::crs::VerticalCrs::with_geoid_model", status = "done", test = "a_vertical_crs_with_a_geoid_model" }
+"proj_crs_add_horizontal_derived_conversion" = { phase = 1, rust = "projrs_core::crs::Crs::with_derived_conversion", status = "done", test = "a_conversion_after_a_projection" }
+"proj_crs_alter_cs_angular_unit" = { phase = 1, rust = "projrs_core::crs::Crs::with_angular_unit", status = "done", test = "another_angle_unit" }
+"proj_crs_alter_cs_linear_unit" = { phase = 1, rust = "projrs_core::crs::Crs::with_linear_unit", status = "done", test = "another_length_unit_of_the_axes" }
+"proj_crs_alter_geodetic_crs" = { phase = 1, rust = "projrs_core::crs::Crs::with_geodetic_crs", status = "done", test = "another_geodetic_crs_in_a_projection" }
+"proj_crs_alter_parameters_linear_unit" = { phase = 1, rust = "projrs_core::crs::ProjectedCrs::with_parameter_unit", status = "done", test = "another_length_unit_of_the_parameters" }
+"proj_crs_create_bound_crs" = { phase = 1, rust = "projrs_core::crs::BoundCrs::new", status = "done", test = "a_bound_crs_from_parts" }
+"proj_crs_create_bound_crs_to_WGS84" = { phase = 2, status = "planned" }
+"proj_crs_create_bound_vertical_crs" = { phase = 1, rust = "projrs_core::crs::BoundCrs::from_geoid_grid", status = "done", test = "a_height_with_a_geoid_grid" }
+"proj_crs_create_projected_3D_crs_from_2D" = { phase = 1, rust = "projrs_core::crs::ProjectedCrs::with_3d_base", status = "done", test = "a_projection_gets_a_height" }
+"proj_crs_demote_to_2D" = { phase = 1, rust = "projrs_core::crs::Crs::demote_to_2d", status = "done", test = "a_crs_loses_its_height" }
+"proj_crs_get_coordinate_system" = { phase = 1, rust = "projrs_core::crs::Crs::coordinate_system", status = "done", test = "the_axes_of_a_crs" }
 "proj_crs_get_coordoperation" = { phase = 2, status = "planned" }
-"proj_crs_get_datum" = { phase = 1, status = "planned" }
-"proj_crs_get_datum_ensemble" = { phase = 1, status = "planned" }
-"proj_crs_get_datum_forced" = { phase = 1, status = "planned" }
-"proj_crs_get_geodetic_crs" = { phase = 1, status = "planned" }
-"proj_crs_get_horizontal_datum" = { phase = 1, status = "planned" }
-"proj_crs_get_sub_crs" = { phase = 1, status = "planned" }
-"proj_crs_has_point_motion_operation" = { phase = 1, status = "planned" }
-"proj_crs_info_list_destroy" = { phase = 1, status = "planned" }
-"proj_crs_is_derived" = { phase = 1, status = "planned" }
-"proj_crs_is_dynamic" = { phase = 1, status = "planned" }
-"proj_crs_promote_to_3D" = { phase = 1, status = "planned" }
-"proj_cs_get_axis_count" = { phase = 1, status = "planned" }
-"proj_cs_get_axis_info" = { phase = 1, status = "planned" }
-"proj_cs_get_type" = { phase = 1, status = "planned" }
-"proj_datum_ensemble_get_accuracy" = { phase = 1, status = "planned" }
-"proj_datum_ensemble_get_member" = { phase = 1, status = "planned" }
-"proj_datum_ensemble_get_member_count" = { phase = 1, status = "planned" }
+"proj_crs_get_datum" = { phase = 1, rust = "projrs_core::crs::GeodeticCrs::datum", status = "done", test = "parts_of_a_projected_crs" }
+"proj_crs_get_datum_ensemble" = { phase = 1, rust = "projrs_core::crs::DatumRef::as_ensemble", status = "done", test = "a_datum_ensemble_and_its_members" }
+"proj_crs_get_datum_forced" = { phase = 1, rust = "projrs_core::datum::DatumEnsemble::as_datum", status = "done", test = "a_datum_ensemble_and_its_members" }
+"proj_crs_get_geodetic_crs" = { phase = 1, rust = "projrs_core::crs::Crs::geodetic_crs", status = "done", test = "parts_of_a_projected_crs" }
+"proj_crs_get_horizontal_datum" = { phase = 1, rust = "projrs_core::crs::Crs::geodetic_crs", status = "done", test = "parts_of_a_projected_crs" }
+"proj_crs_get_sub_crs" = { phase = 1, rust = "projrs_core::crs::CompoundCrs::components", status = "done", test = "parts_of_a_compound_crs" }
+"proj_crs_has_point_motion_operation" = { phase = 2, status = "planned" }
+"proj_crs_info_list_destroy" = { phase = 1, reason = "`Drop`", status = "language" }
+"proj_crs_is_derived" = { phase = 1, rust = "projrs_core::crs::Crs::is_derived", status = "done", test = "a_projected_crs_is_derived" }
+"proj_crs_is_dynamic" = { phase = 1, rust = "projrs_core::crs::Crs::is_dynamic", status = "done", test = "dynamic_crss" }
+"proj_crs_promote_to_3D" = { phase = 1, rust = "projrs_core::crs::Crs::promote_to_3d", status = "done", test = "a_crs_gets_a_height" }
+"proj_cs_get_axis_count" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::axes", status = "done", test = "the_axes_of_a_crs" }
+"proj_cs_get_axis_info" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::axes", status = "done", test = "the_axes_of_a_crs" }
+"proj_cs_get_type" = { phase = 1, rust = "projrs_core::coordinate_system::CoordinateSystem::kind", status = "done", test = "the_axes_of_a_crs" }
+"proj_datum_ensemble_get_accuracy" = { phase = 1, rust = "projrs_core::datum::DatumEnsemble::positional_accuracy", status = "done", test = "a_datum_ensemble_and_its_members" }
+"proj_datum_ensemble_get_member" = { phase = 1, rust = "projrs_core::datum::DatumEnsemble::members", status = "done", test = "a_datum_ensemble_and_its_members" }
+"proj_datum_ensemble_get_member_count" = { phase = 1, rust = "projrs_core::datum::DatumEnsemble::members", status = "done", test = "a_datum_ensemble_and_its_members" }
 "proj_degree_input" = { phase = 2, status = "planned" }
 "proj_degree_output" = { phase = 2, status = "planned" }
-"proj_destroy" = { phase = 1, status = "planned" }
+"proj_destroy" = { phase = 1, reason = "`Drop`", status = "language" }
 "proj_dmstor" = { phase = 2, status = "planned" }
 "proj_download_file" = { phase = 3, status = "planned" }
-"proj_dynamic_datum_get_frame_reference_epoch" = { phase = 1, status = "planned" }
-"proj_ellipsoid_get_parameters" = { phase = 1, status = "planned" }
-"proj_errno" = { phase = 1, status = "planned" }
-"proj_errno_reset" = { phase = 1, status = "planned" }
-"proj_errno_restore" = { phase = 1, status = "planned" }
-"proj_errno_set" = { phase = 1, status = "planned" }
-"proj_errno_string" = { phase = 1, status = "planned" }
+"proj_dynamic_datum_get_frame_reference_epoch" = { phase = 1, rust = "projrs_core::datum::GeodeticDatum::frame_reference_epoch", status = "done", test = "objects_by_code" }
+"proj_ellipsoid_get_parameters" = { phase = 1, rust = "projrs_core::datum::EllipsoidDefinition::computed_inverse_flattening", status = "done", test = "parts_of_a_projected_crs" }
+"proj_errno" = { phase = 1, reason = "`Result` carries the error of each call", status = "language" }
+"proj_errno_reset" = { phase = 1, reason = "`Result` carries the error of each call", status = "language" }
+"proj_errno_restore" = { phase = 1, reason = "`Result` carries the error of each call", status = "language" }
+"proj_errno_set" = { phase = 1, reason = "`Result` carries the error of each call", status = "language" }
+"proj_errno_string" = { phase = 1, reason = "`Display` of the error, and `Error::upstream_code` for the number", status = "language" }
 "proj_factors" = { phase = 2, status = "planned" }
 "proj_geod" = { phase = 2, status = "planned" }
 "proj_geod_direct" = { phase = 2, status = "planned" }
-"proj_get_area_of_use" = { phase = 1, status = "planned" }
-"proj_get_area_of_use_ex" = { phase = 1, status = "planned" }
-"proj_get_authorities_from_database" = { phase = 1, status = "planned" }
-"proj_get_celestial_body_list_from_database" = { phase = 1, status = "planned" }
-"proj_get_celestial_body_name" = { phase = 1, status = "planned" }
-"proj_get_codes_from_database" = { phase = 1, status = "planned" }
-"proj_get_crs_info_list_from_database" = { phase = 1, status = "planned" }
-"proj_get_crs_list_parameters_create" = { phase = 1, status = "planned" }
-"proj_get_crs_list_parameters_destroy" = { phase = 1, status = "planned" }
-"proj_get_domain_count" = { phase = 1, status = "planned" }
-"proj_get_ellipsoid" = { phase = 1, status = "planned" }
-"proj_get_geoid_models_from_database" = { phase = 1, status = "planned" }
-"proj_get_id_auth_name" = { phase = 1, status = "planned" }
-"proj_get_id_code" = { phase = 1, status = "planned" }
-"proj_get_insert_statements" = { phase = 1, status = "planned" }
-"proj_get_name" = { phase = 1, status = "planned" }
-"proj_get_non_deprecated" = { phase = 1, status = "planned" }
-"proj_get_prime_meridian" = { phase = 1, status = "planned" }
-"proj_get_remarks" = { phase = 1, status = "planned" }
-"proj_get_scope" = { phase = 1, status = "planned" }
-"proj_get_scope_ex" = { phase = 1, status = "planned" }
-"proj_get_source_crs" = { phase = 1, status = "planned" }
+"proj_get_area_of_use" = { phase = 1, rust = "projrs_core::crs::Crs::domains", status = "done", test = "the_area_of_use" }
+"proj_get_area_of_use_ex" = { phase = 1, rust = "projrs_core::crs::Crs::domains", status = "done", test = "the_domains_of_a_crs" }
+"proj_get_authorities_from_database" = { phase = 1, rust = "projrs_db::search::Search::authorities", status = "done", test = "authorities" }
+"proj_get_celestial_body_list_from_database" = { phase = 1, rust = "projrs_db::search::Search::bodies", status = "done", test = "bodies" }
+"proj_get_celestial_body_name" = { phase = 1, rust = "projrs_core::crs::Crs::celestial_body", status = "done", test = "the_body_of_each_object" }
+"proj_get_codes_from_database" = { phase = 1, rust = "projrs_db::search::Search::authority_codes", status = "done", test = "codes_of_an_authority" }
+"proj_get_crs_info_list_from_database" = { phase = 1, rust = "projrs_db::search::Search::crs_list", status = "done", test = "filters_of_the_crs_list" }
+"proj_get_crs_list_parameters_create" = { phase = 1, rust = "projrs_db::search::CrsFilter", status = "done", test = "filters_of_the_crs_list" }
+"proj_get_crs_list_parameters_destroy" = { phase = 1, reason = "`Drop`", status = "language" }
+"proj_get_domain_count" = { phase = 1, rust = "projrs_core::crs::Crs::domains", status = "done", test = "the_domains_of_a_crs" }
+"proj_get_ellipsoid" = { phase = 1, rust = "projrs_core::crs::GeodeticCrs::ellipsoid", status = "done", test = "parts_of_a_projected_crs" }
+"proj_get_geoid_models_from_database" = { phase = 1, rust = "projrs_db::search::Search::geoid_models", status = "done", test = "geoid_models" }
+"proj_get_id_auth_name" = { phase = 1, rust = "projrs_core::object::ObjectProperties::identifiers", status = "done", test = "names_and_identifiers_are_read" }
+"proj_get_id_code" = { phase = 1, rust = "projrs_core::object::ObjectProperties::identifiers", status = "done", test = "names_and_identifiers_are_read" }
+"proj_get_insert_statements" = { phase = 1, rust = "projrs_db::insert::get_insert_statements_for", status = "done", test = "insert_gda2020_crs_like_c_api_sql" }
+"proj_get_name" = { phase = 1, rust = "projrs_core::object::ObjectProperties::name", status = "done", test = "names_and_identifiers_are_read" }
+"proj_get_non_deprecated" = { phase = 1, rust = "projrs_core::crs::Crs::replacements", status = "done", test = "replacements_of_a_deprecated_crs" }
+"proj_get_prime_meridian" = { phase = 1, rust = "projrs_core::crs::GeodeticCrs::prime_meridian", status = "done", test = "the_prime_meridian_of_a_crs" }
+"proj_get_remarks" = { phase = 1, rust = "projrs_core::object::ObjectProperties::remarks", status = "done", test = "remarks_of_operations" }
+"proj_get_scope" = { phase = 1, rust = "projrs_core::object::ObjectDomain::scope", status = "done", test = "scope_of_operations" }
+"proj_get_scope_ex" = { phase = 1, rust = "projrs_core::object::ObjectDomain::scope", status = "done", test = "the_domains_of_a_crs" }
+"proj_get_source_crs" = { phase = 1, rust = "projrs_core::conversion::Transformation::source_crs", status = "done", test = "ends_of_a_transformation" }
 "proj_get_suggested_operation" = { phase = 2, status = "planned" }
-"proj_get_target_crs" = { phase = 1, status = "planned" }
-"proj_get_type" = { phase = 1, status = "planned" }
-"proj_get_units_from_database" = { phase = 1, status = "planned" }
+"proj_get_target_crs" = { phase = 1, rust = "projrs_core::conversion::Transformation::target_crs", status = "done", test = "ends_of_a_transformation" }
+"proj_get_type" = { phase = 1, reason = "`match` on `WktObject`, `ObjectValue`, `Crs`, or `Datum`", status = "language" }
+"proj_get_units_from_database" = { phase = 1, rust = "projrs_db::search::Search::units", status = "done", test = "units" }
 "proj_grid_cache_clear" = { phase = 3, status = "planned" }
 "proj_grid_cache_set_enable" = { phase = 3, status = "planned" }
 "proj_grid_cache_set_filename" = { phase = 3, status = "planned" }
 "proj_grid_cache_set_max_size" = { phase = 3, status = "planned" }
 "proj_grid_cache_set_ttl" = { phase = 3, status = "planned" }
-"proj_grid_get_info_from_database" = { phase = 1, status = "planned" }
+"proj_grid_get_info_from_database" = { phase = 1, rust = "projrs_db::search::Search::grid", status = "done", test = "grids_by_name" }
 "proj_grid_info" = { phase = 3, status = "planned" }
-"proj_identify" = { phase = 1, status = "planned" }
+"proj_identify" = { phase = 1, rust = "projrs_core::crs::Crs::identify", status = "done", test = "the_catalog_entries_of_a_crs" }
 "proj_info" = { phase = 2, status = "planned" }
 "proj_init_info" = { phase = 2, status = "planned" }
-"proj_insert_object_session_create" = { phase = 1, status = "planned" }
-"proj_insert_object_session_destroy" = { phase = 1, status = "planned" }
-"proj_int_list_destroy" = { phase = 1, status = "planned" }
-"proj_is_crs" = { phase = 1, status = "planned" }
-"proj_is_deprecated" = { phase = 1, status = "planned" }
-"proj_is_derived_crs" = { phase = 1, status = "planned" }
+"proj_insert_object_session_create" = { phase = 1, reason = "an owned InsertSession replaces the session handle", status = "language" }
+"proj_insert_object_session_destroy" = { phase = 1, reason = "an owned InsertSession replaces the session handle", status = "language" }
+"proj_int_list_destroy" = { phase = 1, reason = "`Drop`", status = "language" }
+"proj_is_crs" = { phase = 1, reason = "`match` on `WktObject`, `ObjectValue`, `Crs`, or `Datum`", status = "language" }
+"proj_is_deprecated" = { phase = 1, rust = "projrs_core::object::ObjectProperties::is_deprecated", status = "done", test = "another_name" }
+"proj_is_derived_crs" = { phase = 1, rust = "projrs_core::crs::Crs::is_derived", status = "done", test = "a_projected_crs_is_derived" }
 "proj_is_download_needed" = { phase = 3, status = "planned" }
-"proj_is_equivalent_to" = { phase = 1, status = "planned" }
-"proj_is_equivalent_to_with_ctx" = { phase = 1, status = "planned" }
+"proj_is_equivalent_to" = { phase = 1, rust = "projrs_core::crs::Crs::is_equivalent_to", status = "done", test = "a_crs_from_wkt_is_the_same_as_the_catalog_one" }
+"proj_is_equivalent_to_with_ctx" = { phase = 1, rust = "projrs_core::crs::Crs::is_equivalent_to", status = "done", test = "a_crs_from_wkt_is_the_same_as_the_catalog_one" }
 "proj_list_angular_units" = { phase = 2, status = "planned" }
-"proj_list_destroy" = { phase = 1, status = "planned" }
+"proj_list_destroy" = { phase = 1, reason = "`Drop`", status = "language" }
 "proj_list_ellps" = { phase = 2, status = "planned" }
 "proj_list_get" = { phase = 2, status = "planned" }
 "proj_list_get_count" = { phase = 2, status = "planned" }
 "proj_list_operations" = { phase = 2, status = "planned" }
 "proj_list_prime_meridians" = { phase = 2, status = "planned" }
 "proj_list_units" = { phase = 2, status = "planned" }
-"proj_log_func" = { phase = 1, status = "planned" }
-"proj_log_level" = { phase = 1, status = "planned" }
+"proj_log_func" = { phase = 1, reason = "the program sets up logging through `tracing`", status = "language" }
+"proj_log_level" = { phase = 1, reason = "the program sets up logging through `tracing`", status = "language" }
 "proj_lp_dist" = { phase = 2, status = "planned" }
 "proj_lpz_dist" = { phase = 2, status = "planned" }
 "proj_normalize_for_visualization" = { phase = 2, status = "planned" }
-"proj_operation_factory_context_destroy" = { phase = 1, status = "planned" }
+"proj_operation_factory_context_destroy" = { phase = 1, reason = "`Drop`", status = "language" }
 "proj_operation_factory_context_set_allow_ballpark_transformations" = { phase = 2, status = "planned" }
 "proj_operation_factory_context_set_allow_use_intermediate_crs" = { phase = 2, status = "planned" }
 "proj_operation_factory_context_set_allowed_intermediate_crs" = { phase = 2, status = "planned" }
@@ -938,14 +938,14 @@ finished_phase = 0
 "proj_operation_factory_context_set_spatial_criterion" = { phase = 2, status = "planned" }
 "proj_operation_factory_context_set_use_proj_alternative_grid_names" = { phase = 2, status = "planned" }
 "proj_pj_info" = { phase = 2, status = "planned" }
-"proj_prime_meridian_get_parameters" = { phase = 1, status = "planned" }
-"proj_query_geodetic_crs_from_datum" = { phase = 1, status = "planned" }
+"proj_prime_meridian_get_parameters" = { phase = 1, rust = "projrs_core::datum::PrimeMeridian::longitude", status = "done", test = "the_prime_meridian_of_a_crs" }
+"proj_query_geodetic_crs_from_datum" = { phase = 1, rust = "projrs_db::search::Search::geodetic_ids_from_datum", status = "done", test = "geodetic_crss_of_a_datum" }
 "proj_roundtrip" = { phase = 2, status = "planned" }
 "proj_rtodms" = { phase = 2, status = "planned" }
 "proj_rtodms2" = { phase = 2, status = "planned" }
-"proj_string_destroy" = { phase = 1, status = "planned" }
-"proj_string_list_destroy" = { phase = 1, status = "planned" }
-"proj_suggests_code_for" = { phase = 1, status = "planned" }
+"proj_string_destroy" = { phase = 1, reason = "`Drop`", status = "language" }
+"proj_string_list_destroy" = { phase = 1, reason = "`Drop`", status = "language" }
+"proj_suggests_code_for" = { phase = 1, rust = "projrs_db::insert::suggests_code_for", status = "done", test = "suggests_code_for_covers_every_kind" }
 "proj_todeg" = { phase = 2, status = "planned" }
 "proj_torad" = { phase = 2, status = "planned" }
 "proj_trans" = { phase = 2, status = "planned" }
@@ -954,7 +954,7 @@ finished_phase = 0
 "proj_trans_bounds_3D" = { phase = 2, status = "planned" }
 "proj_trans_generic" = { phase = 2, status = "planned" }
 "proj_trans_get_last_used_operation" = { phase = 2, status = "planned" }
-"proj_unit_list_destroy" = { phase = 1, status = "planned" }
-"proj_uom_get_info_from_database" = { phase = 1, status = "planned" }
+"proj_unit_list_destroy" = { phase = 1, reason = "`Drop`", status = "language" }
+"proj_uom_get_info_from_database" = { phase = 1, rust = "projrs_db::object_builder::ObjectCatalog::unit_of_measure", status = "done", test = "units_by_code" }
 "proj_xy_dist" = { phase = 2, status = "planned" }
 "proj_xyz_dist" = { phase = 2, status = "planned" }

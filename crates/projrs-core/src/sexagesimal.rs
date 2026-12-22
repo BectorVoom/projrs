@@ -92,6 +92,24 @@ pub fn parse_angle(text: &str) -> Option<(f64, usize)> {
     Some((if is_negative { -angle } else { angle }, leading + position))
 }
 
+/// Reads the decimal number at the start of a text. Returns the number, or 0 if
+/// there is none, and its length in bytes.
+pub(crate) fn leading_number(text: &str) -> (f64, usize) {
+    let trimmed = text.trim_ascii_start();
+    let (is_negative, digits) = match trimmed.as_bytes() {
+        [b'-', digits @ ..] => (true, digits),
+        [b'+', digits @ ..] => (false, digits),
+        digits => (false, digits),
+    };
+    match read_number(digits) {
+        (_, 0) => (0.0, 0),
+        (value, length) => (
+            if is_negative { -value } else { value },
+            text.len() - digits.len() + length,
+        ),
+    }
+}
+
 /// Reads a decimal number without a sign. Returns 0 and no length if there is
 /// none.
 fn read_number(bytes: &[u8]) -> (f64, usize) {

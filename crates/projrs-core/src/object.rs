@@ -78,6 +78,16 @@ impl ObjectProperties {
         Self::new(name).with_id(Identifier::new(Identifier::EPSG, code))
     }
 
+    /// Creates properties from a name that may end with ` (deprecated)`. The
+    /// ending is not part of the name. It marks the object as deprecated.
+    #[must_use]
+    pub fn from_name(name: &str) -> Self {
+        match name.strip_suffix(" (deprecated)") {
+            Some(name) => Self::new(name).with_deprecated(true),
+            None => Self::new(name),
+        }
+    }
+
     /// Adds an identifier.
     #[must_use]
     pub fn with_id(mut self, id: Identifier) -> Self {
@@ -88,6 +98,12 @@ impl ObjectProperties {
     /// Removes all identifiers and sets a new one.
     pub(crate) fn replace_id(mut self, id: Identifier) -> Self {
         self.identifiers = vec![id];
+        self
+    }
+
+    /// Removes all identifiers.
+    pub(crate) fn without_ids(mut self) -> Self {
+        self.identifiers.clear();
         self
     }
 

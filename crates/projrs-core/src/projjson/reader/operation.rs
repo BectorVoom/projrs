@@ -11,6 +11,7 @@ use super::member::{
     properties, text,
 };
 use super::{Read, State, checked};
+use crate::catalog::lookup::Lookup;
 use crate::conversion::{
     Conversion, OperationMethod, OperationParameter, OperationParameterValue, ParameterValue,
     Transformation, is_crs_code_parameter,
@@ -55,26 +56,38 @@ fn transformation_values(json: &Object) -> Read<Vec<OperationParameterValue>> {
     objects(json, "parameters")?.into_iter().map(read).collect()
 }
 
-pub(super) fn conversion(json: &Object) -> Read<Conversion> {
+pub(super) fn conversion(json: &Object, lookup: Option<&Lookup<'_>>) -> Read<Conversion> {
     let method = method(json)?;
     let details = details(json)?;
-    let values = if json.contains_key("parameters") {
+    let mut values = if json.contains_key("parameters") {
         conversion_values(json)?
     } else {
         Vec::new()
     };
-    let conversion = Conversion::new(details.properties, method, values);
+    let interpolation = lookup.and_then(|lookup| lookup.take_interpolation_crs(&mut values));
+    let mut conversion = Conversion::new(details.properties, method, values);
+    if let Some(crs) = interpolation {
+        conversion = conversion.with_interpolation_crs(Arc::new(crs));
+    }
     let add = Conversion::with_domain;
     Ok(Details::add_domains(details.domains, conversion, add))
 }
 
-impl State {
+impl State<'_> {
     pub(super) fn transformation(&mut self, json: &Object) -> Read<Transformation> {
         let source = self.crs(object(json, "source_crs")?)?;
         let target = self.crs(object(json, "target_crs")?)?;
         let method = method(json)?;
-        let values = transformation_values(json)?;
+        let mut values = transformation_values(json)?;
         let details = details(json)?;
+        let interpolation = match optional(json, "interpolation_crs", object)? {
+            Some(crs) => Some(self.crs(crs)?),
+            None => None,
+        };
+        let interpolation = interpolation.or_else(|| {
+            self.lookup
+                .and_then(|lookup| lookup.take_interpolation_crs(&mut values))
+        });
         let mut transformation = Transformation::new(
             details.properties,
             source.into(),
@@ -82,8 +95,8 @@ impl State {
             method,
             values,
         );
-        if let Some(crs) = optional(json, "interpolation_crs", object)? {
-            transformation = transformation.with_interpolation_crs(Arc::new(self.crs(crs)?));
+        if let Some(crs) = interpolation {
+            transformation = transformation.with_interpolation_crs(Arc::new(crs));
         }
         if let Some(accuracy) = optional(json, "accuracy", text)? {
             transformation = transformation.with_accuracy(PositionalAccuracy::new(accuracy));
@@ -97,7 +110,10 @@ impl State {
         let hub: Arc<Crs> = Arc::new(self.crs(object(json, "target_crs")?)?);
         let abridged = object(json, "transformation")?;
         let method = method(abridged)?;
-        let values = transformation_values(abridged)?;
+        let mut values = transformation_values(abridged)?;
+        let interpolation = self
+            .lookup
+            .and_then(|lookup| lookup.take_interpolation_crs(&mut values));
         let source = match optional(abridged, "source_crs", object)? {
             Some(crs) => Some(self.crs(crs)?),
             None => None,
@@ -119,7 +135,10 @@ impl State {
             ))?,
         };
         let add = Transformation::with_domain;
-        let transformation = Details::add_domains(domains, transformation, add);
+        let mut transformation = Details::add_domains(domains, transformation, add);
+        if let Some(crs) = interpolation {
+            transformation = transformation.with_interpolation_crs(Arc::new(crs));
+        }
         let details = details_without_name(json)?;
         let crs = BoundCrs::new(details.properties, base, hub, transformation);
         let add = BoundCrs::with_domain;

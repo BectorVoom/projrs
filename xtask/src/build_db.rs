@@ -16,14 +16,18 @@ use crate::repository_root;
 
 /// The compact catalog is written next to the database.
 const CATALOG_NAME: &str = "projrs.catalog";
+/// The copy of the compact catalog that is compiled into binaries.
+const EMBEDDED_CATALOG: &str = "crates/projrs-data/data/projrs.catalog";
 const METADATA_INSERT: &str = "INSERT INTO \"metadata\"";
 
 /// Builds the database at `output`, or at `target/proj.db`, and the compact
-/// catalog next to it.
+/// catalog next to it. Without `output`, it also writes the copy that the
+/// feature `embedded-db` compiles in.
 ///
 /// # Errors
 /// Fails if the SQL files changed without a new checksum, or cannot be run.
 pub fn run(output: Option<PathBuf>) -> Result<()> {
+    let is_default = output.is_none();
     let output = output.unwrap_or_else(|| repository_root().join("target/proj.db"));
     let expected = fs::read_to_string(sql_directory().join("proj.db.sql.expected.md5"))?;
     let found = sql_md5()?;
@@ -37,7 +41,23 @@ pub fn run(output: Option<PathBuf>) -> Result<()> {
     let catalog = output.with_file_name(CATALOG_NAME);
     build_catalog(&output, &catalog)?;
     println!("wrote {}", catalog.display());
+    if is_default {
+        let embedded = repository_root().join(EMBEDDED_CATALOG);
+        if write_if_changed(&embedded, &fs::read(&catalog)?)? {
+            println!("wrote {}", embedded.display());
+        }
+    }
     Ok(())
+}
+
+/// Writes a file, unless it has this content already: a new time would compile
+/// the crate that includes it again.
+fn write_if_changed(output: &Path, content: &[u8]) -> Result<bool> {
+    if fs::read(output).is_ok_and(|old| old == content) {
+        return Ok(false);
+    }
+    replace_file(output, |temporary| Ok(fs::write(temporary, content)?))?;
+    Ok(true)
 }
 
 /// Builds the compact catalog from a database that this version of `PROJ/` gives.

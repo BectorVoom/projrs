@@ -735,7 +735,24 @@ fn objects_are_the_same_after_writing_and_reading() {
     for crs in crs {
         for version in [WktVersion::Wkt2_2019, WktVersion::Wkt2_2019Simplified] {
             let text = wkt(&crs, version);
-            let copy = read_crs(&text);
+            // Upstream writes some simplified texts that its own strict reader
+            // refuses: a `UNIT` where the grammar wants another keyword.
+            let is_refused = version == WktVersion::Wkt2_2019Simplified
+                && [
+                    derived_projected().into(),
+                    temporal().into(),
+                    derived_temporal().into(),
+                ]
+                .contains(&crs);
+            let report = WktReader::new()
+                .with_strict(false)
+                .read_with_report(&text)
+                .unwrap();
+            assert_eq!(report.warnings, [], "{text}");
+            assert_eq!(report.grammar_errors.is_empty(), !is_refused, "{text}");
+            let WktObject::Crs(copy) = report.value else {
+                panic!("not a CRS: {text}");
+            };
             assert_eq!(wkt(&copy, version), text);
             // The simplified form leaves out units of parameters, and no form has
             // the axes of a parametric CRS that another one is derived from.

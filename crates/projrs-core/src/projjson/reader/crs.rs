@@ -9,6 +9,7 @@ use super::member::{Details, Object, details, object, objects, optional, propert
 use super::operation::conversion;
 use super::{ProjJsonObject, Read, State, checked, error};
 use crate::ParseErrorKind;
+use crate::catalog::lookup::Lookup;
 use crate::conversion::{OperationMethod, Transformation};
 use crate::coordinate_system::{CoordinateSystem, CoordinateSystemKind};
 use crate::crs::{
@@ -48,24 +49,28 @@ macro_rules! base_crs {
 }
 
 /// Reads the datum or datum ensemble of a CRS. `select` chooses the right kind.
-fn datum_ref<D>(json: &Object, select: fn(Datum) -> Option<D>) -> Read<DatumRef<D>>
+fn datum_ref<D>(
+    json: &Object,
+    select: fn(Datum) -> Option<D>,
+    lookup: Option<&Lookup<'_>>,
+) -> Read<DatumRef<D>>
 where
     D: Into<DatumRef<D>>,
 {
     let Some(datum) = optional(json, "datum", object)? else {
-        return Ok(ensemble(object(json, "datum_ensemble")?)?.into());
+        return Ok(ensemble(object(json, "datum_ensemble")?, lookup)?.into());
     };
     let model = match optional(json, "deformation_models", objects)?.as_deref() {
         Some([model, ..]) => Some(text(model, "name")?),
         _ => None,
     };
-    datum_of_kind(datum, text(datum, "type")?, model)?
+    datum_of_kind(datum, text(datum, "type")?, model, lookup)?
         .and_then(select)
         .map(Into::into)
         .ok_or_else(|| error(ParseErrorKind::UnexpectedContent))
 }
 
-impl State {
+impl State<'_> {
     pub(super) fn crs(&mut self, json: &Object) -> Read<Crs> {
         match self.object(json)? {
             ProjJsonObject::Crs(crs) => Ok(crs),
@@ -105,10 +110,11 @@ impl State {
     }
 
     fn geodetic_crs(&mut self, json: &Object, kind: GeodeticKind) -> Read<GeodeticCrs> {
-        let datum: DatumRef<GeodeticDatum> = datum_ref(json, |datum| match datum {
+        let select = |datum| match datum {
             Datum::Geodetic(datum) => Some(datum),
             _ => None,
-        })?;
+        };
+        let datum: DatumRef<GeodeticDatum> = datum_ref(json, select, self.lookup)?;
         let system = self.system(json)?;
         if !kind.allows(&system) {
             return Err(error(ParseErrorKind::UnsuitableCoordinateSystem));
@@ -125,7 +131,7 @@ impl State {
         if (system.kind() == CoordinateSystemKind::Ellipsoidal) != is_geographic {
             return Err(error(ParseErrorKind::UnsuitableCoordinateSystem));
         }
-        let conversion = conversion(object(json, "conversion")?)?;
+        let conversion = conversion(object(json, "conversion")?, self.lookup)?;
         let details = details(json)?;
         let crs = GeodeticCrs::derived(details.properties, base, conversion, system);
         let add = GeodeticCrs::with_domain;
@@ -135,7 +141,7 @@ impl State {
     fn projected_crs(&mut self, json: &Object) -> Read<ProjectedCrs> {
         let base = self.geodetic_crs(object(json, "base_crs")?, GeodeticKind::Any)?;
         let system = self.system(json)?;
-        let conversion = conversion(object(json, "conversion")?)?;
+        let conversion = conversion(object(json, "conversion")?, self.lookup)?;
         let details = details(json)?;
         let crs = ProjectedCrs::new(details.properties, base, conversion, system);
         let add = ProjectedCrs::with_domain;
@@ -145,7 +151,7 @@ impl State {
     fn derived_projected_crs(&mut self, json: &Object) -> Read<DerivedProjectedCrs> {
         let base = base_crs!(self, json, Projected);
         let system = self.system(json)?;
-        let conversion = conversion(object(json, "conversion")?)?;
+        let conversion = conversion(object(json, "conversion")?, self.lookup)?;
         let details = details(json)?;
         let crs = DerivedProjectedCrs::new(details.properties, base, conversion, system);
         let add = DerivedProjectedCrs::with_domain;
@@ -153,10 +159,11 @@ impl State {
     }
 
     fn vertical_crs(&mut self, json: &Object) -> Read<VerticalCrs> {
-        let datum: DatumRef<VerticalDatum> = datum_ref(json, |datum| match datum {
+        let select = |datum| match datum {
             Datum::Vertical(datum) => Some(datum),
             _ => None,
-        })?;
+        };
+        let datum: DatumRef<VerticalDatum> = datum_ref(json, select, self.lookup)?;
         let system = self.system(json)?;
         let details = details(json)?;
         let mut crs = checked(VerticalCrs::new(
@@ -194,7 +201,7 @@ impl State {
     fn derived_vertical_crs(&mut self, json: &Object) -> Read<VerticalCrs> {
         let base = base_crs!(self, json, Vertical);
         let system = self.system(json)?;
-        let conversion = conversion(object(json, "conversion")?)?;
+        let conversion = conversion(object(json, "conversion")?, self.lookup)?;
         let details = details(json)?;
         let crs = VerticalCrs::derived(details.properties, base, conversion, system);
         let add = VerticalCrs::with_domain;
@@ -206,7 +213,7 @@ impl State {
         let details = details(json)?;
         let crs = if is_derived {
             let base = base_crs!(self, json, Temporal);
-            let conversion = conversion(object(json, "conversion")?)?;
+            let conversion = conversion(object(json, "conversion")?, self.lookup)?;
             TemporalCrs::derived(details.properties, base, conversion, system)
         } else {
             let datum = temporal(object(json, "datum")?)?;
@@ -221,7 +228,7 @@ impl State {
         let details = details(json)?;
         let crs = if is_derived {
             let base = base_crs!(self, json, Engineering);
-            let conversion = conversion(object(json, "conversion")?)?;
+            let conversion = conversion(object(json, "conversion")?, self.lookup)?;
             EngineeringCrs::derived(details.properties, base, conversion, system)
         } else {
             let datum = engineering(object(json, "datum")?)?;
@@ -236,7 +243,7 @@ impl State {
         let details = details(json)?;
         let crs = if is_derived {
             let base = base_crs!(self, json, Parametric);
-            let conversion = conversion(object(json, "conversion")?)?;
+            let conversion = conversion(object(json, "conversion")?, self.lookup)?;
             ParametricCrs::derived(details.properties, base, conversion, system)
         } else {
             let datum = parametric(object(json, "datum")?)?;

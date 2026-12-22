@@ -52,6 +52,9 @@ pub enum ParseErrorKind {
     /// `step` appeared before `proj=pipeline`.
     #[error("+step found outside pipeline")]
     StepOutsidePipeline,
+    /// The order or number of the nodes differs from the grammar of WKT.
+    #[error("the text does not follow the WKT grammar")]
+    Grammar,
     /// The keyword does not name an object that can be read.
     #[error("unknown keyword")]
     UnknownKeyword,
@@ -121,6 +124,30 @@ pub enum ParseErrorKind {
     /// An entry of `usages` is empty.
     #[error("an entry of \"usages\" is empty")]
     EmptyUsage,
+    /// The string needs a catalog or names a coordinate operation.
+    #[error("needs a catalog or names a coordinate operation")]
+    NeedsCatalogOrOperation,
+    /// `+init=epsg:` or `+init=IGNF:` without the PROJ4 init rules.
+    #[error("+init=epsg: and +init=IGNF: need the PROJ4 init rules")]
+    InitRulesDisabled,
+    /// The catalog has no CRS for the code of `+init=`.
+    #[error("no CRS found for +init")]
+    InitCodeNotFound,
+    /// An identifier stands for a CRS with other axes or units.
+    #[error("the coordinate system differs from the one of the authority")]
+    IncompatibleIdentifier,
+    /// The catalog could not be read.
+    #[error("the catalog could not be read")]
+    CatalogFailed,
+    /// No init file gives a definition for `+init=`.
+    #[error("cannot expand +init")]
+    CannotExpandInit,
+    /// A parameter of a PROJ string has a wrong value.
+    #[error("wrong value for +{key}")]
+    InvalidParameter {
+        /// The name of the parameter.
+        key: &'static str,
+    },
     /// The parts of an object do not fit together.
     #[error("{0}")]
     Object(CoreError),

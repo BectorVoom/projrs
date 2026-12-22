@@ -1,0 +1,749 @@
+# Texts from upstream's unit tests and from text_samples.txt, and what upstream makes
+# of them.
+# Each sample has three lines: the tests, or - for other functions, the text, and
+# the results.
+# In the text, \n is a new line and \\ is a backslash.
+# The results are 1 if the strict reader accepts the text, else 0, then the start
+# of the SHA-256 of WKT2:2015, its simplified form, WKT2:2019, its simplified
+# form, WKT1 of GDAL, WKT1 of Esri, and PROJJSON. They are - if upstream cannot
+# write it.
+
+wkt_parse.wkt1_geographic_with_PROJ4_extension
++proj=longlat +foo=bar +wktext +type=crs
+1 c6082a2c291408bc 1e0423321afc2aeb 1d3ab987147f2bde b5be19f7fc52412a 74b2ddaae32b0187 c69b41ee32e7bda0 d18f780d55612374
+
+wkt_parse.wkt1_geocentric_with_PROJ4_extension
++proj=geocent +foo=bar +wktext +type=crs
+1 54b7b4cb299f711b da9252ab633b239a 54b7b4cb299f711b da9252ab633b239a 5f1af64142b4967f - a7b529da1bc16d0b
+
+wkt_parse.wkt1_projected_with_PROJ4_extension
++proj=merc +wktext +type=crs
+1 ebc97fa4bd8e8cbe 908dc7877abab89a 262e785e890c91fb a51fc01737caaf49 c767d45c585ed631 806c34d9c5c71e13 9f7d843f80122946
+
+wkt_parse.wkt1_Mercator_1SP_without_scale_factor
++proj=merc +lon_0=0 +k=1 +x_0=0 +y_0=0 +ellps=WGS84 +units=m +no_defs +type=crs
+1 53b5d2005e9fce48 bf05ff33b20d0e2d 56b36a8de0f268e9 bbf2be95479f25ff 625f4161bc491cdd 745c7a83ab0edd44 3c4b0367e855b93e
+
+wkt_parse.wkt1_krovak_south_west
++proj=krovak +axis=swu +lat_0=49.5 +lon_0=24.8333333333333 +alpha=30.2881397527778 +k=0.9999 +x_0=0 +y_0=0 +ellps=bessel +units=m +no_defs +type=crs
+1 a948981403efb4f9 50a8a9e08226610e 4810d2c2138ffca3 877b40901e0e91f7 5e09b90a4c398614 dd82f8a4e069a8c5 5419483272b618c5
+
+wkt_parse.wkt1_krovak_south_west
++type=crs +proj=pipeline +step +proj=unitconvert +xy_in=deg +xy_out=rad +step +proj=krovak +lat_0=49.5 +lon_0=24.8333333333333 +alpha=30.2881397527778 +k=0.9999 +x_0=0 +y_0=0 +ellps=bessel +step +proj=axisswap +order=-2,-1
+1 a948981403efb4f9 50a8a9e08226610e 4810d2c2138ffca3 877b40901e0e91f7 5e09b90a4c398614 dd82f8a4e069a8c5 5419483272b618c5
+
+wkt_parse.wkt1_krovak_north_oriented
++proj=krovak +lat_0=49.5 +lon_0=24.8333333333333 +alpha=30.2881397527778 +k=0.9999 +x_0=0 +y_0=0 +ellps=bessel +units=m +no_defs +type=crs
+1 10d96d41fb93cd8c ccc75912daafbf52 2bdb97148212c63b 7f866dab403dc9bf d0dcc43b2b8094ae 76677e43e774c34b 9d2b28a9e7ea02a9
+
+wkt_parse.wkt2_krovak_modified_south_west
++proj=mod_krovak +axis=swu +lat_0=49.5 +lon_0=24.8333333333333 +alpha=30.2881397222222 +k=0.9999 +x_0=5000000 +y_0=5000000 +ellps=bessel +units=m +no_defs +type=crs
+1 3fb17b9fbdaea100 b3a39890f3eb2783 5bd615b6a4403468 e2ee87b4956a698b - - 2cbe3c9c549d37e6
+
+wkt_parse.wkt2_krovak_modified_south_west
++type=crs +proj=pipeline +step +proj=unitconvert +xy_in=deg +xy_out=rad +step +proj=mod_krovak +lat_0=49.5 +lon_0=24.8333333333333 +alpha=30.2881397222222 +k=0.9999 +x_0=5000000 +y_0=5000000 +ellps=bessel +step +proj=axisswap +order=-2,-1
+1 3fb17b9fbdaea100 b3a39890f3eb2783 5bd615b6a4403468 e2ee87b4956a698b - - 2cbe3c9c549d37e6
+
+wkt_parse.wkt2_krovak_modified_east_north
++proj=mod_krovak +lat_0=49.5 +lon_0=24.8333333333333 +alpha=30.2881397222222 +k=0.9999 +x_0=5000000 +y_0=5000000 +ellps=bessel +units=m +no_defs +type=crs
+1 010b5a076bea3460 105c3a5b0a974f4c 831a08cf7079e6a1 8d49677eb5368128 - - 173197b708f692c8
+
+wkt_parse.wkt2_krovak_modified_east_north
++type=crs +proj=pipeline +step +proj=unitconvert +xy_in=deg +xy_out=rad +step +proj=mod_krovak +lat_0=49.5 +lon_0=24.8333333333333 +alpha=30.2881397222222 +k=0.9999 +x_0=5000000 +y_0=5000000 +ellps=bessel
+1 010b5a076bea3460 105c3a5b0a974f4c 831a08cf7079e6a1 8d49677eb5368128 - - 173197b708f692c8
+
+wkt_parse.wkt1_polar_stereographic_latitude_of_origin_70
++proj=stere +lat_0=90 +lat_ts=70 +lon_0=2 +x_0=3 +y_0=4 +datum=WGS84 +units=m +no_defs +type=crs
+1 0e8edfdd4765ea9e 2ccdc3e170ffaf52 2530d9d26bbc0fb2 1cdc125c58313664 15a524ddae88aa6a e063103ae69321c2 bd4433ab467b816a
+
+wkt_parse.wkt1_polar_stereographic_latitude_of_origin_90 wkt_parse.wkt1_polar_stereographic_latitude_of_origin_90_scale_factor_1
++proj=stere +lat_0=90 +lat_ts=90 +lon_0=2 +x_0=3 +y_0=4 +datum=WGS84 +units=m +no_defs +type=crs
+1 f77509b615d5abc9 74bcf4fc37d27fa7 d70b669cf296efac bc4286a070cd738a f8ec30f924423442 b95cb59697e8ac48 01f5013ebe6b23af
+
+wkt_parse.wkt1_polar_stereographic_scale_factor
++proj=stere +lat_0=90 +lon_0=2 +k=0.99 +x_0=3 +y_0=4 +datum=WGS84 +units=m +no_defs +type=crs
+1 680dfce79d48af3d 4ec0338df8d17c39 1f91b4d963b04594 70483789afe45f6d c1af554cb30bee39 813bb6349960af2f ba63af0105a93adf
+
+wkt_parse.wkt1_Spherical_Cross_Track_Height
++proj=sch +plat_0=1 +plon_0=2 +phdg_0=3 +h_0=4 +datum=WGS84 +units=m +no_defs +type=crs
+1 a0a38932679d03bf 9517b60f4f8be4d0 bfd07b7bfb469c6d f11790208266e692 ed76c6a5288948a6 66f2fdac5b951680 7202c02e21b0aaba
+
+proj_export.wkt2_hotine_oblique_mercator_without_rectified_grid_angle
++proj=omerc +no_uoff +lat_0=45.3091666666667 +lonc=-86 +alpha=-22.74444 +k=0.9996 +x_0=2546731.496 +y_0=-4354009.816 +datum=NAD83 +units=m +no_defs +type=crs
+1 f5bf3023416dd267 3ae10c8e491c456e dea8fab27c690e35 39fa1dd8c9f2cbbe 3ef1401b4be9a1b2 9e8fafa094cf25c5 d6bc82ac7d1c6d00
+
+wkt_parse.wkt2_2019_projected_3D
++proj=tmerc +lat_0=0 +lon_0=3 +k=1 +x_0=0 +y_0=0 +ellps=WGS84 +units=m +no_defs +type=crs
+1 1c895db47057362f 47983cc9eeae4f03 c78a3b1ef8417549 853a56e8f0343578 c8861a7244377f41 b0e8bf93d6f22cae 0d85965b0dcf37a0
+
+wkt_parse.wkt2_2019_projected_utm_3D
++proj=utm +zone=31 +ellps=WGS84 +units=m +no_defs +type=crs
+1 ca3982234a07ea9c 7b837b70cab496ab 22f242f3b7cd909a daa018e2134c7867 44f9667ce3cea755 428a59e039aee61a f9a72cfc21b7aeca
+
+wkt_parse.wkt2_2019_eqdc_non_epsg
++proj=eqdc +lat_0=1 +lon_0=2 +lat_1=3 +lat_2=4 +x_0=5 +y_0=6 +datum=WGS84 +units=m +no_defs +type=crs
+1 40ec0b2f2804da16 34036a2701361117 07910a7fa841c3d3 3d887c5079d3a6af de55470e7800d042 db4cfc191789d18c f98cc8d78d3b8392
+
+wkt_parse.DerivedGeographicCRS_GDAL_PROJ4_EXSTENSION_hack
++proj=ob_tran +o_proj=longlat +lon_0=18 +o_lon_p=0 +o_lat_p=39.25 +a=6367470 +b=6367470 +to_meter=0.0174532925199 +wktext +type=crs
+1 fa2d104f230b6fbf 063ed2d7725eb013 2e6e00c05570afd4 ae913b10b68cf15c - - 20de2b11bde29539
+
+io.projparse_longlat
++proj=longlat +type=crs
+1 c6082a2c291408bc 1e0423321afc2aeb 1d3ab987147f2bde b5be19f7fc52412a 74b2ddaae32b0187 c69b41ee32e7bda0 d18f780d55612374
+
+io.projparse_longlat
++proj=longlat +datum=WGS84 +type=crs
+1 c6082a2c291408bc 1e0423321afc2aeb 1d3ab987147f2bde b5be19f7fc52412a 74b2ddaae32b0187 c69b41ee32e7bda0 d18f780d55612374
+
+io.projparse_longlat_datum_NAD83
++proj=longlat +datum=NAD83 +type=crs
+1 26ae811ab8e70de0 b84961a8d7242418 f2dade97adfa9a19 ece1e12290ca3c67 6fbc2599793b299e 63c5a983e66cdcfc c38d4c9b2bb936e6
+
+io.projparse_longlat_datum_NAD27
++proj=longlat +datum=NAD27 +type=crs
+1 9b3a574394ced81a e7ef67861a949cf9 521dde306990c5a2 bce4aae92f952877 2ec5ce707ae77666 b8a61129f5a478fb 5fba742a7feab0ea
+
+io.projparse_longlat_datum_other
++proj=longlat +datum=carthage +type=crs
+1 1bf111012c2179d3 bb41b865ed707716 7a6d6aff4027905d 7f7f89fb3bf4d42f 574bd439fa3ed60a c86b23a0720e9fa0 29be8b344410048f
+
+io.projparse_longlat_ellps_WGS84
++proj=longlat +ellps=WGS84 +type=crs
+1 878a6723f43c3527 dc5dbc70b04b3f75 bd09579a0fad5298 041daf4aa23686a9 f61f1924d2bc29b2 018b5cc805311416 68c944250b26a387
+
+io.projparse_longlat_ellps_GRS80
++proj=longlat +ellps=GRS80 +type=crs
+1 34c533aef7b3f678 1f68fe994d8e1c36 0388a382448bc77e fe25929c50abaa6a cc37d447621aa1ae b86e2bebbe4f2a49 2ccde796f208cacb
+
+io.projparse_longlat_a_b
++proj=longlat +a=2 +b=1.5 +type=crs
+1 8588d8dbc4375108 c5518c5f24b5cf98 7c6c67ae1be9d9a9 01a559b40e665a45 6b41271e005a268d 6484f2ac8703e29d 7cec10fd787c0b7a
+
+io.projparse_longlat_a_rf_WGS84
++proj=longlat +a=6378137 +rf=298.257223563 +type=crs
+1 7d3b67fc762fcb89 91575fa8f54297ea 3f22e0bf1112d69d c7bd2a5e8d964406 dfa1f59743d1878d 018b5cc805311416 6d51142eca19b771
+
+io.projparse_longlat_a_rf
++proj=longlat +a=2 +rf=4 +type=crs
+1 8588d8dbc4375108 c5518c5f24b5cf98 7c6c67ae1be9d9a9 01a559b40e665a45 6b41271e005a268d 6484f2ac8703e29d 6d3d1b6ce3d26c3b
+
+io.projparse_longlat_a_f_zero
++proj=longlat +a=2 +f=0 +type=crs
+1 b9d6bdb7e2773b56 fad90db0ab63b224 08eb65f58551d8d9 c81abf1de73fbdb6 45bf43aa19c2fc40 df8fe792b9ac2817 ebfe968df5b596d4
+
+io.projparse_longlat_a_f_non_zero
++proj=longlat +a=2 +f=0.5 +type=crs
+1 e39441d98fcd3ad4 62742110d4e1c014 fef191c0967f0f56 fcc11643555f1f5b ae4f0efdea1e069d f5c3e2acda815690 a70b374036d6dc83
+
+io.projparse_longlat_a_e
++proj=longlat +a=2 +e=0.5 +type=crs
+1 e9d569b1af285491 92fdeb6fc18c58db a13ccca7935d3913 79a1a49e20067273 67b6c6ff1ec387d1 7838dbad35334bd6 6fcaeb4a3229651e
+
+io.projparse_longlat_a_es
++proj=longlat +a=2 +es=0.5 +type=crs
+1 9db8ac22c5bbd641 1165e79015fec19d 95f65bce962ed25f 866a0b7c6c3f7b9a 953a238c5c02aaec 9798d41ce631d73b 930ddab343f9e971
+
+io.projparse_longlat_R
++proj=longlat +R=2 +type=crs
+1 b9d6bdb7e2773b56 fad90db0ab63b224 08eb65f58551d8d9 c81abf1de73fbdb6 45bf43aa19c2fc40 df8fe792b9ac2817 ebfe968df5b596d4
+
+io.projparse_longlat_a
++proj=longlat +a=2 +type=crs
+1 b9d6bdb7e2773b56 fad90db0ab63b224 08eb65f58551d8d9 c81abf1de73fbdb6 45bf43aa19c2fc40 df8fe792b9ac2817 ebfe968df5b596d4
+
+io.projparse_longlat_a_override_ellps
++proj=longlat +a=2 +ellps=WGS84 +type=crs
+1 e5555cb766b67898 1b26bc46e23cd73c aaae87014ecec483 adc759c29a9321c1 d0fdd2419984bf00 39c3e84351f0356a 7a1cfcd040ce3df7
+
+io.projparse_longlat_pm_paris
++proj=longlat +pm=paris +type=crs
+1 1263a83298ad19eb ff45a679ffafd588 68749637f0a6f54f 17428faf68d65828 272d98ebe9871100 f15036ab2e777fc0 323b785b5db3120c
+
+io.projparse_longlat_pm_ferro
++proj=longlat +ellps=bessel +pm=ferro +type=crs
+1 47fa38e82cbb1269 3a7656eb3af7ff38 98d1cafbb4c72e6f 5a58fa5460d05692 f389cb9ba7b5638e bc4fb641dcc39ebf 2fb916a2d98c194f
+
+io.projparse_longlat_pm_numeric
++proj=longlat +pm=2.5 +type=crs
+1 b20b5d151ba9c1dc 21b08d7ef16cc73b d6112fa32a5cfe70 3268377d065f3e7f eedeb3349370a30f a1d894d7c2952f85 bf6c957c5214f5c1
+
+io.projparse_longlat_pm_overriding_datum
++proj=longlat +datum=WGS84 +pm=ferro +type=crs
+1 149085ac5c4d2a82 2fee723e5218446c ded6eff211c5542b 6d2d8ba63b8533bb fa4ff631484bfc54 94e34ef414c56639 9122268e4760ef49
+
+io.projparse_longlat_complex
++type=crs +proj=pipeline 
+0 - - - - - - -
+
+io.projparse_longlat_towgs84_3_terms
++proj=longlat +ellps=GRS80 +towgs84=1.2,2,3 +type=crs
+1 d86546b977d9f46c 4c4c0e26ae36b690 960294b61678e0ed 82f972ebd1f845b3 9f296f3637910ef8 d523bb1bbcde54d4 6294c2da2bd63d73
+
+io.projparse_longlat_towgs84_3_terms
++proj=longlat +ellps=GRS80 +towgs84=1.2,2,3,0,0,0,0 +no_defs +type=crs
+1 940fdb9d9ff01820 4a339ccffab654ac 42b67681c16ef125 4268dbfef18feefd 2d7552dd06d71478 a5f820cf5794a367 1ea5bc17c8dff2f3
+
+io.projparse_longlat_towgs84_7_terms
++proj=longlat +ellps=GRS80 +towgs84=1.2,2,3,4,5,6,7 +type=crs
+1 1fd99e73083026ab 26a27772f8c6ecf2 1ad284e0bc840c54 f93b03f59c9237eb 4e7af6beef4ca140 83b48093dea1f625 591a9cdbd339e7fd
+
+io.projparse_longlat_towgs84_7_terms
++proj=longlat +ellps=GRS80 +towgs84=1.2,2,3,4,5,6,7 +no_defs +type=crs
+1 1fd99e73083026ab 26a27772f8c6ecf2 1ad284e0bc840c54 f93b03f59c9237eb 4e7af6beef4ca140 83b48093dea1f625 591a9cdbd339e7fd
+
+io.projparse_longlat_towgs84_7_terms_autocorrect
++proj=lcc +lat_0=90 +lon_0=4.36748666666667 +lat_1=51.1666672333333 +lat_2=49.8333339 +x_0=150000.013 +y_0=5400088.438 +ellps=intl +towgs84=-106.8686,52.2978,-103.7239,-0.3366,0.457,-1.8422,-1.2747 +units=m +no_defs +type=crs
+1 1090d946b11128d6 71cf8dfaae5bda45 7bfd60826cc6e4a9 01b696822a9b10a3 f63ef74c7e34a9d6 d3a7be77bf4d7bf3 4e28d5c04c4d9f79
+
+io.projparse_longlat_towgs84_7_terms_autocorrect
++proj=lcc +lat_0=90 +lon_0=4.36748666666667 +lat_1=51.1666672333333 +lat_2=49.8333339 +x_0=150000.013 +y_0=5400088.438 +ellps=intl +towgs84=-106.8686,52.2978,-103.7239,0.3366,-0.457,1.8422,-1.2747 +units=m +no_defs +type=crs
+1 a41477835005ccfd ee307e0745aaf9bf 292f3cf9d87c147f 5e84c723affd2333 aff4512ce927c50b 28116bfd94dc43bc 3615d35bec83ce98
+
+io.projparse_longlat_nadgrids
++proj=longlat +ellps=GRS80 +nadgrids=foo.gsb +type=crs
+1 71980b71182c27a4 806bd372baaeffaf 30b7a9e77bf9f705 75e3b32522f4836d f82c66de5228f12e 7871ee3a8d6bb458 d09bc50c58316bd1
+
+io.projparse_longlat_nadgrids
++proj=longlat +ellps=GRS80 +nadgrids=foo.gsb +no_defs +type=crs
+1 71980b71182c27a4 806bd372baaeffaf 30b7a9e77bf9f705 75e3b32522f4836d f82c66de5228f12e 7871ee3a8d6bb458 d09bc50c58316bd1
+
+io.projparse_longlat_nadgrids_towgs84_ignored
++proj=longlat +ellps=GRS80 +towgs84=1,2,3 +nadgrids=foo.gsb +type=crs
+1 71980b71182c27a4 806bd372baaeffaf 30b7a9e77bf9f705 75e3b32522f4836d f82c66de5228f12e 7871ee3a8d6bb458 d09bc50c58316bd1
+
+io.projparse_longlat_geoidgrids
++proj=longlat +ellps=GRS80 +geoidgrids=foo.gtx +type=crs
+1 5bb5a15c131bd2b9 1e8a7547b749e5bf 729e966491bc0a3d 6fe8d204783e1cf6 8c8105ece9b1e978 5ddd57f37bddee13 9f05a2661544db47
+
+io.projparse_longlat_geoidgrids
++proj=longlat +ellps=GRS80 +geoidgrids=foo.gtx +geoid_crs=WGS84 +vunits=m +no_defs +type=crs
+1 5bb5a15c131bd2b9 1e8a7547b749e5bf 729e966491bc0a3d 6fe8d204783e1cf6 8c8105ece9b1e978 5ddd57f37bddee13 9f05a2661544db47
+
+io.projparse_longlat_geoidgrids_vunits
++proj=longlat +ellps=GRS80 +geoidgrids=foo.gtx +vunits=ft +type=crs
+1 ca854a22cfb1e2c9 2c8ac7d679eb8efa 30e1431e98f5c272 d3b2f811f63763b5 bb620fd399a4dac0 a6b752b9c954b0df a60fbc15508bca9d
+
+io.projparse_longlat_vunits
++proj=longlat +ellps=GRS80 +vunits=ft +type=crs
+1 f09e51e3324f0e58 d47b2e79ed135e46 df25af06347a291d 487b583e10e64379 - 8e619fe4ba42c92f 42b3a01f5bfece6f
+
+io.projparse_longlat_axis_enu
++proj=longlat +ellps=GRS80 +axis=enu +type=crs
+1 34c533aef7b3f678 1f68fe994d8e1c36 0388a382448bc77e fe25929c50abaa6a cc37d447621aa1ae b86e2bebbe4f2a49 2ccde796f208cacb
+
+io.projparse_longlat_axis_neu
++proj=longlat +ellps=GRS80 +axis=neu +type=crs
+1 985c37cfe6815295 37ec25e38223a904 0bc8c47f8c630d81 9716b5e8f735dcb2 cc37d447621aa1ae b86e2bebbe4f2a49 2efc6fc7c664e011
+
+io.projparse_longlat_axis_swu
++proj=longlat +ellps=GRS80 +axis=swu +type=crs
+1 5c3c6eaa9ad26be7 b803dd5b716a18c7 db000ea5261ac141 ef9eb95cca7fb7b2 cc37d447621aa1ae b86e2bebbe4f2a49 573519598c15b8a5
+
+io.projparse_longlat_unitconvert_deg
++type=crs +proj=pipeline +step +proj=longlat +ellps=GRS80 +step +proj=unitconvert +xy_in=rad +xy_out=deg
+1 34c533aef7b3f678 1f68fe994d8e1c36 0388a382448bc77e fe25929c50abaa6a cc37d447621aa1ae b86e2bebbe4f2a49 2ccde796f208cacb
+
+io.projparse_longlat_unitconvert_grad
++type=crs +proj=pipeline +step +proj=longlat +ellps=GRS80 +step +proj=unitconvert +xy_in=rad +xy_out=grad
+1 e4a1d452c7801337 1e91640a28d1c4ef e6e4d3ee7f57e84d 63b2ec72c54f792c ca414e9144d628f0 dc0e65292c66f190 d503e1a21b1414f7
+
+io.projparse_longlat_unitconvert_rad
++type=crs +proj=pipeline +step +proj=longlat +ellps=GRS80 +step +proj=unitconvert +xy_in=rad +xy_out=rad
+1 019484c88de065d0 917c9eb15efa551d 0d0a77e01e2621ee 3ebca347742cefcf 9570b622a0cc962c 74803a0e20dfe2a7 7ea88030f37bb53d
+
+io.projparse_longlat_axisswap
++type=crs +proj=pipeline +step +proj=longlat +ellps=GRS80 +step +proj=axisswap +order=
+0 - - - - - - -
+
+io.projparse_tmerc
++proj=tmerc +x_0=1 +lat_0=1 +k_0=2 +type=crs
+1 694dd7cf8b4efc7e 5aea728cbe7a6754 ea9042118f278f3c 0c147a88754fc01f 6f51b7f4b78a475f 0d1ea52dbcda9f1b 2fad6d95384b3890
+
+io.projparse_tmerc_south_oriented
++proj=tmerc +axis=wsu +x_0=1 +lat_0=1 +k_0=2 +type=crs
+1 1545461b5314d821 9bdf1c33226c6cc9 4122c9cc70568725 99b8f3ccc75e4d7e 63e164001fc45ebd e56e017a0c7a2071 283df3d3493adf19
+
+io.projparse_tmerc_south_oriented
++type=crs +proj=pipeline +step +proj=tmerc +x_0=1 +lat_0=1 +k_0=2 +step +proj=axisswap +order=-1,-2
+1 1545461b5314d821 9bdf1c33226c6cc9 4122c9cc70568725 99b8f3ccc75e4d7e 63e164001fc45ebd e56e017a0c7a2071 283df3d3493adf19
+
+io.projparse_lcc_as_lcc1sp
++proj=lcc +lat_0=45 +lat_1=45 +type=crs
+1 24f29b5f6d65cbdf af8425010ca78d13 47b7dd674419276b 26cd0a4a284dd3bb 1846925a8a1790c9 bf09f211ef5d8a05 84e141561cdd341b
+
+io.projparse_lcc_as_lcc1sp_variant_b
++proj=lcc +lat_0=45 +lat_1=46 +type=crs
+1 27888f230d684fb6 cd1160c3291a23e8 3761f15fbcf09c7e b9b6c7945d33cdff - - 59911a9c0959cb6f
+
+io.projparse_lcc_as_lcc2sp
++proj=lcc +lat_0=45 +lat_1=46 +lat_2=44 +type=crs
+1 f1876ca2cc81a9a4 81ea027d70c93acf b728b4a192a4361f c28b38eba620a7f7 0f3a87ffb6738ca2 20d6d49af70df192 a255a0a9c9bf80e7
+
+io.projparse_lcc_as_lcc2sp_michigan
++proj=lcc +lat_0=45 +lat_1=46 +lat_2=44 +k_0=1.02 +type=crs
+1 b22c609ab93c1830 b55a35fc3e0140d2 5999f915a59acde7 7ca708bb8c7d3f54 - ff989a6dea011d6f f8e41f0a84460f6a
+
+io.projparse_aeqd_guam
++proj=aeqd +guam +type=crs
+1 79ef9d4f64e5d526 d379de805479c9ab 46747e1177f1ca5a cdf521cbb1561524 - - e837f067e16e8f43
+
+io.projparse_cea_spherical
++proj=cea +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +R=6371228 +units=m +no_defs +type=crs
+1 3c00f90c9c5d8e70 58523cba98205ff1 445f5d021175530b ebaf7e6d4ad22213 3fac2f1409ca194a 6fdf0e6b9621aa15 a8a6400a0b583381
+
+io.projparse_cea_spherical_on_ellipsoid
++proj=cea +R_A +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +ellps=WGS84 +units=m +no_defs +type=crs
+1 710410c75c36e60f 99d2e9481ceeae67 c2323f857ca0d764 f6729e5b3fe0c9b1 ad53abfcb6e27b98 14678278dbe928af bdc49235f8de73ae
+
+io.projparse_cea_ellipsoidal
++proj=cea +ellps=GRS80 +type=crs
+1 cd598afa03f7425b c5d0f8fd708e3c92 9447931f54c39ea0 7c469a761e5ae6b7 6be3d5193b89cd39 8436311ff502f16e e20d4a5691f9fe92
+
+io.projparse_cea_ellipsoidal_with_k_0
++proj=cea +ellps=GRS80 +k_0=0.99 +type=crs
+1 0a0f2c2db44ec7d6 7603236893d2447d 38a889f64dce6e5c 0341e69e9280809a b01464fca7335c2c ac93fa91ef2c910c 98834ddb63699131
+
+io.projparse_merc_spherical_on_ellipsoid
++proj=merc +R_C +lat_0=1 +lon_0=2 +x_0=3 +y_0=4 +ellps=WGS84 +units=m +no_defs +type=crs
+1 949a54cb54213fcf df7fe9dfdf01e3d0 1bf76dc9927d694a 6e83d5284dbc39a4 - - 2de9cb3ae6fff493
+
+io.projparse_geos_sweep_x
++proj=geos +sweep=x +h=1 +type=crs
+1 5038424e7593ea37 a6c68dc19b15f229 9a9d1b702925eb4e 0407f12179f69f60 448979a19fe9f2af f31c804c2167072b 1f29a1c3c7c6f98e
+
+io.projparse_geos_sweep_y
++proj=geos +h=1 +type=crs
+1 4318df62ca7fa119 eccd42e37e0d3c5c 6e7dced47de71ad2 7155b969e3cbc34c 104be25b28855557 32b0f34ba6c647d1 dc3db854c9169ce0
+
+io.projparse_omerc_nouoff
++proj=omerc +no_uoff +alpha=2 +gamma=3 +type=crs
+1 82402158ecd78131 5e7529d25a1f70ba 495d4cd84845af79 5c379182a089a0ad 724bcd0595584bf8 b0395853523c693a af804a2656bb4efc
+
+io.projparse_omerc_tpno
++proj=omerc +lat_1=1 +lat_2=2 +lon_1=3 +lon_2=4 +type=crs
+1 61f91936f4bc1171 b96534a529218800 4b3a19bd015dafef a4eca60b61a2389b af1d8e6390f78522 bae7504515634205 2fe67cc577237e88
+
+io.projparse_omerc_variant_b
++proj=omerc +alpha=2 +type=crs
+1 69d7cf05d9d5677c 3fac3a0c3e5ca985 1feb618322799838 6088e97ea9dbb04b 6421f986740b7ccc 4e87d349fe66e7f0 7d1e76294c131c94
+
+io.projparse_somerc
++proj=somerc +lat_0=1 +lon_0=2 +k_0=3 +x_0=4 +y_0=5 +type=crs
+1 c3051ee0fbc3ed1f 5013aa5ef5361153 fb25c371fa7e2299 fa56e0b438479027 bc8987c252379c22 84facebe24f6a259 204bde00c35b2652
+
+io.projparse_krovak
++proj=krovak +type=crs
+1 10d96d41fb93cd8c ccc75912daafbf52 2bdb97148212c63b 7f866dab403dc9bf d0dcc43b2b8094ae 76677e43e774c34b 9d2b28a9e7ea02a9
+
+io.projparse_krovak_axis_swu
++proj=krovak +axis=swu +type=crs
+1 a948981403efb4f9 50a8a9e08226610e 4810d2c2138ffca3 877b40901e0e91f7 5e09b90a4c398614 dd82f8a4e069a8c5 5419483272b618c5
+
+io.projparse_krovak_czech
++proj=krovak +czech +type=crs
+1 86d62ba94a5d44dd 891c94c3bccfde43 7a2a79ca531ca58e bf8b1dda634cda3d 5e09b90a4c398614 dd82f8a4e069a8c5 ff074ab107528d87
+
+io.projparse_krovak_czech
++proj=krovak +czech +lat_0=49.5 +lon_0=24.8333333333333 +alpha=30.2881397527778 +k=0.9999 +x_0=0 +y_0=0 +ellps=bessel +units=m +no_defs +type=crs
+1 86d62ba94a5d44dd 891c94c3bccfde43 7a2a79ca531ca58e bf8b1dda634cda3d 5e09b90a4c398614 dd82f8a4e069a8c5 ff074ab107528d87
+
+io.projparse_krovak_modified
++proj=mod_krovak +type=crs
+1 ad676ba17570fe79 1318227ef177f7b6 7d1ed7581d355d81 339bab83c16f8365 - - 03de74cea5af23d5
+
+io.projparse_krovak_modified_axis_swu
++proj=mod_krovak +axis=swu +type=crs
+1 96d0bc6cdc1c09a6 132b8f719fc21795 d00518bd2cb6db11 be3cf90983fa871f - - f236626b05b45592
+
+io.projparse_krovak_modified_czech
++proj=mod_krovak +czech +x_0=5000000 +y_0=5000000 +type=crs
+1 d8f4c47ecf8ae100 ef5d2ca1816c205d 2df8e5657bf3d275 444822f25d61f87f - - 4ef21d49be2cb00d
+
+io.projparse_krovak_modified_czech
++proj=mod_krovak +czech +lat_0=49.5 +lon_0=24.8333333333333 +alpha=30.2881397527778 +k=0.9999 +x_0=5000000 +y_0=5000000 +ellps=bessel +units=m +no_defs +type=crs
+1 d8f4c47ecf8ae100 ef5d2ca1816c205d 2df8e5657bf3d275 444822f25d61f87f - - 4ef21d49be2cb00d
+
+io.projparse_etmerc
++proj=etmerc +type=crs
+1 8b59cb7f4ae6349b c75df8bbbfd69501 5a1fbabde6b92c62 47676a71e418edf5 024c762e96e1b0da a3862a6c0cb80be1 eb0e51c97928aeca
+
+io.projparse_etmerc
++proj=tmerc +lat_0=0 +lon_0=0 +k=1 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs +type=crs
+1 8b59cb7f4ae6349b c75df8bbbfd69501 5a1fbabde6b92c62 47676a71e418edf5 024c762e96e1b0da a3862a6c0cb80be1 eb0e51c97928aeca
+
+io.projparse_tmerc_approx
++proj=tmerc +approx +type=crs
+1 8b59cb7f4ae6349b c75df8bbbfd69501 5a1fbabde6b92c62 47676a71e418edf5 7c249acea2133c52 a3862a6c0cb80be1 eb0e51c97928aeca
+
+io.projparse_tmerc_approx
++proj=tmerc +approx +lat_0=0 +lon_0=0 +k=1 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs +type=crs
+1 8b59cb7f4ae6349b c75df8bbbfd69501 5a1fbabde6b92c62 47676a71e418edf5 7c249acea2133c52 a3862a6c0cb80be1 eb0e51c97928aeca
+
+io.projparse_merc_variant_B
++proj=merc +lat_ts=1 +type=crs
+1 48bbfb0af1c80839 a4c6b6d28077fe02 083defbc2fdc8ecb cdca16f5c3df08f7 3af9d5f1d73f5b72 9f3e1f9022261140 69f3c2e68aa82b49
+
+io.projparse_merc_google_mercator
++proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null +no_defs +type=crs
+1 420de2c4281e37df ee0ba6b0a84e6166 c7703431547572e1 767cc9748117f271 ded7f52c6c82792f 92b776b2d9b05228 424d47df12894d91
+
+io.projparse_merc_google_mercator_non_metre_unit
++proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=ft +nadgrids=@null +no_defs +type=crs
+1 e039116dec88dea4 dc869a4ca51df8bb 81dd1a74f1897f63 ae86e60c92da2f6e ad3f312a027633ef ce13a02325dceffb f2191f7ce415aba8
+
+io.projparse_merc_not_quite_google_mercator
++proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=10 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null +no_defs +type=crs
+1 e954b935be722688 e6261fb4eed6a823 03a17a250f0e3ac0 53bb6836c4bc6b64 7b96bddc4fbf4562 335b67864bb26c94 020a51fcc6e69042
+
+io.projparse_merc_stere_polar_variant_B
++proj=stere +lat_0=90 +lat_ts=70 +type=crs
+1 dda67b83ce258579 cf99d1902c93cb51 ec899b22037b0d18 97ebcfdf18fa8e9e bbe07a88aad7f270 7a81d7fbf5ed1466 afad6ab0d0f61406
+
+io.projparse_merc_stere_polar_variant_A
++proj=stere +lat_0=-90 +k=0.994 +type=crs
+1 cbc8b5556e397628 05b7b7a4522b83dc 8ab40d9938a61b8b 84895e7f05337404 cdf9c7e8d8eb4ccb ab2ca234dd391ddb 2cfe1b6181881a19
+
+io.projparse_merc_stere_polar_k_and_lat_ts
++proj=stere +lat_0=90 +lat_ts=90 +k=1 +type=crs
+1 6743d4aece6b25a7 1453515fb4f74595 720d50863fc07ee1 eb87bb787733faf9 83c6c3ccbb242f91 4c634e0afced6429 4f93536b9b56fe04
+
+io.projparse_merc_stere_polar_k_and_lat_ts
++proj=stere +lat_0=90 +lat_ts=90 +lon_0=0 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs +type=crs
+1 6743d4aece6b25a7 1453515fb4f74595 720d50863fc07ee1 eb87bb787733faf9 83c6c3ccbb242f91 4c634e0afced6429 4f93536b9b56fe04
+
+io.projparse_merc_stere_polar_k_and_lat_ts_incompatible
++proj=stere +lat_0=90 +lat_ts=70 +k=0.994 +type=crs
+0 - - - - - - -
+
+io.projparse_merc_stere
++proj=stere +lat_0=30 +type=crs
+1 5e838d80574f2b1d 24506824c54f8ca1 d38b93edb1767104 563fb41b188020c7 17c97f146a911e95 46ca22096d2a9fe4 128aefec062fe416
+
+io.projparse_utm
++proj=utm +zone=1 +type=crs
+1 ed80bd56881452d5 f0e2318791dedc79 76f596310652d140 b42bee59318477be 3d0765a3c7975140 5d70510fd58b5766 9acf52c82e740ab9
+
+io.projparse_utm_south
++proj=utm +zone=1 +south +type=crs
+1 7c1d3dc131483413 810f5fcd6d072c44 fc35eb707e3e3d33 be8efcb38c304e22 4490c34417e0442a 5ebd4aa6692e14a8 7ce004d4b71c5351
+
+io.projparse_laea_north_pole
++proj=laea +lat_0=90 +type=crs
+1 763c573a1f8ca9c4 d24fb85fa9fb0afd 4c3306a296cc4230 34624e47fc0fead1 8f5c53ade866557e cf4d65c8e849a528 0ee5808816458120
+
+io.projparse_laea_south_pole
++proj=laea +lat_0=-90 +type=crs
+1 28dd8543adaaee08 21e7b1f9ea712ede fb3375d259439960 c79b59dde934a7db d72b561d20f56183 5be8ddbb0e2125ab eeb93e0cc92bb177
+
+io.projparse_laea_spherical
++proj=laea +R=6371228 +type=crs
+1 fb5a7265a131e104 3a15a33294424d8e 53e9f50feaf6ca29 16136e6a02464cbb ca4acee3acff2e7d 5aa791e83339ede6 26ad3fa0ba80becf
+
+io.projparse_laea_ellipsoidal
++proj=laea +ellps=WGS84 +type=crs
+1 a782ba7702179066 9face9177ebad77a 849e748e317ee904 102a559c2929d853 efd8446908aab929 f65ac06ce1f4e517 7820497ff2d9f462
+
+io.projparse_laea_spherical_on_ellipsoid
++proj=laea +R_A +lat_0=0 +lon_0=0 +x_0=0 +y_0=0 +ellps=WGS84 +units=m +no_defs +type=crs
+1 3ec68bbf155ce7d0 46918fc7b8789eb6 b8b20ac7aa8b4594 c3e4bc8124519140 efd8446908aab929 f65ac06ce1f4e517 8af59823243a6518
+
+io.projparse_eqc_spherical
++proj=eqc +R=6371228 +type=crs
+1 3c989d28bdbe3301 841f1228ac651089 8b531f7d1a861453 2c635b3643ca781e bb861f58c6fb26fa 7ad873969a5d75d6 2da56dd2ddc2d529
+
+io.projparse_eqc_ellipsoidal
++proj=eqc +ellps=WGS84 +type=crs
+1 f9b938f0739b3b0d 6d35d146483acd96 793660151be29d92 42077d8574881630 0776f448a3ba9478 98afb108dbb3cea8 b203b3e6530fb98a
+
+io.projparse_non_earth_ellipsoid
++proj=merc +lon_0=0 +k=1 +x_0=0 +y_0=0 +R=1 +units=m +no_defs +type=crs
+1 4bd99a0da8218deb fcd8bb2ccf0e73d3 5f031951325fe975 c51b27059589eb11 bf3b47252fb23ad3 b69a4a081b878032 7c61a38b92b80dc0
+
+io.projparse_ortho_ellipsoidal
++proj=ortho +lat_0=0 +lon_0=0 +x_0=0 +y_0=0 +ellps=WGS84 +units=m +no_defs +type=crs
+1 a9ac544f651695b3 f19cd5c319aaad03 786d52700c095427 98eceda66fd52365 f941b23d121c0b9e ae201f573d2aaeca a8afba3f09a62858
+
+io.projparse_ortho_with_alpha
++proj=ortho +lat_0=0 +lon_0=0 +alpha=12 +k=1 +x_0=0 +y_0=0 +ellps=WGS84 +units=m +no_defs +type=crs
+1 fe92ecacbae701fb b68d88b0e58ff157 59bd40c589402bbc e5d479a33a749da7 1d64478505b3a006 978f901de1c6bc48 29b9e75445ecac67
+
+io.projparse_ortho_with_scale
++proj=ortho +lat_0=0 +lon_0=0 +alpha=0 +k=0.9 +x_0=0 +y_0=0 +ellps=WGS84 +units=m +no_defs +type=crs
+1 710f01e8be626921 d00cfea029f38e96 effee08bb1db83bd 2e8f086ba4f48f77 21de2e6dc0677ec4 676118653cb45ebb 4d5f9e346dd60817
+
+io.projparse_ortho_spherical_on_ellipsoid
++proj=ortho +f=0 +lat_0=0 +lon_0=0 +x_0=0 +y_0=0 +ellps=WGS84 +units=m +no_defs +type=crs
+1 3b91f9646421483f 60044d74b3d5a171 1ee24c2f918c109f c778b9b22660ea99 94cbecd2e009cc9a 3f666f78b62f9be4 ed0d669a742388cf
+
+io.projparse_ortho_spherical_on_sphere
++proj=ortho +lat_0=0 +lon_0=0 +x_0=0 +y_0=0 +R=6378137 +units=m +no_defs +type=crs
+1 ef82546b9dd0ff44 e7c1be84ac64553a 8dda0725a079b372 d4e149d0b3a68922 71f66b8a2c9ba68b 550d8c0d78a8139d 395b3bcf04f3c8d6
+
+io.projparse_peirce_q_square
++proj=peirce_q +shape=square +type=crs
+1 b9896bcbbd453d1e 8aeef2ca99151601 c1eaeb4ffeb30e8e ba95eb94477e5d60 - 7e4dcf4d60010d49 79418b297e09cf4a
+
+io.projparse_peirce_q_square
++proj=peirce_q +shape=square +lat_0=90 +lon_0=0 +k_0=1 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs +type=crs
+1 b9896bcbbd453d1e 8aeef2ca99151601 c1eaeb4ffeb30e8e ba95eb94477e5d60 - 7e4dcf4d60010d49 79418b297e09cf4a
+
+io.projparse_peirce_q_diamond
++proj=peirce_q +shape=diamond +type=crs
+1 f295dfe476b812bd 4453727277cdefd3 3b6a8de3162383ba f24056cd4518887e - 21965a66ba8c41e5 5899e9e7ca82d776
+
+io.projparse_peirce_q_diamond
++proj=peirce_q +shape=diamond +lat_0=90 +lon_0=0 +k_0=1 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs +type=crs
+1 f295dfe476b812bd 4453727277cdefd3 3b6a8de3162383ba f24056cd4518887e - 21965a66ba8c41e5 5899e9e7ca82d776
+
+io.projparse_peirce_q_horizontal
++proj=peirce_q +shape=horizontal +datum=WGS84 +units=m +no_defs +type=crs
+1 9a65594f8df569c8 c6e66f00b0e0cc2d cddfee466c5ba280 a1d6c319fb9eda8c 6555d225bcb76467 bc56b13930ff4c35 ef7b393e246a1c12
+
+io.projparse_peirce_q_invalid_lat_0
++proj=peirce_q +lat_0=0 +shape=square +type=crs
+1 05c18cfac1a70918 80d9d4409ec122c1 09912e6a901d3745 7cde31afb7e103b2 - 56bdd1378ba10df1 74f8307a14e79dd4
+
+io.projparse_peirce_q_invalid_k_0
++proj=peirce_q +k_0=0.5 +shape=square +type=crs
+1 6fca1f5aaf266623 f2c92e9c1f81dd8d 7e02384ac03aa72e 50ffe35a6dfbc50f - 445ef0c36b9bced9 87782fc780cca8df
+
+io.projparse_axisswap_unitconvert_longlat_proj
++type=crs +proj=pipeline +step +proj=axisswap +order=2,1 +step +proj=unitconvert +xy_in=grad +xy_out=rad +step +inv +proj=longlat +ellps=clrk80ign +pm=paris +step +proj=lcc +lat_1=49.5 +lat_0=49.5 +lon_0=0 +k_0=0.999877341 +x_0=600000 +y_0=200000 +ellps=clrk80ign +pm=paris
+1 8c63038f912c8785 137936842ec527a0 7ef40868d83b8753 f4f59c668ecdd478 b7e2a7dee896fb29 93c252dc456d5fa0 881176ab0ff4de3e
+
+io.projparse_axisswap_unitconvert_proj_axisswap
++type=crs +proj=pipeline +step +proj=axisswap +order=2,1 +step +proj=unitconvert +xy_in=deg +xy_out=rad +step +proj=igh +lon_0=0 +x_0=0 +y_0=0 +ellps=GRS80 +step +proj=axisswap +order=2,1
+1 d276b44e786b80c3 a677753592ad52d1 9b9c6c2ffd090f57 abc543784a56cbbf 9efb9b7d2f94d6c6 6d8ce21f9f2a4e5a 4087313fbc04915b
+
+io.projparse_axisswap_unitconvert_proj_unitconvert
++type=crs +proj=pipeline +step +proj=axisswap +order=2,1 +step +proj=unitconvert +xy_in=deg +xy_out=rad +step +proj=igh +lon_0=0 +x_0=0 +y_0=0 +ellps=GRS80 +step +proj=unitconvert +xy_in=m +xy_out=ft
+1 1f7513917b4f02f9 c37746f3f9748a23 4a4c4948a4360f38 e2fed881150bd1a9 04782541ca2e467c eeedc47d3a333c1f e8bc637ef7688e92
+
+io.projparse_axisswap_unitconvert_proj_unitconvert_numeric_axisswap
++type=crs +proj=pipeline +step +proj=axisswap +order=2,1 +step +proj=unitconvert +xy_in=deg +xy_out=rad +step +proj=igh +lon_0=0 +x_0=0 +y_0=0 +ellps=GRS80 +step +proj=unitconvert +xy_in=m +xy_out=2.5 +step +proj=axisswap +order=-2,-1
+1 970430c62785944f 8a39380c857d4da0 7a8c36cec359f873 b00d973839bc7917 5babaf54f5ae772f e1f30523cd7e8f81 a85b58b0a2a48c44
+
+io.projparse_projected_units
++proj=tmerc +x_0=0.304800609601219 +units=us-ft +type=crs
+1 9b7e72306184178e fcd45c1797c23ef0 d997c1dbaa63f457 870e1682941a1b13 5a4869ec979c4e87 4073b7fe0123b86f 636e9800b85ce903
+
+io.projparse_projected_to_meter_known
++proj=tmerc +to_meter=0.304800609601219 +type=crs
+1 31e185c9ef8b348b e876188a8dfe9699 b33429e1442b1ae1 8a9b2b2a3c98ee93 08ae86e15150f0ac e6ec665f2d383af1 a72347cfd7074dcc
+
+io.projparse_projected_to_meter_unknown
++proj=tmerc +to_meter=0.1234 +type=crs
+1 ec7b24778955a368 056192d714568d31 bb1e3161f141b74f 64481c782a5d4f65 d0afa7ec7d096cc6 cf8585d83872a198 2f42892c9c5acb61
+
+io.projparse_projected_vunits
++proj=tmerc +vunits=ft +type=crs
+1 - - 4cf835ee5cd414cb 7f655e8494528324 - - 671dd49c5a46111f
+
+io.projparse_projected_unknown
++proj=mbt_s +unused_flag +lat_0=45 +lon_0=0 +k=1 +x_0=10 +y_0=0 +datum=WGS84 +type=crs
+1 2eb5b1087e07163a 85f740ec2b175e16 0b42b5b5f1ead813 cdf8d14fe41ae4f9 c09ec3f8501ae732 26b2a5398ceefec2 842161fc2e4f044e
+
+io.projparse_projected_unknown
++proj=mbt_s +lat_0=45 +lon_0=0 +k=1 +x_0=10 +y_0=0 +datum=WGS84 +type=crs
+1 2eb5b1087e07163a 85f740ec2b175e16 0b42b5b5f1ead813 cdf8d14fe41ae4f9 c09ec3f8501ae732 26b2a5398ceefec2 842161fc2e4f044e
+
+io.projparse_geocent
++proj=geocent +ellps=WGS84 +type=crs
+1 aba182ad90ed3454 a57c30e56b5d5ecb aba182ad90ed3454 a57c30e56b5d5ecb 9c84e9eb94833088 - 62c2f97f0a4f5a9f
+
+io.projparse_geocent_towgs84
++proj=geocent +ellps=WGS84 +towgs84=1,2,3 +type=crs
+1 743ff3be0817894f d90af8dd98aa14cb 743ff3be0817894f d90af8dd98aa14cb ba27e454a2c7f112 - 16b42b4dbb81bbe6
+
+io.projparse_geocent_towgs84
++proj=geocent +ellps=WGS84 +towgs84=1,2,3,0,0,0,0 +units=m +no_defs +type=crs
+1 79c2d7d3f517f9f7 df7cc642630e2667 79c2d7d3f517f9f7 df7cc642630e2667 c627fdfbc84c224f - 4a1acbf1bdd05ea1
+
+io.projparse_longlat_wktext
++proj=longlat +foo +wktext +type=crs
+1 c6082a2c291408bc 1e0423321afc2aeb 1d3ab987147f2bde b5be19f7fc52412a 74b2ddaae32b0187 c69b41ee32e7bda0 d18f780d55612374
+
+io.projparse_longlat_wktext
++proj=longlat +datum=WGS84 +no_defs +type=crs
+1 c6082a2c291408bc 1e0423321afc2aeb 1d3ab987147f2bde b5be19f7fc52412a 74b2ddaae32b0187 c69b41ee32e7bda0 d18f780d55612374
+
+io.projparse_geocent_wktext
++proj=geocent +foo +wktext +type=crs
+1 54b7b4cb299f711b da9252ab633b239a 54b7b4cb299f711b da9252ab633b239a 5f1af64142b4967f - a7b529da1bc16d0b
+
+io.projparse_geocent_wktext
++proj=geocent +datum=WGS84 +units=m +no_defs +type=crs
+1 54b7b4cb299f711b da9252ab633b239a 54b7b4cb299f711b da9252ab633b239a 5f1af64142b4967f - a7b529da1bc16d0b
+
+io.projparse_geoc
++proj=longlat +geoc +datum=WGS84 +no_defs +type=crs
+1 127e84bad5aaeb4d a82001ee766580f6 127e84bad5aaeb4d a82001ee766580f6 74b2ddaae32b0187 c69b41ee32e7bda0 6e918954b7c60d6e
+
+io.projparse_topocentric
++proj=topocentric +datum=WGS84 +X_0=-3982059.42 +Y_0=3331314.88 +Z_0=3692463.58 +no_defs +type=crs
+1 - - 7c5584b78608b307 676fdf7bb1b84181 - - 952d4b86009576d0
+
+io.projparse_projected_wktext
++proj=merc +foo +wktext +type=crs
+1 ebc97fa4bd8e8cbe 908dc7877abab89a 262e785e890c91fb a51fc01737caaf49 c767d45c585ed631 806c34d9c5c71e13 9f7d843f80122946
+
+io.projparse_projected_wktext
++proj=merc +lon_0=0 +k=1 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs +type=crs
+1 ebc97fa4bd8e8cbe 908dc7877abab89a 262e785e890c91fb a51fc01737caaf49 c767d45c585ed631 806c34d9c5c71e13 9f7d843f80122946
+
+io.projparse_ob_tran_longlat
++type=crs +proj=pipeline +step +proj=axisswap +order=2,1 +step +proj=unitconvert +xy_in=deg +xy_out=rad +step +proj=ob_tran +o_proj=
+0 - - - - - - -
+
+io.projparse_ob_tran_rhealpix
++proj=ob_tran +o_proj=rhealpix +o_lat_p=90 +o_lon_p=-180 +lon_0=180 +north_square=1 +south_square=0 +ellps=WGS84 +type=crs
+1 e130049c17621e28 ddb4957e2dedcb3a e65ff722cf48afc6 094a3d92fe45bc55 29b0e40e79f8c5df ceae1cf825a45287 84792ab4a09732f8
+
+io.projparse_longlat_title
++title=Ile d'Amsterdam 1963 +proj=longlat +towgs84=109.7530,-528.1330,-362.2440 +a=6378388.0000 +rf=297.0000000000000 +units=m +no_defs +type=crs
+1 5f7bbf1c289f60cf 99b0674cade791cd ac58e969d74881c4 3d3d3fb1b2e8d5f3 34b20eff9307a7fc b192298e60c6adc9 f28e52081bdbc3ea
+
+io.projparse_longlat_title
++proj=longlat +ellps=intl +towgs84=109.753,-528.133,-362.244,0,0,0,0 +no_defs +type=crs
+1 3074d7cc66caa37f 4d315ef274ee2f17 5628729cc1e72161 498327c2c7c35f8a 4fdfe1278d506c99 7a12c9ce5b0ae02a 030124c50a0f4e77
+
+io.projparse_projected_title
++title=Amsterdam 1963 +proj=tmerc +towgs84=109.7530,-528.1330,-362.2440 +a=6378388.0000 +rf=297.0000000000000 +lat_0=0.000000000 +lon_0=75.000000000 +k_0=0.99960000 +x_0=500000.000 +y_0=10000000.000 +units=m +no_defs +type=crs
+1 9657f03985697812 c5fc1a5433ca9b2d 310f86cee4095420 ec75537ef2635a6b 5fbb276a9ae0cf65 8d327352f09faf43 fdeccae2227a4f02
+
+io.projparse_projected_title
++proj=utm +zone=43 +south +ellps=intl +towgs84=109.753,-528.133,-362.244,0,0,0,0 +units=m +no_defs +type=crs
+1 23eca63131742b66 f58620703b5f0491 08f82e28041aed0a 997f418f05e37953 7dbdabe2abf982e3 dbf7924837b93264 a43e08ab39761c1b
+
+io.projparse_init
++proj=longlat +datum=WGS84 +over +no_defs +type=crs
+1 94636f814b77bc85 24f970d3f05acde9 4d983bc381937c36 9d22e5aa8781ff83 c514026c2f4709a9 c69b41ee32e7bda0 d09da662ec095fde
+
+io.projparse_errors
+proj=unknown +type=crs
+0 - - - - - - -
+
+io.projparse_errors
+proj=	init= +type=crs
+0 - - - - - - -
+
+io.projparse_longlat_errors
++proj=longlat +datum=unknown +type=crs
+0 - - - - - - -
+
+io.projparse_longlat_errors
++proj=longlat +ellps=unknown +type=crs
+0 - - - - - - -
+
+io.projparse_longlat_errors
++proj=longlat +a=invalid +b=1 +type=crs
+0 - - - - - - -
+
+io.projparse_longlat_errors
++proj=longlat +a=1 +b=invalid +type=crs
+0 - - - - - - -
+
+io.projparse_longlat_errors
++proj=longlat +a=invalid +rf=1 +type=crs
+0 - - - - - - -
+
+io.projparse_longlat_errors
++proj=longlat +a=1 +rf=invalid +type=crs
+0 - - - - - - -
+
+io.projparse_longlat_errors
++proj=longlat +a=1 +f=invalid +type=crs
+0 - - - - - - -
+
+io.projparse_longlat_errors
++proj=longlat +R=invalid +type=crs
+0 - - - - - - -
+
+io.projparse_longlat_errors
++proj=longlat +b=1 +type=crs
+0 - - - - - - -
+
+io.projparse_longlat_errors
++proj=longlat +rf=1 +type=crs
+0 - - - - - - -
+
+io.projparse_longlat_errors
++proj=longlat +f=0 +type=crs
+0 - - - - - - -
+
+io.projparse_longlat_errors
++proj=longlat +pm=unknown +type=crs
+0 - - - - - - -
+
+io.projparse_longlat_errors
++proj=longlat +ellps=GRS80 +towgs84=1.2,2,3,4,5,6,invalid +type=crs
+0 - - - - - - -
+
+io.projparse_longlat_errors
++proj=longlat +axis=foo +type=crs
+0 - - - - - - -
+
+io.projparse_longlat_errors
++=x;proj=pipeline step proj=push +type=crs
+1 f353724512e3212d b412f7f0d0774684 e95301e6993b76e8 616ddb16ae0471ac 8bde8258d8c33644 db47120d0e590014 960f74542d894024
+
+io.projparse_projected_errors
++proj=tmerc +units=foo +type=crs
+0 - - - - - - -
+
+io.projparse_projected_errors
++proj=tmerc +x_0=foo +type=crs
+0 - - - - - - -
+
+io.projparse_projected_errors
++proj=tmerc +lat_0=foo +type=crs
+0 - - - - - - -
+
+io.projparse_projected_errors
++type=crs +proj=pipeline +step +proj=longlat +ellps=WGS84 +step +proj=tmerc +ellps=WGS84 +lat_0=0 +pm=paris
+0 - - - - - - -
+
+io.createFromUserInput
++proj=unhandled +type=crs
+0 - - - - - - -
+
+io.createFromUserInput_OGC_AUTO
++proj=utm +zone=11 +datum=WGS84 +units=m +no_defs +type=crs
+1 d5d9741fc5763297 50f1d110f4250685 f3389153bb7b7fb2 92e516486ad43aec 8ae5293843cd7873 a515ccaef0d4df0c 1c7db2a79c91faba
+
+io.createFromUserInput_OGC_AUTO
++proj=utm +zone=11 +south +datum=WGS84 +units=m +no_defs +type=crs
+1 ec279db1978afba9 d2344812b876a302 47a4681a00a59b86 d912ac77541d770e e77de52b82f2fc1f acee3ffcade3d22c ae93bc8d9ec39e36
+
+io.createFromUserInput_OGC_AUTO
++proj=utm +zone=11 +datum=WGS84 +units=ft +no_defs +type=crs
+1 fd61d6da3db845a7 760fe136eba21181 3a9f1dc766393f8d 92f848bc24a375f8 f0931b5d48aa0f7e 6222e9252bb0b380 cfbe677665f0c3b9
+
+io.createFromUserInput_OGC_AUTO
++proj=utm +zone=11 +datum=WGS84 +units=us-ft +no_defs +type=crs
+1 782784830d13ce23 ca1bcce5b8fc30f2 65888e951801f9a5 c2c415055033cd5d ae3eec9bfce37f59 729145308770b6b8 f5f9e820d2ea96cf
+
+io.createFromUserInput_OGC_AUTO
++proj=tmerc +lat_0=0 +lon_0=1 +k=0.9996 +x_0=500000 +y_0=0 +datum=WGS84 +units=m +no_defs +type=crs
+1 cc19c838a512a177 232b2b0b16bf7d73 941b367bab9bd412 3db451b4113cc8c0 45324b3d27f80434 3bfbabada100e30d 7964af708ebe9740
+
+io.createFromUserInput_OGC_AUTO
++proj=tmerc +lat_0=0 +lon_0=1 +k=0.9996 +x_0=500000 +y_0=10000000 +datum=WGS84 +units=m +no_defs +type=crs
+1 a9f5f1ba455c855b 86a7d489f48d1410 849e694f3fb39dc4 e89db112224e9697 32942d75c797a7be c7beb9fd23ff8ae7 0f00aa5026e1ced5
+
+io.createFromUserInput_OGC_AUTO
++proj=ortho +lat_0=2 +lon_0=1 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs +type=crs
+1 d17d09d0afe4b439 05700e15778cf0f4 f91f574dd5b9450a 2e0f20b7a61659e1 8cb8ce5256bf29ab 22f7cba66ad5f9c4 00cf2487b94cfce8
+
+io.createFromUserInput_OGC_AUTO
++proj=eqc +lat_ts=0 +lat_0=0 +lon_0=1 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs +type=crs
+1 5586876bc4c5a530 c0d2b30f55ad9acb d57b4d0bb13bd16b fae410c2d3f94122 b9133f0aa18af4b8 bcccb24fb2b92a32 9a47316e18b99089
+
+io.createFromUserInput_OGC_AUTO
++proj=moll +lon_0=1 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs +type=crs
+1 1f9e311d56d3d1ae b9bce182e88221fd 76aba6a4329cb899 c2a434a7470233c0 c646c9c1cd8d0426 e3a890ebd6a91be8 dee0b5f999bda411
+
+io.EXTENSION_PROJ4
++proj=utm +datum=NAD27 +zone=11 +over +type=crs
+1 9af607a4169109db 7369d0b454312f4b a3d915d4928c3eff ea77a357f4c8bd1c e1c1167d662d7294 926c6a8fd083e399 a56589005d46fae3

@@ -149,6 +149,15 @@ const KEYWORDS: [&str; 105] = [
     "VRF",
 ];
 
+/// Whether a text starts with a keyword of WKT and a bracket.
+pub(crate) fn starts_with_wkt_node(text: &str) -> bool {
+    let text = text.to_ascii_uppercase();
+    KEYWORDS
+        .iter()
+        .filter_map(|keyword| text.strip_prefix(keyword))
+        .any(|rest| rest.trim_ascii_start().starts_with('['))
+}
+
 impl WktDialect {
     /// Guesses the dialect from the keywords in a text. Returns `None` if the
     /// text is not WKT.

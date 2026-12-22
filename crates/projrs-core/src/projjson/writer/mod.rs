@@ -5,6 +5,7 @@
 
 //! Writes objects as PROJJSON.
 
+mod coordinate_metadata;
 mod crs;
 mod datum;
 mod operation;
@@ -350,11 +351,17 @@ fn has_id(properties: &ObjectProperties) -> bool {
 
 impl ProjJsonExport for Identifier {
     fn write_projjson(&self, w: &mut ProjJsonWriter<'_>) {
-        let code_space = self.code_space().unwrap_or_default();
+        let original = self.code_space().unwrap_or_default();
+        let source = w.options.source.as_deref();
+        let split = source.and_then(|source| source.split_authority(original));
+        let (code_space, version) = match &split {
+            Some((authority, version)) => (authority.as_str(), Some(version.as_str())),
+            None => (original, self.version()),
+        };
         w.object(None, false, |w| {
             w.text_member("authority", code_space);
             w.code_member(self.code());
-            if let Some(version) = self.version().filter(|version| !version.is_empty()) {
+            if let Some(version) = version.filter(|version| !version.is_empty()) {
                 w.key("version");
                 if parse_number(version).is_some() {
                     w.raw(version);
@@ -363,7 +370,7 @@ impl ProjJsonExport for Identifier {
                 }
             }
             if let Some(title) = self.authority().and_then(|authority| authority.title())
-                && title != code_space
+                && title != original
             {
                 w.text_member("authority_citation", title);
             }

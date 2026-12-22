@@ -4,7 +4,7 @@ use std::fmt;
 
 use super::{Datum, GeodeticDatum, VerticalDatum};
 use crate::CoreError;
-use crate::metadata::PositionalAccuracy;
+use crate::metadata::{Identifier, PositionalAccuracy};
 use crate::object::{Criterion, ObjectDomain, ObjectProperties};
 
 /// Why datums cannot form an ensemble.
@@ -102,8 +102,13 @@ impl DatumEnsemble {
         let properties = |name: &str| {
             let properties =
                 ObjectProperties::new(name).with_deprecated(self.properties.is_deprecated());
+            // Only the authority and the code stay, without the version, the
+            // citation, and the URI.
             match self.properties.identifiers().first() {
-                Some(id) => properties.with_id(id.clone()),
+                Some(id) => properties.with_id(match id.code_space() {
+                    Some(code_space) => Identifier::new(code_space, id.code()),
+                    None => Identifier::from_code(id.code()),
+                }),
                 None => properties,
             }
         };

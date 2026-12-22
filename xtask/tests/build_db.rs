@@ -82,8 +82,8 @@ fn all_tables_can_be_read_in_key_order() {
         );
         let keys = table.key_columns();
         for pair in rows.windows(2) {
-            let order = compare_by(table, keys, &pair[0], &pair[1])
-                .then_with(|| compare_by(table, table.columns(), &pair[0], &pair[1]));
+            // Rows with equal keys keep the order of the database.
+            let order = compare_by(table, keys, &pair[0], &pair[1]);
             assert_ne!(order, Ordering::Greater, "{table:?} {pair:?}");
         }
     }

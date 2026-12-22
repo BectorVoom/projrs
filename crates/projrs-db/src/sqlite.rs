@@ -38,11 +38,25 @@ impl SqliteRows {
     /// Returns an error if a file is missing, is not a database, or has another
     /// layout.
     pub fn open(path: &Path, additional: &[PathBuf]) -> Result<Self, DatabaseError> {
+        Self::open_with_vfs(path, additional, None)
+    }
+
+    /// As [`Self::open`], through the SQLite VFS with a name. `None` is the
+    /// default VFS.
+    ///
+    /// # Errors
+    /// As [`Self::open`], and if SQLite has no VFS of that name.
+    pub fn open_with_vfs(
+        path: &Path,
+        additional: &[PathBuf],
+        vfs: Option<&str>,
+    ) -> Result<Self, DatabaseError> {
         let files: Vec<PathBuf> = std::iter::once(path.to_owned())
             .chain(additional.iter().cloned())
             .collect();
         let opened = files.clone();
-        let pool = Pool::new(MAX_CONNECTIONS, move || connect(&opened));
+        let vfs = vfs.map(str::to_owned);
+        let pool = Pool::new(MAX_CONNECTIONS, move || connect(&opened, vfs.as_deref()));
         let databases = pool.with(|connection| {
             let mut databases = Vec::new();
             let mut main_layout = None;
@@ -114,6 +128,9 @@ impl SqliteRows {
             sql += column;
             sql += " IS ?";
         }
+        if table.has_rowid() {
+            sql += " ORDER BY rowid";
+        }
         let read = |connection: &Connection| -> rusqlite::Result<Vec<Row>> {
             let mut statement = connection.prepare_cached(&sql)?;
             let mut rows = statement.query(params_from_iter(key))?;
@@ -175,10 +192,11 @@ impl RowSource for SqliteRows {
     fn row(&self, table: TableId, key: &[Value]) -> Result<Option<Row>, DatabaseError> {
         table.check_key(key)?;
         for (database, _) in self.databases_with(table) {
-            let mut rows = self.read(database, table, table.key_columns(), key)?;
-            // A key with null can belong to several rows.
-            sort_rows(table, &mut rows);
-            if let Some(row) = rows.into_iter().next() {
+            let mut rows = self
+                .read(database, table, table.key_columns(), key)?
+                .into_iter();
+            // `read` keeps database order, so the first row wins.
+            if let Some(row) = rows.next() {
                 return Ok(Some(row));
             }
         }
@@ -210,12 +228,16 @@ fn open_error(path: &Path) -> impl FnOnce(rusqlite::Error) -> DatabaseError {
     }
 }
 
-fn connect(files: &[PathBuf]) -> Result<Connection, DatabaseError> {
+fn connect(files: &[PathBuf], vfs: Option<&str>) -> Result<Connection, DatabaseError> {
     let main = files.first().map(PathBuf::as_path).unwrap_or(Path::new(""));
     // Attached databases are opened with the same flags, so they are read-only
     // too, and missing files are not created.
     let flags = OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX;
-    let connection = Connection::open_with_flags(main, flags).map_err(open_error(main))?;
+    let connection = match vfs {
+        Some(vfs) => Connection::open_with_flags_and_vfs(main, flags, vfs),
+        None => Connection::open_with_flags(main, flags),
+    }
+    .map_err(open_error(main))?;
     connection.set_prepared_statement_cache_capacity(CACHED_STATEMENTS);
     for (position, file) in files.iter().enumerate().skip(1) {
         let name = database_name(position);

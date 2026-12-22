@@ -106,14 +106,13 @@ fn part(size: usize, offset: u64, count: u64, width: usize) -> Option<Part> {
     (count <= available).then_some(Part { offset, count })
 }
 
-/// Every value must be readable, and the rows must be sorted.
+/// Every value must be readable, and the rows must be in key order.
+///
+/// Rows with equal keys keep database order, which no check can see, so the
+/// check only asks for ascending keys.
 fn check_table(rows: &CompactRows, table: TableId) -> Result<(), DatabaseError> {
     let columns = table.columns().len();
-    let order: Vec<usize> = table
-        .positions(table.key_columns())
-        .into_iter()
-        .chain(0..columns)
-        .collect();
+    let order: Vec<usize> = table.positions(table.key_columns());
     for row in 0..rows.table(table)?.count {
         for column in 0..columns {
             // `SQLite` has no such number, and it has no place in an order.

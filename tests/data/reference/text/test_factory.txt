@@ -1,4 +1,5 @@
-# WKT and PROJJSON from upstream's unit tests, and what upstream makes of it.
+# Texts from upstream's unit tests and from text_samples.txt, and what upstream makes
+# of them.
 # Each sample has three lines: the tests, or - for other functions, the text, and
 # the results.
 # In the text, \n is a new line and \\ is a backslash.

@@ -118,6 +118,27 @@ pub enum CoreError {
         /// The kind of CRS.
         crs: CrsKind,
     },
+    /// A conversion was to follow a projection, but there is none.
+    #[error("a {} contains no projected CRS", crs.name())]
+    NotProjected {
+        /// The kind of the CRS.
+        crs: CrsKind,
+    },
+    /// The base of a 3D projection is of another kind.
+    #[error("the base CRS is not a geographic 3D CRS")]
+    NotGeographic3d,
+    /// A dynamic CRS has no coordinate epoch.
+    #[error("a dynamic CRS needs a coordinate epoch")]
+    MissingEpoch,
+    /// A static CRS has a coordinate epoch.
+    #[error("a static CRS takes no coordinate epoch")]
+    UnexpectedEpoch,
+    /// The parts of a coordinate operation do not fit together.
+    #[error("invalid coordinate operation: {reason}")]
+    InvalidOperation {
+        /// The reason.
+        reason: &'static str,
+    },
     /// The text format cannot hold the object.
     #[error("cannot write this object: {problem}")]
     CannotExport {
@@ -166,6 +187,12 @@ pub enum ExportProblem {
     /// WKT has no values for yes or no.
     #[error("a parameter is yes or no")]
     BooleanParameter,
+    /// The CRS has no PROJ string form.
+    #[error("this CRS cannot be written as a PROJ string")]
+    UnsupportedCrs,
+    /// The conversion method has no PROJ string form.
+    #[error("this conversion cannot be written as a PROJ string")]
+    UnsupportedConversion,
 }
 
 impl From<ExportProblem> for CoreError {

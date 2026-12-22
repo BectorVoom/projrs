@@ -235,10 +235,10 @@ fn any_missing_end_is_found() {
 #[test]
 fn other_formats_are_rejected() {
     let mut file = small_file();
-    file[8] = 2;
+    file[8] = 3;
     assert_eq!(
         error_of(file),
-        "the compact catalog has format version 2, but 1 is needed"
+        "the compact catalog has format version 3, but 2 is needed"
     );
     let mut file = small_file();
     file[0] = b'p';
@@ -309,14 +309,6 @@ fn each_wrong_part_is_named() {
         file.copy_within(at + width..at + 2 * width, at);
         file[at + width..at + 2 * width].copy_from_slice(&first);
     });
-    check("row order", &|file| {
-        // This table has no key, so all columns give the order.
-        let width = TableId::Supersession.columns().len() * 9;
-        let at = number(file, HEADER + 24 * TableId::Supersession as usize + 16);
-        let first = file[at..at + width].to_vec();
-        file.copy_within(at + width..at + 2 * width, at);
-        file[at + width..at + 2 * width].copy_from_slice(&first);
-    });
     check("index", &|file| file[first_index + 8] -= 1);
     check("index", &|file| {
         let at = number(file, first_index + 16);
@@ -326,6 +318,68 @@ fn each_wrong_part_is_named() {
         let at = number(file, first_index + 16);
         file.copy_within(at..at + 4, at + 4);
     });
+}
+
+#[test]
+fn rows_with_equal_keys_keep_their_order() {
+    // `alias_name` has no key, so the file keeps scan order, and `rows_by`
+    // gives that same table order back.
+    let mut source = MemoryRows::new(|_| Vec::new());
+    let row = |alt: &str| {
+        [
+            Value::text("geodetic_datum"),
+            Value::text("EPSG"),
+            Value::Integer(6326),
+            Value::text(alt),
+            Value::text("EPSG"),
+        ]
+        .into_iter()
+        .collect::<Row>()
+    };
+    source.0[TableId::AliasName as usize] = vec![row("b"), row("a"), row("c")];
+    let rows = CompactRows::from_bytes(encode(&source, MD5).unwrap()).unwrap();
+    let expected = source.0[TableId::AliasName as usize].clone();
+    assert_eq!(rows.scan(TableId::AliasName).unwrap(), expected);
+    let key = [
+        Value::text("geodetic_datum"),
+        Value::text("EPSG"),
+        Value::Integer(6326),
+    ];
+    assert_eq!(
+        rows.rows_by(IndexId::AliasByObject, &key).unwrap(),
+        expected
+    );
+    assert_eq!(
+        rows.rows_by(IndexId::AliasByObject, &key[..1]).unwrap(),
+        expected
+    );
+    // Rows with equal keys in a keyed table keep their order too.
+    let mut source = MemoryRows::new(|_| Vec::new());
+    let unit = |name: &str| {
+        [
+            Value::text("EPSG"),
+            Value::Integer(9001),
+            Value::text(name),
+            Value::text("length"),
+            Value::Real(1.0),
+            Value::Null,
+            Value::Integer(0),
+        ]
+        .into_iter()
+        .collect::<Row>()
+    };
+    source.0[TableId::UnitOfMeasure as usize] = vec![unit("b"), unit("a")];
+    let rows = CompactRows::from_bytes(encode(&source, MD5).unwrap()).unwrap();
+    let expected = source.0[TableId::UnitOfMeasure as usize].clone();
+    assert_eq!(rows.scan(TableId::UnitOfMeasure).unwrap(), expected);
+    assert_eq!(
+        rows.row(
+            TableId::UnitOfMeasure,
+            &[Value::text("EPSG"), Value::Integer(9001)]
+        )
+        .unwrap(),
+        expected.first().cloned()
+    );
 }
 
 #[test]

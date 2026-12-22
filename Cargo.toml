@@ -13,6 +13,7 @@ publish = false
 
 [workspace.dependencies]
 projrs-core = { path = "crates/projrs-core" }
+projrs-data = { path = "crates/projrs-data", version = "0.0.0" }
 projrs-db = { path = "crates/projrs-db" }
 projrs-ops = { path = "crates/projrs-ops" }
 projrs-test-support = { path = "crates/projrs-test-support" }

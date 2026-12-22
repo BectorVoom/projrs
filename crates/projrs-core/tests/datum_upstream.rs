@@ -9,6 +9,7 @@ use projrs_core::datum::{
 };
 use projrs_core::metadata::{Identifier, PositionalAccuracy};
 use projrs_core::object::{AliasSource, Criterion, DateTime, ObjectDomain, ObjectProperties};
+use projrs_core::proj_string::{ProjStringExport, ProjStringOptions};
 use projrs_core::unit::{Measure, UnitKind, UnitOfMeasure};
 
 use Criterion::{Equivalent, Strict};
@@ -46,7 +47,6 @@ fn two_axis(a: f64, b: f64) -> EllipsoidDefinition {
 // Upstream: test_datum.cpp datum.ellipsoid_from_sphere
 // Upstream: test_datum.cpp datum.ellipsoid_from_inverse_flattening
 // Upstream: test_datum.cpp datum.ellipsoid_from_semi_minor_axis
-// Partial: the PROJ strings
 #[test]
 fn ellipsoids_are_compared() {
     let sphere = EllipsoidDefinition::sphere(named(""), metres(6_378_137.0), "Earth");
@@ -55,10 +55,19 @@ fn ellipsoids_are_compared() {
     for ellipsoid in [&sphere, &flat, &axes] {
         assert!(ellipsoid.is_equivalent_to(ellipsoid, Strict));
     }
+    let text = |ellipsoid: &EllipsoidDefinition| {
+        let options = ProjStringOptions::new();
+        ellipsoid.to_proj_string(&options).unwrap()
+    };
+    assert_eq!(text(&sphere), "+R=6378137");
+    assert_eq!(text(&flat), "+ellps=WGS84");
+    assert_eq!(text(&axes), "+ellps=WGS84");
     assert!((flat.computed_semi_minor_axis().value() - MINOR).abs() < 1e-8);
     assert_eq!(axes.semi_minor_axis(), Some(&metres(MINOR)));
     assert_eq!(axes.computed_semi_minor_axis(), metres(MINOR));
     assert_eq!(axes.inverse_flattening(), None);
+    assert_eq!(axes.semi_major_axis(), &metres(6_378_137.0));
+    assert!((axes.computed_inverse_flattening() - 298.257_223_563).abs() < 1e-10);
     assert!(!axes.is_sphere() && !flat.is_sphere());
     for (a, b) in [(&flat, &axes), (&axes, &flat)] {
         assert!(!a.is_equivalent_to(b, Strict));

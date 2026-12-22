@@ -1,0 +1,69 @@
+# Texts from upstream's unit tests and from text_samples.txt, and what upstream makes
+# of them.
+# Each sample has three lines: the tests, or - for other functions, the text, and
+# the results.
+# In the text, \n is a new line and \\ is a backslash.
+# The results are 1 if the strict reader accepts the text, else 0, then the start
+# of the SHA-256 of WKT2:2015, its simplified form, WKT2:2019, its simplified
+# form, WKT1 of GDAL, WKT1 of Esri, and PROJJSON. They are - if upstream cannot
+# write it.
+
+-
++proj=longlat +datum=WGS84 +no_defs +type=crs
+1 c6082a2c291408bc 1e0423321afc2aeb 1d3ab987147f2bde b5be19f7fc52412a 74b2ddaae32b0187 c69b41ee32e7bda0 d18f780d55612374
+
+-
++proj=tmerc +type=crs
+1 8b59cb7f4ae6349b c75df8bbbfd69501 5a1fbabde6b92c62 47676a71e418edf5 024c762e96e1b0da a3862a6c0cb80be1 eb0e51c97928aeca
+
+-
++proj=tmerc +approx +lat_0=0 +lon_0=0 +k=1 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs +type=crs
+1 8b59cb7f4ae6349b c75df8bbbfd69501 5a1fbabde6b92c62 47676a71e418edf5 7c249acea2133c52 a3862a6c0cb80be1 eb0e51c97928aeca
+
+-
++proj=longlat +ellps=clrk80ign +pm=paris +towgs84=-168,-60,320,0,0,0,0 +no_defs +type=crs
+1 84b2aa2f515cd3e9 f48a5d7851cbf17e 81f28c1acab9a959 3357cd054cb59e33 ddd69b61e981f683 06937d63936e3a9e fa053ecbf55e457f
+
+-
++proj=longlat +type=crs
+1 c6082a2c291408bc 1e0423321afc2aeb 1d3ab987147f2bde b5be19f7fc52412a 74b2ddaae32b0187 c69b41ee32e7bda0 d18f780d55612374
+
+-
++proj=webmerc +a=6378137 +b=6378137 +lon_0=0.0 +x_0=0.0 +y_0=0 +k=1.0 +units=m +nadgrids=@null +towgs84=0,0,0,0,0,0,0 +no_defs +type=crs
+1 bbdc62b3692f6a9f 120c649e27d16796 02f25da83b834232 8a702bb0aabfd328 23d56170e7a018fa c0c9f57d05c72e06 4816fa6b00a1e4a3
+
+-
++proj=merc +datum=WGS84 +units=ft +type=crs
+1 eebdc805db2e143d 2c49b00627edc30d 828eedfa14121d29 6e9e0acccac41504 b2756b9a0f2a1507 80264c1e1be8507f 2b86c03fa151c1cf
+
+-
++proj=utm +zone=31 +datum=WGS84 +units=m +geoidgrids=foo.gtx +geoid_crs=WGS84 +vunits=m +no_defs +type=crs
+1 ceb520d49856d084 4936d803812a5a66 2e663046f8b1e948 609528146f662a20 dc8a6fbb5a636eda 1c59852ae3ae38d7 6b4ced514161cb19
+
+-
++proj=ob_tran +o_proj=longlat +o_lon_p=-4 +o_lat_p=-2 +lon_0=3 +datum=WGS84 +no_defs +type=crs
+1 fb235b28ee573523 562a0140a92a3aa8 8e21f8021d01e79b a1e8ac5134777828 - - aa5e428e2c246e78
+
+-
++proj=ob_tran +o_proj=longlat +o_lon_p=4 +o_lat_p=2 +lon_0=183 +ellps=GRS80 +no_defs +type=crs
+1 815aaf5cefb48565 5414c344373a67ea 32cd28fd465dc48e 471d53ba87ca5db6 - - 8edbc93e6b8041a0
+
+-
++proj=sterea +lat_0=52.1561605555556 +lon_0=5.38763888888889 +k=0.9999079 +x_0=155000 +y_0=463000 +ellps=bessel +units=m +over +no_defs +type=crs
+1 69c5b074e0b96c91 d5bec4bcd01607f8 6de38981c22e87f2 45271205681a1cb1 1f208f080c0a8fe5 d52fd81c84ead7b1 e27c72dcabaf8c53
+
+-
++proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null +over +wktext +no_defs +type=crs
+1 bf8dc38f299b2e4d 45229556e08983b5 117dd6a0d7dab2a0 acc2adb2a0cbe308 9cd0b11b3aaeaa60 92b776b2d9b05228 c2d1e74e672d5a3c
+
+-
++proj=longlat +datum=WGS84 +type=crs
+1 c6082a2c291408bc 1e0423321afc2aeb 1d3ab987147f2bde b5be19f7fc52412a 74b2ddaae32b0187 c69b41ee32e7bda0 d18f780d55612374
+
+-
++proj=merc +type=crs
+1 ebc97fa4bd8e8cbe 908dc7877abab89a 262e785e890c91fb a51fc01737caaf49 c767d45c585ed631 806c34d9c5c71e13 9f7d843f80122946
+
+-
++proj=utm +zone=31 +ellps=GRS80 +towgs84=0,0,0 +type=crs
+1 d6fd7cb89c4b2e32 2947a52770b7e264 a95277cd7739460a b6e0930703ce95b1 a891e217f33a1d23 56919a6d86da90ba 7186168d3b83f280

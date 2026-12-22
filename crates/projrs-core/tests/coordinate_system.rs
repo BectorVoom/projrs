@@ -352,3 +352,30 @@ fn unusual_axes() {
     assert_eq!(axis.range_meaning(), Some(RangeMeaning::Exact));
     assert_eq!(RangeMeaning::Exact.name(), "exact");
 }
+
+// Upstream: test_crs.cpp cs.CartesianCS
+#[test]
+fn cartesian_axes_must_share_a_unit() {
+    let axis = |name, short, direction, unit| {
+        Axis::new(ObjectProperties::new(name), short, direction, unit)
+    };
+    let east = axis("Easting", "X", AxisDirection::East, UnitOfMeasure::METRE);
+    let north = axis("Northing", "Y", AxisDirection::North, UnitOfMeasure::METRE);
+    let up = axis("Height", "H", AxisDirection::Up, UnitOfMeasure::METRE);
+    let up_in_feet = axis("Height", "H", AxisDirection::Up, UnitOfMeasure::FOOT);
+    let kind = CoordinateSystemKind::Cartesian;
+    let create = |axes: &[&Axis]| {
+        let axes = axes.iter().map(|&axis| axis.clone()).collect();
+        CoordinateSystem::new(kind, ObjectProperties::new(""), axes)
+    };
+    let create_any = |axes: &[&Axis]| {
+        let axes = axes.iter().map(|&axis| axis.clone()).collect();
+        CoordinateSystem::with_any_units(kind, ObjectProperties::new(""), axes)
+    };
+    assert!(create(&[&east, &north]).is_ok());
+    assert!(create(&[&east, &north, &up]).is_ok());
+    assert!(create(&[&east, &up_in_feet]).is_err());
+    assert!(create_any(&[&east, &up_in_feet]).is_ok());
+    assert!(create(&[&east, &north, &up_in_feet]).is_err());
+    assert!(create_any(&[&east, &north, &up_in_feet]).is_ok());
+}

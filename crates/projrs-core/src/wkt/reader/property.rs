@@ -4,6 +4,8 @@
 
 use super::{Read, State, checked, child_text, error, number};
 use crate::ParseErrorKind;
+use crate::catalog::ObjectKind;
+use crate::catalog::lookup::Lookup;
 use crate::conversion::southern_utm_code;
 use crate::metadata::{
     Citation, Extent, GeographicBoundingBox, Identifier, TemporalExtent, VerticalExtent,
@@ -33,20 +35,36 @@ impl Details {
 }
 
 /// Reads an identifier. Returns `None` if it has no code.
-pub(super) fn identifier(parent: Option<&WktNode>, node: &WktNode) -> Option<Identifier> {
+pub(super) fn identifier(
+    parent: Option<&WktNode>,
+    node: &WktNode,
+    lookup: Option<&Lookup<'_>>,
+) -> Option<Identifier> {
     let [code_space, code, rest @ ..] = node.children() else {
         return None;
     };
-    let code_space = code_space.text();
+    let mut code_space = code_space.text().to_owned();
+    let mut version = rest
+        .first()
+        .filter(|node| node.children().is_empty())
+        .map(WktNode::text)
+        .filter(|version| !version.is_empty());
+    // Such as IAU with 2015, which is IAU_2015.
+    if let Some(text) = version
+        && let Some(lookup) = lookup
+        && let Some(Some(versioned)) =
+            lookup.get(lookup.catalog().versioned_authority(&code_space, text))
+    {
+        code_space = versioned;
+        version = None;
+    }
     let code = parent
         .filter(|parent| parent.value() == "CONVERSION" && code_space == Identifier::EPSG)
         .and_then(|parent| southern_utm_code(parent.children().first()?.text()))
         .unwrap_or_else(|| code.text().to_owned());
     let mut id = Identifier::new(code_space, code);
-    if let Some(version) = rest.first().filter(|node| node.children().is_empty())
-        && !version.text().is_empty()
-    {
-        id = id.with_version(version.text());
+    if let Some(version) = version {
+        id = id.with_version(version);
     }
     if let Some(title) = child_text(node, "CITATION") {
         id = id.with_authority(Citation::new(title));
@@ -57,13 +75,13 @@ pub(super) fn identifier(parent: Option<&WktNode>, node: &WktNode) -> Option<Ide
     Some(id)
 }
 
-impl State {
+impl State<'_> {
     /// Reads the name, identifiers, remarks, and uses of a node.
     pub(super) fn details(&mut self, node: &WktNode) -> Read<Details> {
         let mut ids = Vec::new();
         for child in node.children() {
             if child.is_one_of(&["ID", "AUTHORITY"]) {
-                match identifier(Some(node), child) {
+                match identifier(Some(node), child, self.lookup) {
                     Some(id) => ids.push(id),
                     None => self.warn(child, ParseErrorKind::NotEnoughChildren)?,
                 }
@@ -86,20 +104,35 @@ impl State {
                 name = start;
                 ids.push(Identifier::new(Identifier::EPSG, code));
             }
+            let mut alias_of = None;
             if node.is_one_of(&["GEOGCS"]) && name.starts_with("GCS_") {
                 self.is_esri = true;
-                name = match name {
-                    "GCS_WGS_1984" => "WGS 84",
-                    "GCS_unknown" => "unknown",
-                    _ => name,
-                };
-            } else if self.is_esri && node.is_one_of(&["SPHEROID"]) && name == "WGS_1984" {
-                name = "WGS 84";
-                if ids.is_empty() {
-                    ids.push(Identifier::new(Identifier::EPSG, 7030));
+                match name {
+                    "GCS_WGS_1984" => name = "WGS 84",
+                    "GCS_unknown" => name = "unknown",
+                    _ => alias_of = Some(ObjectKind::GeodeticCrs),
+                }
+            } else if self.is_esri && node.is_one_of(&["SPHEROID"]) {
+                if name == "WGS_1984" {
+                    name = "WGS 84";
+                    if ids.is_empty() {
+                        ids.push(Identifier::new(Identifier::EPSG, 7030));
+                    }
+                } else {
+                    alias_of = Some(ObjectKind::Ellipsoid);
                 }
             }
-            properties = properties.with_name(name);
+            properties = match alias_of.and_then(|kind| Some((kind, self.official(name, kind)?))) {
+                // No identifier for a CRS, whose axis order may differ.
+                Some((ObjectKind::GeodeticCrs, (official, _))) => properties.with_name(official),
+                Some((_, (official, id))) => {
+                    if ids.is_empty() {
+                        ids.push(id);
+                    }
+                    properties.with_name(official)
+                }
+                None => properties.with_name(name),
+            };
         }
         properties = ids.into_iter().fold(properties, ObjectProperties::with_id);
         if let Some(text) = single_text(node, "REMARK")? {
@@ -187,7 +220,12 @@ impl State {
         const TOLERANCE: f64 = 1e-10;
         let too_few = || error(node, ParseErrorKind::NotEnoughChildren);
         let mut kind = kind;
-        let mut name = node.children().first().ok_or_else(too_few)?.text();
+        let mut name = node
+            .children()
+            .first()
+            .ok_or_else(too_few)?
+            .text()
+            .to_owned();
         let factor = match node.children().get(1) {
             Some(factor) => number(factor)?,
             None if kind == UnitKind::Time => 0.0,
@@ -200,13 +238,15 @@ impl State {
                 _ => self.warn(node, ParseErrorKind::NotEnoughChildren)?,
             }
         }
+        let mut asks_catalog = true;
         if kind == UnitKind::Unknown {
             match name.to_ascii_lowercase().as_str() {
                 "meter" | "metre" => {
                     kind = UnitKind::Linear;
-                    name = "metre";
+                    "metre".clone_into(&mut name);
                     if id.0.is_empty() {
                         id = (Identifier::EPSG, "9001");
+                        asks_catalog = false;
                     }
                 }
                 "degree" | "grad" => kind = UnitKind::Angular,
@@ -217,7 +257,14 @@ impl State {
             .into_iter()
             .find(|exact| (factor - exact).abs() < TOLERANCE * factor)
             .unwrap_or(factor);
-        Ok(UnitOfMeasure::new(name, factor, kind).with_id(id.0, id.1))
+        let esri = (self.is_esri && asks_catalog)
+            .then(|| self.official(&name, ObjectKind::UnitOfMeasure))
+            .flatten();
+        Ok(match esri {
+            Some((name, id)) => UnitOfMeasure::new(name, factor, kind)
+                .with_id(id.code_space().unwrap_or_default(), id.code()),
+            None => UnitOfMeasure::new(name, factor, kind).with_id(id.0, id.1),
+        })
     }
 
     /// Reads the unit among the children, or returns [`UnitOfMeasure::NONE`].

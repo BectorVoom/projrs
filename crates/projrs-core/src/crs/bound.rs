@@ -124,8 +124,14 @@ impl BoundCrs {
     /// The grid with the height of the geoid, if the hub is WGS 84 or
     /// `geographic`, the horizontal part of the same compound CRS.
     pub(crate) fn vertical_grids(&self, geographic: Option<&GeodeticCrs>) -> Option<&str> {
+        self.vertical_grids_named(geographic.map(|crs| crs.properties().name()))
+    }
+
+    /// The grid with the height of the geoid, if the hub is WGS 84 or the
+    /// horizontal part of the same compound CRS, given by name.
+    pub(crate) fn vertical_grids_named(&self, geographic_name: Option<&str>) -> Option<&str> {
         let is_known_hub = self.is_hub_named("WGS 84")
-            || geographic.is_some_and(|crs| self.is_hub_named(crs.properties().name()));
+            || geographic_name.is_some_and(|name| self.is_hub_named(name));
         if is_known_hub && matches!(*self.base, Crs::Vertical(_)) {
             self.transformation.geoid_grids()
         } else {
