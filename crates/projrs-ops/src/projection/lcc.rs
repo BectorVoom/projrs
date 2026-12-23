@@ -1,6 +1,7 @@
 // Upstream: PROJ/src/projections/lcc.cpp
 use std::f64::consts::{FRAC_PI_2, FRAC_PI_4};
 
+use projrs_core::device_program::ProjectionKind;
 use projrs_core::float_math::{atan, atan2, cos, hypot, ln, pow, sin, tan};
 use projrs_core::latitude::{exp_neg_isometric, latitude_from_exp_neg_isometric, parallel_radius};
 use projrs_core::{Ellipsoid, TransformError};
@@ -140,6 +141,34 @@ impl Projection for LambertConformalConic {
             self.scale * (radius * sin(angle)),
             self.scale * (self.origin_radius - radius * cos(angle)),
         ))
+    }
+
+    fn device_form(&self) -> Option<(ProjectionKind, Vec<f64>)> {
+        let sign = if self.cone_constant < 0.0 { -1.0 } else { 1.0 };
+        Some(if self.eccentricity == 0.0 {
+            (
+                ProjectionKind::LambertConformalSphere,
+                vec![
+                    self.scale,
+                    self.cone_constant,
+                    self.origin_radius,
+                    self.radius_factor,
+                    sign,
+                ],
+            )
+        } else {
+            (
+                ProjectionKind::LambertConformal,
+                vec![
+                    self.scale,
+                    self.eccentricity,
+                    self.cone_constant,
+                    self.origin_radius,
+                    self.radius_factor,
+                    sign,
+                ],
+            )
+        })
     }
 
     fn unproject(&self, x: f64, y: f64) -> Result<(f64, f64), TransformError> {

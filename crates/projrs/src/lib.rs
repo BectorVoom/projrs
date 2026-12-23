@@ -29,6 +29,10 @@ pub mod testing {
 pub use crs_factors::CrsFactors;
 pub use error::Error;
 pub use info::{GridFileInfo, InitInfo, PROJ_VERSION};
+pub use projrs_compute::{BatchReport, ComputeError, FallbackReason, Unavailable};
+pub use projrs_core::compute_settings::{
+    Backend, BackendChoice, ComputeSettings, Fallback, InvalidVariable, Precision,
+};
 pub use projrs_core::file_system::{Access, File, FileFinder, FileSystem, StdFileSystem};
 pub use projrs_core::network_settings::{GridCacheSettings, NetworkSettings};
 pub use projrs_core::{Coord, DEG_TO_RAD, Ellipsoid, IoUnits, Operation, TransformError};

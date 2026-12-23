@@ -8,6 +8,7 @@
 use std::sync::Arc;
 
 use projrs_core::datum::PROJ_DATUMS;
+use projrs_core::device_program::{OpCode, Program};
 use projrs_core::proj_string::definition_words;
 use projrs_core::sexagesimal::leading_number;
 use projrs_core::triangulation::TriangleTables;
@@ -22,7 +23,7 @@ use crate::parameters::{Parameters, invalid_text};
 use crate::pipeline::{Stacks, create_pipeline, is_pipeline};
 use crate::projection::{PlaneKernel, Projection};
 use crate::registry::find_operation;
-use crate::step::{Action, DatumShift, Extras, Kernel, Setup, Step, Units};
+use crate::step::{Action, DatumShift, Extras, Kernel, NoProgram, Setup, Step, Units};
 use crate::transformation::{HorizontalGridShift, VerticalGridShift};
 
 /// Stops the search for old parameters in operations that stand for them.
@@ -144,6 +145,17 @@ impl ProjOperation {
     #[must_use]
     pub const fn ellipsoid(&self) -> &Ellipsoid {
         &self.0.frame.ellipsoid
+    }
+
+    /// One direction as instructions for a device.
+    ///
+    /// # Errors
+    /// Returns an error if a step has no instructions.
+    pub fn program(&self, is_forward: bool) -> Result<Program, NoProgram> {
+        let mut program = Program::new();
+        program.push(OpCode::PassNan, &[]);
+        self.0.write_program(is_forward, &mut program)?;
+        Ok(program)
     }
 
     pub(crate) const fn step(&self) -> &Step {

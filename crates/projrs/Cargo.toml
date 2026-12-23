@@ -12,7 +12,7 @@ publish.workspace = true
 workspace = true
 
 [features]
-default = ["sqlite", "geotiff", "mmap"]
+default = ["sqlite", "geotiff", "mmap", "parallel"]
 # Reads `proj.db`. Links C code for SQLite.
 sqlite = ["projrs-db/sqlite"]
 # Reads GeoTIFF grids.
@@ -23,10 +23,18 @@ mmap = ["projrs-grids/mmap"]
 network = ["projrs-grids/network"]
 # Uses a catalog compiled into the binary when no file is found.
 embedded-db = ["dep:projrs-data", "projrs-data/catalog"]
+# Uses several threads for batches on the CPU.
+parallel = ["projrs-compute/parallel"]
+# Batches on a GPU, for each interface of the drivers.
+vulkan = ["projrs-compute/vulkan"]
+metal = ["projrs-compute/metal"]
+cuda = ["projrs-compute/cuda"]
+rocm = ["projrs-compute/rocm"]
 # Private items for tests. Not covered by semantic versioning.
 testing = []
 
 [dependencies]
+projrs-compute.workspace = true
 projrs-core.workspace = true
 projrs-data = { workspace = true, optional = true }
 projrs-db.workspace = true

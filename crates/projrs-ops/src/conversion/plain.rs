@@ -4,12 +4,13 @@
 
 //! Operations without a calculation of their own.
 
+use projrs_core::device_program::Program;
 use projrs_core::{Coord, TransformError};
 
 use crate::OperationError;
 use crate::frame::Frame;
 use crate::parameters::Parameters;
-use crate::step::{Kernel, Setup, Units};
+use crate::step::{Kernel, NoProgram, Setup, Units};
 
 /// Keeps the coordinate (`noop`, `longlat`).
 #[derive(Clone, Copy, Debug)]
@@ -22,6 +23,10 @@ impl Kernel for Unchanged {
 
     fn inverse(&self, coord: Coord) -> Result<Coord, TransformError> {
         Ok(coord)
+    }
+
+    fn write_program(&self, _: bool, _: &mut Program) -> Result<(), NoProgram> {
+        Ok(())
     }
 }
 

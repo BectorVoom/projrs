@@ -2,13 +2,14 @@
 
 //! Several operations in a row.
 
+use projrs_core::device_program::Program;
 use projrs_core::{Coord, Ellipsoid, TransformError};
 
 use crate::OperationError;
 use crate::frame::{Frame, read_ellipsoid};
 use crate::operation::{Creation, Resources, create_step};
 use crate::parameters::Parameters;
-use crate::step::{Action, Extras, Kernel, Setup, Step, Units};
+use crate::step::{Action, Extras, Kernel, NoProgram, Setup, Step, Units};
 
 /// Pipelines in `+init` files can contain others up to this depth.
 const MAX_DEPTH: usize = 5;
@@ -118,6 +119,16 @@ impl Kernel for Pipeline {
 
     fn has_inverse(&self) -> bool {
         self.has_inverse
+    }
+
+    fn write_program(&self, is_forward: bool, program: &mut Program) -> Result<(), NoProgram> {
+        if is_forward {
+            let mut steps = self.steps.iter().filter(|step| !step.skips_forward);
+            steps.try_for_each(|step| step.step.write_program(!step.is_inverted, program))
+        } else {
+            let mut steps = self.steps.iter().rev().filter(|step| !step.skips_inverse);
+            steps.try_for_each(|step| step.step.write_program(step.is_inverted, program))
+        }
     }
 }
 

@@ -1,6 +1,7 @@
 // Upstream: PROJ/src/projections/stere.cpp
 use std::f64::consts::{FRAC_PI_2, FRAC_PI_4};
 
+use projrs_core::device_program::{Aspect, ProjectionKind};
 use projrs_core::float_math::{asin, atan, atan2, cos, hypot, pow, sin, tan};
 use projrs_core::latitude::exp_neg_isometric;
 use projrs_core::{Ellipsoid, TransformError};
@@ -381,6 +382,28 @@ impl Projection for Stereographic {
         } else {
             self.inverse_ellipsoidal(x, y)
         }
+    }
+
+    fn device_form(&self) -> Option<(ProjectionKind, Vec<f64>)> {
+        let aspect = match self.mode {
+            Mode::NorthPole => Aspect::NorthPole,
+            Mode::SouthPole => Aspect::SouthPole,
+            Mode::Oblique => Aspect::Oblique,
+            Mode::Equatorial => Aspect::Equatorial,
+        };
+        let kind = if self.eccentricity == 0.0 {
+            ProjectionKind::StereographicSphere(aspect)
+        } else {
+            ProjectionKind::Stereographic(aspect)
+        };
+        let parameters = vec![
+            self.scale,
+            self.sin_center,
+            self.cos_center,
+            self.origin,
+            self.eccentricity,
+        ];
+        Some((kind, parameters))
     }
 }
 

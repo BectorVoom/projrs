@@ -25,4 +25,4 @@ pub use operation::{NoResources, ProjOperation, Resources};
 pub use parameters::Parameters;
 pub use pipeline::Mask;
 pub use registry::{RegisteredOperation, operations};
-pub use step::{Action, Kernel, Setup, Units};
+pub use step::{Action, Kernel, NoProgram, Setup, Units};

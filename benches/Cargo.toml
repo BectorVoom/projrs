@@ -11,11 +11,21 @@ publish.workspace = true
 [lints]
 workspace = true
 
+[features]
+vulkan = ["projrs/vulkan"]
+cuda = ["projrs/cuda"]
+rocm = ["projrs/rocm"]
+
 [dev-dependencies]
 criterion.workspace = true
+projrs = { path = "../crates/projrs" }
 projrs-core.workspace = true
 projrs-equivalence.workspace = true
 
 [[bench]]
 name = "projection"
+harness = false
+
+[[bench]]
+name = "batch"
 harness = false

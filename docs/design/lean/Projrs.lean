@@ -6,3 +6,6 @@ import Projrs.Join
 import Projrs.Lookup
 import Projrs.Pipeline
 import Projrs.Quoting
+import Projrs.SavedSlots
+import Projrs.Chunks
+import Projrs.FlatGrids

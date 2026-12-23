@@ -30,11 +30,12 @@ pub use stere::Stereographic;
 pub use sterea::ObliqueStereographicAlternative;
 pub use tmerc::{TransverseMercator, TransverseMercatorAlgorithm};
 
+use projrs_core::device_program::{OpCode, Program, ProjectionKind};
 use projrs_core::{Coord, TransformError};
 
 use crate::OperationError;
 use crate::registry::RegisteredOperation;
-use crate::step::{Kernel, Setup, Units};
+use crate::step::{Kernel, NoProgram, Setup, Units};
 
 /// The projections that `+proj` can name.
 pub(crate) const OPERATIONS: &[RegisteredOperation] = &[
@@ -96,6 +97,12 @@ pub trait Projection: Send + Sync + std::fmt::Debug {
     fn has_inverse(&self) -> bool {
         true
     }
+
+    /// The formulas and parameters for a device, or `None` if a device cannot run
+    /// this projection. They are for both directions.
+    fn device_form(&self) -> Option<(ProjectionKind, Vec<f64>)> {
+        None
+    }
 }
 
 /// A projection as a kernel. It keeps `z` and `t`.
@@ -115,6 +122,12 @@ impl<P: Projection> Kernel for PlaneKernel<P> {
 
     fn has_inverse(&self) -> bool {
         self.0.has_inverse()
+    }
+
+    fn write_program(&self, is_forward: bool, program: &mut Program) -> Result<(), NoProgram> {
+        let (kind, parameters) = self.0.device_form().ok_or_else(NoProgram::default)?;
+        program.push(OpCode::Projection { kind, is_forward }, &parameters);
+        Ok(())
     }
 }
 

@@ -4,12 +4,14 @@
 
 pub mod catalog;
 pub mod chunk_store;
+pub mod compute_settings;
 pub mod conversion;
 mod coord;
 pub mod coordinate_metadata;
 pub mod coordinate_system;
 pub mod crs;
 pub mod datum;
+pub mod device_program;
 mod ellipsoid;
 mod error;
 pub mod file_system;

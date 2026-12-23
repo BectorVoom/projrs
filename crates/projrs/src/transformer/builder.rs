@@ -133,6 +133,7 @@ impl TransformerBuilder {
     /// # Errors
     /// Returns an error if a text is not a CRS, and as [`Self::between_crs`].
     pub fn between(&self, source: &str, target: &str) -> Result<Transformer, Error> {
+        self.context.compute_settings()?;
         let read = |text: &str| {
             let object = self.context.create_from_user_input(&with_crs_type(text))?;
             match object {
@@ -224,6 +225,7 @@ impl TransformerBuilder {
     /// Upstream's `proj_create_crs_to_crs_from_pj`.
     fn find(&self, crs: [&Crs; 2], epochs: [Option<f64>; 2]) -> Result<Transformer, Error> {
         let context = &self.context;
+        context.compute_settings()?;
         let catalog = match context.catalog() {
             Ok(catalog) => Some(Arc::new(catalog) as Arc<dyn OperationCatalog>),
             Err(Error::CatalogUnavailable) => None,

@@ -2,13 +2,14 @@
 
 //! Changes of the order and direction of axes.
 
+use projrs_core::device_program::{OpCode, Program};
 use projrs_core::number_format::leading_integer;
 use projrs_core::{Coord, TransformError};
 
 use crate::OperationError;
 use crate::frame::Frame;
 use crate::parameters::{Parameters, invalid_text};
-use crate::step::{Kernel, Setup, Units};
+use crate::step::{Kernel, NoProgram, Setup, Units};
 
 /// The source of an output axis.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -105,6 +106,23 @@ impl Kernel for AxisSwap {
         }
         let [x, y, z, t] = output;
         Ok(Coord { x, y, z, t })
+    }
+
+    fn write_program(&self, is_forward: bool, program: &mut Program) -> Result<(), NoProgram> {
+        let mut sources = [0; 4];
+        for (number, (target, source)) in (1i8..).zip(self.0.iter().enumerate()) {
+            let sign = if source.is_negative { -1 } else { 1 };
+            // The inverse takes each value back to where it came from.
+            let (place, axis) = if is_forward {
+                (target, i8::try_from(source.index + 1).unwrap_or(i8::MAX))
+            } else {
+                (source.index, number)
+            };
+            let entry = sources.get_mut(place).ok_or_else(NoProgram::default)?;
+            *entry = sign * axis;
+        }
+        program.push(OpCode::SwapAxes(sources), &[]);
+        Ok(())
     }
 }
 

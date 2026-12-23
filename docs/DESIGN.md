@@ -182,8 +182,8 @@ projrs/
 | `projrs-grids` | Grid formats, interpolation, virtual file system, caches | `projrs-core` |
 | `projrs-ops` | Projections, conversions, transformations, pipelines, operation planner | `projrs-core`, `projrs-grids` |
 | `projrs-kernels` | CubeCL kernels and f64 transcendentals; no device management | `projrs-core` |
-| `projrs-compute` | Device probing, dispatch, buffers, fallback | `projrs-core`, `projrs-grids`, `projrs-ops`, `projrs-kernels` |
-| `projrs` | Facade: `Context`, `Transformer`, `Error`, re-exports | all of the above; `projrs-data`, `projrs-kernels`, and `projrs-compute` are optional |
+| `projrs-compute` | Threads for batches on the CPU, device probing, dispatch, buffers, fallback | `projrs-core`; `projrs-kernels` is optional |
+| `projrs` | Facade: `Context`, `Transformer`, `Error`, re-exports | all of the above except `projrs-kernels`; `projrs-data` is optional |
 | `projrs-cli` | Command-line programs | `projrs` |
 | `projrs-test-support` | `.gie` parser, reference loader, comparators; never published | `projrs-core` |
 
@@ -224,8 +224,9 @@ Features are additive: enabling one never removes an API or changes a CPU result
 | --- | --- | --- | --- |
 | minimal | `--no-default-features`, with and without `embedded-db` | same | same |
 | default | default features | same | same |
-| full | default, `embedded-db,network,vulkan,testing` | default, `embedded-db,network,metal,testing` | default, `embedded-db,network,vulkan,testing` |
-| vendor | `cuda` and `rocm`, checked separately on SDK runners | none | `cuda` on an SDK runner |
+| full | default, `embedded-db,network,testing` | same | same |
+| GPU | default, `vulkan,testing` | same | same |
+| vendor | `cuda,rocm`: only the types, which needs no SDK | same | same |
 
 **What the minimal build does.** It parses WKT, PROJJSON, and PROJ strings; runs pipelines; reads NTv1, NTv2, CTable2, and GTX grids; and resolves codes such as `EPSG:4326` through `CompactCatalog`. The catalog file is found on the search paths. `--no-default-features --features embedded-db` needs no data file at run time and is still free of C. A build from this repository needs `cargo xtask build-db` first. If no catalog is found, code lookups return `Error::CatalogUnavailable`. The minimal build cannot read `proj.db`, `PROJ_AUX_DB`, or GeoPackage files.
 
@@ -282,7 +283,7 @@ Types use `Crs`, `Wkt`, and `Utm`, not `CRS`, `WKT`, and `UTM`.
 | Batches on CPU | Plain Rust, `rayon` chunks of 4,096 points | Same code as single-point, so same bits |
 | Large arrays and rasters on GPU | CubeCL kernels in `projrs-kernels` | One kernel source for CUDA, ROCm, and Vulkan |
 
-The `cpu` backend is the plain Rust path, not CubeCL's CPU runtime, which brings in LLVM. CI uses CubeCL's CPU runtime only to test kernel logic on machines without a GPU.
+The `cpu` backend is the plain Rust path, not CubeCL's CPU runtime, which brings in LLVM. CI tests the kernels with Mesa's lavapipe on machines without a GPU.
 
 A pipeline runs on a GPU only if every step has a kernel. Pipelines are not split between devices. The first kernel set is `unitconvert`, `axisswap`, `cart`, `helmert`, `tmerc`/`utm`, `lcc`, `merc`/`webmerc`, `laea`, `aea`, `stere`, `hgridshift`, and `vgridshift`.
 
@@ -293,14 +294,15 @@ CubeCL exposes `DeviceProperties`, but not everything needed here. `projrs-compu
 ```rust
 #[non_exhaustive]
 pub struct DeviceInfo {
-    pub backend: Backend,          // Cpu, Wgpu, Cuda, Rocm
-    pub name: String,
+    pub backend: Backend,          // Wgpu, Cuda, Rocm
+    pub index: usize,
+    pub kind: DeviceKind,          // Dedicated, Integrated, Virtual, Software
     pub f64_arithmetic: bool,      // TypeUsage::Arithmetic and TypeUsage::Buffer for f64
-    pub fma_is_fused: bool,        // probe: fma(a, b, -(a * b)) returns the exact residual
-    pub preserves_nan_and_inf: bool, // probe: round trip and comparison
     pub max_buffer_bytes: u64,
 }
 ```
+
+A probe also checks that NaN, infinities, and -0 pass through a kernel unchanged. A device that changes them is not used at all.
 
 ### 4.3 Numeric Rules
 
@@ -324,7 +326,7 @@ Because contraction cannot be disabled, kernels leave the compiler nothing to co
 
 - Write every multiply-add as an explicit `fma(a, b, c)`.
 - Write `a * b - c * d` as `fma(a, b, -(c * d))`.
-- Use error-free product transforms only when `fma_is_fused` is true. Vulkan allows `Fma` to be a separate multiply and add.
+- Do not use error-free product transforms. Vulkan allows `Fma` to be a separate multiply and add, and the driver RADV does that.
 
 GPU results therefore differ from CPU results in the last bits. That difference is covered by tolerance class `gpu-strict` in section 7.4.
 
@@ -333,7 +335,7 @@ GPU results therefore differ from CPU results in the last bits. That difference 
 | Mode | Behavior |
 | --- | --- |
 | `strict` (default) | f64 only. A device without f64 arithmetic is not eligible. |
-| `reduced` | Allows f32 kernels. For display use only, with class `gpu-reduced` tolerances. Must be requested explicitly. |
+| `reduced` | Allows f32 kernels. For display use only, with class `gpu-reduced` tolerances. Must be requested explicitly. There are no such kernels yet, so it now works like `strict`. |
 
 Metal has no f64, so `strict` on macOS always runs on the CPU. An f32 value near 10,000,000 m has a spacing of 1 m, so f32 can never meet the strict tolerances.
 
@@ -351,12 +353,12 @@ Metal has no f64, so `strict` on macOS always runs on the CPU. An f32 value near
 Rules, in order:
 
 1. Builder settings override environment variables. An invalid value is an error, not a warning.
-2. `auto` tries `cuda`, `rocm`, `wgpu`, then `cpu`, and takes the first that is compiled in, present, eligible for the precision mode, and has kernels for every step.
+2. `auto` tries `cuda`, `rocm`, `wgpu`, then `cpu`, and takes the first that is compiled in, present, eligible for the precision mode, and has kernels for every step. It leaves out Vulkan devices that are software or a part of the CPU, because the CPU path is faster (`docs/design/phase4.md` section 9).
 3. The choice depends only on settings, device capabilities, the pipeline, and the point count. It never depends on timing or load.
 4. The choice is made once per batch. If a device fails mid-batch, the whole batch is rerun on the CPU or returns an error, according to the fallback setting. Output never mixes backends.
 5. Each batch result reports the backend used and, if it fell back, the reason.
 
-The default of 65,536 points is a starting value. Phase 4 replaces it with a measured one.
+The default of 65,536 points is a starting value. It needs a measurement on a GPU with its own memory, which Phase 4 did not have.
 
 Upstream variables keep their names and meaning: `PROJ_DATA`, `PROJ_LIB`, `PROJ_AUX_DB`, `PROJ_NETWORK`, `PROJ_NETWORK_ENDPOINT`, `PROJ_USER_WRITABLE_DIRECTORY`, `PROJ_ONLY_BEST_DEFAULT`, and `PROJ_DEBUG`. The CLI programs get no compute flags, so their options stay the same as upstream.
 
@@ -546,6 +548,7 @@ Phase 0 provides `lint` and `test-cpu`. The GPU jobs start in Phase 4 with the f
 | `bench` | dedicated | no | no | Nightly, and PRs labeled `perf` | `cargo bench`; `cargo xtask bench-report --max-regression 10` |
 
 - GPU jobs set `PROJRS_COMPUTE_FALLBACK=error`, so a missing device fails the job instead of silently testing the CPU. `test-metal` changes this only for its fallback tests.
+- `test-cuda` and `test-rocm` are one job, `test-vendor-gpu`. It runs only if the repository variable `GPU_RUNNERS` is `true`, because there are no such runners yet.
 - `test-cpu` uploads a hash of all CPU equivalence outputs. A final step compares the hashes across platforms (goal G5).
 - Self-hosted runners do not run code from forks without maintainer approval.
 

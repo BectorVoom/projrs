@@ -13,9 +13,11 @@ publish = false
 
 [workspace.dependencies]
 projrs-core = { path = "crates/projrs-core" }
+projrs-compute = { path = "crates/projrs-compute" }
 projrs-data = { path = "crates/projrs-data", version = "0.0.0" }
 projrs-db = { path = "crates/projrs-db" }
 projrs-grids = { path = "crates/projrs-grids", default-features = false }
+projrs-kernels = { path = "crates/projrs-kernels" }
 projrs-ops = { path = "crates/projrs-ops" }
 projrs-test-support = { path = "crates/projrs-test-support" }
 projrs-equivalence = { path = "tests/equivalence" }
@@ -23,12 +25,14 @@ projrs-equivalence = { path = "tests/equivalence" }
 anyhow = "1.0"
 clap = { version = "4.6", features = ["derive"] }
 criterion = { version = "0.8", default-features = false, features = ["cargo_bench_support"] }
+cubecl = { version = "=0.11.4", default-features = false, features = ["std"] }
 flate2 = { version = "1.1", default-features = false, features = ["rust_backend"] }
 libm = "0.2.16"
 md5 = "0.8"
 proc-macro2 = "1"
 proptest = { version = "1.12", default-features = false, features = ["std"] }
 memmap2 = "0.9.10"
+rayon = "1.11"
 rusqlite = { version = "0.44", default-features = false, features = ["bundled", "cache", "serialize"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }

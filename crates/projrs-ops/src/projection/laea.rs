@@ -1,6 +1,7 @@
 // Upstream: PROJ/src/projections/laea.cpp
 use std::f64::consts::FRAC_PI_2;
 
+use projrs_core::device_program::{Aspect, ProjectionKind};
 use projrs_core::float_math::{asin, atan2, cos, hypot, sin};
 use projrs_core::latitude::AuthalicCoefficients;
 use projrs_core::{Ellipsoid, TransformError};
@@ -318,6 +319,34 @@ impl LambertAzimuthalEqualArea {
 }
 
 impl Projection for LambertAzimuthalEqualArea {
+    fn device_form(&self) -> Option<(ProjectionKind, Vec<f64>)> {
+        let aspect = match self.mode {
+            Mode::NorthPole => Aspect::NorthPole,
+            Mode::SouthPole => Aspect::SouthPole,
+            Mode::Equatorial => Aspect::Equatorial,
+            Mode::Oblique => Aspect::Oblique,
+        };
+        if self.eccentricity_squared == 0.0 {
+            let parameters = vec![self.sin_origin, self.cos_origin, self.origin];
+            return Some((ProjectionKind::AzimuthalEqualAreaSphere(aspect), parameters));
+        }
+        let (has_series, numbers) = self.authalic.parts();
+        let mut parameters = vec![
+            self.scaled_radius,
+            self.distance_factor,
+            self.x_factor,
+            self.y_factor,
+            self.sin_beta,
+            self.cos_beta,
+            self.origin,
+        ];
+        parameters.extend(numbers);
+        Some((
+            ProjectionKind::AzimuthalEqualArea { aspect, has_series },
+            parameters,
+        ))
+    }
+
     fn project(&self, longitude: f64, latitude: f64) -> Result<(f64, f64), TransformError> {
         if self.eccentricity_squared == 0.0 {
             self.forward_spherical(longitude, latitude)

@@ -48,6 +48,9 @@ pub enum Error {
     /// An area cannot be transformed as it was asked for.
     #[error("wrong bounds: {0}")]
     InvalidBounds(&'static str),
+    /// A variable of the environment has a value that it cannot have.
+    #[error(transparent)]
+    InvalidVariable(#[from] projrs_core::compute_settings::InvalidVariable),
     /// No catalog was found: no file on the search paths, and no embedded copy.
     #[error("no CRS catalog was found")]
     CatalogUnavailable,

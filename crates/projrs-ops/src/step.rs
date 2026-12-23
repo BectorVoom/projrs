@@ -8,6 +8,7 @@
 
 use std::f64::consts::{FRAC_PI_2, PI};
 
+use projrs_core::device_program::{OpCode, Program};
 use projrs_core::float_math::{atan, tan};
 use projrs_core::{Coord, IoUnits, TransformError};
 
@@ -49,6 +50,38 @@ pub trait Kernel: Send + Sync + std::fmt::Debug {
     /// Whether [`Kernel::forward`] is available.
     fn has_forward(&self) -> bool {
         true
+    }
+
+    /// Adds the instructions of one direction to a program for a device.
+    ///
+    /// # Errors
+    /// Returns an error if a device cannot run this operation.
+    fn write_program(&self, _is_forward: bool, _program: &mut Program) -> Result<(), NoProgram> {
+        Err(NoProgram::default())
+    }
+}
+
+/// A device cannot run an operation.
+#[derive(Clone, Debug, Eq, PartialEq, thiserror::Error)]
+pub enum NoProgram {
+    /// There are no instructions for it.
+    #[error("no kernel for `{operation}`")]
+    NoKernel {
+        /// The name of the operation, such as `omerc`.
+        operation: &'static str,
+    },
+    /// Its grids cannot be put on a device.
+    #[error("the grids cannot be used on a device: {problem}")]
+    Grids {
+        /// Why they cannot.
+        problem: String,
+    },
+}
+
+/// No instructions, for an operation that is not named yet.
+impl Default for NoProgram {
+    fn default() -> Self {
+        Self::NoKernel { operation: "" }
     }
 }
 
@@ -437,6 +470,261 @@ impl Step {
         } else {
             normalize_longitude(longitude)
         }
+    }
+}
+
+/// Adds the instructions of [`run`].
+fn write(kernel: &dyn Kernel, is_forward: bool, program: &mut Program) -> Result<(), NoProgram> {
+    kernel.write_program(is_forward, program)?;
+    program.push(OpCode::RequireFiniteX, &[]);
+    Ok(())
+}
+
+impl DatumShift {
+    fn write_leave_wgs84(&self, program: &mut Program) -> Result<(), NoProgram> {
+        if let Some(wgs84) = &self.wgs84 {
+            write(wgs84, true, program)?;
+        }
+        if let Some(helmert) = &self.helmert {
+            write(helmert.as_ref(), false, program)?;
+        }
+        write(&self.local, false, program)
+    }
+
+    fn write_enter_wgs84(&self, program: &mut Program) -> Result<(), NoProgram> {
+        write(&self.local, true, program)?;
+        if let Some(helmert) = &self.helmert {
+            write(helmert.as_ref(), true, program)?;
+        }
+        match &self.wgs84 {
+            Some(wgs84) => write(wgs84, false, program),
+            None => Ok(()),
+        }
+    }
+}
+
+/// The same as [`Step::transform`], as instructions. Each method has the order of the
+/// one that it stands for.
+impl Step {
+    pub(crate) fn write_program(
+        &self,
+        is_forward: bool,
+        program: &mut Program,
+    ) -> Result<(), NoProgram> {
+        self.write_all(is_forward, program).map_err(|error| {
+            if error == NoProgram::default() {
+                NoProgram::NoKernel {
+                    operation: self.name,
+                }
+            } else {
+                error
+            }
+        })
+    }
+
+    fn write_all(&self, is_forward: bool, program: &mut Program) -> Result<(), NoProgram> {
+        if !self.has_direction(is_forward) {
+            return Err(NoProgram::default());
+        }
+        if !self.setup.skips_preparation {
+            if is_forward {
+                self.write_prepare_forward(program)?;
+            } else {
+                self.write_prepare_inverse(program)?;
+            }
+        }
+        program.push(OpCode::RequireFiniteX, &[]);
+        match &self.setup.action {
+            Action::Calculate(kernel) => kernel.write_program(is_forward, program)?,
+            Action::Push(mask) | Action::Pop(mask) => {
+                let is_push = matches!(self.setup.action, Action::Push(_));
+                if is_push != is_forward {
+                    program.restore(*mask);
+                } else if !program.save(*mask) {
+                    return Err(NoProgram::default());
+                }
+            }
+        }
+        program.push(OpCode::RequireFiniteX, &[]);
+        if !self.setup.skips_finish {
+            if is_forward {
+                self.write_finish_forward(program)?;
+            } else {
+                self.write_finish_inverse(program)?;
+            }
+        }
+        Ok(())
+    }
+
+    fn write_prepare_forward(&self, program: &mut Program) -> Result<(), NoProgram> {
+        let frame = &self.frame;
+        if self.setup.input != Units::Radians {
+            program.push(
+                OpCode::RequireFinite(TransformError::InvalidCoordinate),
+                &[],
+            );
+            if self.setup.input == Units::Cartesian
+                && let Some(shift) = &self.extras.datum_shift
+                && let Some(helmert) = &shift.helmert
+            {
+                write(helmert.as_ref(), false, program)?;
+            }
+            return Ok(());
+        }
+        let keeps_range = frame.keeps_longitude_range;
+        program.push(OpCode::CheckGeographic { keeps_range }, &[]);
+        if frame.has_geocentric_latitude {
+            let factor = 1.0 / frame.ellipsoid.one_minus_eccentricity_squared();
+            program.push(OpCode::ScaleLatitude, &[factor]);
+        }
+        if let Some(shift) = &self.extras.grid_shift {
+            write(shift.as_ref(), false, program)?;
+        } else if let Some(shift) = &self.extras.datum_shift {
+            shift.write_leave_wgs84(program)?;
+        }
+        if let Some(shift) = &self.extras.geoid_shift {
+            write(shift.as_ref(), true, program)?;
+        }
+        write_add_longitude(-frame.prime_meridian, program);
+        write_add_longitude(-frame.central_meridian, program);
+        self.write_normalize(program);
+        Ok(())
+    }
+
+    fn write_finish_forward(&self, program: &mut Program) -> Result<(), NoProgram> {
+        let frame = &self.frame;
+        let per_metre = 1.0 / frame.to_metre;
+        let vertical = 1.0 / frame.vertical_to_metre;
+        match self.setup.output {
+            Units::Cartesian => {
+                if let Some(geocentric) = &self.extras.geocentric {
+                    write(geocentric, true, program)?;
+                }
+                write_scale_then_add([per_metre; 3], [NOTHING; 3], program);
+            }
+            Units::Relative | Units::Projected => {
+                if self.setup.output == Units::Relative {
+                    let a = frame.ellipsoid.semi_major();
+                    write_scale_then_add([a, a, 1.0], [NOTHING; 3], program);
+                }
+                let (east, north) = (frame.false_easting, frame.false_northing);
+                program.push(
+                    OpCode::AddThenScale,
+                    &[
+                        east,
+                        north,
+                        frame.height_offset,
+                        per_metre,
+                        per_metre,
+                        vertical,
+                    ],
+                );
+            }
+            Units::Radians => {
+                let offset = frame.height_offset;
+                if offset != 0.0 || vertical != 1.0 {
+                    program.push(
+                        OpCode::AddThenScale,
+                        &[NOTHING, NOTHING, offset, 1.0, 1.0, vertical],
+                    );
+                }
+                if let Some(center) = frame.longitude_center {
+                    program.push(OpCode::CenterLongitude, &[center]);
+                }
+            }
+            Units::Any | Units::Degrees => {}
+        }
+        match &self.extras.axis_swap {
+            Some(swap) => write(swap.as_ref(), true, program),
+            None => Ok(()),
+        }
+    }
+
+    fn write_prepare_inverse(&self, program: &mut Program) -> Result<(), NoProgram> {
+        let frame = &self.frame;
+        program.push(OpCode::RequireFinite(TransformError::OutsideDomain), &[]);
+        if let Some(shift) = &self.extras.datum_shift
+            && shift.helmert.is_some()
+        {
+            program.push(OpCode::ZeroInfiniteTime, &[]);
+        }
+        if let Some(swap) = &self.extras.axis_swap {
+            write(swap.as_ref(), false, program)?;
+        }
+        let (scale, vertical) = (frame.to_metre, frame.vertical_to_metre);
+        let height = -frame.height_offset;
+        match self.setup.output {
+            Units::Cartesian => {
+                write_scale_then_add([scale; 3], [NOTHING; 3], program);
+                if let Some(geocentric) = &self.extras.geocentric {
+                    write(geocentric, false, program)?;
+                }
+            }
+            Units::Relative | Units::Projected => {
+                let offsets = [-frame.false_easting, -frame.false_northing, height];
+                write_scale_then_add([scale, scale, vertical], offsets, program);
+                if self.setup.output == Units::Relative {
+                    let per_axis = 1.0 / frame.ellipsoid.semi_major();
+                    write_scale_then_add([per_axis, per_axis, 1.0], [NOTHING; 3], program);
+                }
+            }
+            Units::Radians => {
+                write_scale_then_add([1.0, 1.0, vertical], [NOTHING, NOTHING, height], program);
+            }
+            Units::Any | Units::Degrees => {}
+        }
+        Ok(())
+    }
+
+    fn write_finish_inverse(&self, program: &mut Program) -> Result<(), NoProgram> {
+        if self.setup.input != Units::Radians {
+            return Ok(());
+        }
+        let frame = &self.frame;
+        write_add_longitude(frame.prime_meridian, program);
+        write_add_longitude(frame.central_meridian, program);
+        self.write_normalize(program);
+        if let Some(shift) = &self.extras.geoid_shift {
+            write(shift.as_ref(), false, program)?;
+        }
+        if let Some(shift) = &self.extras.grid_shift {
+            write(shift.as_ref(), true, program)?;
+        } else if let Some(shift) = &self.extras.datum_shift {
+            shift.write_enter_wgs84(program)?;
+        }
+        if frame.has_geocentric_latitude {
+            let factor = frame.ellipsoid.one_minus_eccentricity_squared();
+            program.push(OpCode::ScaleLatitude, &[factor]);
+        }
+        Ok(())
+    }
+
+    fn write_normalize(&self, program: &mut Program) {
+        if !self.frame.keeps_longitude_range {
+            program.push(OpCode::NormalizeLongitude, &[]);
+        }
+    }
+}
+
+/// Adding this keeps every number as it is. `-0.0 + 0.0` is `0.0`, and `atan2` turns the
+/// lost sign into half a turn.
+const NOTHING: f64 = -0.0;
+
+fn write_add_longitude(offset: f64, program: &mut Program) {
+    if offset != 0.0 {
+        program.push(
+            OpCode::AddThenScale,
+            &[offset, NOTHING, NOTHING, 1.0, 1.0, 1.0],
+        );
+    }
+}
+
+/// Leaves out an instruction that changes nothing.
+fn write_scale_then_add(scales: [f64; 3], offsets: [f64; 3], program: &mut Program) {
+    if scales != [1.0; 3] || offsets != [0.0; 3] {
+        let [a, b, c] = scales;
+        let [d, e, f] = offsets;
+        program.push(OpCode::ScaleThenAdd, &[a, b, c, d, e, f]);
     }
 }
 

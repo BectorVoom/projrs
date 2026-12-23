@@ -1,6 +1,7 @@
 // Upstream: PROJ/src/projections/tmerc.cpp
 use std::f64::consts::{FRAC_PI_2, PI};
 
+use projrs_core::device_program::ProjectionKind;
 use projrs_core::float_math::{asinh, atan2, cos, exp, hypot, sin, sinh, tan};
 use projrs_core::latitude::{
     LatitudeConversion, LatitudeSeries, MeridianDistance, SERIES_ORDER, rectifying_radius,
@@ -110,6 +111,25 @@ impl Projection for TransverseMercator {
             }
         }
     }
+
+    fn device_form(&self) -> Option<(ProjectionKind, Vec<f64>)> {
+        use ProjectionKind as Kind;
+        Some(match &self.0 {
+            Variant::Spherical(spherical) => (
+                Kind::TransverseMercatorSphere,
+                vec![spherical.origin_latitude, spherical.scale],
+            ),
+            Variant::Approximate(approximate) => (
+                Kind::TransverseMercatorApproximate,
+                approximate.device_parameters(),
+            ),
+            Variant::Exact(exact) => (Kind::TransverseMercatorExact, exact.device_parameters()),
+            Variant::Auto(approximate, exact) => (
+                Kind::TransverseMercatorAuto,
+                [approximate.device_parameters(), exact.device_parameters()].concat(),
+            ),
+        })
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -174,6 +194,20 @@ impl EvendenSnyder {
                 cos(origin_latitude),
             ),
         }
+    }
+
+    fn device_parameters(&self) -> Vec<f64> {
+        let (radius, to_rectifying, to_geographic) = self.meridian.parts();
+        let mut parameters = vec![
+            self.scale,
+            self.eccentricity_squared,
+            self.second_eccentricity_squared,
+            self.origin_distance,
+            radius,
+        ];
+        parameters.extend(to_rectifying.coefficients());
+        parameters.extend(to_geographic.coefficients());
+        parameters
     }
 
     fn project(&self, longitude: f64, latitude: f64) -> Result<(f64, f64), TransformError> {
@@ -265,6 +299,19 @@ impl PoderEngsager {
             rectifying_to_conformal: LatitudeSeries::new(C::RectifyingToConformal, n),
             conformal_to_rectifying,
         }
+    }
+
+    fn device_parameters(&self) -> Vec<f64> {
+        let mut parameters = vec![self.meridian_scale, self.origin_northing];
+        for series in [
+            &self.conformal_to_geographic,
+            &self.geographic_to_conformal,
+            &self.rectifying_to_conformal,
+            &self.conformal_to_rectifying,
+        ] {
+            parameters.extend(series.coefficients());
+        }
+        parameters
     }
 
     fn project(&self, longitude: f64, latitude: f64) -> Result<(f64, f64), TransformError> {

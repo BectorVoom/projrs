@@ -26,7 +26,7 @@ struct Model {
     to_case: fn(&Value) -> Result<Option<Value>>,
 }
 
-const MODELS: [Model; 4] = [
+const MODELS: [Model; 5] = [
     Model {
         name: "pipeline",
         max_steps: 25,
@@ -50,6 +50,12 @@ const MODELS: [Model; 4] = [
         max_steps: 50,
         min_cases: 60,
         to_case: remote_case,
+    },
+    Model {
+        name: "batch_run",
+        max_steps: 14,
+        min_cases: 0,
+        to_case: batch_case,
     },
 ];
 
@@ -265,4 +271,26 @@ fn remote_case(state: &Value) -> Result<Option<Value>> {
         "changes": state["changes"],
         "points": points,
     })))
+}
+
+fn batch_case(state: &Value) -> Result<Option<Value>> {
+    if state["phase"] != "done" && state["phase"] != "error" {
+        return Ok(None);
+    }
+    let states = array(&state["states"]["#map"])?.iter();
+    let states = states.map(|pair| Ok((text(&pair[0])?, pair[1].clone())));
+    let mut case = json!({"states": states.collect::<Result<serde_json::Map<_, _>>>()?});
+    for name in [
+        "backend", "fallback", "points", "obstacle", "asked", "reason", "writers",
+    ] {
+        case[name] = state[name].clone();
+    }
+    Ok(Some(case))
+}
+
+fn text(value: &Value) -> Result<String> {
+    let text = value.as_str();
+    Ok(text
+        .with_context(|| format!("{value} is not a text"))?
+        .to_owned())
 }

@@ -29,6 +29,8 @@ use std::fmt;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock};
 
+use projrs_compute::Engine;
+use projrs_core::compute_settings::{ComputeSettings, InvalidVariable};
 use projrs_core::crs::Crs;
 use projrs_core::file_system::{FileFinder, FileSystem};
 use projrs_core::network_settings::{GridCacheSettings, is_yes};
@@ -63,6 +65,8 @@ pub struct ContextBuilder {
     settings: Settings,
     only_best_default: bool,
     grid_cache_bytes: Option<u64>,
+    compute: ComputeSettings,
+    invalid_variable: Option<InvalidVariable>,
     network_client: Option<Arc<dyn NetworkClient>>,
     #[cfg(feature = "mmap")]
     maps_grids: bool,
@@ -273,6 +277,22 @@ impl ContextBuilder {
         self
     }
 
+    /// Where batches are transformed: threads and GPUs.
+    ///
+    /// This replaces all values that came from the environment, also invalid ones.
+    #[must_use]
+    pub fn compute(mut self, settings: ComputeSettings) -> Self {
+        self.compute = settings;
+        self.invalid_variable = None;
+        self
+    }
+
+    /// The settings of [`Self::compute`].
+    #[must_use]
+    pub const fn compute_settings(&self) -> &ComputeSettings {
+        &self.compute
+    }
+
     /// The plain settings.
     #[must_use]
     pub fn settings(&self) -> &Settings {
@@ -289,6 +309,8 @@ impl ContextBuilder {
                     self.grid_cache_bytes.unwrap_or(DEFAULT_CACHE_BYTES),
                 )),
                 known_grids: Mutex::default(),
+                engine: Engine::new(self.compute),
+                invalid_variable: self.invalid_variable,
                 network_client: self.network_client,
                 network: OnceLock::new(),
                 #[cfg(feature = "mmap")]
@@ -332,6 +354,10 @@ pub(crate) struct Shared {
     settings: Settings,
     /// Values of all grids.
     pub(crate) grid_cache: Arc<BlockCache>,
+    /// Transforms batches.
+    pub(crate) engine: Engine,
+    /// The first `PROJRS_*` variable with a wrong value.
+    invalid_variable: Option<InvalidVariable>,
     /// Grid files that were looked up, by name.
     pub(crate) known_grids: Mutex<HashMap<String, GridRecord>>,
     pub(crate) network_client: Option<Arc<dyn NetworkClient>>,
@@ -668,6 +694,16 @@ pub fn builder_from_env(
     if let Some(only_best) = text("PROJ_ONLY_BEST_DEFAULT") {
         builder = builder.only_best_default(is_yes(&only_best));
     }
+    for name in ComputeSettings::VARIABLES {
+        let Some(value) = get(name).filter(|value| !value.is_empty()) else {
+            continue;
+        };
+        // Text that is not Unicode is no valid value either.
+        let result = builder.compute.set_variable(name, &value.to_string_lossy());
+        if let Err(error) = result {
+            builder.invalid_variable.get_or_insert(error);
+        }
+    }
     #[cfg(feature = "sqlite")]
     if let Some(aux) = get("PROJ_AUX_DB") {
         // Auxiliary databases, used when no auxiliary paths were given
@@ -679,6 +715,21 @@ pub fn builder_from_env(
 }
 
 impl Context {
+    /// The settings for batches.
+    ///
+    /// # Errors
+    /// Returns an error if a `PROJRS_*` variable has a value that it cannot have.
+    pub fn compute_settings(&self) -> Result<&ComputeSettings, Error> {
+        match &self.shared.invalid_variable {
+            Some(problem) => Err(problem.clone().into()),
+            None => Ok(self.shared.engine.settings()),
+        }
+    }
+
+    pub(crate) fn engine(&self) -> &Engine {
+        &self.shared.engine
+    }
+
     /// Builds a context from plain values. Nothing is opened yet.
     #[must_use]
     pub fn builder() -> ContextBuilder {

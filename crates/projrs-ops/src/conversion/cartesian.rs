@@ -5,13 +5,14 @@
 
 use std::f64::consts::FRAC_PI_2;
 
+use projrs_core::device_program::{OpCode, Program};
 use projrs_core::float_math::{atan, atan2, cos, sin};
 use projrs_core::{Coord, Ellipsoid, TransformError};
 
 use crate::OperationError;
 use crate::frame::Frame;
 use crate::parameters::Parameters;
-use crate::step::{Kernel, Setup, Units};
+use crate::step::{Kernel, NoProgram, Setup, Units};
 
 /// Converts longitude, latitude, and height to geocentric coordinates (`cart`).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -115,6 +116,21 @@ impl Kernel for Cartesian {
             t: coord.t,
         })
     }
+
+    fn write_program(&self, is_forward: bool, program: &mut Program) -> Result<(), NoProgram> {
+        let ellipsoid = &self.ellipsoid;
+        let (a, es) = (ellipsoid.semi_major(), ellipsoid.eccentricity_squared());
+        if is_forward {
+            program.push(OpCode::CartesianForward, &[a, es]);
+        } else {
+            let e2s = ellipsoid.second_eccentricity_squared();
+            program.push(
+                OpCode::CartesianInverse,
+                &[a, es, ellipsoid.flattening(), e2s],
+            );
+        }
+        Ok(())
+    }
 }
 
 /// Keeps longitude and latitude; the shared changes convert them.
@@ -128,6 +144,10 @@ impl Kernel for Geocentric {
 
     fn inverse(&self, coord: Coord) -> Result<Coord, TransformError> {
         Ok(coord)
+    }
+
+    fn write_program(&self, _: bool, _: &mut Program) -> Result<(), NoProgram> {
+        Ok(())
     }
 }
 

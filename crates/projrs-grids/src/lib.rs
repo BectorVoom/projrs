@@ -6,6 +6,7 @@
 #![deny(unsafe_code)]
 
 mod cache;
+mod device_table;
 mod error;
 mod extent;
 mod file;
@@ -17,6 +18,7 @@ pub mod network;
 mod vfs;
 
 pub use cache::{BlockCache, BlockKey, DEFAULT_CACHE_BYTES};
+pub use device_table::DeviceTableError;
 pub use error::GridError;
 pub use extent::Extent;
 pub use file::{GridFile, GridFiles, LocalFile, MemoryFile, read_exact_at, read_whole};

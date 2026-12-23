@@ -3,6 +3,7 @@
 
 //! Shifts, rotations, and scalings: Helmert and Molodensky-Badekas.
 
+use projrs_core::device_program::{HelmertForm, OpCode, Program};
 use projrs_core::float_math::{cos, sin};
 use projrs_core::sexagesimal::leading_number;
 use projrs_core::{Coord, DEG_TO_RAD, TransformError};
@@ -10,7 +11,7 @@ use projrs_core::{Coord, DEG_TO_RAD, TransformError};
 use crate::OperationError;
 use crate::frame::Frame;
 use crate::parameters::{Parameters, invalid_text};
-use crate::step::{Kernel, Setup, Units};
+use crate::step::{Kernel, NoProgram, Setup, Units};
 
 const ARCSEC_TO_RAD: f64 = DEG_TO_RAD / 3600.0;
 
@@ -318,6 +319,71 @@ impl Kernel for Helmert {
             z: (r02 * x + r12 * y + r22 * z) + pz,
             t: coord.t,
         })
+    }
+
+    fn write_program(&self, is_forward: bool, program: &mut Program) -> Result<(), NoProgram> {
+        let mut push = |form, parameters: &[f64]| {
+            program.push(OpCode::Helmert { form, is_forward }, parameters);
+        };
+        let has_rates = self.rates != Rates::default();
+        let state = &self.at_epoch;
+        match self.form {
+            Form::Plane {
+                translation: [x0, y0],
+            } if has_rates => push(
+                HelmertForm::PlaneWithRates,
+                &[
+                    self.theta,
+                    self.rates.theta,
+                    self.base.scale,
+                    self.rates.shift.scale,
+                    self.rates.epoch,
+                    x0,
+                    y0,
+                ],
+            ),
+            Form::Plane {
+                translation: [x0, y0],
+            } => {
+                let (cos, sin) = (cos(state.theta), sin(state.theta));
+                let scale = state.shift.scale;
+                let (cr, sr) = if is_forward {
+                    (cos * scale, sin * scale)
+                } else {
+                    (cos / scale, sin / scale)
+                };
+                push(HelmertForm::Plane, &[cr, sr, x0, y0]);
+            }
+            Form::Space { reference } if has_rates => {
+                let (base, rates) = (&self.base, &self.rates.shift);
+                let mut parameters = Vec::with_capacity(18);
+                for values in [base, rates] {
+                    parameters.extend_from_slice(&values.translation);
+                    parameters.extend_from_slice(&values.rotation);
+                    parameters.push(values.scale);
+                }
+                parameters.push(self.rates.epoch);
+                parameters.extend_from_slice(&reference);
+                let form = HelmertForm::SpaceWithRates {
+                    is_exact: self.is_exact,
+                    is_position_vector: self.convention == RotationConvention::PositionVector,
+                    has_rotation: self.has_rotation,
+                };
+                push(form, &parameters);
+            }
+            Form::Space { .. } if self.is_translation(state) => {
+                push(HelmertForm::Translation, &state.shift.translation);
+            }
+            Form::Space { reference } => {
+                let mut parameters = Vec::with_capacity(16);
+                parameters.push(1.0 + state.shift.scale * 1e-6);
+                parameters.extend_from_slice(&state.shift.translation);
+                parameters.extend_from_slice(&reference);
+                parameters.extend_from_slice(state.matrix.as_flattened());
+                push(HelmertForm::Space, &parameters);
+            }
+        }
+        Ok(())
     }
 }
 

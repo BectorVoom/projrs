@@ -73,6 +73,7 @@ without a notice fall under `PROJ/COPYING`.
 | `crates/projrs-core/src/network_settings.rs` | `PROJ/src/filemanager.cpp` | © 2019 Even Rouault. |
 | `crates/projrs-core/src/network_settings.rs` | `PROJ/src/ctx.cpp` | © 2010 Frank Warmerdam. |
 | `crates/projrs-core/src/network_settings.rs` | `PROJ/data/proj.ini` | |
+| `crates/projrs-grids/src/device_table.rs` | `PROJ/src/grids.cpp` | © 2000 Frank Warmerdam, © 2019 Even Rouault. |
 | `crates/projrs-grids/src/extent.rs` | `PROJ/src/grids.cpp` | © 2000 Frank Warmerdam, © 2019 Even Rouault. |
 | `crates/projrs-grids/src/extent.rs` | `PROJ/src/grids.hpp` | © 2019 Even Rouault. |
 | `crates/projrs-grids/src/file.rs` | `PROJ/src/filemanager.hpp` | © 2019 Even Rouault. |
@@ -114,6 +115,16 @@ without a notice fall under `PROJ/COPYING`.
 | `crates/projrs-ops/src/conversion/geoc.rs` | `PROJ/src/conversions/geoc.cpp` | © 2017 SDFE, Thomas Knudsen. |
 | `crates/projrs-ops/src/transformation/helmert.rs` | `PROJ/src/transformations/helmert.cpp` | © 2016 Thomas Knudsen / SDFE. |
 | `crates/projrs-ops/src/transformation/helmert.rs` | `PROJ/src/datum_set.cpp` | |
+| `crates/projrs-kernels/src/helmert.rs` | `PROJ/src/transformations/helmert.cpp` | © 2016 Thomas Knudsen / SDFE. |
+| `crates/projrs-kernels/src/projection/merc.rs` | `PROJ/src/projections/merc.cpp` | |
+| `crates/projrs-kernels/src/projection/tmerc.rs` | `PROJ/src/projections/tmerc.cpp` | Poder/Engsager part based on code by K. Poder and K. Engsager, used upstream by permission of KMS, Denmark |
+| `crates/projrs-kernels/src/conversion.rs` | `PROJ/src/conversions/cart.cpp` | |
+| `crates/projrs-kernels/src/conversion.rs` | `PROJ/src/conversions/axisswap.cpp` | |
+| `crates/projrs-kernels/src/conversion.rs` | `PROJ/src/fwd.cpp` | |
+| `crates/projrs-kernels/src/conversion.rs` | `PROJ/src/inv.cpp` | |
+| `crates/projrs-kernels/src/latitude.rs` | `PROJ/src/latitudes.cpp` | © 2025 Javier Jimenez Shaw. Series from C. F. F. Karney (2024). |
+| `crates/projrs-kernels/src/latitude.rs` | `PROJ/src/phi2.cpp` | Algorithm from GeographicLib, C. F. F. Karney |
+| `crates/projrs-kernels/src/latitude.rs` | `PROJ/src/tsfn.cpp` | |
 | `crates/projrs-ops/src/transformation/molodensky.rs` | `PROJ/src/transformations/molodensky.cpp` | © 2017 Kristian Evers / SDFE. |
 | `crates/projrs-ops/src/transformation/affine.rs` | `PROJ/src/transformations/affine.cpp` | © 2018 Even Rouault. |
 | `crates/projrs-ops/src/transformation/vertoffset.rs` | `PROJ/src/transformations/vertoffset.cpp` | © 2022 Even Rouault. |
@@ -376,6 +387,13 @@ without a notice fall under `PROJ/COPYING`.
 | `crates/projrs-ops/src/projection/omerc.rs` | `PROJ/src/projections/omerc.cpp` | |
 | `crates/projrs-ops/src/projection/somerc.rs` | `PROJ/src/projections/somerc.cpp` | |
 | `crates/projrs-ops/src/projection/stere.rs` | `PROJ/src/projections/stere.cpp` | |
+| `crates/projrs-kernels/src/projection/stere.rs` | `PROJ/src/projections/stere.cpp` | |
+| `crates/projrs-kernels/src/projection/lcc.rs` | `PROJ/src/projections/lcc.cpp` | |
+| `crates/projrs-kernels/src/projection/aea.rs` | `PROJ/src/projections/aea.cpp` | |
+| `crates/projrs-kernels/src/projection/laea.rs` | `PROJ/src/projections/laea.cpp` | |
+| `crates/projrs-kernels/src/grid.rs` | `PROJ/src/grids.cpp` | © 2000 Frank Warmerdam, © 2019 Even Rouault. |
+| `crates/projrs-kernels/src/grid.rs` | `PROJ/src/transformations/hgridshift.cpp` | |
+| `crates/projrs-kernels/src/grid.rs` | `PROJ/src/transformations/vgridshift.cpp` | |
 | `crates/projrs-ops/src/projection/sterea.rs` | `PROJ/src/projections/sterea.cpp` | |
 | `crates/projrs-ops/src/projection/sterea.rs` | `PROJ/src/gauss.cpp` | |
 | `xtask/src/build_db.rs` | `PROJ/data/generate_proj_db.cmake` | |
@@ -607,3 +625,11 @@ needs the notices that these terms ask for.
 | `crates/projrs-core/tests/operation_upstream_wkt.rs` | `PROJ/test/unit/test_operation.cpp` | © 2018 Even Rouault. Expected values from upstream. |
 | `crates/projrs-core/src/conversion/input_time.rs` | `PROJ/src/iso19111/operation/singleoperation.cpp`, `PROJ/src/iso19111/operation/concatenatedoperation.cpp`, `PROJ/src/iso19111/operation/oputils.cpp` | © 2018 Even Rouault. |
 | `crates/projrs-db/tests/operation_upstream.rs` | `PROJ/test/unit/test_operation.cpp` | © 2018 Even Rouault. Expected values from upstream. |
+
+## Polynomials of the kernels
+
+`crates/projrs-kernels/src/transcendental/` has the coefficients of FreeBSD's `msun`,
+the same that the `libm` crate uses. Its notice: © 1993 by Sun Microsystems, Inc. All
+rights reserved. Developed at SunSoft, a Sun Microsystems, Inc. business. Permission to
+use, copy, modify, and distribute this software is freely granted, provided that this
+notice is preserved.

@@ -11,16 +11,18 @@ pub mod candidates;
 
 use std::sync::Arc;
 
+use projrs_compute::{BatchReport, ComputeError, FallbackReason};
 use projrs_core::conversion::CoordinateOperation;
 use projrs_core::coordinate_system::CoordinateSystem;
 use projrs_core::crs::Crs;
+use projrs_core::device_program::{OpCode, Program};
 use projrs_core::float_math::hypot;
 use projrs_core::geodesic::Geodesic;
 use projrs_core::proj_string::{ProjStringExport, ProjStringOptions};
 use projrs_core::user_input::UserObject;
 use projrs_core::{Coord, IoUnits, Operation, TransformError};
-use projrs_ops::ProjOperation;
 use projrs_ops::planner::grid_names;
+use projrs_ops::{NoProgram, ProjOperation};
 
 use self::bounds::{Bounds, BoundsTransform, HorizontalAxes};
 use self::candidates::{Candidates, LongitudeAxis};
@@ -108,6 +110,19 @@ impl PlannedOperation {
         self.runnable.is_some()
     }
 
+    /// Does not touch the counter of an `Arc`, which would slow down several threads.
+    fn transform(&self, is_forward: bool, coord: Coord) -> Result<Coord, TransformError> {
+        let operation = self.runnable.as_ref();
+        let operation = operation.ok_or(TransformError::NoOperation)?;
+        let t = self.epoch.unwrap_or(coord.t);
+        let coord = Coord { t, ..coord };
+        if is_forward {
+            operation.forward(coord)
+        } else {
+            operation.inverse(coord)
+        }
+    }
+
     fn runnable(&self) -> Option<Arc<dyn Operation>> {
         let operation = Arc::clone(self.runnable.as_ref()?);
         Some(match self.epoch {
@@ -192,24 +207,39 @@ impl Operation for AtEpoch {
     }
 }
 
-/// Some points of [`Transformer::transform_batch`] failed.
-#[derive(Clone, Copy, Debug, Eq, PartialEq, thiserror::Error)]
-#[error("{failed} points cannot be transformed")]
-pub struct BatchError {
-    /// The number of points that failed.
-    pub failed: usize,
-    /// The reason, if it is the same for all of these points.
-    pub reason: Option<TransformError>,
+/// A batch is not completely transformed.
+#[derive(Clone, Debug, Eq, PartialEq, thiserror::Error)]
+#[non_exhaustive]
+pub enum BatchError {
+    /// Some points failed. All others are transformed.
+    #[error("{failed} points cannot be transformed")]
+    Points {
+        /// The number of points that failed.
+        failed: usize,
+        /// The reason, if it is the same for all of these points.
+        reason: Option<TransformError>,
+        /// How the batch was transformed.
+        report: BatchReport,
+    },
+    /// The chosen backend cannot run the batch, and the CPU may not take over. All
+    /// points are unchanged.
+    #[error(transparent)]
+    Compute(#[from] ComputeError),
 }
 
 impl BatchError {
     /// The `PROJ_ERR_*` value that upstream reports for the same failure.
     #[must_use]
-    pub const fn upstream_code(self) -> i32 {
-        match self.reason {
-            Some(reason) => reason.upstream_code(),
+    pub const fn upstream_code(&self) -> i32 {
+        match self {
+            Self::Points {
+                reason: Some(reason),
+                ..
+            } => reason.upstream_code(),
             // `PROJ_ERR_COORD_TRANSFM`.
-            None => 2048,
+            Self::Points { .. } => 2048,
+            // `PROJ_ERR_OTHER`, because upstream has no GPUs.
+            Self::Compute(_) => 4096,
         }
     }
 }
@@ -262,6 +292,7 @@ impl Transformer {
     /// Returns an error if the text is wrong, does not describe an operation,
     /// or describes one that cannot run.
     pub fn from_operation(context: &Context, text: &str) -> Result<Self, Error> {
+        context.compute_settings()?;
         let operation = match context.create_from_user_input(text)? {
             UserObject::Operation(operation) => operation,
             UserObject::Transformation(operation) => CoordinateOperation::Transformation(operation),
@@ -338,14 +369,8 @@ impl Transformer {
         let (index, coord) = match &self.choice {
             Choice::Several(candidates) => candidates.transform(is_forward, coord)?,
             Choice::Single => {
-                let runnable = self.first().and_then(PlannedOperation::runnable);
-                let runnable = runnable.ok_or(TransformError::NoOperation)?;
-                let coord = if is_forward {
-                    runnable.forward(coord)?
-                } else {
-                    runnable.inverse(coord)?
-                };
-                (0, coord)
+                let first = self.first().ok_or(TransformError::NoOperation)?;
+                (0, first.transform(is_forward, coord)?)
             }
         };
         let operation = self.operations.get(index);
@@ -371,38 +396,51 @@ impl Transformer {
         self.operations.get(index).map(|operation| &**operation)
     }
 
-    /// Transforms all points in place.
+    /// Transforms all points in place, with several threads or on a GPU.
     ///
-    /// A point that fails gets infinite components, and the other points are
-    /// still transformed.
+    /// [`crate::ContextBuilder::compute`] chooses where. A point that fails gets
+    /// infinite components, and the other points are still transformed. The report
+    /// says what transformed the points, and why the CPU took over from a GPU.
     ///
     /// # Errors
-    /// Returns an error if a point failed.
+    /// Returns an error if a point failed, or if the chosen backend cannot run the batch.
     pub fn transform_batch(
         &self,
         direction: Direction,
         coords: &mut [Coord],
-    ) -> Result<(), BatchError> {
-        let mut result: Result<(), BatchError> = Ok(());
-        for coord in coords {
-            match self.transform(direction, *coord) {
-                Ok(transformed) => *coord = transformed,
-                Err(error) => {
-                    *coord = Coord::new(f64::INFINITY, f64::INFINITY, f64::INFINITY, f64::INFINITY);
-                    result = Err(match result {
-                        Ok(()) => BatchError {
-                            failed: 1,
-                            reason: Some(error),
-                        },
-                        Err(old) => BatchError {
-                            failed: old.failed + 1,
-                            reason: old.reason.filter(|reason| *reason == error),
-                        },
-                    });
-                }
-            }
+    ) -> Result<BatchReport, BatchError> {
+        let program = || self.program(direction);
+        let transform = |coord| self.transform(direction, coord);
+        let (report, failures) = self.context.engine().run(coords, &program, &transform)?;
+        let Some((_, first)) = failures.first() else {
+            return Ok(report);
+        };
+        let is_same = failures.iter().all(|(_, reason)| reason == first);
+        Err(BatchError::Points {
+            failed: failures.len(),
+            reason: is_same.then_some(*first),
+            report,
+        })
+    }
+
+    /// The operation for a GPU, or why there is none.
+    fn program(&self, direction: Direction) -> Result<Program, FallbackReason> {
+        if matches!(self.choice, Choice::Several(_)) {
+            return Err(FallbackReason::SeveralOperations);
         }
-        result
+        let planned = self.first();
+        let runnable = planned.and_then(|planned| planned.runnable.as_ref());
+        // Without an operation, each point has its own error.
+        let runnable = runnable.ok_or(FallbackReason::NoKernel { operation: "" })?;
+        let program = runnable.program(direction == Direction::Forward);
+        let mut program = program.map_err(|error| match error {
+            NoProgram::NoKernel { operation } => FallbackReason::NoKernel { operation },
+            NoProgram::Grids { problem } => FallbackReason::Grids { problem },
+        })?;
+        if let Some(epoch) = planned.and_then(|planned| planned.epoch) {
+            program.push_front(OpCode::SetTime, &[epoch]);
+        }
+        Ok(program)
     }
 
     /// Goes there and back `count` times, and returns the distance to the start

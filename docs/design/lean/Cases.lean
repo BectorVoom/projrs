@@ -85,6 +85,21 @@ def gridLine (file : List GridTree.Extent) : String :=
     ((GridTree.find p trees).map (toString ·.id)).getD "-"
   s!"{",".intercalate (file.map fun e => s!"{e.low}-{e.high}")} {",".intercalate found}"
 
+/-- Lists of `n` actions. A digit saves a component, and `x` to `t` restores one. -/
+def actionLists : Nat → List (List (Char × SavedSlots.Action))
+  | 0 => [[]]
+  | n + 1 => (actionLists n).flatMap fun start =>
+      [('0', .save 0), ('1', .save 1), ('x', .restore 0), ('y', .restore 1)].map
+        fun action => start ++ [action]
+
+/-- The actions, and the slot of each stored or loaded value, or `-` without a slot. -/
+def slotLine (actions : List (Char × SavedSlots.Action)) : String :=
+  let written := (SavedSlots.writeAll 16 (fun _ => []) (actions.map (·.2))).map fun list =>
+    ",".intercalate (list.map fun
+      | .store c slot => s!"s{c.val}{slot}"
+      | .load c slot => s!"l{c.val}{slot}")
+  s!"{String.ofList (actions.map (·.1))} {written.getD "full"}"
+
 def main (arguments : List String) : IO UInt32 := do
   let [directory] := arguments | do
     IO.eprintln "usage: cases <directory>"
@@ -102,4 +117,6 @@ def main (arguments : List String) : IO UInt32 := do
     bilinearLines
   write "grid_tree.txt" "Extents of the grids, then the finest one at 0, 0.5, ... 3."
     ([1, 2, 3].flatMap files ++ nestedFiles 4 |>.map gridLine)
+  write "saved_slots.txt" "Saved (0, 1) and restored (x, y) components, then stores and loads."
+    ([1, 2, 3, 4, 5].flatMap actionLists |>.map slotLine)
   return 0

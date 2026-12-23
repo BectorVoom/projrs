@@ -17,8 +17,9 @@ use std::time::Duration;
 
 use database::database;
 use projrs::{
-    Context, ContextBuilder, Coord, DEG_TO_RAD, Direction, Error, GridCacheSettings, NetworkClient,
-    NetworkError, RemoteHandle, TransformError, Transformer,
+    Backend, BackendChoice, ComputeSettings, Context, ContextBuilder, Coord, DEG_TO_RAD, Direction,
+    Error, Fallback, FallbackReason, GridCacheSettings, NetworkClient, NetworkError, RemoteHandle,
+    TransformError, Transformer,
 };
 use rusqlite::Connection;
 use tempfile::TempDir;
@@ -595,4 +596,38 @@ fn a_wrong_ca_bundle_is_an_error() {
         panic!("{result:?}");
     };
     assert!(problem.contains("missing.pem"), "{problem}");
+}
+
+/// A GPU needs all values of a grid, but a batch must not load a whole remote file.
+#[test]
+fn remote_grids_stay_on_the_cpu() {
+    let place = Place::new();
+    place.server.put("https://foo/my.gtx", grid(7.0), 1);
+    let settings = ComputeSettings {
+        backend: BackendChoice::Named(Backend::Wgpu),
+        fallback: Some(Fallback::Cpu),
+        ..ComputeSettings::default()
+    };
+    let context = place.builder().compute(settings).build();
+    for name in ["https://foo/my.gtx", "my.gtx"] {
+        let definition = format!("+proj=vgridshift +grids={name} +multiplier=1");
+        let transformer = Transformer::from_operation(&context, &definition).unwrap();
+        let mut points = [Coord::new(11.0 * DEG_TO_RAD, 11.0 * DEG_TO_RAD, 0.0, 0.0)];
+        let expected = transformer.transform(Forward, points[0]).unwrap();
+        let report = transformer.transform_batch(Forward, &mut points);
+        let report = report.unwrap();
+        assert_eq!(
+            (report.backend, points[0]),
+            (Backend::Cpu, expected),
+            "{name}"
+        );
+        // Without a GPU in the library, nobody asks for the grids.
+        if cfg!(any(feature = "vulkan", feature = "cuda", feature = "rocm")) {
+            let reason = report.fallback;
+            assert!(
+                matches!(reason, Some(FallbackReason::Grids { .. })),
+                "{name}: {reason:?}"
+            );
+        }
+    }
 }

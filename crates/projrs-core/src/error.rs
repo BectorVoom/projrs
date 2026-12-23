@@ -207,7 +207,7 @@ impl From<ExportProblem> for CoreError {
 /// Errors from transforming one coordinate.
 ///
 /// The type is `Copy` and never allocates, because it is created per point.
-#[derive(Clone, Copy, Debug, Eq, Error, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, Error, Hash, PartialEq)]
 #[non_exhaustive]
 pub enum TransformError {
     /// The input is not a valid coordinate, such as a latitude above 90°.

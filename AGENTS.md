@@ -12,6 +12,7 @@ cargo xtask api-coverage
 cargo xtask test-coverage
 cargo xtask check --clippy
 cargo nextest run --workspace --features projrs/network
+cargo nextest run --package projrs-compute --package projrs --features projrs/vulkan
 cargo test --workspace --doc
 ```
 
@@ -19,6 +20,8 @@ cargo test --workspace --doc
 
 - `PROJ/` is upstream code. Read it, but never change it.
 - No C ABI, and no C or C++ in the build without default features.
+- In `projrs-kernels`, follow `docs/design/phase4.md` section 3 instead: every
+  multiply-add is an `fma`, and NaN is found by its bits.
 - Use `projrs_core::float_math` for transcendental functions, never the `f64`
   methods. Their results differ between platforms.
 - Keep the order of floating-point operations from upstream. Do not simplify

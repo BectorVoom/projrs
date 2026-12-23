@@ -4,16 +4,18 @@
 
 //! `hgridshift` and `vgridshift`: shifts that a grid holds.
 
+use std::sync::{Arc, OnceLock};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use projrs_core::device_program::{GridTable, OpCode, Program};
 use projrs_core::{Coord, TransformError};
-use projrs_grids::{GridError, GridKind, GridList, Horizontal, Vertical};
+use projrs_grids::{DeviceTableError, GridError, GridKind, GridList, Horizontal, Vertical};
 
 use crate::OperationError;
 use crate::frame::Frame;
 use crate::operation::Resources;
 use crate::parameters::Parameters;
-use crate::step::{Kernel, Setup, Units};
+use crate::step::{Kernel, NoProgram, Setup, Units};
 
 /// Opens the grids of a `+grids` parameter, or leaves that to the first point.
 pub(crate) fn open_grids<K: GridKind>(
@@ -52,8 +54,33 @@ impl TimeLimit {
 
     /// Whether the shift applies to a coordinate with this time.
     pub(crate) fn includes(self, time: f64) -> bool {
+        !self.is_limited() || time < self.event && self.end > self.event
+    }
+
+    fn is_limited(self) -> bool {
         // Without both values, there is no limit.
-        self.end == 0.0 || self.event == 0.0 || time < self.event && self.end > self.event
+        !(self.end == 0.0 || self.event == 0.0)
+    }
+
+    /// Whether a device has to compare times, and with which time. `None` if the
+    /// shift never applies.
+    fn device_form(self) -> Option<(bool, f64)> {
+        if !self.is_limited() {
+            Some((false, 0.0))
+        } else if self.event.is_finite() && self.end > self.event {
+            Some((true, self.event))
+        } else {
+            None
+        }
+    }
+}
+
+/// The table of a list of grids, or why it cannot be built. Building it is slow.
+type Table = OnceLock<Result<Arc<GridTable>, DeviceTableError>>;
+
+fn grid_problem(problem: &impl ToString) -> NoProgram {
+    NoProgram::Grids {
+        problem: problem.to_string(),
     }
 }
 
@@ -80,6 +107,7 @@ fn current_year() -> f64 {
 pub struct HorizontalGridShift {
     grids: GridList<Horizontal>,
     limit: TimeLimit,
+    table: Table,
 }
 
 impl HorizontalGridShift {
@@ -91,6 +119,7 @@ impl HorizontalGridShift {
         Ok(Self {
             grids: open_grids(names, resources)?,
             limit: TimeLimit::default(),
+            table: OnceLock::new(),
         })
     }
 
@@ -112,6 +141,29 @@ impl Kernel for HorizontalGridShift {
     fn inverse(&self, coord: Coord) -> Result<Coord, TransformError> {
         self.apply(coord, false)
     }
+
+    fn write_program(&self, is_forward: bool, program: &mut Program) -> Result<(), NoProgram> {
+        let Some((has_limit, event)) = self.limit.device_form() else {
+            return Ok(());
+        };
+        if self
+            .grids
+            .is_empty()
+            .map_err(|error| grid_problem(&error))?
+        {
+            return Ok(());
+        }
+        let table = self
+            .table
+            .get_or_init(|| self.grids.device_table().map(Arc::new));
+        let table = Arc::clone(table.as_ref().map_err(grid_problem)?);
+        let code = OpCode::HorizontalShift {
+            is_forward,
+            has_limit,
+        };
+        program.push_with_grids(code, &[event], table);
+        Ok(())
+    }
 }
 
 /// Shifts heights by the values of a grid.
@@ -123,6 +175,7 @@ pub struct VerticalGridShift {
     /// Whether the file has millimetres under its old name and metres under the new
     /// one (the VERTCON grids).
     may_have_metres: bool,
+    table: Table,
 }
 
 impl VerticalGridShift {
@@ -153,6 +206,7 @@ impl VerticalGridShift {
             limit: TimeLimit::default(),
             multiplier,
             may_have_metres: is_from_millimetres && VERTCON.contains(&names),
+            table: OnceLock::new(),
         })
     }
 
@@ -173,6 +227,30 @@ impl VerticalGridShift {
         }
         self.grids.value_at([coord.x, coord.y], self.multiplier()?)
     }
+
+    fn write_shift(&self, is_forward: bool, program: &mut Program) -> Result<(), NoProgram> {
+        let Some((has_limit, event)) = self.limit.device_form() else {
+            return Ok(());
+        };
+        if self
+            .grids
+            .is_empty()
+            .map_err(|error| grid_problem(&error))?
+        {
+            return Ok(());
+        }
+        let multiplier = self.multiplier().map_err(|error| grid_problem(&error))?;
+        let table = self
+            .table
+            .get_or_init(|| self.grids.device_table(multiplier).map(Arc::new));
+        let table = Arc::clone(table.as_ref().map_err(grid_problem)?);
+        let code = OpCode::VerticalShift {
+            is_forward,
+            has_limit,
+        };
+        program.push_with_grids(code, &[event, multiplier], table);
+        Ok(())
+    }
 }
 
 impl Kernel for VerticalGridShift {
@@ -184,6 +262,10 @@ impl Kernel for VerticalGridShift {
     fn inverse(&self, coord: Coord) -> Result<Coord, TransformError> {
         let z = coord.z - self.value_at(coord)?;
         Ok(Coord { z, ..coord })
+    }
+
+    fn write_program(&self, is_forward: bool, program: &mut Program) -> Result<(), NoProgram> {
+        self.write_shift(is_forward, program)
     }
 }
 

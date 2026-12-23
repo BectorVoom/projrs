@@ -1,6 +1,6 @@
 [package]
 name = "projrs-compute"
-description = "GPU device selection and dispatch for projrs"
+description = "Batches of points on the CPU and on GPUs for projrs"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,3 +10,28 @@ publish.workspace = true
 
 [lints]
 workspace = true
+
+[features]
+# Uses several threads for batches on the CPU.
+parallel = ["dep:rayon"]
+# Runs batches on a GPU. The features below turn it on.
+gpu = ["dep:cubecl", "dep:projrs-kernels"]
+vulkan = ["gpu", "cubecl/vulkan"]
+metal = ["gpu", "cubecl/metal"]
+cuda = ["gpu", "cubecl/cuda"]
+rocm = ["gpu", "cubecl/rocm"]
+
+[dependencies]
+cubecl = { workspace = true, optional = true }
+projrs-core.workspace = true
+projrs-kernels = { workspace = true, optional = true }
+rayon = { workspace = true, optional = true }
+thiserror.workspace = true
+
+[dev-dependencies]
+projrs-grids = { workspace = true, features = ["geotiff"] }
+projrs-kernels.workspace = true
+projrs-ops.workspace = true
+projrs-test-support.workspace = true
+serde.workspace = true
+serde_json.workspace = true

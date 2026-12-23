@@ -1,6 +1,7 @@
 // Upstream: PROJ/src/projections/aea.cpp
 use std::f64::consts::FRAC_PI_2;
 
+use projrs_core::device_program::ProjectionKind;
 use projrs_core::float_math::{asin, atan2, cos, hypot, ln, sin};
 use projrs_core::latitude::{AuthalicCoefficients, parallel_radius};
 use projrs_core::{Ellipsoid, TransformError};
@@ -173,6 +174,23 @@ impl AlbersEqualArea {
 }
 
 impl Projection for AlbersEqualArea {
+    fn device_form(&self) -> Option<(ProjectionKind, Vec<f64>)> {
+        let mut parameters = vec![self.cone, self.constant, self.unit, self.origin_radius];
+        let kind = match &self.kind {
+            AlbersKind::Spherical { doubled_cone } => {
+                parameters.push(*doubled_cone);
+                ProjectionKind::AlbersSphere
+            }
+            AlbersKind::Ellipsoidal { authalic, ec, .. } => {
+                let (has_series, numbers) = authalic.parts();
+                parameters.push(*ec);
+                parameters.extend(numbers);
+                ProjectionKind::Albers { has_series }
+            }
+        };
+        Some((kind, parameters))
+    }
+
     fn project(&self, longitude: f64, latitude: f64) -> Result<(f64, f64), TransformError> {
         let rho = self.constant
             - match self.kind {

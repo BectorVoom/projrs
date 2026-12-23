@@ -9,7 +9,7 @@
 mod database;
 
 use projrs::{
-    AreaOfInterest, BatchError, Context, Coord, Direction, Error, IoUnits, Operation,
+    AreaOfInterest, Backend, BatchError, Context, Coord, Direction, Error, IoUnits, Operation,
     TransformError, Transformer,
 };
 
@@ -440,11 +440,14 @@ fn failures_in_a_batch() {
     let mut coords = [good, bad, good, bad];
     let error = transformer.transform_batch(Forward, &mut coords);
     let reason = transformer.forward(bad).unwrap_err();
-    let expected = BatchError {
+    let report = transformer.transform_batch(Forward, &mut [good]).unwrap();
+    assert_eq!((report.backend, &report.fallback), (Backend::Cpu, &None));
+    let expected = BatchError::Points {
         failed: 2,
         reason: Some(reason),
+        report: report.clone(),
     };
-    assert_eq!(error, Err(expected));
+    assert_eq!(error, Err(expected.clone()));
     assert_eq!(expected.upstream_code(), reason.upstream_code());
     assert_eq!(coords[0], transformer.forward(good).unwrap());
     assert_eq!(coords[2], coords[0]);
@@ -452,13 +455,14 @@ fn failures_in_a_batch() {
     let far_pole = Coord::from_xy(0.1, -std::f64::consts::FRAC_PI_2);
     let mixed = transformer.transform_batch(Forward, &mut [bad, far_pole, bad]);
     assert_ne!(transformer.forward(far_pole).unwrap_err(), reason);
-    let expected = BatchError {
+    let expected = BatchError::Points {
         failed: 3,
         reason: None,
+        report: report.clone(),
     };
-    assert_eq!(mixed, Err(expected));
+    assert_eq!(mixed, Err(expected.clone()));
     assert_eq!(expected.upstream_code(), 2048);
-    assert_eq!(transformer.transform_batch(Inverse, &mut []), Ok(()));
+    assert_eq!(transformer.transform_batch(Inverse, &mut []), Ok(report));
 }
 
 #[test]

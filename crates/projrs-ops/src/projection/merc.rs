@@ -1,6 +1,7 @@
 // Upstream: PROJ/src/projections/merc.cpp
 use std::f64::consts::FRAC_PI_2;
 
+use projrs_core::device_program::ProjectionKind;
 use projrs_core::float_math::{asinh, atan, atanh, cos, sin, sin_cos, sinh, tan};
 use projrs_core::latitude::{parallel_radius, tan_latitude_from_sinh_isometric};
 use projrs_core::{Ellipsoid, TransformError};
@@ -83,6 +84,17 @@ impl Projection for Mercator {
             tan_latitude_from_sinh_isometric(sinh_isometric, self.eccentricity)?
         };
         Ok((x / self.scale, atan(tan_latitude)))
+    }
+
+    fn device_form(&self) -> Option<(ProjectionKind, Vec<f64>)> {
+        Some(if self.eccentricity == 0.0 {
+            (ProjectionKind::MercatorSphere, vec![self.scale])
+        } else {
+            (
+                ProjectionKind::Mercator,
+                vec![self.scale, self.eccentricity],
+            )
+        })
     }
 }
 

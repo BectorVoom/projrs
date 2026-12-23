@@ -2,6 +2,7 @@
 
 //! Changes of the units of lengths, angles, and times.
 
+use projrs_core::device_program::{OpCode, Program};
 use projrs_core::sexagesimal::leading_number;
 use projrs_core::unit::{ANGULAR_UNITS, LINEAR_UNITS, ProjUnit};
 use projrs_core::{Coord, TransformError};
@@ -9,7 +10,7 @@ use projrs_core::{Coord, TransformError};
 use crate::OperationError;
 use crate::frame::Frame;
 use crate::parameters::{Parameters, invalid_text};
-use crate::step::{Kernel, Setup, Units};
+use crate::step::{Kernel, NoProgram, Setup, Units};
 
 /// Dates beyond these limits are rejected. Upstream counts the years one by
 /// one, so it would not come to an end for them.
@@ -237,6 +238,22 @@ impl Kernel for UnitConvert {
             z: coord.z / self.vertical,
             t: Self::change_time(coord.t, self.time_out, self.time_in)?,
         })
+    }
+
+    fn write_program(&self, is_forward: bool, program: &mut Program) -> Result<(), NoProgram> {
+        // Dates need whole numbers and loops over the years.
+        if self.time_in.is_some() || self.time_out.is_some() {
+            return Err(NoProgram::default());
+        }
+        let (mut horizontal, mut vertical) = (self.horizontal, self.vertical);
+        if !is_forward {
+            (horizontal, vertical) = (1.0 / horizontal, 1.0 / vertical);
+        }
+        program.push(
+            OpCode::ScaleThenAdd,
+            &[horizontal, horizontal, vertical, -0.0, -0.0, -0.0],
+        );
+        Ok(())
     }
 }
 

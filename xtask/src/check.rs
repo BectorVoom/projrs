@@ -16,15 +16,7 @@ const ALLOWED_DEPENDENCIES: &[(&str, &[&str])] = &[
     ("projrs-grids", &["projrs-core"]),
     ("projrs-ops", &["projrs-core", "projrs-grids"]),
     ("projrs-kernels", &["projrs-core"]),
-    (
-        "projrs-compute",
-        &[
-            "projrs-core",
-            "projrs-grids",
-            "projrs-ops",
-            "projrs-kernels",
-        ],
-    ),
+    ("projrs-compute", &["projrs-core", "projrs-kernels"]),
     (
         "projrs",
         &[
@@ -160,6 +152,23 @@ pub fn run(options: Options) -> Result<()> {
             "--features",
             "embedded-db,network,testing",
         ])?;
+        compile(&[
+            "--package",
+            "projrs",
+            "--package",
+            "projrs-compute",
+            "--all-targets",
+            "--features",
+            "projrs/vulkan,projrs/testing",
+        ])?;
+        // The build needs the tools of the vendors. With this variable, their packages
+        // skip that, which is enough to check the types.
+        crate::run(
+            Command::new("cargo")
+                .env("DOCS_RS", "1")
+                .args(["check", "--locked", "--package", "projrs-compute"])
+                .args(["--features", "cuda,rocm"]),
+        )?;
     }
     Ok(())
 }

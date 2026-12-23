@@ -220,6 +220,13 @@ impl MeridianDistance {
         }
     }
 
+    /// The radius of the rectifying sphere, relative to the semi-major axis, and the
+    /// series to and from the rectifying latitude.
+    #[must_use]
+    pub const fn parts(&self) -> (f64, &LatitudeSeries, &LatitudeSeries) {
+        (self.radius, &self.to_rectifying, &self.to_geographic)
+    }
+
     /// Distance to a latitude whose sine and cosine are already known.
     #[must_use]
     pub fn distance(&self, latitude: f64, sin: f64, cos: f64) -> f64 {
@@ -353,6 +360,21 @@ impl AuthalicCoefficients {
     #[must_use]
     pub const fn one_minus_eccentricity_squared(&self) -> f64 {
         1.0 - self.eccentricity_squared
+    }
+
+    /// Whether the series are used alone, and all numbers for a device: eccentricity,
+    /// one minus its square, `q` at the pole, and the series to and from the authalic
+    /// latitude.
+    #[must_use]
+    pub fn parts(&self) -> (bool, Vec<f64>) {
+        let mut numbers = vec![
+            self.eccentricity,
+            self.one_minus_eccentricity_squared(),
+            self.quotient_at_pole,
+        ];
+        numbers.extend(self.to_authalic.coefficients());
+        numbers.extend(self.to_geographic.coefficients());
+        (self.third_flattening.abs() < 0.01, numbers)
     }
 
     /// Prepares the coefficients for an ellipsoid.
