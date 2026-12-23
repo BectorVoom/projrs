@@ -1,0 +1,253 @@
+# Inputs for `cargo xtask gen-reference`: projections of the world. See `projection.toml`.
+
+[[case]]
+id = "mill-sphere"
+definition = "+proj=mill +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "natearth-sphere"
+definition = "+proj=natearth +a=6400000"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "natearth2-sphere"
+definition = "+proj=natearth2 +ellps=GRS80"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "nell-sphere"
+definition = "+proj=nell +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "nell_h-sphere"
+definition = "+proj=nell_h +R=6371000 +lon_0=20"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "nicol-sphere"
+definition = "+proj=nicol +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "patterson-sphere"
+definition = "+proj=patterson +ellps=GRS80"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "putp2-sphere"
+definition = "+proj=putp2 +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "putp3-sphere"
+definition = "+proj=putp3 +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "putp3p-sphere"
+definition = "+proj=putp3p +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "putp4p-sphere"
+definition = "+proj=putp4p +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "weren-sphere"
+definition = "+proj=weren +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "putp5-sphere"
+definition = "+proj=putp5 +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "putp5p-sphere"
+definition = "+proj=putp5p +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "putp6-sphere"
+definition = "+proj=putp6 +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "putp6p-sphere"
+definition = "+proj=putp6p +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "robin-sphere"
+definition = "+proj=robin +ellps=WGS84"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "rpoly-sphere"
+definition = "+proj=rpoly +R=6371000 +lat_0=10"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "rpoly-scale"
+definition = "+proj=rpoly +R=6371000 +lat_ts=40"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "kav5-sphere"
+definition = "+proj=kav5 +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "qua_aut-sphere"
+definition = "+proj=qua_aut +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "mbt_s-sphere"
+definition = "+proj=mbt_s +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "fouc-sphere"
+definition = "+proj=fouc +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "tcc-sphere"
+definition = "+proj=tcc +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "tcea-sphere"
+definition = "+proj=tcea +R=6371000 +k=0.9 +lat_0=20"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "times-sphere"
+definition = "+proj=times +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "tobmerc-sphere"
+definition = "+proj=tobmerc +R=6371000 +k_0=0.8"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "urm5-sphere"
+definition = "+proj=urm5 +R=6371000 +n=0.9 +alpha=2 +q=4"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "urmfps-sphere"
+definition = "+proj=urmfps +R=6371000 +n=0.5"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "wag1-sphere"
+definition = "+proj=wag1 +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "vandg-sphere"
+definition = "+proj=vandg +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "vandg2-sphere"
+definition = "+proj=vandg2 +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "vandg3-sphere"
+definition = "+proj=vandg3 +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "vandg4-sphere"
+definition = "+proj=vandg4 +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "wag2-sphere"
+definition = "+proj=wag2 +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "wag3-sphere"
+definition = "+proj=wag3 +R=6371000 +lat_ts=30"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "wag7-sphere"
+definition = "+proj=wag7 +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "wink1-sphere"
+definition = "+proj=wink1 +R=6371000 +lat_ts=50"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "wink2-sphere"
+definition = "+proj=wink2 +R=6371000 +lat_1=50"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "hammer-sphere"
+definition = "+proj=hammer +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "hammer-shape"
+definition = "+proj=hammer +ellps=GRS80 +W=0.25 +M=0.7"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "vandg-over"
+definition = "+proj=vandg +R=6371000 +over"
+longitude = { start = -330.0, end = 330.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }

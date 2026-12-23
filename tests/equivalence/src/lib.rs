@@ -3,7 +3,7 @@
 #![deny(unsafe_code)]
 
 mod definition;
-pub mod gie;
+mod resources;
 
 use std::path::{Path, PathBuf};
 

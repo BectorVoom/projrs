@@ -1,0 +1,262 @@
+# Inputs for `cargo xtask gen-reference`: Tier 2 projections. See `projection.toml`.
+
+[[case]]
+id = "bonne-ellipsoid"
+definition = "+proj=bonne +ellps=GRS80 +lat_1=45 +lon_0=10"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "bonne-south-sphere"
+definition = "+proj=bonne +R=6371000 +lat_1=-30"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "bonne-werner"
+definition = "+proj=bonne +R=6371000 +lat_1=90"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "cea-ellipsoid"
+definition = "+proj=cea +ellps=GRS80 +lat_ts=30 +x_0=1000"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "cea-sphere"
+definition = "+proj=cea +R=6371228"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "cea-scale"
+definition = "+proj=cea +ellps=intl +k_0=0.9"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "eqdc-ellipsoid"
+definition = "+proj=eqdc +ellps=GRS80 +lat_1=55 +lat_2=60 +lat_0=30"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "eqdc-one-parallel"
+definition = "+proj=eqdc +ellps=GRS80 +lat_1=-40 +lat_2=-40"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "eqdc-sphere"
+definition = "+proj=eqdc +R=6371000 +lat_1=-20 +lat_2=-60 +lon_0=20"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "geos-ellipsoid"
+definition = "+proj=geos +ellps=GRS80 +h=35785831 +lon_0=9"
+longitude = { start = -90.0, end = 90.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "geos-sweep-x"
+definition = "+proj=geos +ellps=GRS80 +h=35785831 +lon_0=-75 +sweep=x"
+longitude = { start = -160.0, end = 10.0, count = 13 }
+latitude = { start = -80.0, end = 80.0, count = 9 }
+
+[[case]]
+id = "geos-sphere"
+definition = "+proj=geos +R=6371000 +h=35785831"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "geos-sphere-sweep-x"
+definition = "+proj=geos +R=6371000 +h=35785831 +sweep=x"
+longitude = { start = -80.0, end = 80.0, count = 13 }
+latitude = { start = -80.0, end = 80.0, count = 9 }
+
+[[case]]
+id = "gnom-ellipsoid"
+definition = "+proj=gnom +ellps=GRS80 +lat_0=40 +lon_0=-3"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "gnom-oblique"
+definition = "+proj=gnom +R=6371000 +lat_0=-35 +lon_0=20"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "gnom-equator"
+definition = "+proj=gnom +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "gnom-north"
+definition = "+proj=gnom +R=6371000 +lat_0=90"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "gnom-south"
+definition = "+proj=gnom +R=6371000 +lat_0=-90"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "krovak-default"
+definition = "+proj=krovak +ellps=GRS80"
+longitude = { start = -30.0, end = 60.0, count = 13 }
+latitude = { start = 20.0, end = 80.0, count = 9 }
+
+[[case]]
+id = "krovak-czech"
+definition = "+proj=krovak +czech +lat_0=49.5 +lon_0=24.8333333333333 +k=0.9999 +x_0=100 +y_0=200 +ellps=bessel"
+longitude = { start = 10.0, end = 25.0, count = 13 }
+latitude = { start = 45.0, end = 53.0, count = 9 }
+
+[[case]]
+id = "mod_krovak-default"
+definition = "+proj=mod_krovak +ellps=bessel +x_0=5000000 +y_0=5000000"
+longitude = { start = 10.0, end = 25.0, count = 13 }
+latitude = { start = 45.0, end = 53.0, count = 9 }
+
+[[case]]
+id = "mod_krovak-czech"
+definition = "+proj=mod_krovak +czech +ellps=bessel +x_0=5000000 +y_0=5000000"
+longitude = { start = 10.0, end = 25.0, count = 13 }
+latitude = { start = 45.0, end = 53.0, count = 9 }
+
+[[case]]
+id = "labrd-madagascar"
+definition = "+proj=labrd +lat_0=-18.9 +lon_0=46.4372291666667 +azi=18.9 +k_0=0.9995 +x_0=400000 +y_0=800000 +ellps=intl"
+longitude = { start = 42.0, end = 52.0, count = 13 }
+latitude = { start = -27.0, end = -11.0, count = 9 }
+
+[[case]]
+id = "labrd-sphere"
+definition = "+proj=labrd +R=6371000 +lat_0=2 +lon_0=0.5"
+longitude = { start = -20.0, end = 20.0, count = 13 }
+latitude = { start = -30.0, end = 30.0, count = 9 }
+
+[[case]]
+id = "nzmg-default"
+definition = "+proj=nzmg +ellps=intl"
+longitude = { start = 165.0, end = 180.0, count = 13 }
+latitude = { start = -48.0, end = -33.0, count = 9 }
+
+[[case]]
+id = "ortho-ellipsoid"
+definition = "+proj=ortho +ellps=GRS80 +lat_0=52 +lon_0=5 +x_0=100"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "ortho-ellipsoid-equator"
+definition = "+proj=ortho +ellps=GRS80"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "ortho-ellipsoid-north"
+definition = "+proj=ortho +ellps=GRS80 +lat_0=90"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "ortho-ellipsoid-south"
+definition = "+proj=ortho +ellps=GRS80 +lat_0=-90"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "ortho-turned"
+definition = "+proj=ortho +ellps=GRS80 +lat_0=37.6 +lon_0=-122.4 +k_0=0.99 +alpha=27.7"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "ortho-sphere"
+definition = "+proj=ortho +R=6371000 +lat_0=-40 +alpha=10"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "ortho-sphere-equator"
+definition = "+proj=ortho +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "ortho-sphere-north"
+definition = "+proj=ortho +R=6371000 +lat_0=90"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "ortho-sphere-south"
+definition = "+proj=ortho +R=6371000 +lat_0=-90"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "poly-ellipsoid"
+definition = "+proj=poly +ellps=GRS67 +lon_0=-54 +lat_0=10 +x_0=5000000 +y_0=10000000"
+longitude = { start = -150.0, end = 40.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "poly-sphere"
+definition = "+proj=poly +R=6371000 +lat_0=20"
+longitude = { start = -90.0, end = 90.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "tmerczoned-ellipsoid"
+definition = "+proj=tmerczoned +ellps=WGS84 +lon_0=-180 +width=6 +k_0=0.9996 +x_0=500000"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "tmerczoned-sphere"
+definition = "+proj=tmerczoned +R=6371000 +lon_0=0 +width=15"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+# At the poles, `ob_tran` takes the arcsine of 1. One unit in the last place of that is
+# 1.5e-8 radians, so upstream and projrs differ where the sines of glibc and `libm` do.
+# The poles of these cases are chosen where they do not.
+[[case]]
+id = "ob_tran-pole"
+definition = "+proj=ob_tran +o_proj=merc +ellps=GRS80 +o_lon_p=20 +o_lat_p=60 +lon_0=10"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "ob_tran-transverse"
+definition = "+proj=ob_tran +o_proj=eqc +R=6371000 +o_lon_p=-30 +o_lat_p=0"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "ob_tran-longlat"
+definition = "+proj=ob_tran +o_proj=longlat +R=6371229 +o_lon_p=-162 +o_lat_p=39 +lon_0=180"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "ob_tran-azimuth"
+definition = "+proj=ob_tran +o_proj=laea +ellps=WGS84 +o_alpha=30 +o_lon_c=10 +o_lat_c=40"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }
+
+[[case]]
+id = "ob_tran-points"
+definition = "+proj=ob_tran +o_proj=eqearth +R=6371000 +o_lon_1=10 +o_lat_1=20 +o_lon_2=40 +o_lat_2=-31"
+longitude = { start = -180.0, end = 180.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }

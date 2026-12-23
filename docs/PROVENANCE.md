@@ -21,6 +21,63 @@ without a notice fall under `PROJ/COPYING`.
 
 | Rust file | Upstream file | Notes |
 | --- | --- | --- |
+| `crates/projrs-cli/src/cct.rs` | `PROJ/src/apps/cct.cpp` | |
+| `crates/projrs-cli/src/cs2cs.rs` | `PROJ/src/apps/cs2cs.cpp` | |
+| `crates/projrs-cli/src/geod.rs` | `PROJ/src/apps/geod.cpp` | |
+| `crates/projrs-cli/src/geod.rs` | `PROJ/src/apps/geod_set.cpp` | |
+| `crates/projrs-cli/src/geod.rs` | `PROJ/src/apps/geod_interface.cpp` | |
+| `crates/projrs-cli/src/gie/mod.rs` | `PROJ/src/apps/gie.cpp` | © 2017 Thomas Knudsen, SDFE. |
+| `crates/projrs-cli/src/gie/reader.rs` | `PROJ/src/apps/gie.cpp` | © 2017 Thomas Knudsen, SDFE. Commands and numbers. |
+| `crates/projrs-cli/src/gie/reader.rs` | `PROJ/src/dmstor.cpp` | Degrees, minutes, and seconds in input. |
+| `crates/projrs-cli/src/gie/compare.rs` | `PROJ/src/apps/gie.cpp` | © 2017 Thomas Knudsen, SDFE. Tolerances and distances. |
+| `crates/projrs-cli/src/gie/runner.rs` | `PROJ/src/apps/gie.cpp` | © 2017 Thomas Knudsen, SDFE. |
+| `crates/projrs-cli/src/gie/runner.rs` | `PROJ/src/trans.cpp` | Round trips. |
+| `crates/projrs-cli/tests/gie_reader.rs` | `PROJ/src/apps/gie.cpp` | © 2017 Thomas Knudsen, SDFE. Tests for the `.gie` reader. |
+| `crates/projrs-cli/tests/gie_files.rs` | `PROJ/test/CMakeLists.txt` | |
+| `crates/projrs-cli/src/proj.rs` | `PROJ/src/apps/proj.cpp` | |
+| `crates/projrs-cli/src/proj.rs` | `PROJ/src/pr_list.cpp` | |
+| `crates/projrs-cli/src/projinfo/mod.rs` | `PROJ/src/apps/projinfo.cpp`, `PROJ/src/apps/projinfo_lib.cpp` | |
+| `crates/projrs-cli/src/projinfo/areas.rs` | `PROJ/src/apps/projinfo_lib.cpp` | |
+| `crates/projrs-cli/src/projinfo/completion.rs` | `PROJ/src/apps/projinfo_lib.cpp` | |
+| `crates/projrs-cli/src/projinfo/crs_list.rs` | `PROJ/src/apps/projinfo_lib.cpp` | |
+| `crates/projrs-cli/src/projinfo/database.rs` | `PROJ/src/apps/projinfo_lib.cpp` | |
+| `crates/projrs-cli/src/projinfo/export.rs` | `PROJ/src/apps/projinfo_lib.cpp` | |
+| `crates/projrs-cli/src/projinfo/identification.rs` | `PROJ/src/apps/projinfo_lib.cpp` | |
+| `crates/projrs-cli/src/projinfo/object_input.rs` | `PROJ/src/apps/projinfo_lib.cpp` | |
+| `crates/projrs-cli/src/projinfo/operations.rs` | `PROJ/src/apps/projinfo_lib.cpp` | |
+| `crates/projrs-cli/src/projinfo/options.rs` | `PROJ/src/apps/projinfo_lib.cpp` | |
+| `crates/projrs-cli/src/projinfo/report.rs` | `PROJ/src/apps/projinfo_lib.cpp` | |
+| `crates/projrs-cli/src/projinfo/insert_sql.rs` | `PROJ/src/apps/projinfo_lib.cpp`, `PROJ/src/iso19111/factory.cpp` | |
+| `crates/projrs-cli/src/projinfo/export_errors.rs` | `PROJ/src/iso19111/crs.cpp`, `PROJ/src/iso19111/operation/transformation.cpp`, `PROJ/src/iso19111/operation/concatenatedoperation.cpp` | |
+| `crates/projrs-cli/src/projsync/mod.rs` | `PROJ/src/apps/projsync.cpp` | |
+| `crates/projrs-cli/src/projsync/options.rs` | `PROJ/src/apps/projsync.cpp` | |
+| `crates/projrs-cli/src/projsync/selection.rs` | `PROJ/src/apps/projsync.cpp` | |
+| `crates/projrs-cli/tests/projinfo.rs` | `PROJ/test/cli/test_projinfo.sh`, `PROJ/test/cli/test_projinfo_out.dist` | |
+| `crates/projrs-cli/tests/projsync.rs` | `PROJ/test/cli/test_projsync.sh` | |
+| `crates/projrs-cli/tests/upstream_cases.rs` | `PROJ/test/cli/run_cli_test.py` | |
+| `crates/projrs-cli/tests/data_directory/mod.rs` | `PROJ/data/CMakeLists.txt` | |
+| `crates/projrs-core/src/wkt/messages.rs` | `PROJ/src/iso19111/io.cpp`, `PROJ/src/wkt_parser.cpp` | |
+| `crates/projrs-cli/src/cs2cs/areas.rs` | `PROJ/src/apps/cs2cs.cpp` | |
+| `crates/projrs-cli/src/cs2cs/command_line.rs` | `PROJ/src/apps/cs2cs.cpp` | |
+| `crates/projrs-cli/src/messages.rs` | `PROJ/src/apps/emess.cpp` | |
+| `crates/projrs-cli/src/messages.rs` | `PROJ/src/strerrno.cpp` | |
+| `crates/projrs-cli/src/messages.rs` | `PROJ/src/release.cpp` | |
+| `crates/projrs-cli/src/number_output.rs` | `PROJ/src/apps/utils.cpp` | |
+| `crates/projrs-cli/src/input.rs` | `PROJ/src/dmstor.cpp` | |
+| `crates/projrs-cli/src/listings.rs` | `PROJ/src/apps/proj.cpp` | |
+| `crates/projrs-cli/src/listings.rs` | `PROJ/src/apps/cs2cs.cpp` | |
+| `crates/projrs-cli/src/listings.rs` | `PROJ/src/apps/geod.cpp` | |
+| `crates/projrs-cli/src/list_tables.rs` | `PROJ/src/pj_list.h` | Names and descriptions of the operations. |
+| `crates/projrs-cli/src/list_tables.rs` | `PROJ/src/ellps.cpp` | Texts of the ellipsoids. |
+| `crates/projrs-cli/src/cct_usage.txt` | `PROJ/src/apps/cct.cpp` | The usage text. |
+| `crates/projrs-cli/src/options.rs` | `PROJ/src/apps/optargpm.h` | |
+| `crates/projrs-cli/src/numbers.rs` | `PROJ/src/apps/proj_strtod.cpp` | |
+| `crates/projrs-cli/src/numbers.rs` | `PROJ/src/coordinates.cpp` | Degrees and radians. |
+| `crates/projrs-cli/tests/cct.rs` | `PROJ/src/apps/cct.cpp` | Cases with the output of upstream's program. |
+| `crates/projrs-cli/tests/cs2cs.rs` | `PROJ/src/apps/cs2cs.cpp` | Cases with the output of upstream's program. |
+| `crates/projrs-cli/tests/geod.rs` | `PROJ/src/apps/geod.cpp` | Cases with the output of upstream's program. |
+| `crates/projrs-cli/tests/proj.rs` | `PROJ/src/apps/proj.cpp` | Cases with the output of upstream's program. |
+| `crates/projrs-cli/tests/cs2cs_locale.rs` | `PROJ/test/cli/test_cs2cs_locale.sh` | |
 | `crates/projrs-core/src/datum/proj_datum.rs` | `PROJ/src/datums.cpp` | |
 | `crates/projrs-ops/src/parameters.rs` | `PROJ/src/param.cpp` | |
 | `crates/projrs-ops/src/frame.rs` | `PROJ/src/init.cpp` | |
@@ -375,7 +432,128 @@ without a notice fall under `PROJ/COPYING`.
 | `crates/projrs-db/src/insert/compound.rs` | `PROJ/src/iso19111/factory.cpp` | © 2018 Even Rouault. Compound CRSs. |
 | `crates/projrs-db/src/insert/conversion.rs` | `PROJ/src/iso19111/factory.cpp` | © 2018 Even Rouault. Conversions. |
 | `crates/projrs-ops/src/projection/lcc.rs` | `PROJ/src/projections/lcc.cpp` | |
+| `crates/projrs-ops/src/projection/meridian_series.rs` | `PROJ/src/proj_mdist.cpp` | |
 | `crates/projrs-ops/src/projection/merc.rs` | `PROJ/src/projections/merc.cpp` | |
+| `crates/projrs-ops/src/projection/airy.rs` | `PROJ/src/projections/airy.cpp` | |
+| `crates/projrs-ops/src/projection/aitoff.rs` | `PROJ/src/projections/aitoff.cpp` | |
+| `crates/projrs-ops/src/projection/bacon.rs` | `PROJ/src/projections/bacon.cpp` | |
+| `crates/projrs-ops/src/projection/bertin1953.rs` | `PROJ/src/projections/bertin1953.cpp` | |
+| `crates/projrs-ops/src/projection/bipc.rs` | `PROJ/src/projections/bipc.cpp` | |
+| `crates/projrs-ops/src/projection/calcofi.rs` | `PROJ/src/projections/calcofi.cpp` | |
+| `crates/projrs-ops/src/projection/chamb.rs` | `PROJ/src/projections/chamb.cpp` | |
+| `crates/projrs-ops/src/projection/gstmerc.rs` | `PROJ/src/projections/gstmerc.cpp` | |
+| `crates/projrs-ops/src/projection/imw_p.rs` | `PROJ/src/projections/imw_p.cpp` | |
+| `crates/projrs-ops/src/projection/lcca.rs` | `PROJ/src/projections/lcca.cpp` | |
+| `crates/projrs-ops/src/projection/mod_ster.rs` | `PROJ/src/projections/mod_ster.cpp` | |
+| `crates/projrs-ops/src/projection/nsper.rs` | `PROJ/src/projections/nsper.cpp` | |
+| `crates/projrs-ops/src/projection/ocea.rs` | `PROJ/src/projections/ocea.cpp` | |
+| `crates/projrs-ops/src/projection/oea.rs` | `PROJ/src/projections/oea.cpp` | |
+| `crates/projrs-ops/src/projection/rouss.rs` | `PROJ/src/projections/rouss.cpp` | |
+| `crates/projrs-ops/src/projection/sch.rs` | `PROJ/src/projections/sch.cpp` | |
+| `crates/projrs-ops/src/projection/sconics.rs` | `PROJ/src/projections/sconics.cpp` | |
+| `crates/projrs-ops/src/projection/som.rs` | `PROJ/src/projections/som.cpp` | |
+| `crates/projrs-ops/src/projection/tpeqd.rs` | `PROJ/src/projections/tpeqd.cpp` | |
+| `crates/projrs-ops/src/projection/august.rs` | `PROJ/src/projections/august.cpp` | |
+| `crates/projrs-ops/src/projection/boggs.rs` | `PROJ/src/projections/boggs.cpp` | |
+| `crates/projrs-ops/src/projection/cc.rs` | `PROJ/src/projections/cc.cpp` | |
+| `crates/projrs-ops/src/projection/ccon.rs` | `PROJ/src/projections/ccon.cpp` | |
+| `crates/projrs-ops/src/projection/collg.rs` | `PROJ/src/projections/collg.cpp` | |
+| `crates/projrs-ops/src/projection/comill.rs` | `PROJ/src/projections/comill.cpp` | |
+| `crates/projrs-ops/src/projection/crast.rs` | `PROJ/src/projections/crast.cpp` | |
+| `crates/projrs-ops/src/projection/denoy.rs` | `PROJ/src/projections/denoy.cpp` | |
+| `crates/projrs-ops/src/projection/eck1.rs` | `PROJ/src/projections/eck1.cpp` | |
+| `crates/projrs-ops/src/projection/eck2.rs` | `PROJ/src/projections/eck2.cpp` | |
+| `crates/projrs-ops/src/projection/eck3.rs` | `PROJ/src/projections/eck3.cpp` | |
+| `crates/projrs-ops/src/projection/eck4.rs` | `PROJ/src/projections/eck4.cpp` | |
+| `crates/projrs-ops/src/projection/eck5.rs` | `PROJ/src/projections/eck5.cpp` | |
+| `crates/projrs-ops/src/projection/fahey.rs` | `PROJ/src/projections/fahey.cpp` | |
+| `crates/projrs-ops/src/projection/fouc_s.rs` | `PROJ/src/projections/fouc_s.cpp` | |
+| `crates/projrs-ops/src/projection/gall.rs` | `PROJ/src/projections/gall.cpp` | |
+| `crates/projrs-ops/src/projection/gins8.rs` | `PROJ/src/projections/gins8.cpp` | |
+| `crates/projrs-ops/src/projection/hatano.rs` | `PROJ/src/projections/hatano.cpp` | |
+| `crates/projrs-ops/src/projection/lagrng.rs` | `PROJ/src/projections/lagrng.cpp` | |
+| `crates/projrs-ops/src/projection/larr.rs` | `PROJ/src/projections/larr.cpp` | |
+| `crates/projrs-ops/src/projection/lask.rs` | `PROJ/src/projections/lask.cpp` | |
+| `crates/projrs-ops/src/projection/loxim.rs` | `PROJ/src/projections/loxim.cpp` | |
+| `crates/projrs-ops/src/projection/mbt_fps.rs` | `PROJ/src/projections/mbt_fps.cpp` | |
+| `crates/projrs-ops/src/projection/mbtfpp.rs` | `PROJ/src/projections/mbtfpp.cpp` | |
+| `crates/projrs-ops/src/projection/mbtfpq.rs` | `PROJ/src/projections/mbtfpq.cpp` | |
+| `crates/projrs-ops/src/projection/adams.rs` | `PROJ/src/projections/adams.cpp` | |
+| `crates/projrs-ops/src/projection/airocean.rs` | `PROJ/src/projections/airocean.cpp` | |
+| `crates/projrs-ops/src/projection/airocean_faces.rs` | `PROJ/src/projections/airocean.cpp` | |
+| `crates/projrs-ops/src/projection/gn_sinu.rs` | `PROJ/src/projections/gn_sinu.cpp` | |
+| `crates/projrs-ops/src/projection/goode.rs` | `PROJ/src/projections/goode.cpp` | |
+| `crates/projrs-ops/src/projection/healpix.rs` | `PROJ/src/projections/healpix.cpp` | |
+| `crates/projrs-ops/src/projection/hourglass.rs` | `PROJ/src/projections/hourglass.cpp` | |
+| `crates/projrs-ops/src/projection/igh.rs` | `PROJ/src/projections/igh.cpp` | |
+| `crates/projrs-ops/src/projection/igh_o.rs` | `PROJ/src/projections/igh_o.cpp` | |
+| `crates/projrs-ops/src/projection/imoll.rs` | `PROJ/src/projections/imoll.cpp` | |
+| `crates/projrs-ops/src/projection/imoll_o.rs` | `PROJ/src/projections/imoll_o.cpp` | |
+| `crates/projrs-ops/src/projection/interrupted.rs` | `PROJ/src/projections/interrupted.cpp` | |
+| `crates/projrs-ops/src/projection/moll.rs` | `PROJ/src/projections/moll.cpp` | |
+| `crates/projrs-ops/src/projection/polyhedral/conway.rs` | `PROJ/src/projections/polyhedral/conway.h` | |
+| `crates/projrs-ops/src/projection/polyhedral/mod.rs` | `PROJ/src/projections/polyhedral.cpp` | |
+| `crates/projrs-ops/src/projection/polyhedral/nets.rs` | `PROJ/src/projections/polyhedral/nets/parent_tree.h` | |
+| `crates/projrs-ops/src/projection/polyhedral/nets.rs` | `PROJ/src/projections/polyhedral/nets/tsea/tsea.h` | |
+| `crates/projrs-ops/src/projection/polyhedral/nets.rs` | `PROJ/src/projections/polyhedral/nets/dsea/dsea.h` | |
+| `crates/projrs-ops/src/projection/polyhedral/nets.rs` | `PROJ/src/projections/polyhedral/nets/isea/isea.h` | |
+| `crates/projrs-ops/src/projection/polyhedral/polyhedra.rs` | `PROJ/src/projections/polyhedral/polyhedra/tetrahedron.h` | |
+| `crates/projrs-ops/src/projection/polyhedral/polyhedra.rs` | `PROJ/src/projections/polyhedral/polyhedra/dodecahedron.h` | |
+| `crates/projrs-ops/src/projection/polyhedral/polyhedra.rs` | `PROJ/src/projections/polyhedral/polyhedra/icosahedron.h` | |
+| `crates/projrs-ops/src/projection/polyhedral/snyder.rs` | `PROJ/src/projections/polyhedral/snyder.h` | |
+| `crates/projrs-ops/src/projection/polyhedral/sphere.rs` | `PROJ/src/sphere.h` | |
+| `crates/projrs-ops/src/projection/polyhedral/state.rs` | `PROJ/src/projections/polyhedral/state.h` | |
+| `crates/projrs-ops/src/projection/polyhedral/unfold.rs` | `PROJ/src/projections/polyhedral/unfold.h` | |
+| `crates/projrs-ops/src/projection/polyhedral/vec3.rs` | `PROJ/src/vec3.h` | |
+| `crates/projrs-ops/src/projection/qsc.rs` | `PROJ/src/projections/qsc.cpp` | |
+| `crates/projrs-ops/src/projection/s2.rs` | `PROJ/src/projections/s2.cpp` | |
+| `crates/projrs-ops/src/projection/spilhaus.rs` | `PROJ/src/projections/spilhaus.cpp` | |
+| `crates/projrs-ops/src/projection/zone.rs` | `PROJ/src/projections/igh.cpp` | |
+| `crates/projrs-ops/src/projection/zone.rs` | `PROJ/src/projections/imoll.cpp` | |
+| `crates/projrs-ops/src/projection/hammer.rs` | `PROJ/src/projections/hammer.cpp` | |
+| `crates/projrs-ops/src/projection/mill.rs` | `PROJ/src/projections/mill.cpp` | |
+| `crates/projrs-ops/src/projection/natearth.rs` | `PROJ/src/projections/natearth.cpp` | |
+| `crates/projrs-ops/src/projection/natearth2.rs` | `PROJ/src/projections/natearth2.cpp` | |
+| `crates/projrs-ops/src/projection/nell.rs` | `PROJ/src/projections/nell.cpp` | |
+| `crates/projrs-ops/src/projection/nell_h.rs` | `PROJ/src/projections/nell_h.cpp` | |
+| `crates/projrs-ops/src/projection/nicol.rs` | `PROJ/src/projections/nicol.cpp` | |
+| `crates/projrs-ops/src/projection/patterson.rs` | `PROJ/src/projections/patterson.cpp` | |
+| `crates/projrs-ops/src/projection/putp2.rs` | `PROJ/src/projections/putp2.cpp` | |
+| `crates/projrs-ops/src/projection/putp3.rs` | `PROJ/src/projections/putp3.cpp` | |
+| `crates/projrs-ops/src/projection/putp4p.rs` | `PROJ/src/projections/putp4p.cpp` | |
+| `crates/projrs-ops/src/projection/putp5.rs` | `PROJ/src/projections/putp5.cpp` | |
+| `crates/projrs-ops/src/projection/putp6.rs` | `PROJ/src/projections/putp6.cpp` | |
+| `crates/projrs-ops/src/projection/robin.rs` | `PROJ/src/projections/robin.cpp` | |
+| `crates/projrs-ops/src/projection/rpoly.rs` | `PROJ/src/projections/rpoly.cpp` | |
+| `crates/projrs-ops/src/projection/sts.rs` | `PROJ/src/projections/sts.cpp` | |
+| `crates/projrs-ops/src/projection/tcc.rs` | `PROJ/src/projections/tcc.cpp` | |
+| `crates/projrs-ops/src/projection/tcea.rs` | `PROJ/src/projections/tcea.cpp` | |
+| `crates/projrs-ops/src/projection/times.rs` | `PROJ/src/projections/times.cpp` | |
+| `crates/projrs-ops/src/projection/tobmerc.rs` | `PROJ/src/projections/tobmerc.cpp` | |
+| `crates/projrs-ops/src/projection/urm5.rs` | `PROJ/src/projections/urm5.cpp` | |
+| `crates/projrs-ops/src/projection/urmfps.rs` | `PROJ/src/projections/urmfps.cpp` | |
+| `crates/projrs-ops/src/projection/vandg.rs` | `PROJ/src/projections/vandg.cpp` | |
+| `crates/projrs-ops/src/projection/vandg2.rs` | `PROJ/src/projections/vandg2.cpp` | |
+| `crates/projrs-ops/src/projection/vandg4.rs` | `PROJ/src/projections/vandg4.cpp` | |
+| `crates/projrs-ops/src/projection/wag2.rs` | `PROJ/src/projections/wag2.cpp` | |
+| `crates/projrs-ops/src/projection/wag3.rs` | `PROJ/src/projections/wag3.cpp` | |
+| `crates/projrs-ops/src/projection/wag7.rs` | `PROJ/src/projections/wag7.cpp` | |
+| `crates/projrs-ops/src/projection/wink1.rs` | `PROJ/src/projections/wink1.cpp` | |
+| `crates/projrs-ops/src/projection/wink2.rs` | `PROJ/src/projections/wink2.cpp` | |
+| `crates/projrs-ops/src/projection/bonne.rs` | `PROJ/src/projections/bonne.cpp` | |
+| `crates/projrs-ops/src/projection/cea.rs` | `PROJ/src/projections/cea.cpp` | |
+| `crates/projrs-ops/src/projection/eqdc.rs` | `PROJ/src/projections/eqdc.cpp` | |
+| `crates/projrs-ops/src/projection/geos.rs` | `PROJ/src/projections/geos.cpp` | |
+| `crates/projrs-ops/src/projection/gnom.rs` | `PROJ/src/projections/gnom.cpp` | |
+| `crates/projrs-ops/src/projection/krovak.rs` | `PROJ/src/projections/krovak.cpp` | |
+| `crates/projrs-ops/src/projection/labrd.rs` | `PROJ/src/projections/labrd.cpp` | |
+| `crates/projrs-ops/src/projection/nzmg.rs` | `PROJ/src/projections/nzmg.cpp` | |
+| `crates/projrs-ops/src/projection/ortho.rs` | `PROJ/src/projections/ortho.cpp` | |
+| `crates/projrs-ops/src/projection/poly.rs` | `PROJ/src/projections/poly.cpp` | |
+| `crates/projrs-ops/src/projection/tmerczoned.rs` | `PROJ/src/projections/tmerczoned.cpp` | |
+| `crates/projrs-ops/src/projection/ob_tran.rs` | `PROJ/src/projections/ob_tran.cpp` | |
+| `crates/projrs-ops/src/projection/newton.rs` | `PROJ/src/generic_inverse.cpp` | |
+| `crates/projrs-ops/src/projection/complex_polynomial.rs` | `PROJ/src/zpoly1.cpp` | |
 | `crates/projrs-ops/src/projection/tmerc.rs` | `PROJ/src/projections/tmerc.cpp` | Poder/Engsager part based on code by K. Poder and K. Engsager, used upstream by permission of KMS, Denmark |
 | `crates/projrs-ops/src/projection/aea.rs` | `PROJ/src/projections/aea.cpp` | |
 | `crates/projrs-ops/src/projection/aeqd.rs` | `PROJ/src/projections/aeqd.cpp` | |
@@ -535,13 +713,6 @@ without a notice fall under `PROJ/COPYING`.
 | `crates/projrs/src/crs_factors.rs` | `PROJ/src/factors.cpp` | `proj_factors` with a CRS. |
 | `crates/projrs-ops/tests/factors.rs` | `PROJ/test/unit/gie_self_tests.cpp` | `gie.proj_factors` without a CRS. |
 | `crates/projrs-ops/tests/operation.rs` | `PROJ/test/unit/gie_self_tests.cpp` | `gie.cart_selftest` and `gie.io_predicates` without a CRS. |
-| `crates/projrs-test-support/src/gie.rs` | `PROJ/src/apps/gie.cpp` | © 2017 Thomas Knudsen, SDFE. Commands, tolerances, and comparisons. |
-| `crates/projrs-test-support/src/gie.rs` | `PROJ/src/apps/proj_strtod.cpp` | © 2017 Thomas Knudsen, SDFE. Numbers with `_` separators. |
-| `crates/projrs-test-support/src/gie.rs` | `PROJ/src/dmstor.cpp` | Degrees, minutes, and seconds in input. |
-| `crates/projrs-test-support/tests/gie.rs` | `PROJ/src/apps/gie.cpp` | © 2017 Thomas Knudsen, SDFE. Tests for the `.gie` reader. |
-| `tests/equivalence/src/gie/mod.rs` | `PROJ/src/apps/gie.cpp` | © 2017 Thomas Knudsen, SDFE. Runs every `.gie` file. |
-| `tests/equivalence/src/gie/block.rs` | `PROJ/src/apps/gie.cpp` | © 2017 Thomas Knudsen, SDFE. One operation block. |
-| `tests/equivalence/src/gie/compare.rs` | `PROJ/src/apps/gie.cpp` | © 2017 Thomas Knudsen, SDFE. Tolerances and distances. |
 | `crates/projrs-ops/src/planner/bound.rs` | `PROJ/src/iso19111/operation/coordinateoperationfactory.cpp` | © 2018 Even Rouault. Operation planner. |
 | `crates/projrs-ops/src/planner/combine.rs` | `PROJ/src/iso19111/operation/coordinateoperationfactory.cpp` | © 2018 Even Rouault. Operation planner. |
 | `crates/projrs-ops/src/planner/to_wgs84.rs` | `PROJ/src/iso19111/crs.cpp` | © 2018 Even Rouault. Bound CRSs to WGS 84. |

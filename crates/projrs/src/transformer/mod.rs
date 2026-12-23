@@ -28,7 +28,7 @@ use self::bounds::{Bounds, BoundsTransform, HorizontalAxes};
 use self::candidates::{Candidates, LongitudeAxis};
 use crate::{Context, Error};
 
-pub use builder::{AreaOfInterest, TransformerBuilder};
+pub use builder::{AreaOfInterest, TransformerBuilder, with_crs_type};
 
 /// From the source to the target, or back.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -108,6 +108,13 @@ impl PlannedOperation {
     #[must_use]
     pub const fn is_usable(&self) -> bool {
         self.runnable.is_some()
+    }
+
+    /// The grids of the operation that are not there.
+    #[must_use]
+    pub fn missing_grids(&self, context: &Context) -> Vec<String> {
+        let names = grid_names(&self.operation).into_iter();
+        names.filter(|name| !context.has_grid(name)).collect()
     }
 
     /// Does not touch the counter of an `Arc`, which would slow down several threads.

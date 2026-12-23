@@ -279,9 +279,6 @@ impl Step {
         coord: Coord,
         stacks: &mut Stacks,
     ) -> Result<Coord, TransformError> {
-        if !self.has_direction(is_forward) {
-            return Err(TransformError::NoInverse);
-        }
         let (skips_first, skips_last) = (self.setup.skips_preparation, self.setup.skips_finish);
         let mut coord = coord;
         if !skips_first {
@@ -290,6 +287,11 @@ impl Step {
             } else {
                 self.prepare_inverse(coord)?
             };
+        }
+        // After the preparation, as upstream does: an infinite input is outside
+        // the domain also without this direction.
+        if !self.has_direction(is_forward) {
+            return Err(TransformError::NoInverse);
         }
         coord = finite_x(self.act(is_forward, finite_x(coord)?, stacks)?)?;
         if !skips_last {
@@ -429,7 +431,7 @@ impl Step {
                 if self.setup.output == Units::Relative {
                     // Multiply by the reciprocal, as upstream does, to keep its
                     // rounding.
-                    let per_axis = 1.0 / frame.ellipsoid.semi_major();
+                    let per_axis = frame.per_radius();
                     coord.x *= per_axis;
                     coord.y *= per_axis;
                 }
@@ -664,7 +666,7 @@ impl Step {
                 let offsets = [-frame.false_easting, -frame.false_northing, height];
                 write_scale_then_add([scale, scale, vertical], offsets, program);
                 if self.setup.output == Units::Relative {
-                    let per_axis = 1.0 / frame.ellipsoid.semi_major();
+                    let per_axis = frame.per_radius();
                     write_scale_then_add([per_axis, per_axis, 1.0], [NOTHING; 3], program);
                 }
             }

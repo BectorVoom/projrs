@@ -152,7 +152,7 @@
 "CApi.proj_normalize_for_visualization_with_alternatives" = { phase = 2, status = "done", tests = ["normalized_with_several_operations"] }
 "CApi.proj_normalize_for_visualization_with_alternatives_reverse" = { phase = 2, status = "done", tests = ["normalized_with_several_operations"] }
 "CApi.proj_query_geodetic_crs_from_datum" = { phase = 1, status = "done", tests = ["geodetic_crss_of_a_datum"] }
-"CApi.proj_trans_bounds_3D_ignore_inf" = { phase = 5, reason = "needs the projection `gnom`", status = "planned" }
+"CApi.proj_trans_bounds_3D_ignore_inf" = { phase = 5, status = "done", tests = ["points_beyond_the_horizon_do_not_count"] }
 "CApi.proj_trans_bounds_3d_densify_0_geog3D_to_proj2D" = { phase = 2, status = "done", tests = ["areas_with_heights"] }
 "CApi.proj_trans_bounds_3d_geocentric_to_geog2D_lon_lat_ordered" = { phase = 2, status = "done", tests = ["geocentric_areas"] }
 "CApi.proj_trans_bounds_3d_geocentric_to_geog3D" = { phase = 2, status = "done", tests = ["geocentric_areas"] }
@@ -165,19 +165,19 @@
 "CApi.proj_trans_bounds__south_pole_xy" = { phase = 2, status = "done", tests = ["around_the_south_pole"] }
 "CApi.proj_trans_bounds_antimeridian" = { phase = 2, status = "done", tests = ["over_the_antimeridian"] }
 "CApi.proj_trans_bounds_antimeridian_xy" = { phase = 2, status = "done", tests = ["over_the_antimeridian"] }
-"CApi.proj_trans_bounds_beyond_global_bounds" = { phase = 5, reason = "needs the projection `cea`", status = "planned" }
+"CApi.proj_trans_bounds_beyond_global_bounds" = { phase = 5, status = "done", tests = ["the_whole_world"] }
 "CApi.proj_trans_bounds_densify_0" = { phase = 2, status = "done", tests = ["without_extra_points"] }
 "CApi.proj_trans_bounds_densify_100" = { phase = 2, status = "done", tests = ["with_many_extra_points"] }
 "CApi.proj_trans_bounds_from_pipeline_lat_lon_to_x_y" = { phase = 2, status = "done", tests = ["pipelines_without_crs"] }
 "CApi.proj_trans_bounds_from_pipeline_lon_lat_to_x_y" = { phase = 2, status = "done", tests = ["pipelines_without_crs"] }
 "CApi.proj_trans_bounds_from_pipeline_x_y_to_lat_lon" = { phase = 2, status = "done", tests = ["pipelines_without_crs"] }
 "CApi.proj_trans_bounds_from_pipeline_x_y_to_lon_lat" = { phase = 2, status = "done", tests = ["pipelines_without_crs"] }
-"CApi.proj_trans_bounds_ignore_inf" = { phase = 5, reason = "needs the projection `gnom`", status = "planned" }
-"CApi.proj_trans_bounds_ignore_inf_geographic" = { phase = 5, reason = "needs the projection `igh`", status = "planned" }
+"CApi.proj_trans_bounds_ignore_inf" = { phase = 5, status = "done", tests = ["points_beyond_the_horizon_do_not_count"] }
+"CApi.proj_trans_bounds_ignore_inf_geographic" = { phase = 5, status = "done", tests = ["an_area_at_an_interruption"] }
 "CApi.proj_trans_bounds_noop_geographic" = { phase = 2, status = "done", tests = ["the_same_geographic_crs"] }
 "CApi.proj_trans_bounds_normalized" = { phase = 2, status = "done", tests = ["with_many_extra_points"] }
 "CApi.proj_trans_bounds_to_compound_crs" = { phase = 2, status = "done", tests = ["to_a_compound_crs"] }
-"CApi.proj_trans_bounds_world_geodetic_to_spilhaus" = { phase = 5, reason = "needs the projection `spilhaus`", status = "planned" }
+"CApi.proj_trans_bounds_world_geodetic_to_spilhaus" = { phase = 5, status = "done", tests = ["the_whole_world"] }
 "CApi.proj_uom_get_info_from_database" = { phase = 1, status = "done", tests = ["units_by_code"] }
 "CApi.transformation_from_boundCRS" = { phase = 1, status = "done", tests = ["parts_of_a_bound_crs"] }
 "CApi.use_proj4_init_rules" = { phase = 1, status = "done", tests = ["proj4_init_rules_allow_init_codes"] }

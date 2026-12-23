@@ -3,9 +3,10 @@
 A pure-Rust port of [PROJ](https://proj.org), the coordinate transformation
 library.
 
-**Status: Phases 0 to 3 are done; other projections and faster batches come next.** CRSs can be read, written,
-and looked up. Points can be transformed between two CRSs, also with grid files from this
-computer or from a server. [docs/DESIGN.md](docs/DESIGN.md) describes the plan.
+**Status: all operations and programs of PROJ are ported.** There is no release yet. CRSs can be
+read, written, and looked up. Points can be transformed between two CRSs, also with grid
+files from this computer or from a server, and in batches on threads and GPUs. The programs
+`cct`, `cs2cs`, `geod`, `gie`, `proj`, `projinfo`, and `projsync` are in `crates/projrs-cli`. [docs/DESIGN.md](docs/DESIGN.md) describes the plan.
 
 ```rust
 use projrs::{Coord, DEG_TO_RAD, Operation, ProjOperation};

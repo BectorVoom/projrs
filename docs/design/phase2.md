@@ -83,9 +83,7 @@ a rule has no case, so the cases cover the whole model.
 ## 5. Tests
 
 - `tests/equivalence/cases/*.toml`: reference points for every Tier 1 operation.
-- `.gie` files: a runner in `tests/equivalence` reads them from `PROJ/test/gie`. It
-  runs every block whose operations exist, and counts the others. A block may be
-  left out only because of a missing operation, a grid, or the network.
+- `.gie` files: `crates/projrs-cli/tests/gie_files.rs` runs all of them since Phase 5.
 - `test_operationfactory.cpp` and `test_operation.cpp`: ported with the planner and the
   conversion constructors.
 - 500 fixed pairs of CRSs that need no grids: the planner must return upstream's

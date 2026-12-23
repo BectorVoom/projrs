@@ -22,6 +22,12 @@ pub enum OperationError {
         /// The rejected text.
         text: String,
     },
+    /// The parameters need a point that is outside the projection domain.
+    #[error("{parameter} needs a point outside the projection domain")]
+    OutsideDomain {
+        /// Name of the parameter, as in a PROJ string.
+        parameter: &'static str,
+    },
     /// A required parameter is missing.
     #[error("missing parameter {parameter}")]
     MissingParameter {
@@ -101,8 +107,9 @@ impl OperationError {
             | Self::UnsupportedEccentricity { .. }
             | Self::Core(_) => 1027,
             Self::ExclusiveParameters { .. } => 1028,
-            Self::ResourceNotFound { .. } | Self::InvalidModel { .. } => 1029,
-            Self::Grid(error) => error.upstream_code(),
+            // Upstream's constructors replace any error of a grid, also one of the network.
+            Self::ResourceNotFound { .. } | Self::InvalidModel { .. } | Self::Grid(_) => 1029,
+            Self::OutsideDomain { .. } => 2050,
             Self::NoInverse { .. } => 4098,
         }
     }

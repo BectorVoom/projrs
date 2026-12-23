@@ -161,7 +161,7 @@ impl ProjOperation {
         dx_dphi /= step_size;
         dy_dlam /= step_size;
         if is_pipeline {
-            let undo = 1.0 / frame.ellipsoid.semi_major() * pipeline_scale;
+            let undo = frame.per_radius() * pipeline_scale;
             dx_dlam *= undo;
             dx_dphi *= undo;
             dy_dlam *= undo;

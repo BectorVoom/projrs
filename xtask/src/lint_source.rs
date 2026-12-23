@@ -29,7 +29,7 @@ const PORTED_DIRECTORIES: &[&str] = &[
 
 const MAX_REFERENCE_BYTES: u64 = 256 * 1024;
 const MAX_FIXTURE_BYTES: u64 = 512 * 1024;
-const MAX_TOTAL_BYTES: u64 = 20 * 1024 * 1024;
+const MAX_TOTAL_BYTES: u64 = 26 * 1024 * 1024;
 
 /// Runs all source checks.
 ///

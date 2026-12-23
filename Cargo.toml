@@ -12,6 +12,7 @@ repository = "https://github.com/BectorVoom/projrs"
 publish = false
 
 [workspace.dependencies]
+projrs = { path = "crates/projrs" }
 projrs-core = { path = "crates/projrs-core" }
 projrs-compute = { path = "crates/projrs-compute" }
 projrs-data = { path = "crates/projrs-data", version = "0.0.0" }

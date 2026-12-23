@@ -8,7 +8,7 @@ use projrs_core::conversion::{
 };
 use projrs_core::object::ObjectProperties;
 use projrs_core::unit::{Measure, UnitOfMeasure};
-use projrs_core::wkt::WktReader;
+use projrs_core::wkt::{WktReader, upstream_error, upstream_grammar_error, upstream_warning};
 
 const ELLIPSOID: &str = r#"ELLIPSOID["x",6378137,298"#;
 
@@ -80,4 +80,71 @@ fn a_parameter_name_that_differs_is_a_problem() {
         unknown.validate_parameters(),
         ["Unknown method no such method"]
     );
+}
+
+// Upstream: PROJ/test/cli/test_projinfo.yaml, "Testing non compliant WKT1".
+#[test]
+fn problems_have_the_texts_of_upstream() {
+    let text = r#"GEOGCS["WGS 84",DATUM["WGS_1984",SPHEROID["WGS 84",6378137,298.257223563]],UNIT["degree",0.0174532925199433]]"#;
+    let report = WktReader::new()
+        .with_strict(false)
+        .read_with_report(text)
+        .unwrap();
+    let warnings: Vec<_> = report
+        .warnings
+        .iter()
+        .filter_map(|problem| upstream_warning(text, problem))
+        .collect();
+    assert_eq!(warnings, ["GEOGCS should have a PRIMEM node"]);
+    assert_eq!(
+        upstream_grammar_error(text).unwrap(),
+        concat!(
+            "Parsing error : syntax error, unexpected UNIT, expecting PRIMEM. ",
+            "Error occurred around:\n",
+            "HEROID[\"WGS 84\",6378137,298.257223563]],UNIT[\"degree\",0.0174532925199433]]\n",
+            "                                        ^"
+        )
+    );
+}
+
+#[test]
+fn text_after_the_end_is_only_a_grammar_problem() {
+    let text = r#"GEOGCS["a",DATUM["b",SPHEROID["c",6378137,298]],PRIMEM["g",0],UNIT["degree",0.0174532925199433]]]"#;
+    let report = WktReader::new()
+        .with_strict(false)
+        .read_with_report(text)
+        .unwrap();
+    let warnings = report.warnings.iter();
+    assert!(
+        warnings
+            .filter_map(|problem| upstream_warning(text, problem))
+            .next()
+            .is_none()
+    );
+    let message = upstream_grammar_error(text).unwrap();
+    assert!(
+        message
+            .starts_with("Parsing error : syntax error, unexpected ']', expecting end of string. "),
+        "{message}"
+    );
+}
+
+#[test]
+fn errors_have_the_texts_of_upstream() {
+    for (text, expected) in [
+        (
+            r#"GEOGCS["a",DATUM["b",SPHEROID["c",6378137]],PRIMEM["g",0],UNIT["degree",0.0174532925199433]]"#,
+            "not enough children in SPHEROID node",
+        ),
+        (
+            r#"GEOGCS["a",SPHEROID["c",6378137,1]]"#,
+            "Missing DATUM or ENSEMBLE node",
+        ),
+    ] {
+        let error = WktReader::new()
+            .with_strict(false)
+            .read_with_report(text)
+            .unwrap_err();
+        assert_eq!(upstream_error(text, &error), expected);
+    }
 }

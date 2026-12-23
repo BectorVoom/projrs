@@ -1,0 +1,209 @@
+# Inputs for `cargo xtask gen-reference`.
+#
+# Forward inputs are every combination of `longitude` and `latitude`, given in
+# degrees as { start, end, count }, then the special points that all cases
+# share. Inverse inputs are the finite forward results plus special points.
+
+[[case]]
+id = "august-sphere"
+definition = "+proj=august +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "boggs-sphere"
+definition = "+proj=boggs +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "cc-sphere"
+definition = "+proj=cc +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "ccon-lat1"
+definition = "+proj=ccon +R=6371000 +lat_1=52"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "ccon-negative"
+definition = "+proj=ccon +R=6371000 +lat_1=-30"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -60.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "collg-sphere"
+definition = "+proj=collg +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "comill-sphere"
+definition = "+proj=comill +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "crast-sphere"
+definition = "+proj=crast +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "denoy-sphere"
+definition = "+proj=denoy +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "eck1-sphere"
+definition = "+proj=eck1 +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "eck2-sphere"
+definition = "+proj=eck2 +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "eck3-sphere"
+definition = "+proj=eck3 +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "eck4-sphere"
+definition = "+proj=eck4 +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "eck4-over"
+definition = "+proj=eck4 +R=6371000 +over"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "eck5-sphere"
+definition = "+proj=eck5 +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "fahey-sphere"
+definition = "+proj=fahey +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "fouc_s-default"
+definition = "+proj=fouc_s +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "fouc_s-n"
+definition = "+proj=fouc_s +R=6371000 +n=0.5"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "gall-sphere"
+definition = "+proj=gall +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "gins8-sphere"
+definition = "+proj=gins8 +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "hatano-sphere"
+definition = "+proj=hatano +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "lagrng-default"
+definition = "+proj=lagrng +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "lagrng-w"
+definition = "+proj=lagrng +R=6371000 +W=0.5"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "lagrng-lat1"
+definition = "+proj=lagrng +R=6371000 +W=2 +lat_1=30"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "larr-sphere"
+definition = "+proj=larr +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "putp1-sphere"
+definition = "+proj=putp1 +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "wag6-sphere"
+definition = "+proj=wag6 +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "kav7-sphere"
+definition = "+proj=kav7 +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "lask-sphere"
+definition = "+proj=lask +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "loxim-sphere"
+definition = "+proj=loxim +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "mbt_fps-sphere"
+definition = "+proj=mbt_fps +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "mbtfpp-sphere"
+definition = "+proj=mbtfpp +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "mbtfpq-sphere"
+definition = "+proj=mbtfpq +R=6371000"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }
+
+[[case]]
+id = "loxim-north"
+definition = "+proj=loxim +R=6371000 +lat_1=40"
+longitude = { start = -180.0, end = 180.0, count = 9 }
+latitude = { start = -80.0, end = 80.0, count = 7 }

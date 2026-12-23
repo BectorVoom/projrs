@@ -100,6 +100,24 @@ def slotLine (actions : List (Char × SavedSlots.Action)) : String :=
       | .load c slot => s!"l{c.val}{slot}")
   s!"{String.ofList (actions.map (·.1))} {written.getD "full"}"
 
+/-- The kinds of arguments, with a letter for each. -/
+def argumentKinds : List (Char × OptionList.Arg) := [
+  ('v', .flag), ('o', .asks), ('f', .full), ('x', .unknown), ('p', .plus), ('w', .word),
+  ('b', .border)]
+
+def argumentLists : Nat → List (List (Char × OptionList.Arg))
+  | 0 => [[]]
+  | n + 1 => (argumentLists n).flatMap fun start => argumentKinds.map fun kind => start ++ [kind]
+
+/-- The arguments, then the number of options, words, borders, and files, or the fault. -/
+def argumentLine (list : List (Char × OptionList.Arg)) : String :=
+  let result := match OptionList.parse (list.map (·.2)) with
+    | .ok p => joined ([p.options, p.operation, p.border, p.files].map fun (l : List OptionList.Arg) => Int.ofNat l.length)
+    | .error .invalid => "invalid"
+    | .error .noValue => "no-value"
+    | .error .minusAfterPlus => "minus-after-plus"
+  s!"{String.ofList (list.map (·.1))} {result}"
+
 def main (arguments : List String) : IO UInt32 := do
   let [directory] := arguments | do
     IO.eprintln "usage: cases <directory>"
@@ -119,4 +137,6 @@ def main (arguments : List String) : IO UInt32 := do
     ([1, 2, 3].flatMap files ++ nestedFiles 4 |>.map gridLine)
   write "saved_slots.txt" "Saved (0, 1) and restored (x, y) components, then stores and loads."
     ([1, 2, 3, 4, 5].flatMap actionLists |>.map slotLine)
+  write "option_list.txt" "Arguments, then the sizes of options, operation, border, and files."
+    ([1, 2, 3, 4].flatMap argumentLists |>.map argumentLine)
   return 0

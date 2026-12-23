@@ -2,17 +2,39 @@
 
 //! The parameters of one operation.
 
+use std::sync::atomic::{AtomicBool, Ordering};
+
 use projrs_core::sexagesimal::{leading_number, parse_angle};
 
 use crate::OperationError;
 
 /// One parameter, such as `lat_0=45` or `south`.
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Debug)]
 struct Entry {
     key: String,
     /// Empty if the parameter has no `=`.
     value: String,
+    /// Whether something asked for it.
+    is_used: AtomicBool,
 }
+
+impl Clone for Entry {
+    fn clone(&self) -> Self {
+        Self {
+            key: self.key.clone(),
+            value: self.value.clone(),
+            is_used: AtomicBool::new(self.is_used.load(Ordering::Relaxed)),
+        }
+    }
+}
+
+impl PartialEq for Entry {
+    fn eq(&self, other: &Self) -> bool {
+        self.key == other.key && self.value == other.value
+    }
+}
+
+impl Eq for Entry {}
 
 /// The parameters of one operation, in order. The first one with a name counts.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
@@ -36,6 +58,7 @@ impl Parameters {
         self.0.push(Entry {
             key: key.to_owned(),
             value: value.to_owned(),
+            is_used: AtomicBool::new(false),
         });
     }
 
@@ -43,13 +66,34 @@ impl Parameters {
     #[must_use]
     pub fn text(&self, key: &str) -> Option<&str> {
         let entry = self.0.iter().find(|entry| entry.key == key)?;
+        entry.is_used.store(true, Ordering::Relaxed);
         Some(&entry.value)
+    }
+
+    /// The parameters as they were given, without a `+`, and whether something
+    /// asked for them. Upstream: the `used` flags of `paralist`.
+    pub(crate) fn usage(&self) -> Vec<(String, bool)> {
+        let word = |entry: &Entry| {
+            let word = if entry.value.is_empty() {
+                entry.key.clone()
+            } else {
+                format!("{}={}", entry.key, entry.value)
+            };
+            (word, entry.is_used.load(Ordering::Relaxed))
+        };
+        self.0.iter().map(word).collect()
     }
 
     /// Whether a parameter is given.
     #[must_use]
     pub fn has(&self, key: &str) -> bool {
         self.text(key).is_some()
+    }
+
+    /// Whether a parameter is given. Unlike [`Self::has`], this does not count
+    /// as a use of it.
+    pub(crate) fn is_given(&self, key: &str) -> bool {
+        self.0.iter().any(|entry| entry.key == key)
     }
 
     /// The number of a parameter. A text without a number gives 0.
@@ -91,6 +135,17 @@ impl Parameters {
         }
     }
 
+    /// All parameters as words, such as `lat_0=45`.
+    pub(crate) fn words(&self) -> impl Iterator<Item = String> {
+        self.0.iter().map(|Entry { key, value, .. }| {
+            if value.is_empty() {
+                key.clone()
+            } else {
+                format!("{key}={value}")
+            }
+        })
+    }
+
     /// Whether a switch is on: given without a value, or with a value that
     /// starts with `t` or `T`.
     ///
@@ -114,5 +169,18 @@ pub(crate) fn invalid_text(parameter: &'static str, text: &str) -> OperationErro
     OperationError::InvalidText {
         parameter,
         text: text.to_owned(),
+    }
+}
+
+/// The error for a value outside its valid range.
+pub(crate) const fn invalid_value(
+    parameter: &'static str,
+    value: f64,
+    requirement: &'static str,
+) -> OperationError {
+    OperationError::InvalidParameter {
+        parameter,
+        value,
+        requirement,
     }
 }

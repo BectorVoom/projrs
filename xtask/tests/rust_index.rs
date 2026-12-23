@@ -37,7 +37,7 @@ fn index() -> RustIndex {
         .unwrap();
     let facade = BTreeMap::from([(
         "lib.rs".to_owned(),
-        "pub use projrs_core::{Coord, unit};".to_owned(),
+        "pub use {projrs_core}; pub use projrs_core::{Coord, unit};".to_owned(),
     )]);
     index.add_crate("projrs", &facade).unwrap();
     index
@@ -61,6 +61,7 @@ fn public_paths_are_found() {
         "projrs_core::Known",
         "projrs::Coord::new",
         "projrs::unit::Kind",
+        "projrs::projrs_core::unit::Kind",
     ] {
         assert!(index.is_public(path), "{path}");
     }

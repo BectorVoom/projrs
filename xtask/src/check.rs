@@ -29,6 +29,7 @@ const ALLOWED_DEPENDENCIES: &[(&str, &[&str])] = &[
             "projrs-compute",
         ],
     ),
+    ("projrs-cli", &["projrs"]),
     ("projrs-test-support", &["projrs-core"]),
 ];
 

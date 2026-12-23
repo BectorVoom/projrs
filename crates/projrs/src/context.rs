@@ -96,6 +96,16 @@ impl ContextBuilder {
         Self::default()
     }
 
+    /// The settings of the environment, to change them before the context is
+    /// built. [`Context::from_env`] has the rules.
+    #[must_use]
+    pub fn from_env() -> Self {
+        let program_dir = std::env::current_exe()
+            .ok()
+            .and_then(|program| program.parent().map(Path::to_path_buf));
+        builder_from_env(&|name| std::env::var_os(name), program_dir.as_deref())
+    }
+
     /// The search paths, tried in order. Empty by default: no paths.
     #[must_use]
     pub fn search_paths(mut self, paths: Vec<PathBuf>) -> Self {
@@ -615,6 +625,11 @@ impl Shared {
 
 /// The end of a search at a file that cannot be used.
 fn broken(path: &Path, error: DatabaseError) -> Outcome {
+    // The error can be about an auxiliary database.
+    let path = match &error {
+        DatabaseError::Open { path, .. } => path.as_path(),
+        _ => path,
+    };
     Outcome::Failed(Failure::Broken {
         path: path.to_owned(),
         error: Arc::new(error),
@@ -742,10 +757,7 @@ impl Context {
     /// [`builder_from_env`] for the rules.
     #[must_use]
     pub fn from_env() -> Self {
-        let program_dir = std::env::current_exe()
-            .ok()
-            .and_then(|program| program.parent().map(Path::to_path_buf));
-        builder_from_env(&|name| std::env::var_os(name), program_dir.as_deref()).build()
+        ContextBuilder::from_env().build()
     }
 
     pub(crate) fn shared(&self) -> &Shared {

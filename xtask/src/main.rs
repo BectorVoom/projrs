@@ -48,9 +48,13 @@ enum Task {
     },
     /// Regenerate `tests/data/reference` with upstream PROJ. Needs podman.
     GenReference {
-        /// Parallel jobs for the C++ build.
+        /// Parallel jobs, for the C++ build and for the cases.
         #[arg(long, default_value_t = 4)]
         jobs: usize,
+        /// Only the cases whose id starts with one of these, separated by commas,
+        /// with the drivers that exist.
+        #[arg(long, value_delimiter = ',')]
+        only: Vec<String>,
     },
     /// Regenerate `tests/data/models` from the models. Needs `quint` and `lake`.
     GenModels,
@@ -81,7 +85,10 @@ fn main() -> Result<()> {
         Task::ApiCoverage { update } => api_coverage::run(update),
         Task::TestCoverage { update } => test_coverage::run(update),
         Task::BuildDb { output } => build_db::run(output),
-        Task::GenReference { jobs } => reference::generate(jobs),
+        Task::GenReference { jobs, only } if !only.is_empty() => {
+            reference::generate_cases(&only, jobs)
+        }
+        Task::GenReference { jobs, .. } => reference::generate(jobs),
         Task::GenModels => models::generate(),
         Task::VerifyReference => reference::verify(),
         Task::BenchReport {

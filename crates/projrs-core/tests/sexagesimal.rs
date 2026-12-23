@@ -4,7 +4,7 @@
 
 #![allow(clippy::unwrap_used)]
 
-use projrs_core::sexagesimal::{format_angle, parse_angle};
+use projrs_core::sexagesimal::{AngleFormat, format_angle, parse_angle};
 
 #[test]
 fn angles_are_read() {
@@ -65,4 +65,21 @@ fn angles_are_written() {
     // What was written can be read again.
     let (angle, _) = parse_angle(&format_angle(-2.0, None)).unwrap();
     assert!((angle + 2.0).abs() < 1e-7);
+}
+
+#[test]
+fn angle_formats_set_decimals_and_width() {
+    let angle = 12.5 * projrs_core::DEG_TO_RAD;
+    let hemispheres = Some(('N', 'S'));
+    let format = |decimals, is_constant_width| {
+        AngleFormat::new(decimals, is_constant_width)
+            .unwrap()
+            .format(angle, hemispheres)
+    };
+    assert_eq!(format(3, false), "12d30'N");
+    assert_eq!(format(2, true), "12d30'00.00\"N");
+    // Upstream also strips the zeros of the minutes if there are no decimals.
+    assert_eq!(format(0, false), "12d30'N");
+    assert_eq!(AngleFormat::default().format(-angle, None), "-12d30'");
+    assert!(AngleFormat::new(9, false).is_none());
 }

@@ -596,6 +596,8 @@ fn values_in_degrees_minutes_seconds_are_decimal() {
         for (code, expected) in [(8801, 53.0019444444444), (8802, 21.5027777777778)] {
             let angle = crs.conversion().measure(code).unwrap();
             assert_eq!(angle.unit(), &UnitOfMeasure::DEGREE);
+            // Equal units may have different codes. Upstream has this one.
+            assert_eq!(angle.unit().code(), "9122");
             assert!((angle.value() - expected).abs() < 1e-13, "{angle:?}");
         }
         assert_eq!(

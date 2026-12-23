@@ -1,0 +1,522 @@
+# Inputs for `cargo xtask gen-reference`.
+#
+# Interrupted and polyhedral map projections. See `projection.toml` for the
+# format.
+
+[[case]]
+id = "moll-sphere"
+definition = "+proj=moll +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "wag4-sphere"
+definition = "+proj=wag4 +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "wag5-sphere"
+definition = "+proj=wag5 +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "eck6-sphere"
+definition = "+proj=eck6 +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "mbtfps-sphere"
+definition = "+proj=mbtfps +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "goode-sphere"
+definition = "+proj=goode +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "igh-sphere"
+definition = "+proj=igh +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "igh_o-sphere"
+definition = "+proj=igh_o +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "imoll-sphere"
+definition = "+proj=imoll +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "imoll_o-sphere"
+definition = "+proj=imoll_o +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "guyou-sphere"
+definition = "+proj=guyou +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "adams_hemi-sphere"
+definition = "+proj=adams_hemi +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "adams_ws1-sphere"
+definition = "+proj=adams_ws1 +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "adams_ws2-sphere"
+definition = "+proj=adams_ws2 +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "moll-offsets"
+definition = "+proj=moll +lon_0=60 +x_0=1000000 +y_0=-500000 +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "sinu-sphere"
+definition = "+proj=sinu +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "sinu-ellipsoid"
+definition = "+proj=sinu +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "gn_sinu-sphere"
+definition = "+proj=gn_sinu +m=1 +n=2 +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "gn_sinu-no-m"
+definition = "+proj=gn_sinu +m=0 +n=1.5 +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "interrupted-sinu-sphere"
+definition = "+proj=interrupted +base=sinu +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "interrupted-sinu-ellipsoid"
+definition = "+proj=interrupted +base=sinu +gores=5 +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "interrupted-tmerc-sphere"
+definition = "+proj=interrupted +base=tmerc +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "interrupted-tmerc-ellipsoid"
+definition = "+proj=interrupted +base=tmerc +gores=5 +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "interrupted-cass-sphere"
+definition = "+proj=interrupted +base=cass +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "interrupted-cass-ellipsoid"
+definition = "+proj=interrupted +base=cass +gores=5 +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "interrupted-widths"
+definition = "+proj=interrupted +base=sinu +gores=1,2,3 +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "hourglass-sphere"
+definition = "+proj=hourglass +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "hourglass-ellipsoid"
+definition = "+proj=hourglass +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "hourglass-shape"
+definition = "+proj=hourglass +s=2 +n=0.5 +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "hourglass-outline"
+definition = "+proj=hourglass +outinvalid=0 +n=2 +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "healpix-sphere"
+definition = "+proj=healpix +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "healpix-ellipsoid"
+definition = "+proj=healpix +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "healpix-rotated"
+definition = "+proj=healpix +rot_xy=45 +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "rhealpix-sphere"
+definition = "+proj=rhealpix +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "rhealpix-ellipsoid"
+definition = "+proj=rhealpix +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "rhealpix-squares"
+definition = "+proj=rhealpix +north_square=1 +south_square=2 +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "rhealpix-squares-far"
+definition = "+proj=rhealpix +north_square=3 +south_square=1 +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "s2-front"
+definition = "+proj=s2 +lat_0=0 +lon_0=0 +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "qsc-front"
+definition = "+proj=qsc +lat_0=0 +lon_0=0 +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "s2-right"
+definition = "+proj=s2 +lat_0=0 +lon_0=90 +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "qsc-right"
+definition = "+proj=qsc +lat_0=0 +lon_0=90 +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "s2-back"
+definition = "+proj=s2 +lat_0=0 +lon_0=180 +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "qsc-back"
+definition = "+proj=qsc +lat_0=0 +lon_0=180 +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "s2-left"
+definition = "+proj=s2 +lat_0=0 +lon_0=-90 +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "qsc-left"
+definition = "+proj=qsc +lat_0=0 +lon_0=-90 +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "s2-top"
+definition = "+proj=s2 +lat_0=90 +lon_0=0 +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "qsc-top"
+definition = "+proj=qsc +lat_0=90 +lon_0=0 +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "s2-bottom"
+definition = "+proj=s2 +lat_0=-90 +lon_0=0 +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "qsc-bottom"
+definition = "+proj=qsc +lat_0=-90 +lon_0=0 +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "s2-sphere"
+definition = "+proj=s2 +UVtoST=linear +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "s2-tangent"
+definition = "+proj=s2 +UVtoST=tangent +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "s2-none"
+definition = "+proj=s2 +UVtoST=none +lat_0=90 +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "qsc-sphere"
+definition = "+proj=qsc +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "airocean-sphere"
+definition = "+proj=airocean +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "airocean-ellipsoid"
+definition = "+proj=airocean +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "airocean-horizontal"
+definition = "+proj=airocean +orient=horizontal +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "tsea-sphere"
+definition = "+proj=tsea +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "tsea-ellipsoid"
+definition = "+proj=tsea +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "dsea-sphere"
+definition = "+proj=dsea +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "dsea-ellipsoid"
+definition = "+proj=dsea +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "isea-sphere"
+definition = "+proj=isea +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "isea-ellipsoid"
+definition = "+proj=isea +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "ivea-sphere"
+definition = "+proj=ivea +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "ivea-ellipsoid"
+definition = "+proj=ivea +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "tsea-triangle"
+definition = "+proj=tsea +net=triangle +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "tsea-dual"
+definition = "+proj=tsea +dual +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "dsea-a5"
+definition = "+proj=dsea +net=a5 +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "dsea-crescent"
+definition = "+proj=dsea +net=crescent +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "dsea-flower"
+definition = "+proj=dsea +net=flower +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "dsea-dual"
+definition = "+proj=dsea +dual +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "isea-dual"
+definition = "+proj=isea +dual +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "isea-pole"
+definition = "+proj=isea +orient=pole +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "isea-oriented"
+definition = "+proj=isea +orient_lat=30 +orient_lon=20 +azi=15 +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "isea-anchored"
+definition = "+proj=isea +lat_0=10 +lon_0=25 +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+# Ten latitudes leave out the equator, which is the rim of both hemispheres in these two
+# maps. There, rounding decides whether the inverse fails. `peirce_q.gie` tests it.
+[[case]]
+id = "peirce_q-diamond"
+definition = "+proj=peirce_q +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 10 }
+
+[[case]]
+id = "peirce_q-square"
+definition = "+proj=peirce_q +shape=square +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 10 }
+
+[[case]]
+id = "peirce_q-nhemisphere"
+definition = "+proj=peirce_q +shape=nhemisphere +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "peirce_q-shemisphere"
+definition = "+proj=peirce_q +shape=shemisphere +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "peirce_q-horizontal"
+definition = "+proj=peirce_q +shape=horizontal +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "peirce_q-vertical"
+definition = "+proj=peirce_q +shape=vertical +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "peirce_q-scroll-x"
+definition = "+proj=peirce_q +shape=horizontal +scrollx=0.4 +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "peirce_q-scroll-y"
+definition = "+proj=peirce_q +shape=vertical +scrolly=-0.6 +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "spilhaus-sphere"
+definition = "+proj=spilhaus +R=6371000"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "spilhaus-ellipsoid"
+definition = "+proj=spilhaus +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "spilhaus-turned"
+definition = "+proj=spilhaus +lat_0=-40 +lon_0=20 +azi=15 +rot=10 +k_0=1.4 +ellps=GRS80"
+longitude = { start = -179.0, end = 179.0, count = 13 }
+latitude = { start = -89.0, end = 89.0, count = 9 }
+
+[[case]]
+id = "interrupted-poly"
+definition = "+proj=interrupted +ellps=GRS80 +base=poly +gores=4"
+longitude = { start = -175.0, end = 175.0, count = 13 }
+latitude = { start = -88.0, end = 88.0, count = 9 }

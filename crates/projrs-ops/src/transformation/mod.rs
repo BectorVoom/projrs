@@ -33,7 +33,7 @@ pub(crate) const OPERATIONS: &[RegisteredOperation] = &[
     ),
     RegisteredOperation::without_ellipsoid(
         "helmert",
-        "3- and 7-parameter Helmert shift",
+        "3(6)-, 4(8)- and 7(14)-parameter Helmert shift",
         helmert::create,
     ),
     RegisteredOperation::with_files("gridshift", "Generic grid shift", gridshift::create),
@@ -45,7 +45,7 @@ pub(crate) const OPERATIONS: &[RegisteredOperation] = &[
     RegisteredOperation::new("horner", "Horner polynomial evaluation", horner::create),
     RegisteredOperation::without_ellipsoid(
         "molobadekas",
-        "Molodensky-Badekas transform",
+        "Molodensky-Badekas transformation",
         helmert::create_molodensky_badekas,
     ),
     RegisteredOperation::new("molodensky", "Molodensky transform", molodensky::create),

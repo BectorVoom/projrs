@@ -26,16 +26,90 @@ pub(super) enum Version {
 
 /// Checks a text. The error is the byte where the text stops to fit.
 pub(super) fn check(text: &str, version: Version) -> Result<(), usize> {
-    let grammar: &Grammar = match version {
+    run(text, version).map_err(|mismatch| mismatch.position)
+}
+
+/// The message that upstream's parser gives for a text that does not fit, or
+/// `None` if it fits.
+pub(super) fn message(text: &str, version: Version) -> Option<String> {
+    let mismatch = run(text, version).err()?;
+    let grammar = grammar_of(version);
+    let found = match mismatch.found {
+        None => "end of string".to_owned(),
+        Some(token) => grammar.found_name(token.symbol()),
+    };
+    let mut expected = mismatch.expected;
+    expected.sort_by_key(|symbol| grammar.token_order(*symbol));
+    let expected: Vec<String> = expected
+        .into_iter()
+        .map(|symbol| grammar.token_name(symbol))
+        .collect();
+    let mut message = format!("Parsing error : syntax error, unexpected {found}");
+    // Bison's tables end a whole object before they look at what follows.
+    let expected = if mismatch.is_complete {
+        vec!["end of string".to_owned()]
+    } else {
+        expected
+    };
+    // Bison names the expected tokens only if there are at most 4.
+    if !expected.is_empty() && expected.len() <= 4 {
+        message.push_str(", expecting ");
+        message.push_str(&expected.join(" or "));
+    }
+    message.push_str(". Error occurred around:\n");
+    message.push_str(&around(text.as_bytes(), mismatch.position));
+    Some(message)
+}
+
+/// Upstream's `pj_wkt_error`: up to 40 bytes before and after a place, on the
+/// line of that place, with a mark below it.
+fn around(text: &[u8], position: usize) -> String {
+    let first = position.saturating_sub(40);
+    let rest = text.get(first..).unwrap_or_default();
+    let rest = rest.iter().take_while(|&&byte| byte != 0);
+    let mut start = first;
+    let mut line = Vec::new();
+    for (index, &byte) in (first..position + 40).zip(rest) {
+        if matches!(byte, b'\r' | b'\n') {
+            if index > position {
+                break;
+            }
+            line.clear();
+            start = index + 1;
+        } else {
+            line.push(byte);
+        }
+    }
+    let spaces = " ".repeat(position.saturating_sub(start));
+    format!("{}\n{spaces}^", String::from_utf8_lossy(&line))
+}
+
+fn grammar_of(version: Version) -> &'static Grammar {
+    match version {
         Version::One => &WKT1,
         Version::Two => &WKT2,
-    };
+    }
+}
+
+fn run(text: &str, version: Version) -> Result<(), Mismatch> {
+    let grammar = grammar_of(version);
     grammar.check(Lexer {
         text: text.as_bytes(),
         next: 0,
         version,
         keywords: &grammar.keywords,
     })
+}
+
+/// Where a text stops to fit a grammar.
+struct Mismatch {
+    position: usize,
+    /// The token there, or `None` at the end of the text.
+    found: Option<Token>,
+    /// The tokens that would fit.
+    expected: Vec<Symbol>,
+    /// Whether the text before is a whole object.
+    is_complete: bool,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -62,6 +136,8 @@ struct Grammar {
     /// Whether a rule may be empty.
     is_nullable: Vec<bool>,
     keywords: Vec<&'static str>,
+    /// The declared tokens with the name that messages use.
+    tokens: Vec<(&'static str, &'static str)>,
 }
 
 /// For a rule that starts at some token, the last of the completions that
@@ -95,8 +171,14 @@ impl Grammar {
     fn new(source: &'static str) -> Self {
         let rules: Vec<(&str, &str)> = source
             .lines()
-            .filter(|line| !line.starts_with('#'))
+            .filter(|line| !line.starts_with(['#', '%']))
             .filter_map(|line| line.split_once(':'))
+            .collect();
+        let tokens = source
+            .lines()
+            .filter_map(|line| line.strip_prefix("%token "))
+            .flat_map(str::split_ascii_whitespace)
+            .map(|word| word.split_once('=').unwrap_or((word, word)))
             .collect();
         let mut keywords = Vec::new();
         let mut productions = Vec::new();
@@ -155,7 +237,56 @@ impl Grammar {
             alternatives,
             is_nullable,
             keywords,
+            tokens,
         }
+    }
+
+    /// The name of a token in a message of Bison.
+    fn token_name(&self, symbol: Symbol) -> String {
+        let declared = |name: &str| {
+            let token = self.tokens.iter().find(|(token, _)| *token == name);
+            token.map_or_else(|| name.to_owned(), |(_, alias)| alias.replace('_', " "))
+        };
+        match symbol {
+            Symbol::Keyword(name) => declared(name),
+            Symbol::Literal(byte) => format!("'{}'", char::from(byte)),
+            Symbol::Text => declared("STRING"),
+            Symbol::Number => declared("NUMBER"),
+            Symbol::Identifier => declared("IDENTIFIER"),
+            Symbol::Integer => declared("UNSIGNED_INTEGER_DIFFERENT_ONE_TWO_THREE"),
+            Symbol::Rule(_) => String::new(),
+        }
+    }
+
+    /// The name of a token that does not fit. Bison has no name for a
+    /// character that the grammar does not use.
+    fn found_name(&self, symbol: Symbol) -> String {
+        let is_known = !matches!(symbol, Symbol::Literal(_))
+            || self
+                .productions
+                .iter()
+                .any(|production| production.symbols.contains(&symbol));
+        if is_known {
+            self.token_name(symbol)
+        } else {
+            "$undefined".to_owned()
+        }
+    }
+
+    /// Where Bison has a token in its list: declared ones first, then single
+    /// characters.
+    fn token_order(&self, symbol: Symbol) -> usize {
+        let name = match symbol {
+            Symbol::Keyword(name) => name,
+            Symbol::Literal(byte) => return self.tokens.len() + usize::from(byte),
+            Symbol::Text => "STRING",
+            Symbol::Number => "NUMBER",
+            Symbol::Identifier => "IDENTIFIER",
+            Symbol::Integer => "UNSIGNED_INTEGER_DIFFERENT_ONE_TWO_THREE",
+            Symbol::Rule(_) => "",
+        };
+        let found = self.tokens.iter().position(|(token, _)| *token == name);
+        found.unwrap_or(self.tokens.len())
     }
 
     fn next_symbol(&self, item: Item) -> Option<Symbol> {
@@ -253,7 +384,33 @@ impl Grammar {
         top
     }
 
-    fn check(&self, mut lexer: Lexer<'_>) -> Result<(), usize> {
+    /// The tokens that the items wait for.
+    fn expected(&self, items: &Items) -> Vec<Symbol> {
+        let mut expected: Vec<Symbol> = Vec::new();
+        for &item in &items.list {
+            if let Some(symbol) = self.next_symbol(item)
+                && !matches!(symbol, Symbol::Rule(_))
+                && !expected.contains(&symbol)
+            {
+                expected.push(symbol);
+            }
+        }
+        expected
+    }
+
+    /// Whether the items have read a whole object.
+    fn is_complete(&self, items: &Items) -> bool {
+        items.list.iter().any(|&item| {
+            item.origin == 0
+                && self.next_symbol(item).is_none()
+                && self
+                    .productions
+                    .get(item.production)
+                    .is_some_and(|production| production.rule == 0)
+        })
+    }
+
+    fn check(&self, mut lexer: Lexer<'_>) -> Result<(), Mismatch> {
         let mut sets: Vec<Items> = Vec::new();
         let mut current = Items::default();
         for &production in self.alternatives.first().into_iter().flatten() {
@@ -282,20 +439,26 @@ impl Grammar {
                 }
             }
             if following.list.is_empty() {
-                return Err(position);
+                return Err(Mismatch {
+                    position,
+                    is_complete: self.is_complete(&current),
+                    found: Some(token),
+                    expected: self.expected(&current),
+                });
             }
             sets.push(current);
             current = following;
         }
-        let is_complete = current.list.iter().any(|&item| {
-            item.origin == 0
-                && self.next_symbol(item).is_none()
-                && self
-                    .productions
-                    .get(item.production)
-                    .is_some_and(|production| production.rule == 0)
-        });
-        if is_complete { Ok(()) } else { Err(lexer.next) }
+        if self.is_complete(&current) {
+            Ok(())
+        } else {
+            Err(Mismatch {
+                position: lexer.next,
+                is_complete: false,
+                found: None,
+                expected: self.expected(&current),
+            })
+        }
     }
 }
 
@@ -310,6 +473,18 @@ enum Token {
 }
 
 impl Token {
+    /// The symbol that stands for this token in the grammar.
+    const fn symbol(self) -> Symbol {
+        match self {
+            Self::Keyword(keyword) => Symbol::Keyword(keyword),
+            Self::Literal(literal) => Symbol::Literal(literal),
+            Self::Text => Symbol::Text,
+            Self::Number => Symbol::Number,
+            Self::Identifier => Symbol::Identifier,
+            Self::Integer => Symbol::Integer,
+        }
+    }
+
     fn fits(self, symbol: Symbol) -> bool {
         match (self, symbol) {
             (Self::Keyword(a), Symbol::Keyword(b)) => a == b,

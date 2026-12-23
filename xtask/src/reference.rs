@@ -7,7 +7,7 @@ use std::io::Write as _;
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-use anyhow::{Context, Result, bail, ensure};
+use anyhow::{Context, Result, anyhow, bail, ensure};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use walkdir::WalkDir;
@@ -69,54 +69,14 @@ pub fn generate(jobs: usize) -> Result<()> {
         .args(["sh", "/driver/build.sh"])
         .arg(jobs.to_string()))?;
 
-    let mut cases = Vec::new();
-    let case_directory = root.join("tests/equivalence/cases");
-    for entry in fs::read_dir(&case_directory)? {
-        let path = entry?.path();
-        let file: CaseFile = toml::from_str(&fs::read_to_string(&path)?)
-            .with_context(|| format!("cannot parse {}", path.display()))?;
-        cases.extend(file.case);
-    }
-    cases.sort_by(|a, b| a.id.cmp(&b.id));
-    ensure!(
-        cases.windows(2).all(|pair| pair[0].id != pair[1].id),
-        "duplicate case id"
-    );
-
+    let cases = read_cases(&root)?;
     let directory = root.join(REFERENCE_DIRECTORY);
     if directory.exists() {
         fs::remove_dir_all(&directory)?;
     }
     fs::create_dir_all(&directory)?;
     let build_information = drive(&root, "driver", "V\n")?.trim().to_owned();
-    for case in &cases {
-        let dimensions = case.dimensions();
-        let forward = case
-            .forward_inputs()
-            .with_context(|| format!("bad case `{}`", case.id))?;
-        let forward_results = evaluate(&root, 'F', &case.definition, &forward, dimensions)?;
-        let inverse = case.inverse_inputs(&forward_results);
-        let inverse_results = evaluate(&root, 'I', &case.definition, &inverse, dimensions)?;
-        for (direction, tolerance, inputs, results) in [
-            ("forward", "closed-form", &forward, &forward_results),
-            ("inverse", "iterative", &inverse, &inverse_results),
-        ] {
-            let mut text = format!(
-                "# definition: {}\n# direction: {direction}\n# tolerance: {tolerance}\n",
-                case.definition
-            );
-            for (input, result) in inputs.iter().zip(results) {
-                writeln!(text, "{} {result}", hexadecimal(input, dimensions))?;
-            }
-            fs::write(directory.join(format!("{}.{direction}.txt", case.id)), text)?;
-        }
-        eprintln!(
-            "{}: {} forward, {} inverse points",
-            case.id,
-            forward.len(),
-            inverse.len()
-        );
-    }
+    generate_all(&root, &cases, jobs)?;
     generate_tiff_files(&root)?;
     generate_crs(&root, "EPSG")?;
     generate_pairs(&root)?;
@@ -148,6 +108,95 @@ pub fn generate(jobs: usize) -> Result<()> {
         root.join(MANIFEST),
         serde_json::to_string_pretty(&manifest)? + "\n",
     )?;
+    Ok(())
+}
+
+/// Regenerates the files of some cases, and leaves all others alone.
+///
+/// # Errors
+/// Returns an error if no case has one of these starts of its id, or if one fails.
+pub fn generate_cases(prefixes: &[String], jobs: usize) -> Result<()> {
+    let root = repository_root();
+    let mut cases = read_cases(&root)?;
+    for prefix in prefixes {
+        ensure!(
+            cases.iter().any(|case| case.id.starts_with(prefix)),
+            "no case starts with `{prefix}`"
+        );
+    }
+    cases.retain(|case| prefixes.iter().any(|prefix| case.id.starts_with(prefix)));
+    generate_all(&root, &cases, jobs)?;
+    let path = root.join(MANIFEST);
+    let mut manifest: Manifest = serde_json::from_str(&fs::read_to_string(&path)?)?;
+    manifest.files = file_hashes(&root.join(REFERENCE_DIRECTORY))?;
+    fs::write(path, serde_json::to_string_pretty(&manifest)? + "\n")?;
+    Ok(())
+}
+
+/// Generates the files of all these cases, some at the same time.
+fn generate_all(root: &Path, cases: &[Case], jobs: usize) -> Result<()> {
+    let size = cases.len().div_ceil(jobs.max(1)).max(1);
+    std::thread::scope(|scope| {
+        let threads: Vec<_> = cases
+            .chunks(size)
+            .map(|chunk| {
+                scope.spawn(move || chunk.iter().try_for_each(|case| generate_case(root, case)))
+            })
+            .collect();
+        threads.into_iter().try_for_each(|thread| {
+            thread
+                .join()
+                .unwrap_or_else(|_| Err(anyhow!("a thread failed")))
+        })
+    })
+}
+
+/// All cases, sorted by id.
+fn read_cases(root: &Path) -> Result<Vec<Case>> {
+    let mut cases = Vec::new();
+    for entry in fs::read_dir(root.join("tests/equivalence/cases"))? {
+        let path = entry?.path();
+        let file: CaseFile = toml::from_str(&fs::read_to_string(&path)?)
+            .with_context(|| format!("cannot parse {}", path.display()))?;
+        cases.extend(file.case);
+    }
+    cases.sort_by(|a, b| a.id.cmp(&b.id));
+    ensure!(
+        cases.windows(2).all(|pair| pair[0].id != pair[1].id),
+        "duplicate case id"
+    );
+    Ok(cases)
+}
+
+/// Writes the results of upstream for one case, in both directions.
+fn generate_case(root: &Path, case: &Case) -> Result<()> {
+    let directory = root.join(REFERENCE_DIRECTORY);
+    let dimensions = case.dimensions();
+    let forward = case
+        .forward_inputs()
+        .with_context(|| format!("bad case `{}`", case.id))?;
+    let forward_results = evaluate(root, 'F', &case.definition, &forward, dimensions)?;
+    let inverse = case.inverse_inputs(&forward_results);
+    let inverse_results = evaluate(root, 'I', &case.definition, &inverse, dimensions)?;
+    for (direction, tolerance, inputs, results) in [
+        ("forward", "closed-form", &forward, &forward_results),
+        ("inverse", "iterative", &inverse, &inverse_results),
+    ] {
+        let mut text = format!(
+            "# definition: {}\n# direction: {direction}\n# tolerance: {tolerance}\n",
+            case.definition
+        );
+        for (input, result) in inputs.iter().zip(results) {
+            writeln!(text, "{} {result}", hexadecimal(input, dimensions))?;
+        }
+        fs::write(directory.join(format!("{}.{direction}.txt", case.id)), text)?;
+    }
+    eprintln!(
+        "{}: {} forward, {} inverse points",
+        case.id,
+        forward.len(),
+        inverse.len()
+    );
     Ok(())
 }
 

@@ -57,8 +57,10 @@ pub struct TransformerBuilder {
     force_over: bool,
 }
 
-/// Upstream's `pj_add_type_crs_if_needed`.
-fn with_crs_type(text: &str) -> String {
+/// Adds `+type=crs` to a PROJ string that stands for a CRS, as upstream's
+/// `pj_add_type_crs_if_needed`.
+#[must_use]
+pub fn with_crs_type(text: &str) -> String {
     let starts = ["proj=", "+proj=", "+init=", "+title="];
     if starts.iter().any(|start| text.starts_with(start)) && !text.contains("type=crs") {
         format!("{text} +type=crs")
@@ -176,6 +178,46 @@ impl TransformerBuilder {
         self.find([source.crs(), target.crs()], epochs)
     }
 
+    /// As [`Self::between_crs`], with the epochs of the coordinates of the two
+    /// CRSs. Unlike [`Self::between_metadata`], a dynamic CRS may have none.
+    ///
+    /// # Errors
+    /// As [`Self::between_crs`].
+    pub fn between_crs_at(
+        &self,
+        source: (&Crs, Option<f64>),
+        target: (&Crs, Option<f64>),
+    ) -> Result<Transformer, Error> {
+        self.find([source.0, target.0], [source.1, target.1])
+    }
+
+    /// The operations between two CRSs as the planner gives them, also those
+    /// whose grids are missing. No area of use is checked against a point.
+    ///
+    /// This says why [`Self::between_crs`] gives no transformer with
+    /// [`Self::only_best`].
+    ///
+    /// # Errors
+    /// Returns an error if the operations cannot be searched.
+    pub fn planned_operations(
+        &self,
+        source: &Crs,
+        target: &Crs,
+    ) -> Result<Vec<Arc<PlannedOperation>>, Error> {
+        let catalog = self.catalog()?;
+        let crs = [source, target];
+        let grid_use = GridUse::KnownAvailable;
+        Ok(self.plan(catalog.as_ref(), crs, [None; 2], grid_use)?)
+    }
+
+    fn catalog(&self) -> Result<Option<Arc<dyn OperationCatalog>>, Error> {
+        match self.context.catalog() {
+            Ok(catalog) => Ok(Some(Arc::new(catalog))),
+            Err(Error::CatalogUnavailable) => Ok(None),
+            Err(error) => Err(error),
+        }
+    }
+
     fn plan(
         &self,
         catalog: Option<&Arc<dyn OperationCatalog>>,
@@ -226,11 +268,7 @@ impl TransformerBuilder {
     fn find(&self, crs: [&Crs; 2], epochs: [Option<f64>; 2]) -> Result<Transformer, Error> {
         let context = &self.context;
         context.compute_settings()?;
-        let catalog = match context.catalog() {
-            Ok(catalog) => Some(Arc::new(catalog) as Arc<dyn OperationCatalog>),
-            Err(Error::CatalogUnavailable) => None,
-            Err(error) => return Err(error),
-        };
+        let catalog = self.catalog()?;
         let catalog = catalog.as_ref();
         let only_best = self
             .only_best

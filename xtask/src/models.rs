@@ -26,7 +26,7 @@ struct Model {
     to_case: fn(&Value) -> Result<Option<Value>>,
 }
 
-const MODELS: [Model; 5] = [
+const MODELS: [Model; 6] = [
     Model {
         name: "pipeline",
         max_steps: 25,
@@ -56,6 +56,12 @@ const MODELS: [Model; 5] = [
         max_steps: 14,
         min_cases: 0,
         to_case: batch_case,
+    },
+    Model {
+        name: "gie_run",
+        max_steps: 14,
+        min_cases: 0,
+        to_case: gie_case,
     },
 ];
 
@@ -286,6 +292,19 @@ fn batch_case(state: &Value) -> Result<Option<Value>> {
         case[name] = state[name].clone();
     }
     Ok(Some(case))
+}
+
+fn gie_case(state: &Value) -> Result<Option<Value>> {
+    if state["checks"] == 0 {
+        return Ok(None);
+    }
+    Ok(Some(json!({
+        "commands": state["commands"],
+        "succeeded": state["succeeded"],
+        "failed": state["failed"],
+        "skipped": state["skipped"],
+        "skips_all": state["skipsAll"],
+    })))
 }
 
 fn text(value: &Value) -> Result<String> {

@@ -321,3 +321,19 @@ fn values_that_are_not_unicode_work_as_paths() {
         [PathBuf::from("/w"), PathBuf::from(data)]
     );
 }
+
+#[test]
+fn the_builder_of_the_environment_can_be_changed() {
+    let context = projrs::Context::from_env();
+    let built = projrs::ContextBuilder::from_env().build();
+    assert_eq!(built.settings(), context.settings());
+
+    let changed = projrs::ContextBuilder::from_env()
+        .network_endpoint("http://example.org")
+        .build();
+    assert_eq!(changed.settings().network().endpoint, "http://example.org");
+    assert_eq!(
+        changed.settings().search_paths(),
+        context.settings().search_paths()
+    );
+}

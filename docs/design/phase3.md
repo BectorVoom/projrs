@@ -85,8 +85,7 @@ Otherwise a less accurate operation would hide the problem.
 ## 6. Tests
 
 - `geotiff_grids.gie`, `gridshift.gie`, `deformation.gie`, `defmodel.gie`, and
-  `tinshift.gie` run in `tests/equivalence`. Only one block of `gridshift.gie` waits, for
-  the projection `krovak` of Tier 2.
+  `tinshift.gie` run in `crates/projrs-cli/tests/gie_files.rs`.
 - `test_grids.cpp`, `test_network.cpp`, `test_defmodel.cpp`, and `test_tinshift.cpp` are
   listed in `docs/test-coverage.toml`. Network tests use a server on this machine.
 - `tests/equivalence/cases/grid.toml` has reference points of every grid operation from

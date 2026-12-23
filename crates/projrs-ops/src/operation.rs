@@ -103,6 +103,15 @@ pub(crate) struct Creation {
 pub struct ProjOperation(Step);
 
 impl ProjOperation {
+    /// Treats the angles that `ob_tran` writes around a geographic system as
+    /// plane coordinates, so that `+x_0`, `+y_0`, and `+to_meter` apply to them.
+    /// Other operations do not change. Upstream's `proj` does this.
+    pub fn use_oblique_angles_as_plane(&mut self) {
+        if self.name() == "ob_tran" && self.0.setup.output == Units::Any {
+            self.0.setup.output = Units::Projected;
+        }
+    }
+
     /// Creates the operation of a PROJ string that needs no files.
     ///
     /// # Errors
@@ -122,6 +131,47 @@ impl ProjOperation {
         let words = definition_words(definition);
         let words: Vec<_> = words.iter().map(String::as_str).collect();
         create_step(&words, resources, Creation::default()).map(Self)
+    }
+
+    /// The parameters of a PROJ string that is no pipeline, with the defaults
+    /// that are added to them, and whether the operation reads them.
+    ///
+    /// Upstream prints this with `proj -v` (`pj_pr_list`).
+    ///
+    /// # Errors
+    /// As [`Self::with_resources`].
+    pub fn parameter_usage(
+        definition: &str,
+        resources: &dyn Resources,
+    ) -> Result<Vec<(String, bool)>, OperationError> {
+        let words = definition_words(definition);
+        let mut words: Vec<_> = words.iter().map(String::as_str).collect();
+        let init = words.iter().find_map(|word| word.strip_prefix("init="));
+        let expansion = match init {
+            Some(name) => resources.init_words(name)?,
+            None => Vec::new(),
+        };
+        words.extend(expansion.iter().map(String::as_str));
+        let mut parameters = Parameters::from_words(words.iter().copied());
+        create_from_parameters(&mut parameters, &words, resources, Creation::default())?;
+        let mut usage = parameters.usage();
+        // `ob_tran` gives its parameters to the projection that it turns, which
+        // reads more of them.
+        if usage.iter().any(|(word, _)| word == "proj=ob_tran") {
+            let inner: Vec<_> = words
+                .iter()
+                .filter(|word| !matches!(**word, "proj=ob_tran" | "inv"))
+                .map(|word| match word.strip_prefix("o_proj=") {
+                    Some(name) => format!("proj={name}"),
+                    None => (*word).to_owned(),
+                })
+                .collect();
+            let inner = Self::parameter_usage(&inner.join(" "), resources)?;
+            for (word, is_used) in &mut usage {
+                *is_used |= inner.iter().any(|(other, used)| *used && other == word);
+            }
+        }
+        Ok(usage)
     }
 
     /// Creates the operation of a map projection.
@@ -234,7 +284,16 @@ fn create_expanded(
     creation: Creation,
 ) -> Result<Step, OperationError> {
     let mut parameters = Parameters::from_words(words.iter().copied());
-    let name = parameters.text("proj");
+    create_from_parameters(&mut parameters, words, resources, creation)
+}
+
+fn create_from_parameters(
+    parameters: &mut Parameters,
+    words: &[&str],
+    resources: &dyn Resources,
+    creation: Creation,
+) -> Result<Step, OperationError> {
+    let name = parameters.text("proj").map(str::to_owned);
     // Free text is not a PROJ string at all, as `createFromUserInput` reports
     // with a syntax error. A parameter list without `proj` misses an argument.
     let Some(name) = name else {
@@ -245,25 +304,26 @@ fn create_expanded(
             problem: "not a list of parameters",
         });
     };
+    let name = name.as_str();
     if name == "pipeline" {
         return create_pipeline(words, resources, creation);
     }
     let entry = find_operation(name).ok_or_else(|| OperationError::UnknownOperation {
         name: name.to_owned(),
     })?;
-    add_default_ellipsoid(&mut parameters);
-    add_datum(&mut parameters)?;
-    let ellipsoid = match read_ellipsoid(&parameters) {
+    add_default_ellipsoid(parameters);
+    add_datum(parameters)?;
+    let ellipsoid = match read_ellipsoid(parameters) {
         Ok(ellipsoid) => ellipsoid,
         Err(error) if entry.needs_ellipsoid => return Err(error),
         Err(_) => Ellipsoid::from_inverse_flattening(6_378_137.0, 298.257_223_563)?,
     };
-    let mut frame = Frame::read(&parameters, ellipsoid)?;
-    let setup = entry.create(&parameters, &mut frame, resources)?;
+    let mut frame = Frame::read(parameters, ellipsoid)?;
+    let setup = entry.create(parameters, &mut frame, resources)?;
     let extras = if parameters.has(WITHOUT_EXTRAS) {
         Extras::default()
     } else {
-        create_extras(&parameters, &setup, ellipsoid, resources, creation)?
+        create_extras(parameters, &setup, ellipsoid, resources, creation)?
     };
     Ok(Step {
         name: entry.name,
@@ -273,9 +333,40 @@ fn create_expanded(
     })
 }
 
+/// An operation without the changes that all share, for use inside another one.
+pub(crate) struct Part {
+    pub(crate) kernel: Box<dyn Kernel>,
+    /// Units that the kernel reads in the forward direction.
+    pub(crate) input: Units,
+    /// Units that the kernel writes in the forward direction.
+    pub(crate) output: Units,
+}
+
+/// Creates an operation from the words of another one that contains it.
+pub(crate) fn create_part(
+    words: &[String],
+    resources: &dyn Resources,
+) -> Result<Part, OperationError> {
+    let words = [WITHOUT_EXTRAS]
+        .into_iter()
+        .chain(words.iter().map(String::as_str));
+    let words: Vec<_> = words.collect();
+    let step = create_step(&words, resources, Creation::default())?;
+    match step.setup.action {
+        Action::Calculate(kernel) => Ok(Part {
+            kernel,
+            input: step.setup.input,
+            output: step.setup.output,
+        }),
+        Action::Push(_) | Action::Pop(_) => Err(OperationError::InvalidDefinition {
+            problem: "a stack step cannot be a part of another operation",
+        }),
+    }
+}
+
 fn add_default_ellipsoid(parameters: &mut Parameters) {
     const KEYS: [&str; 9] = ["no_defs", "datum", "ellps", "a", "b", "rf", "f", "e", "es"];
-    if !KEYS.iter().any(|key| parameters.has(key)) {
+    if !KEYS.iter().any(|key| parameters.is_given(key)) {
         parameters.push("ellps=GRS80");
     }
 }

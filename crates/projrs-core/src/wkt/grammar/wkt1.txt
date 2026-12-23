@@ -1,6 +1,11 @@
 # Upstream: PROJ/src/wkt1_grammar.y
 # The rules of the Bison grammar, one rule per line, without comments.
 # The first rule is the start.
+# The tokens in the order of their declarations, which messages follow.
+%token PARAM_MT CONCAT_MT INVERSE_MT PASSTHROUGH_MT PROJCS PROJECTION GEOGCS DATUM
+%token SPHEROID PRIMEM UNIT LINUNIT GEOCCS AUTHORITY VERT_CS VERTCS
+%token VERT_DATUM VDATUM COMPD_CS AXIS TOWGS84 FITTED_CS LOCAL_CS LOCAL_DATUM
+%token PARAMETER EXTENSION STRING=string NUMBER=number IDENTIFIER=identifier
 input: coordinate_system
 begin_node: '[' | '('
 begin_node_name: begin_node T_STRING

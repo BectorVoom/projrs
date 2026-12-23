@@ -162,7 +162,6 @@ projrs/
 │   ├── projrs-cli/
 │   └── projrs-test-support/
 ├── tests/
-│   ├── e2e/                # workspace package
 │   ├── equivalence/        # workspace package
 │   └── data/               # generated references and MANIFEST.json
 ├── benches/                # workspace package
@@ -185,7 +184,7 @@ projrs/
 | `projrs-compute` | Threads for batches on the CPU, device probing, dispatch, buffers, fallback | `projrs-core`; `projrs-kernels` is optional |
 | `projrs` | Facade: `Context`, `Transformer`, `Error`, re-exports | all of the above except `projrs-kernels`; `projrs-data` is optional |
 | `projrs-cli` | Command-line programs | `projrs` |
-| `projrs-test-support` | `.gie` parser, reference loader, comparators; never published | `projrs-core` |
+| `projrs-test-support` | Reference loader, comparators; never published | `projrs-core` |
 
 `projrs-ops` depends on the `Catalog` trait, not on `projrs-db`. The planner therefore works the same with either catalog. `xtask check` compares `cargo metadata` with this table and fails on any extra edge.
 
@@ -439,8 +438,8 @@ All tests live outside `src/`. They run with `cargo nextest run` and must also p
 | Layer | Location | Contents |
 | --- | --- | --- |
 | Unit | `crates/*/tests/` | Behavior of each module. `proptest` round trips for WKT2, PROJJSON, PROJ strings, and pipelines; forward and inverse round trips inside each projection's domain. |
-| E2E | `tests/e2e` | CLI runs through `assert_cmd`, driven by `PROJ/test/cli/*.yaml` |
-| Equivalence | `tests/equivalence` | Upstream `.gie` files read directly from `PROJ/test/`, and generated references from `tests/data` |
+| E2E | `crates/projrs-cli/tests` | CLI runs driven by `PROJ/test/cli/*.yaml`, and `gie` runs of upstream's `.gie` files, read directly from `PROJ/test/`. Cargo builds programs only for the tests of their own package |
+| Equivalence | `tests/equivalence` | Generated references from `tests/data` |
 | Kernel | `crates/projrs-compute/tests/` | Each kernel against the Rust CPU path, on every available backend |
 
 The `.gie` and GIGS files hold about 7,600 `expect` checks. They are necessary but not sufficient: their most common tolerances range from 0.1 mm to 5 cm, so a port could pass them and still drift. The generated references apply the tighter limits in section 7.4.
@@ -463,7 +462,7 @@ CI verifies the manifest hashes. Case lists cover each operation's interior, dom
 | --- | --- |
 | One generated reference file | 256 KiB |
 | One binary grid fixture in `tests/data` | 512 KiB |
-| All of `tests/data` | 20 MiB |
+| All of `tests/data` | 26 MiB |
 
 `xtask lint-source` enforces these limits. Larger grids already in `PROJ/data/tests` are read in place, not copied. `docs/PROVENANCE.md` records, for every ported source file and fixture, the upstream path, commit, copyright holders, and license.
 

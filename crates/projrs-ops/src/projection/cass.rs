@@ -1,11 +1,9 @@
 // Upstream: PROJ/src/projections/cass.cpp
-use std::f64::consts::{FRAC_PI_2, PI};
-
 use projrs_core::float_math::{asin, atan2, cos, sin, sin_cos, tan};
 use projrs_core::latitude::MeridianDistance;
 use projrs_core::{Ellipsoid, TransformError};
 
-use super::{Projection, relative_setup};
+use super::{Projection, newton, relative_setup};
 use crate::OperationError;
 use crate::frame::Frame;
 use crate::parameters::Parameters;
@@ -19,8 +17,6 @@ const C4: f64 = 0.333_333_333_333_333_3;
 const C5: f64 = 0.066_666_666_666_666_67;
 /// Tolerance of the inverse refinement, relative to the semi-major axis.
 const REFINE_TOLERANCE: f64 = 1e-12;
-/// Most refinement iterations.
-const MAX_REFINEMENTS: usize = 15;
 
 /// Cassini projection (`cass`).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -68,53 +64,6 @@ impl Cassini {
         }
         (x, y)
     }
-
-    /// Refines the series inverse with the forward (`pj_generic_inverse_2d`).
-    ///
-    /// The inputs and `forward_raw` are relative to the semi-major axis, as
-    /// upstream's `fwd` is, so its thresholds apply unchanged.
-    fn refine(
-        &self,
-        x: f64,
-        y: f64,
-        longitude: f64,
-        latitude: f64,
-    ) -> Result<(f64, f64), TransformError> {
-        let tolerance = REFINE_TOLERANCE;
-        let refresh = 1e-6;
-        let (mut lam, mut phi) = (longitude, latitude);
-        let (mut lam_x, mut lam_y, mut phi_x, mut phi_y) = (0.0, 0.0, 0.0, 0.0);
-        for index in 0..MAX_REFINEMENTS {
-            let (approx_x, approx_y) = self.forward_raw(lam, phi);
-            let dx = approx_x - x;
-            let dy = approx_y - y;
-            if dx.abs() < tolerance && dy.abs() < tolerance {
-                return Ok((lam, phi));
-            }
-            if index == 0 || dx.abs() > refresh || dy.abs() > refresh {
-                let dlam = if lam > 0.0 { -1e-6 } else { 1e-6 };
-                let (shifted_x, shifted_y) = self.forward_raw(lam + dlam, phi);
-                let dx_dlam = (shifted_x - approx_x) / dlam;
-                let dy_dlam = (shifted_y - approx_y) / dlam;
-                let dphi = if phi > 0.0 { -1e-6 } else { 1e-6 };
-                let (shifted_x, shifted_y) = self.forward_raw(lam, phi + dphi);
-                let dx_dphi = (shifted_x - approx_x) / dphi;
-                let dy_dphi = (shifted_y - approx_y) / dphi;
-                let det = dx_dlam * dy_dphi - dx_dphi * dy_dlam;
-                if det != 0.0 {
-                    lam_x = dy_dphi / det;
-                    lam_y = -dx_dphi / det;
-                    phi_x = -dy_dlam / det;
-                    phi_y = dx_dlam / det;
-                }
-            }
-            let delta_lam = (dx * lam_x + dy * lam_y).clamp(-0.3, 0.3);
-            lam = (lam - delta_lam).clamp(-PI, PI);
-            let delta_phi = (dx * phi_x + dy * phi_y).clamp(-0.3, 0.3);
-            phi = (phi - delta_phi).clamp(-FRAC_PI_2, FRAC_PI_2);
-        }
-        Err(TransformError::OutsideDomain)
-    }
 }
 
 impl Projection for Cassini {
@@ -146,7 +95,8 @@ impl Projection for Cassini {
             let d2 = d * d;
             let phi = phi1 - (nu1 * tanphi1 / rho1) * d2 * (0.5 - (1.0 + 3.0 * t1) * d2 * C3);
             let lam = d * (1.0 + t1 * d2 * (-C4 + (1.0 + 3.0 * t1) * d2 * C5)) / cos(phi1);
-            self.refine(x, y, lam, phi)
+            let project = |longitude, latitude| Ok(self.forward_raw(longitude, latitude));
+            newton::invert(project, (x, y), (lam, phi), REFINE_TOLERANCE)
         }
     }
 }

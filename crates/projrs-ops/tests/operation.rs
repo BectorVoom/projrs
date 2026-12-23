@@ -9,7 +9,7 @@
 
 use projrs_core::float_math::hypot;
 use projrs_core::{Coord, DEG_TO_RAD, IoUnits, Operation};
-use projrs_ops::ProjOperation;
+use projrs_ops::{NoResources, Parameters, ProjOperation, read_ellipsoid};
 
 fn operation(definition: &str) -> ProjOperation {
     ProjOperation::new(definition).unwrap()
@@ -120,4 +120,42 @@ fn operations_are_listed_once() {
     assert_eq!(unique.len(), names.len());
     assert!(names.contains(&"merc") && names.contains(&"helmert"));
     assert!(projrs_ops::operations().all(|found| !found.description.is_empty()));
+}
+
+#[test]
+fn parameter_usage_says_what_is_read() {
+    let usage = ProjOperation::parameter_usage("+proj=merc +ellps=GRS80 +foo=1", &NoResources);
+    let usage = usage.unwrap();
+    let is_used = |wanted: &str| usage.iter().find(|(word, _)| word == wanted).map(|w| w.1);
+    assert_eq!(is_used("proj=merc"), Some(true));
+    assert_eq!(is_used("ellps=GRS80"), Some(true));
+    assert_eq!(is_used("foo=1"), Some(false));
+}
+
+#[test]
+fn an_ellipsoid_is_read_on_its_own() {
+    let read = |words: &[&str]| read_ellipsoid(&Parameters::from_words(words.iter().copied()));
+    assert_eq!(read(&["a=1000"]).unwrap().semi_major(), 1000.0);
+    assert_eq!(read(&["R=5"]).unwrap().eccentricity_squared(), 0.0);
+    // There is no default ellipsoid.
+    assert!(read(&["units=m"]).is_err());
+}
+
+// Upstream: the special case of `proj.cpp` for issue 1782.
+#[test]
+fn oblique_angles_can_be_plane_coordinates() {
+    let definition = "+proj=ob_tran +o_proj=latlon +o_lat_p=90 +ellps=WGS84 +to_meter=2";
+    let mut oblique = operation(definition);
+    let point = degrees(2.0, 49.0);
+    let angles = oblique.forward(point).unwrap();
+    oblique.use_oblique_angles_as_plane();
+    let halved = oblique.forward(point).unwrap();
+    assert!(hypot(halved.x - angles.x / 2.0, halved.y - angles.y / 2.0) < 1e-15);
+}
+
+#[test]
+fn parameter_usage_includes_the_turned_projection() {
+    let definition = "+proj=ob_tran +o_proj=eqdc +o_lat_p=40 +lat_1=20 +lat_2=30 +ellps=WGS84";
+    let usage = ProjOperation::parameter_usage(definition, &NoResources).unwrap();
+    assert!(usage.iter().all(|(_, is_used)| *is_used), "{usage:?}");
 }

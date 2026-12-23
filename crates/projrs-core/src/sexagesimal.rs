@@ -140,9 +140,90 @@ fn read_number(bytes: &[u8]) -> (f64, usize) {
     value.map_or((0.0, 0), |value| (value, end))
 }
 
-/// Thousandths of a second in a radian and in a minute.
+/// How angles are written: the digits of the seconds, and whether all angles have
+/// the same width.
+///
+/// Upstream: `set_rtodms`. There is no global setting here.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct AngleFormat {
+    decimals: u8,
+    is_constant_width: bool,
+}
+
+impl Default for AngleFormat {
+    /// A thousandth of a second, without zeros at the end.
+    fn default() -> Self {
+        Self {
+            decimals: 3,
+            is_constant_width: false,
+        }
+    }
+}
+
+/// Thousandths of a second in a radian, with the digits of upstream.
 const PER_RADIAN: f64 = 206_264_806.247_096_36;
-const PER_MINUTE: f64 = 60_000.0;
+
+impl AngleFormat {
+    /// Seconds with `decimals` digits after the point. With `is_constant_width`,
+    /// minutes and seconds are always written and have leading zeros.
+    ///
+    /// Returns `None` for more than 8 digits.
+    #[must_use]
+    pub const fn new(decimals: u8, is_constant_width: bool) -> Option<Self> {
+        if decimals > 8 {
+            return None;
+        }
+        Some(Self {
+            decimals,
+            is_constant_width,
+        })
+    }
+
+    /// Writes an angle in radians as degrees, minutes, and seconds.
+    ///
+    /// `letters` are those for positive and negative angles, as in
+    /// [`format_angle`].
+    ///
+    /// Without constant width, zeros at the end of the seconds are left out. As
+    /// upstream, this also removes them from whole seconds if there are no
+    /// decimals.
+    #[must_use]
+    pub fn format(self, radians: f64, letters: Option<(char, char)>) -> String {
+        let scale = (0..self.decimals).fold(1.0_f64, |scale, _| scale * 10.0);
+        let per_radian = if self == Self::default() {
+            PER_RADIAN
+        } else {
+            180.0 * 3600.0 * scale / std::f64::consts::PI
+        };
+        let is_negative = radians < 0.0;
+        let total = (radians.abs() * per_radian + 0.5).floor();
+        let seconds = (total / scale) % 60.0;
+        let total_minutes = (total / (scale * 60.0)).floor();
+        let minutes = total_minutes % 60.0;
+        let degrees = (total_minutes / 60.0).floor();
+        let decimals = usize::from(self.decimals);
+        let mut text = String::new();
+        if is_negative && letters.is_none() {
+            text.push('-');
+        }
+        // Writing to a `String` cannot fail.
+        let _ = write!(text, "{degrees}d");
+        if self.is_constant_width {
+            let width = decimals + 2 + usize::from(decimals > 0);
+            let _ = write!(text, "{minutes:02}'{seconds:0width$.decimals$}\"");
+        } else if seconds != 0.0 {
+            let seconds = format!("{seconds:.decimals$}");
+            let seconds = seconds.trim_end_matches('0').trim_end_matches('.');
+            let _ = write!(text, "{minutes}'{seconds}\"");
+        } else if minutes != 0.0 {
+            let _ = write!(text, "{minutes}'");
+        }
+        if let Some((positive, negative)) = letters {
+            text.push(if is_negative { negative } else { positive });
+        }
+        text
+    }
+}
 
 /// Writes an angle in radians as degrees, minutes, and seconds, rounded to a
 /// thousandth of a second.
@@ -159,27 +240,5 @@ const PER_MINUTE: f64 = 60_000.0;
 /// ```
 #[must_use]
 pub fn format_angle(radians: f64, letters: Option<(char, char)>) -> String {
-    let is_negative = radians < 0.0;
-    let total = (radians.abs() * PER_RADIAN + 0.5).floor();
-    let seconds = (total / 1000.0) % 60.0;
-    let total_minutes = (total / PER_MINUTE).floor();
-    let minutes = total_minutes % 60.0;
-    let degrees = (total_minutes / 60.0).floor();
-    let mut text = String::new();
-    if is_negative && letters.is_none() {
-        text.push('-');
-    }
-    // Writing to a `String` cannot fail.
-    let _ = write!(text, "{degrees}d");
-    if seconds != 0.0 {
-        let seconds = format!("{seconds:.3}");
-        let seconds = seconds.trim_end_matches('0').trim_end_matches('.');
-        let _ = write!(text, "{minutes}'{seconds}\"");
-    } else if minutes != 0.0 {
-        let _ = write!(text, "{minutes}'");
-    }
-    if let Some((positive, negative)) = letters {
-        text.push(if is_negative { negative } else { positive });
-    }
-    text
+    AngleFormat::default().format(radians, letters)
 }

@@ -1,0 +1,452 @@
+# Inputs for `cargo xtask gen-reference`, for the oblique, conic, and other
+# projections of one purpose. See `projection_pseudocylindrical.toml` for the format.
+
+[[case]]
+id = "airy-equator"
+definition = "+proj=airy +ellps=GRS80"
+longitude = { start = -175.0, end = 175.0, count = 11 }
+latitude = { start = -85.0, end = 85.0, count = 9 }
+
+[[case]]
+id = "airy-north"
+definition = "+proj=airy +lat_0=90 +lat_b=30 +ellps=GRS80"
+longitude = { start = -175.0, end = 175.0, count = 11 }
+latitude = { start = -85.0, end = 85.0, count = 9 }
+
+[[case]]
+id = "airy-south"
+definition = "+proj=airy +lat_0=-90 +ellps=GRS80"
+longitude = { start = -175.0, end = 175.0, count = 11 }
+latitude = { start = -85.0, end = 85.0, count = 9 }
+
+[[case]]
+id = "airy-oblique"
+definition = "+proj=airy +lat_0=40 +lat_b=90 +ellps=GRS80"
+longitude = { start = -175.0, end = 175.0, count = 11 }
+latitude = { start = -85.0, end = 85.0, count = 9 }
+
+[[case]]
+id = "airy-no-cut"
+definition = "+proj=airy +lat_0=40 +no_cut +ellps=GRS80"
+longitude = { start = -175.0, end = 175.0, count = 11 }
+latitude = { start = -85.0, end = 85.0, count = 9 }
+
+[[case]]
+id = "aitoff-ellipsoid"
+definition = "+proj=aitoff +ellps=GRS80"
+longitude = { start = -175.0, end = 175.0, count = 11 }
+latitude = { start = -85.0, end = 85.0, count = 9 }
+
+[[case]]
+id = "wintri-default"
+definition = "+proj=wintri +ellps=GRS80"
+longitude = { start = -175.0, end = 175.0, count = 11 }
+latitude = { start = -85.0, end = 85.0, count = 9 }
+
+[[case]]
+id = "wintri-lat-1"
+definition = "+proj=wintri +lat_1=30 +ellps=GRS80"
+longitude = { start = -175.0, end = 175.0, count = 11 }
+latitude = { start = -85.0, end = 85.0, count = 9 }
+
+[[case]]
+id = "bacon-ellipsoid"
+definition = "+proj=bacon +ellps=GRS80"
+longitude = { start = -175.0, end = 175.0, count = 11 }
+latitude = { start = -85.0, end = 85.0, count = 9 }
+
+[[case]]
+id = "apian-ellipsoid"
+definition = "+proj=apian +ellps=GRS80"
+longitude = { start = -175.0, end = 175.0, count = 11 }
+latitude = { start = -85.0, end = 85.0, count = 9 }
+
+[[case]]
+id = "ortel-ellipsoid"
+definition = "+proj=ortel +ellps=GRS80"
+longitude = { start = -175.0, end = 175.0, count = 11 }
+latitude = { start = -85.0, end = 85.0, count = 9 }
+
+[[case]]
+id = "bertin1953-ellipsoid"
+definition = "+proj=bertin1953 +ellps=GRS80"
+longitude = { start = -175.0, end = 175.0, count = 11 }
+latitude = { start = -85.0, end = 85.0, count = 9 }
+
+[[case]]
+id = "bipc-default"
+definition = "+proj=bipc +ellps=GRS80"
+longitude = { start = -175.0, end = -35.0, count = 11 }
+latitude = { start = -60.0, end = 85.0, count = 9 }
+
+[[case]]
+id = "bipc-ns"
+definition = "+proj=bipc +ns +ellps=GRS80"
+longitude = { start = -175.0, end = -35.0, count = 11 }
+latitude = { start = -60.0, end = 85.0, count = 9 }
+
+[[case]]
+id = "bipc-world"
+definition = "+proj=bipc +ellps=GRS80"
+longitude = { start = -175.0, end = 175.0, count = 11 }
+latitude = { start = -85.0, end = 85.0, count = 9 }
+
+[[case]]
+id = "calcofi-ellipsoid"
+definition = "+proj=calcofi +ellps=clrk66"
+longitude = { start = -130.0, end = -110.0, count = 6 }
+latitude = { start = 20.0, end = 45.0, count = 6 }
+
+[[case]]
+id = "calcofi-sphere"
+definition = "+proj=calcofi +R=6371000"
+longitude = { start = -130.0, end = -110.0, count = 6 }
+latitude = { start = 20.0, end = 45.0, count = 6 }
+
+[[case]]
+id = "calcofi-ignored"
+definition = "+proj=calcofi +ellps=GRS80 +lon_0=10 +x_0=500 +units=km"
+longitude = { start = -130.0, end = -110.0, count = 6 }
+latitude = { start = 20.0, end = 45.0, count = 6 }
+
+[[case]]
+id = "chamb-africa"
+definition = "+proj=chamb +lat_1=22 +lon_1=0 +lat_2=22 +lon_2=45 +lat_3=-22 +lon_3=22.5 +ellps=GRS80"
+longitude = { start = -20.0, end = 60.0, count = 9 }
+latitude = { start = -35.0, end = 40.0, count = 8 }
+
+[[case]]
+id = "chamb-wrapped"
+definition = "+proj=chamb +lat_1=10 +lon_1=170 +lat_2=10 +lon_2=-170 +lat_3=-20 +lon_3=180 +lon_0=-175 +ellps=GRS80"
+longitude = { start = 150.0, end = 210.0, count = 9 }
+latitude = { start = -35.0, end = 40.0, count = 8 }
+
+[[case]]
+id = "tpeqd-europe"
+definition = "+proj=tpeqd +lat_1=60 +lon_1=0 +lat_2=65 +lon_2=20 +ellps=GRS80"
+longitude = { start = -175.0, end = 175.0, count = 11 }
+latitude = { start = -85.0, end = 85.0, count = 9 }
+
+[[case]]
+id = "tpeqd-south"
+definition = "+proj=tpeqd +lat_1=-35 +lon_1=170 +lat_2=20 +lon_2=-150 +ellps=GRS80"
+longitude = { start = -175.0, end = 175.0, count = 11 }
+latitude = { start = -85.0, end = 85.0, count = 9 }
+
+[[case]]
+id = "tpeqd-steep"
+definition = "+proj=tpeqd +lat_1=80 +lon_1=0 +lat_2=30 +lon_2=170 +ellps=GRS80"
+longitude = { start = -175.0, end = 175.0, count = 11 }
+latitude = { start = -85.0, end = 85.0, count = 9 }
+
+[[case]]
+id = "oea-default"
+definition = "+proj=oea +n=1 +m=2 +theta=3 +ellps=GRS80"
+longitude = { start = -175.0, end = 175.0, count = 11 }
+latitude = { start = -85.0, end = 85.0, count = 9 }
+
+[[case]]
+id = "oea-oblique"
+definition = "+proj=oea +n=2 +m=1.5 +theta=30 +lat_0=40 +lon_0=10 +ellps=GRS80"
+longitude = { start = -175.0, end = 175.0, count = 11 }
+latitude = { start = -85.0, end = 85.0, count = 9 }
+
+[[case]]
+id = "ocea-alpha"
+definition = "+proj=ocea +alpha=30 +lonc=10 +lat_0=20 +k_0=0.99 +ellps=GRS80"
+longitude = { start = -175.0, end = 175.0, count = 11 }
+latitude = { start = -85.0, end = 85.0, count = 9 }
+
+[[case]]
+id = "ocea-two-points"
+definition = "+proj=ocea +lat_1=10 +lat_2=45 +lon_1=5 +lon_2=60 +ellps=GRS80"
+longitude = { start = -175.0, end = 175.0, count = 11 }
+latitude = { start = -85.0, end = 85.0, count = 9 }
+
+[[case]]
+id = "ocea-equator"
+definition = "+proj=ocea +lat_1=0 +lat_2=45 +lon_1=-90 +lon_2=60 +ellps=GRS80"
+longitude = { start = -175.0, end = 175.0, count = 11 }
+latitude = { start = -85.0, end = 85.0, count = 9 }
+
+[[case]]
+id = "som-ellipsoid"
+definition = "+proj=som +inc_angle=98.30382 +ps_rev=0.06866667 +asc_lon=64 +ellps=GRS80"
+longitude = { start = -175.0, end = 175.0, count = 11 }
+latitude = { start = -85.0, end = 85.0, count = 9 }
+
+[[case]]
+id = "som-sphere"
+definition = "+proj=som +inc_angle=98.30382 +ps_rev=0.06866667 +asc_lon=64 +R=6371000"
+longitude = { start = -175.0, end = 175.0, count = 11 }
+latitude = { start = -85.0, end = 85.0, count = 9 }
+
+[[case]]
+id = "som-equatorial"
+definition = "+proj=som +inc_angle=0 +ps_rev=0.07 +ellps=GRS80"
+longitude = { start = -175.0, end = 175.0, count = 11 }
+latitude = { start = -85.0, end = 85.0, count = 9 }
+
+[[case]]
+id = "misrsom-path"
+definition = "+proj=misrsom +path=1 +ellps=GRS80"
+longitude = { start = -175.0, end = 175.0, count = 11 }
+latitude = { start = -85.0, end = 85.0, count = 9 }
+
+[[case]]
+id = "lsat-early"
+definition = "+proj=lsat +lsat=2 +path=20 +ellps=GRS80"
+longitude = { start = -175.0, end = 175.0, count = 11 }
+latitude = { start = -85.0, end = 85.0, count = 9 }
+
+[[case]]
+id = "lsat-late"
+definition = "+proj=lsat +lsat=5 +path=200 +ellps=GRS80"
+longitude = { start = -175.0, end = 175.0, count = 11 }
+latitude = { start = -85.0, end = 85.0, count = 9 }
+
+[[case]]
+id = "imw_p-north"
+definition = "+proj=imw_p +lat_1=30 +lat_2=40 +ellps=GRS80"
+longitude = { start = -10.0, end = 10.0, count = 7 }
+latitude = { start = 25.0, end = 45.0, count = 7 }
+
+[[case]]
+id = "imw_p-equator"
+definition = "+proj=imw_p +lat_1=0 +lat_2=8 +lon_1=3 +ellps=GRS80"
+longitude = { start = -10.0, end = 10.0, count = 7 }
+latitude = { start = -4.0, end = 12.0, count = 9 }
+
+[[case]]
+id = "imw_p-south"
+definition = "+proj=imw_p +lat_1=0 +lat_2=-66 +ellps=GRS80"
+longitude = { start = -10.0, end = 10.0, count = 7 }
+latitude = { start = -70.0, end = 4.0, count = 7 }
+
+[[case]]
+id = "imw_p-polar"
+definition = "+proj=imw_p +lat_1=78 +lat_2=82 +R=6371000"
+longitude = { start = -10.0, end = 10.0, count = 7 }
+latitude = { start = 70.0, end = 88.0, count = 7 }
+
+[[case]]
+id = "lcca-ellipsoid"
+definition = "+proj=lcca +lat_0=35 +k_0=0.99 +ellps=GRS80"
+longitude = { start = -30.0, end = 30.0, count = 7 }
+latitude = { start = 5.0, end = 65.0, count = 7 }
+
+[[case]]
+id = "lcca-south"
+definition = "+proj=lcca +lat_0=-35 +R=6371000"
+longitude = { start = -30.0, end = 30.0, count = 7 }
+latitude = { start = -65.0, end = -5.0, count = 7 }
+
+[[case]]
+id = "mil_os-ellipsoid"
+definition = "+proj=mil_os +ellps=GRS80"
+longitude = { start = -20.0, end = 60.0, count = 9 }
+latitude = { start = -20.0, end = 55.0, count = 8 }
+
+[[case]]
+id = "mil_os-sphere"
+definition = "+proj=mil_os +R=6400000"
+longitude = { start = -20.0, end = 60.0, count = 9 }
+latitude = { start = -20.0, end = 55.0, count = 8 }
+
+[[case]]
+id = "lee_os-ellipsoid"
+definition = "+proj=lee_os +ellps=GRS80"
+longitude = { start = 150.0, end = 240.0, count = 9 }
+latitude = { start = -50.0, end = 40.0, count = 8 }
+
+[[case]]
+id = "lee_os-sphere"
+definition = "+proj=lee_os +R=6400000"
+longitude = { start = 150.0, end = 240.0, count = 9 }
+latitude = { start = -50.0, end = 40.0, count = 8 }
+
+[[case]]
+id = "gs48-ellipsoid"
+definition = "+proj=gs48 +ellps=GRS80"
+longitude = { start = -125.0, end = -65.0, count = 9 }
+latitude = { start = 20.0, end = 52.0, count = 8 }
+
+[[case]]
+id = "gs48-sphere"
+definition = "+proj=gs48 +R=6400000"
+longitude = { start = -125.0, end = -65.0, count = 9 }
+latitude = { start = 20.0, end = 52.0, count = 8 }
+
+[[case]]
+id = "alsk-ellipsoid"
+definition = "+proj=alsk +ellps=GRS80"
+longitude = { start = -175.0, end = -125.0, count = 9 }
+latitude = { start = 50.0, end = 74.0, count = 8 }
+
+[[case]]
+id = "alsk-sphere"
+definition = "+proj=alsk +R=6400000"
+longitude = { start = -175.0, end = -125.0, count = 9 }
+latitude = { start = 50.0, end = 74.0, count = 8 }
+
+[[case]]
+id = "gs50-ellipsoid"
+definition = "+proj=gs50 +ellps=GRS80"
+longitude = { start = -175.0, end = -65.0, count = 9 }
+latitude = { start = 15.0, end = 75.0, count = 8 }
+
+[[case]]
+id = "gs50-sphere"
+definition = "+proj=gs50 +R=6400000"
+longitude = { start = -175.0, end = -65.0, count = 9 }
+latitude = { start = 15.0, end = 75.0, count = 8 }
+
+[[case]]
+id = "nsper-oblique"
+definition = "+proj=nsper +h=3000000 +lat_0=40 +lon_0=10 +ellps=GRS80"
+longitude = { start = -20.0, end = 40.0, count = 9 }
+latitude = { start = 10.0, end = 70.0, count = 8 }
+
+[[case]]
+id = "nsper-equator"
+definition = "+proj=nsper +h=3000000 +ellps=GRS80"
+longitude = { start = -40.0, end = 40.0, count = 9 }
+latitude = { start = -40.0, end = 40.0, count = 8 }
+
+[[case]]
+id = "nsper-north"
+definition = "+proj=nsper +h=3000000 +lat_0=90 +ellps=GRS80"
+longitude = { start = -175.0, end = 175.0, count = 9 }
+latitude = { start = 50.0, end = 89.0, count = 5 }
+
+[[case]]
+id = "nsper-south"
+definition = "+proj=nsper +h=3000000 +lat_0=-90 +ellps=GRS80"
+longitude = { start = -175.0, end = 175.0, count = 9 }
+latitude = { start = -89.0, end = -50.0, count = 5 }
+
+[[case]]
+id = "tpers-tilted"
+definition = "+proj=tpers +h=5500000 +lat_0=40 +tilt=20 +azi=30 +ellps=GRS80"
+longitude = { start = -20.0, end = 40.0, count = 9 }
+latitude = { start = 10.0, end = 70.0, count = 8 }
+
+[[case]]
+id = "rouss-ellipsoid"
+definition = "+proj=rouss +lat_0=30 +k_0=0.99 +ellps=GRS80"
+longitude = { start = -20.0, end = 20.0, count = 7 }
+latitude = { start = 10.0, end = 50.0, count = 7 }
+
+[[case]]
+id = "rouss-sphere"
+definition = "+proj=rouss +lat_0=-10 +R=6371000"
+longitude = { start = -20.0, end = 20.0, count = 7 }
+latitude = { start = -30.0, end = 10.0, count = 7 }
+
+[[case]]
+id = "sch-default"
+definition = "+proj=sch +plat_0=30 +plon_0=45 +phdg_0=-12 +h_0=100 +ellps=GRS80"
+longitude = { start = 20.0, end = 70.0, count = 7 }
+latitude = { start = 5.0, end = 55.0, count = 7 }
+
+[[case]]
+id = "sch-sphere"
+definition = "+proj=sch +plat_0=-30 +plon_0=0 +phdg_0=80 +R=6371000"
+longitude = { start = -20.0, end = 30.0, count = 7 }
+latitude = { start = -55.0, end = 5.0, count = 7 }
+
+[[case]]
+id = "euler-north"
+definition = "+proj=euler +lat_1=20 +lat_2=60 +lat_0=30 +ellps=GRS80"
+longitude = { start = -90.0, end = 90.0, count = 9 }
+latitude = { start = 0.0, end = 75.0, count = 7 }
+
+[[case]]
+id = "euler-south"
+definition = "+proj=euler +lat_1=-50 +lat_2=-10 +ellps=GRS80"
+longitude = { start = -90.0, end = 90.0, count = 9 }
+latitude = { start = -75.0, end = 0.0, count = 7 }
+
+[[case]]
+id = "murd1-north"
+definition = "+proj=murd1 +lat_1=20 +lat_2=60 +lat_0=30 +ellps=GRS80"
+longitude = { start = -90.0, end = 90.0, count = 9 }
+latitude = { start = 0.0, end = 75.0, count = 7 }
+
+[[case]]
+id = "murd1-south"
+definition = "+proj=murd1 +lat_1=-50 +lat_2=-10 +ellps=GRS80"
+longitude = { start = -90.0, end = 90.0, count = 9 }
+latitude = { start = -75.0, end = 0.0, count = 7 }
+
+[[case]]
+id = "murd2-north"
+definition = "+proj=murd2 +lat_1=20 +lat_2=60 +lat_0=30 +ellps=GRS80"
+longitude = { start = -90.0, end = 90.0, count = 9 }
+latitude = { start = 0.0, end = 75.0, count = 7 }
+
+[[case]]
+id = "murd2-south"
+definition = "+proj=murd2 +lat_1=-50 +lat_2=-10 +ellps=GRS80"
+longitude = { start = -90.0, end = 90.0, count = 9 }
+latitude = { start = -75.0, end = 0.0, count = 7 }
+
+[[case]]
+id = "murd3-north"
+definition = "+proj=murd3 +lat_1=20 +lat_2=60 +lat_0=30 +ellps=GRS80"
+longitude = { start = -90.0, end = 90.0, count = 9 }
+latitude = { start = 0.0, end = 75.0, count = 7 }
+
+[[case]]
+id = "murd3-south"
+definition = "+proj=murd3 +lat_1=-50 +lat_2=-10 +ellps=GRS80"
+longitude = { start = -90.0, end = 90.0, count = 9 }
+latitude = { start = -75.0, end = 0.0, count = 7 }
+
+[[case]]
+id = "pconic-north"
+definition = "+proj=pconic +lat_1=20 +lat_2=60 +lat_0=30 +ellps=GRS80"
+longitude = { start = -90.0, end = 90.0, count = 9 }
+latitude = { start = 0.0, end = 75.0, count = 7 }
+
+[[case]]
+id = "pconic-south"
+definition = "+proj=pconic +lat_1=-50 +lat_2=-10 +ellps=GRS80"
+longitude = { start = -90.0, end = 90.0, count = 9 }
+latitude = { start = -75.0, end = 0.0, count = 7 }
+
+[[case]]
+id = "tissot-north"
+definition = "+proj=tissot +lat_1=20 +lat_2=60 +lat_0=30 +ellps=GRS80"
+longitude = { start = -90.0, end = 90.0, count = 9 }
+latitude = { start = 0.0, end = 75.0, count = 7 }
+
+[[case]]
+id = "tissot-south"
+definition = "+proj=tissot +lat_1=-50 +lat_2=-10 +ellps=GRS80"
+longitude = { start = -90.0, end = 90.0, count = 9 }
+latitude = { start = -75.0, end = 0.0, count = 7 }
+
+[[case]]
+id = "vitk1-north"
+definition = "+proj=vitk1 +lat_1=20 +lat_2=60 +lat_0=30 +ellps=GRS80"
+longitude = { start = -90.0, end = 90.0, count = 9 }
+latitude = { start = 0.0, end = 75.0, count = 7 }
+
+[[case]]
+id = "vitk1-south"
+definition = "+proj=vitk1 +lat_1=-50 +lat_2=-10 +ellps=GRS80"
+longitude = { start = -90.0, end = 90.0, count = 9 }
+latitude = { start = -75.0, end = 0.0, count = 7 }
+
+[[case]]
+id = "gstmerc-reunion"
+definition = "+proj=gstmerc +lat_0=-21.1166 +lon_0=55.5333 +k_0=1 +x_0=160000 +y_0=50000 +ellps=intl"
+longitude = { start = 45.0, end = 65.0, count = 7 }
+latitude = { start = -40.0, end = 10.0, count = 7 }
+
+[[case]]
+id = "gstmerc-sphere"
+definition = "+proj=gstmerc +R=6371000"
+longitude = { start = -60.0, end = 60.0, count = 7 }
+latitude = { start = -80.0, end = 80.0, count = 7 }

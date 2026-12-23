@@ -233,10 +233,14 @@ impl RustIndex {
                 rest = &target[supers..];
             }
             Some(name) => {
-                let is_local = found
+                let entry = found
                     .modules
                     .get(module_path)
-                    .is_some_and(|module| module.entries.contains_key(name));
+                    .and_then(|module| module.entries.get(name));
+                // `pub use some_crate;` names the crate, not itself.
+                let is_local = entry.is_some_and(
+                    |entry| !matches!(&entry.kind, EntryKind::Alias(target) if target == &[name]),
+                );
                 if !is_local && self.crates.contains_key(name) {
                     base.clear();
                 } else {

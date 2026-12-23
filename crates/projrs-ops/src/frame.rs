@@ -23,6 +23,10 @@ use crate::parameters::{Parameters, invalid_text};
 pub struct Frame {
     /// The ellipsoid, after a change to a sphere by `+R_A` and similar.
     pub ellipsoid: Ellipsoid,
+    /// The radius that the inverse direction divides plane coordinates by, if it is
+    /// not the semi-major axis. Upstream's `krovak` changes the ellipsoid without
+    /// changing `ra`, so its inverse still uses the axis of the given one.
+    pub inverse_radius: Option<f64>,
     /// Central meridian in radians (`lon_0`).
     pub central_meridian: f64,
     /// Latitude of origin in radians (`lat_0`).
@@ -56,6 +60,7 @@ impl Frame {
     pub const fn new(ellipsoid: Ellipsoid) -> Self {
         Self {
             ellipsoid,
+            inverse_radius: None,
             central_meridian: 0.0,
             origin_latitude: 0.0,
             false_easting: 0.0,
@@ -69,6 +74,11 @@ impl Frame {
             keeps_longitude_range: false,
             has_geocentric_latitude: false,
         }
+    }
+
+    /// The factor that makes plane coordinates relative to the semi-major axis (`ra`).
+    pub(crate) fn per_radius(&self) -> f64 {
+        1.0 / self.inverse_radius.unwrap_or(self.ellipsoid.semi_major())
     }
 
     /// Reads the general parameters for an ellipsoid.
@@ -177,8 +187,14 @@ fn prime_meridian(parameters: &Parameters) -> Result<f64, OperationError> {
     }
 }
 
-/// Reads the ellipsoid (`pj_ellipsoid`).
-pub(crate) fn read_ellipsoid(parameters: &Parameters) -> Result<Ellipsoid, OperationError> {
+/// Reads the ellipsoid of the parameters, such as `ellps=GRS80` or `a=6378137
+/// rf=298.25`. There is no default.
+///
+/// Upstream: `pj_ell_set`.
+///
+/// # Errors
+/// Returns an error if the parameters give no valid ellipsoid.
+pub fn read_ellipsoid(parameters: &Parameters) -> Result<Ellipsoid, OperationError> {
     if let Some(radius) = parameters.number("R") {
         let radius = positive("R", radius)?;
         return Ok(Ellipsoid::sphere(radius)?);

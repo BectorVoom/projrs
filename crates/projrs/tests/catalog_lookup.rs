@@ -447,12 +447,13 @@ fn missing_explicit_paths_are_errors() {
     let main = copy_fixture("mini-proj.db", dir.path(), "main.db");
     let context = Context::builder()
         .database_path(main)
-        .auxiliary_database_paths(vec![dir.path().join("no-such-aux.db")])
+        .auxiliary_database_paths(vec![missing.clone()])
         .build();
-    assert!(matches!(
-        lookup_error(&context),
-        Error::Database(DatabaseError::Open { .. })
-    ));
+    let problem = lookup_error(&context);
+    let Error::Database(DatabaseError::Open { path, .. }) = &problem else {
+        panic!("expected an open error, got {problem:?}");
+    };
+    assert_eq!(path, &missing);
 }
 
 // A file that cannot be reached stops the search: `try_exists` reports an

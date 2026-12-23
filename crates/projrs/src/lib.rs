@@ -17,6 +17,9 @@ mod network;
 mod resources;
 mod transformer;
 
+/// The crates behind this one, for everything that has no shorter name here.
+pub use {projrs_core, projrs_db, projrs_grids, projrs_ops};
+
 pub use context::{Context, ContextBuilder};
 
 /// Private items for tests.
@@ -43,6 +46,7 @@ pub use projrs_ops::{Factors, NoResources, ProjOperation, Resources, projection}
 pub use transformer::bounds::Bounds;
 pub use transformer::{
     AreaOfInterest, BatchError, Direction, PlannedOperation, Transformer, TransformerBuilder,
+    with_crs_type,
 };
 
 /// Compiles and runs the example in the README.

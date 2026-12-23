@@ -8,6 +8,8 @@ close projrs is to upstream, and lists every operation that needs a looser limit
 | Operation | Limit | Reason |
 | --- | --- | --- |
 | `topocentric` | The relative term of the linear limit uses the largest coordinate, not the compared one | The rotation adds and subtracts all three components. A point 1e12 m away with a result of 6.4e6 m in `z` differs by 1.2e-4 m: one unit in the last place of 1e12, from sines and cosines of `libm` and glibc |
+| The references listed in `SINGULAR` of `tests/equivalence/tests/reference.rs` | A fixed number of points in each file may be up to 1e-7 of a unit sphere, or of the largest coordinate, away | The points are at the poles, at ±180°, and at corners of the maps, where the formulas take the arcsine or arccosine of a value near 1. One unit in the last place of that value is an angle of 1.5e-8. With the sines of glibc instead of `libm`, the points of the composite projections match within the usual limits, except one pole of `spilhaus`, where longitude has no meaning. The largest distance is 7.3e-8 (`qsc`) |
+| `wintri`, the 7 points listed in `DIVERGENT` of the same file | Any result | The inputs are 30 000 km and more from the centre, outside of the map. Upstream's iteration diverges there and returns where it stopped, such as a latitude of 1e64, without an error. A last digit decides where that is |
 
 ## Phase 0 measurement
 
@@ -238,3 +240,11 @@ agree with upstream bit for bit.
 | `ups-south.inverse` | 343 | 2.5e-14° | 0.03% |
 | `vertoffset.forward` | 263 | 0.0e0° | 0.00% |
 | `vertoffset.inverse` | 277 | 0.0e0° | 0.00% |
+
+## Phase 5 measurement
+
+Measured like Phase 2, with 446 references and 107,233 points.
+
+**Result:** apart from the 22 references in `SINGULAR` and `DIVERGENT` (see above), no
+result uses more than 2.9% of its limit (`qsc-front.inverse`). 173 references match
+exactly.

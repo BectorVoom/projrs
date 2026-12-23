@@ -15,7 +15,7 @@ use crate::values::{as_sqlite_text, row_text};
 use super::{Builder, code_value, is_set, number, opt_string, opt_text, source, text};
 
 /// The EPSG code of degrees.
-const DEGREE_CODE: &str = "9102";
+const DEGREE_CODE: &str = "9122";
 /// The EPSG code of angles written as `DDD.MMSS`.
 const SEXAGESIMAL_CODE: &str = "9110";
 

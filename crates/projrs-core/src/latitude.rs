@@ -10,10 +10,10 @@
 //! Survey Review 56 (2024). They are sixth order in the third flattening and
 //! give full double precision for flattenings up to 1/150.
 
-use std::f64::consts::FRAC_PI_2;
+use std::f64::consts::{FRAC_PI_2, PI};
 
 use crate::TransformError;
-use crate::float_math::{asin, atan, atanh, cos, exp, sin, sinh};
+use crate::float_math::{acos, asin, atan, atan2, atanh, cos, exp, sin, sinh};
 
 /// Order of the series expansions.
 pub const SERIES_ORDER: usize = 6;
@@ -320,18 +320,52 @@ fn is_less(a: f64, b: f64) -> bool {
 
 /// Clamped arcsine that fails outside a small tolerance (`aasin`).
 ///
-/// Values within `1 + 1e-14` of `±1` clamp to the pole, as upstream does.
+/// Values up to `1 + 1e-14` clamp to the pole, and NaN stays NaN, as upstream does.
 ///
 /// # Errors
 /// Returns [`TransformError::OutsideDomain`] if the value is further out.
 pub fn clamped_asin(value: f64) -> Result<f64, TransformError> {
     const ONE_TOLERANCE: f64 = 1.000_000_000_000_01;
-    if value.abs() < 1.0 {
-        Ok(asin(value))
-    } else if value.abs() <= ONE_TOLERANCE {
+    if value.abs() > ONE_TOLERANCE {
+        Err(TransformError::OutsideDomain)
+    } else if value.abs() >= 1.0 {
         Ok(FRAC_PI_2.copysign(value))
     } else {
+        Ok(asin(value))
+    }
+}
+
+/// Clamped arccosine that fails outside a small tolerance (`aacos`).
+///
+/// # Errors
+/// Returns [`TransformError::OutsideDomain`] if the value is further out.
+pub fn clamped_acos(value: f64) -> Result<f64, TransformError> {
+    const ONE_TOLERANCE: f64 = 1.000_000_000_000_01;
+    if value.abs() > ONE_TOLERANCE {
         Err(TransformError::OutsideDomain)
+    } else if value >= 1.0 {
+        Ok(0.0)
+    } else if value <= -1.0 {
+        Ok(PI)
+    } else {
+        Ok(acos(value))
+    }
+}
+
+/// Square root that gives 0 for negative values (`asqrt`).
+#[must_use]
+pub fn clamped_sqrt(value: f64) -> f64 {
+    if value <= 0.0 { 0.0 } else { value.sqrt() }
+}
+
+/// Angle of a vector that gives 0 when both components are tiny (`aatan2`).
+#[must_use]
+pub fn atan2_or_zero(y: f64, x: f64) -> f64 {
+    const TINY: f64 = 1e-50;
+    if y.abs() < TINY && x.abs() < TINY {
+        0.0
+    } else {
+        atan2(y, x)
     }
 }
 

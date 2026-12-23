@@ -2,7 +2,7 @@
 # `cargo xtask api-coverage --update` adds and removes entries.
 # Overloaded C++ methods share one entry.
 
-finished_phase = 0
+finished_phase = 5
 
 [headers."include/proj/common.hpp"]
 "Angle::Angle" = { phase = 1, rust = "projrs_core::unit::Measure::new", status = "done", test = "measures_convert_between_units" }

@@ -20,7 +20,7 @@ pub mod transformation;
 
 pub use error::OperationError;
 pub use factors::Factors;
-pub use frame::Frame;
+pub use frame::{Frame, read_ellipsoid};
 pub use operation::{NoResources, ProjOperation, Resources};
 pub use parameters::Parameters;
 pub use pipeline::Mask;

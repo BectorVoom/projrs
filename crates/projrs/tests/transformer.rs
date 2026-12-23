@@ -10,8 +10,10 @@ mod database;
 
 use projrs::{
     AreaOfInterest, Backend, BatchError, Context, Coord, Direction, Error, IoUnits, Operation,
-    TransformError, Transformer,
+    TransformError, Transformer, with_crs_type,
 };
+
+use projrs::projrs_core::user_input::UserObject;
 
 use Direction::{Forward, Inverse};
 
@@ -511,4 +513,29 @@ fn the_best_operation_from_nad27() {
     let best = transformer.best_operation(Forward, point(40.0, -100.0));
     // The one for the USA with the grids of NADCON5.
     assert_eq!(best.unwrap().name(), "NAD27 to NAD83 (7)");
+}
+
+#[test]
+fn planned_operations_name_their_missing_grids() {
+    let context = context();
+    let builder = Transformer::builder(&context);
+    let crs = |code: &str| match context.create_from_user_input(code).unwrap() {
+        UserObject::Crs(crs) => crs,
+        other => unreachable!("{code} is no CRS: {other:?}"),
+    };
+    let (nad27, nad83) = (crs("EPSG:4267"), crs("EPSG:4269"));
+    let operations = builder.planned_operations(&nad27, &nad83).unwrap();
+    let missing = operations.iter().find(|one| !one.is_usable()).unwrap();
+    assert!(!missing.missing_grids(&context).is_empty());
+
+    let found = builder
+        .between_crs_at((&nad27, None), (&nad83, None))
+        .unwrap();
+    assert!(found.operations().len() > 0);
+}
+
+#[test]
+fn a_proj_string_of_a_crs_gets_its_type() {
+    assert_eq!(with_crs_type("+proj=longlat"), "+proj=longlat +type=crs");
+    assert_eq!(with_crs_type("EPSG:4326"), "EPSG:4326");
 }

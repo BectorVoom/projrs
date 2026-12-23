@@ -254,3 +254,52 @@ fn geocentric_areas() {
     expected.max.swap(0, 1);
     check_3d(&longitude_first, Forward, 2, metres, expected, limits);
 }
+
+/// The horizon of the gnomonic projection cuts the area. Points beyond it do not count.
+#[test]
+fn points_beyond_the_horizon_do_not_count() {
+    let gnomonic = between("OGC:CRS84", "ESRI:102036");
+    let area = [-180.0, -90.0, 180.0, 1.3];
+    let expected = [-49_621_755.4, -116_576_598.5, 49_621_755.4, 50_132_027.2];
+    check(&gnomonic, Forward, 21, area, expected, 1.0);
+    let flat = |[a, b, c, d]: [f64; 4]| Bounds {
+        min: [a, b, 0.0],
+        max: [c, d, 0.0],
+    };
+    let limits = [1.0; 3];
+    check_3d(&gnomonic, Forward, 21, flat(area), flat(expected), limits);
+}
+
+#[test]
+fn the_whole_world() {
+    let spilhaus = between("OGC:CRS84", "ESRI:54099");
+    let expected = [-16_336_432.4, -16_605_405.9, 16_574_104.3, 16_640_152.9];
+    let area = [-180.0, -90.0, 180.0, 90.0];
+    check(&spilhaus, Forward, 21, area, expected, 1.0);
+
+    let ease_grid = between("EPSG:6933", "EPSG:4326")
+        .normalize_axis_order()
+        .unwrap();
+    let (x, y) = (17_367_531.320_312_5, 7_314_541.199_218_75);
+    let (longitude, latitude) = (180.0, 85.044_599_411_309_9);
+    let expected = [-longitude, -latitude, longitude, latitude];
+    check(&ease_grid, Forward, 21, [-x, -y, x, y], expected, 1.0);
+}
+
+/// Part of the area lies between two lobes of the map.
+#[test]
+fn an_area_at_an_interruption() {
+    let goode = between(
+        "PROJCS[\"Interrupted_Goode_Homolosine\",\
+         GEOGCS[\"GCS_unnamed ellipse\",DATUM[\"D_unknown\",\
+         SPHEROID[\"Unknown\",6378137,298.257223563]],\
+         PRIMEM[\"Greenwich\",0],UNIT[\"Degree\",0.0174532925199433]],\
+         PROJECTION[\"Interrupted_Goode_Homolosine\"],\
+         UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],\
+         AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH]]",
+        "OGC:CRS84",
+    );
+    let area = [-15_028_000.0, 7_515_000.0, -14_975_000.0, 7_556_000.0];
+    let expected = [-179.2133, 70.9345, -177.9054, 71.4364];
+    check(&goode, Forward, 21, area, expected, 1.0);
+}

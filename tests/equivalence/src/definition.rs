@@ -2,7 +2,7 @@ use anyhow::Result;
 use projrs_core::Operation;
 use projrs_ops::ProjOperation;
 
-use crate::gie::GieResources;
+use crate::resources::UpstreamFiles;
 
 /// Builds the operation for a PROJ string in a reference file.
 ///
@@ -11,6 +11,6 @@ use crate::gie::GieResources;
 pub fn build_operation(definition: &str) -> Result<Box<dyn Operation>> {
     Ok(Box::new(ProjOperation::with_resources(
         definition,
-        &GieResources::new(),
+        &UpstreamFiles::new(),
     )?))
 }
