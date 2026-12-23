@@ -72,9 +72,16 @@ impl From<WktObject> for UserObject {
             WktObject::DatumEnsemble(ensemble) => Self::DatumEnsemble(ensemble),
             WktObject::Ellipsoid(ellipsoid) => Self::Ellipsoid(ellipsoid),
             WktObject::Conversion(conversion) => Self::Conversion(conversion),
+            WktObject::InverseConversion(operation) => Self::Operation(operation),
             WktObject::Transformation(transformation) => Self::Transformation(transformation),
             WktObject::PointMotion(motion) => {
                 Self::Operation(CoordinateOperation::PointMotion(motion))
+            }
+            WktObject::ConcatenatedOperation(chain) => {
+                Self::Operation(CoordinateOperation::Concatenated(chain))
+            }
+            WktObject::ProjBased(operation) => {
+                Self::Operation(CoordinateOperation::ProjBased(operation))
             }
             WktObject::Identifier(id) => Self::Identifier(id),
         }
@@ -107,9 +114,13 @@ impl From<ProjJsonObject> for UserObject {
             ProjJsonObject::CoordinateSystem(system) => Self::CoordinateSystem(system),
             ProjJsonObject::Axis(axis) => Self::Axis(axis),
             ProjJsonObject::Conversion(conversion) => Self::Conversion(conversion),
+            ProjJsonObject::InverseConversion(operation) => Self::Operation(operation),
             ProjJsonObject::Transformation(transformation) => Self::Transformation(transformation),
             ProjJsonObject::PointMotion(motion) => {
                 Self::Operation(CoordinateOperation::PointMotion(motion))
+            }
+            ProjJsonObject::ConcatenatedOperation(chain) => {
+                Self::Operation(CoordinateOperation::Concatenated(chain))
             }
         }
     }
@@ -162,8 +173,7 @@ impl<'a> UserInputReader<'a> {
     ///
     /// # Errors
     /// Returns an error if the text has no known form, if it names nothing that
-    /// the catalog has, if the catalog cannot be read, or for a URN that joins
-    /// coordinate operations, which is not ported yet.
+    /// the catalog has, or if the catalog cannot be read.
     pub fn read(&self, text: &str) -> Result<UserObject, UserInputError> {
         let trimmed = text.trim_start_matches([' ', '\t', '\r', '\n']);
         let text = if trimmed.is_empty() { text } else { trimmed };
@@ -222,7 +232,9 @@ impl<'a> UserInputReader<'a> {
             return match reader.read(text) {
                 Ok(crs) => Ok(UserObject::Crs(crs.value)),
                 Err(error) if error.kind() == ParseErrorKind::NeedsCatalogOrOperation => {
-                    proj_operation(text).ok_or_else(|| error.into())
+                    // An init file may give an operation.
+                    let expanded = reader.expanded_init(text);
+                    proj_operation(expanded.as_deref().unwrap_or(text)).ok_or_else(|| error.into())
                 }
                 Err(error) => Err(error.into()),
             };

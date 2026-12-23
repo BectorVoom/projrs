@@ -2,12 +2,34 @@
 # See docs/design/phase1.md section 8.
 # `cargo xtask test-coverage --update` adds and removes entries.
 
+[files."gie_self_tests.cpp"]
+"gie.cart_selftest" = { phase = 2, status = "done", tests = ["cart_keeps_height_on_a_round_trip", "cart_survives_the_poles", "failures_in_a_batch", "utm_keeps_a_point_on_a_round_trip"] }
+"gie.horner_only_fwd_selftest" = { phase = 2, status = "done", tests = ["an_iterated_inverse", "real_polynomials"] }
+"gie.horner_selftest" = { phase = 2, status = "done", tests = ["complex_polynomials", "real_polynomials"] }
+"gie.info_functions" = { phase = 2, status = "done", tests = ["facts_about_init_files"] }
+"gie.io_predicates" = { phase = 2, status = "done", tests = ["cart_reads_angles_and_writes_lengths", "nan_stays_nan"] }
+"gie.list_functions" = { phase = 2, status = "done", tests = ["ellipsoids", "operations_are_listed_once", "prime_meridians"] }
+"gie.proj_create_crs_to_crs_PULKOVO42_ETRS89" = { phase = 2, status = "done", tests = ["an_operation_for_each_country"] }
+"gie.proj_create_crs_to_crs_WGS84_EGM08_to_WGS84" = { phase = 2, status = "done", tests = ["a_guess_about_heights_says_so"] }
+"gie.proj_create_crs_to_crs_from_pj_force_over" = { phase = 2, status = "done", tests = ["longitudes_beyond_the_antimeridian"] }
+"gie.proj_create_crs_to_crs_outside_area_of_use" = { phase = 2, status = "done", tests = ["outside_the_area_of_use"] }
+"gie.proj_create_crs_to_crs_with_area_large" = { phase = 2, status = "done", tests = ["an_area_of_interest"] }
+"gie.proj_create_crs_to_crs_with_longitude_outside_minus_180_180" = { phase = 2, status = "done", tests = ["longitudes_with_another_turn"] }
+"gie.proj_factors" = { phase = 2, status = "done", tests = ["a_compound_crs_has_the_factors_of_its_first_part", "a_crs_without_a_projection_has_no_factors", "a_derived_projected_crs_counts_both_conversions", "a_projected_crs_has_the_factors_of_its_projection", "bad_points_have_no_factors", "feet_keep_the_same_scales", "mercator_has_no_distortion", "the_axes_and_units_of_a_crs_change_nothing", "the_prime_meridian_can_be_another_one", "utm_scales_match_at_the_equator"] }
+"gie.proj_trans_generic" = { phase = 2, status = "done", tests = ["one_operation_from_a_text"] }
+"gie.proj_trans_with_a_crs" = { phase = 2, reason = "`Transformer::from_operation` refuses a CRS, so there is nothing to transform with", status = "dropped" }
+"gie.unitconvert_selftest" = { phase = 2, status = "done", tests = ["times_go_forward_and_back"] }
+"gie.unitconvert_selftest_date" = { phase = 2, status = "done", tests = ["dates_and_decimal_years"] }
+"gieTest.proj_create_crs_to_crs" = { phase = 2, status = "done", tests = ["from_utm_to_utm"] }
+"gieTest.proj_create_crs_to_crs_EPSG_4326" = { phase = 2, status = "done", tests = ["axis_order_of_the_crs"] }
+"gieTest.proj_create_crs_to_crs_proj_longlat" = { phase = 2, status = "done", tests = ["axis_order_of_the_crs"] }
+
 [files."test_c_api.cpp"]
-"CApi.check_coord_op_obj_can_be_used_with_proj_trans" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
+"CApi.check_coord_op_obj_can_be_used_with_proj_trans" = { phase = 2, status = "done", tests = ["a_conversion_transforms_points"] }
 "CApi.concurrent_context" = { phase = 1, status = "done", tests = ["contexts_work_on_several_threads"] }
 "CApi.conversion" = { phase = 1, status = "done", tests = ["the_parameters_of_a_conversion"] }
 "CApi.datum_ensemble" = { phase = 1, status = "done", tests = ["a_datum_ensemble_and_its_members"] }
-"CApi.open_plenty_of_contexts" = { phase = 1, reason = "each context opens the database file itself; upstream shares one file handle", status = "planned" }
+"CApi.open_plenty_of_contexts" = { phase = 1, reason = "a context opens the database file itself; the clones of a context share it, so a program needs one file handle", status = "dropped" }
 "CApi.proj_alter_id" = { phase = 1, status = "done", tests = ["another_identifier"] }
 "CApi.proj_alter_name" = { phase = 1, status = "done", tests = ["another_name"] }
 "CApi.proj_as_proj_string" = { phase = 1, status = "done", tests = ["wgs84_as_proj_strings"] }
@@ -17,10 +39,10 @@
 "CApi.proj_as_wkt" = { phase = 1, status = "done", tests = ["options_change_the_text"] }
 "CApi.proj_as_wkt_check_db_use" = { phase = 1, status = "done", tests = ["proj_as_wkt_check_db_use"] }
 "CApi.proj_as_wkt_incompatible_WKT1" = { phase = 1, status = "done", tests = ["a_bound_crs_with_an_unknown_method_has_no_wkt1"] }
-"CApi.proj_assign_context_then_destroy_original_context" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
+"CApi.proj_assign_context_then_destroy_original_context" = { phase = 2, status = "done", tests = ["same_coordinates_from_any_context"] }
 "CApi.proj_clone" = { phase = 1, reason = "`Clone` is derived; the compiler makes an equal copy", status = "dropped" }
-"CApi.proj_clone_of_obj_with_alternative_operations" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_concatoperation_get_step" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
+"CApi.proj_clone_of_obj_with_alternative_operations" = { phase = 2, status = "done", tests = ["a_transformer_clone_transforms_the_same"] }
+"CApi.proj_concatoperation_get_step" = { phase = 2, status = "done", tests = ["steps_of_a_concatenated_operation"] }
 "CApi.proj_context_clone" = { phase = 1, status = "done", tests = ["clones_share_the_result"] }
 "CApi.proj_context_copy_from_default" = { phase = 1, reason = "projrs has no default context to copy from", status = "dropped" }
 "CApi.proj_context_get_database_metadata" = { phase = 1, status = "done", tests = ["database_metadata_reports_known_keys_only"] }
@@ -32,52 +54,52 @@
 "CApi.proj_context_set_database_path_null" = { phase = 1, status = "done", tests = ["a_context_without_auxiliary_databases_reads_a_crs"] }
 "CApi.proj_context_set_sqlite3_vfs_name" = { phase = 1, status = "done", tests = ["an_unknown_vfs_fails_and_the_default_one_works"] }
 "CApi.proj_context_set_sqlite3_vfs_name__from_global_context" = { phase = 1, reason = "projrs has no global context", status = "dropped" }
-"CApi.proj_convert_conversion_to_other_method" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_coordoperation_create_inverse" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_coordoperation_get_accuracy" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_coordoperation_get_constituent" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
+"CApi.proj_convert_conversion_to_other_method" = { phase = 2, status = "done", tests = ["a_conversion_uses_another_method"] }
+"CApi.proj_coordoperation_create_inverse" = { phase = 2, status = "done", tests = ["an_operation_inverts_to_its_pipeline"] }
+"CApi.proj_coordoperation_get_accuracy" = { phase = 2, status = "done", tests = ["accuracies_of_operations"] }
+"CApi.proj_coordoperation_get_constituent" = { phase = 2, status = "done", tests = ["constituents_of_an_operation"] }
 "CApi.proj_coordoperation_get_grid_used" = { phase = 3, reason = "needs grid files or network settings", status = "planned" }
 "CApi.proj_coordoperation_get_grid_used_fullname_caching" = { phase = 3, reason = "needs grid files or network settings", status = "planned" }
 "CApi.proj_coordoperation_is_instantiable" = { phase = 2, status = "done", tests = ["one_operation_from_a_text"] }
 "CApi.proj_coordoperation_requires_per_coordinate_input_time" = { phase = 2, status = "done", tests = ["a_proj_string_can_need_the_time_of_each_point"] }
-"CApi.proj_create" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned" }
+"CApi.proj_create" = { phase = 1, status = "done", tests = ["a_crs_is_not_an_operation"] }
 "CApi.proj_create_cartesian_2D_cs" = { phase = 1, status = "done", tests = ["the_cartesian_systems"] }
 "CApi.proj_create_compound_crs" = { phase = 1, status = "done", tests = ["a_compound_crs_from_parts"] }
 "CApi.proj_create_crs_to_crs_coordinate_metadata_in_src" = { phase = 2, status = "done", tests = ["the_epoch_of_a_crs_is_the_time"] }
 "CApi.proj_create_crs_to_crs_coordinate_metadata_in_src_normalized" = { phase = 2, status = "done", tests = ["the_epoch_of_a_crs_is_the_time"] }
 "CApi.proj_create_crs_to_crs_coordinate_metadata_in_target" = { phase = 2, status = "done", tests = ["the_epoch_of_a_crs_is_the_time"] }
 "CApi.proj_create_crs_to_crs_engineering_crs" = { phase = 2, status = "done", tests = ["only_the_best_operation"] }
-"CApi.proj_create_crs_to_crs_from_custom_compound_crs_with_NAD83_2011_and_geoidgrid_ref_against_NAD83_2011_to_WGS84_G1762" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_create_crs_to_crs_from_custom_compound_crs_with_NAD83_2011_and_geoidgrid_ref_against_WGS84_to_WGS84_G1762" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
+"CApi.proj_create_crs_to_crs_from_custom_compound_crs_with_NAD83_2011_and_geoidgrid_ref_against_NAD83_2011_to_WGS84_G1762" = { phase = 3, reason = "the coordinates need the egm96_15.gtx grid file", status = "planned", tests = ["a_custom_compound_against_nad83_builds"] }
+"CApi.proj_create_crs_to_crs_from_custom_compound_crs_with_NAD83_2011_and_geoidgrid_ref_against_WGS84_to_WGS84_G1762" = { phase = 3, reason = "the coordinates need the egm96_15.gtx grid file", status = "planned", tests = ["a_custom_compound_against_wgs84_builds"] }
 "CApi.proj_create_crs_to_crs_from_pj" = { phase = 2, status = "done", tests = ["from_utm_to_utm"] }
 "CApi.proj_create_crs_to_crs_from_pj_accuracy_filter" = { phase = 2, status = "done", tests = ["accuracy_and_ballpark_options"] }
 "CApi.proj_create_crs_to_crs_from_pj_ballpark_filter" = { phase = 2, status = "done", tests = ["accuracy_and_ballpark_options"] }
-"CApi.proj_create_crs_to_crs_with_only_ballpark_transformations" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_create_derived_geographic_crs" = { phase = 1, status = "done", tests = ["a_rotated_pole_grib"] }
-"CApi.proj_create_derived_geographic_crs_netcdf_cf" = { phase = 1, status = "done", tests = ["a_rotated_pole_netcdf"] }
+"CApi.proj_create_crs_to_crs_with_only_ballpark_transformations" = { phase = 3, reason = "the height needs the EGM96 grid file", status = "planned", tests = ["only_ballpark_transformations_transform"] }
+"CApi.proj_create_derived_geographic_crs" = { phase = 1, status = "done", tests = ["a_rotated_pole_grib", "pole_rotation_grib_convention"] }
+"CApi.proj_create_derived_geographic_crs_netcdf_cf" = { phase = 1, status = "done", tests = ["a_rotated_pole_netcdf", "pole_rotation_netcdf_cf_convention"] }
 "CApi.proj_create_derived_projected_crs" = { phase = 1, status = "done", tests = ["a_derived_projected_crs"] }
 "CApi.proj_create_ellipsoidal_3D_cs" = { phase = 1, status = "done", tests = ["the_ellipsoidal_3d_systems"] }
 "CApi.proj_create_engineering_crs" = { phase = 1, status = "done", tests = ["an_engineering_crs_with_an_unknown_datum"] }
-"CApi.proj_create_from_database" = { phase = 1, reason = "the PROJ strings of the operations are checked in Phase 2", status = "planned", tests = ["objects_by_code"] }
-"CApi.proj_create_from_database_grid_alternative_null_old_proj_grid_name" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_create_from_name" = { phase = 1, status = "done", tests = ["objects_by_name"] }
+"CApi.proj_create_from_database" = { phase = 1, status = "done", tests = ["definitions_of_operations_by_code", "objects_by_code"] }
+"CApi.proj_create_from_database_grid_alternative_null_old_proj_grid_name" = { phase = 2, status = "done", tests = ["a_grid_name_from_the_catalog"] }
+"CApi.proj_create_from_name" = { phase = 1, status = "done", tests = ["objects_by_name", "objects_of_a_name"] }
 "CApi.proj_create_from_wkt" = { phase = 1, status = "done", tests = ["proj_create_from_wkt"] }
 "CApi.proj_create_geocentric_crs" = { phase = 1, status = "done", tests = ["a_geocentric_crs_from_names_and_numbers"] }
 "CApi.proj_create_geographic_crs" = { phase = 1, status = "done", tests = ["a_geographic_crs_from_names_and_numbers"] }
 "CApi.proj_create_linear_3D_affine_parametric_conversion" = { phase = 1, status = "done", tests = ["an_affine_conversion_of_3_axes"] }
 "CApi.proj_create_linear_affine_parametric_conversion" = { phase = 1, status = "done", tests = ["an_affine_conversion"] }
-"CApi.proj_create_operations" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
+"CApi.proj_create_operations" = { phase = 2, status = "done", tests = ["operations_between_nad27_and_nad83", "the_best_operation_from_nad27"] }
 "CApi.proj_create_operations_allow_ballpark_transformations" = { phase = 2, status = "done", tests = ["ballpark_operations"] }
 "CApi.proj_create_operations_discard_superseded" = { phase = 2, status = "done", tests = ["superseded_operations"] }
 "CApi.proj_create_operations_dont_discard_superseded" = { phase = 2, status = "done", tests = ["superseded_operations"] }
 "CApi.proj_create_operations_prime_meridian_non_greenwich" = { phase = 3, reason = "needs grid files or network settings", status = "planned" }
 "CApi.proj_create_operations_with_pivot" = { phase = 2, status = "done", tests = ["crs_in_the_middle"] }
 "CApi.proj_create_projected_crs" = { phase = 1, status = "done", tests = ["a_projected_crs_from_parts"] }
-"CApi.proj_create_projections" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
+"CApi.proj_create_projections" = { phase = 2, status = "done", tests = ["all_projection_constructors"] }
 "CApi.proj_create_transformation" = { phase = 1, status = "done", tests = ["a_transformation_from_parts"] }
-"CApi.proj_create_vertical_crs_ex" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_create_vertical_crs_ex_implied_accuracy" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_create_vertical_crs_ex_with_geog_crs" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
+"CApi.proj_create_vertical_crs_ex" = { phase = 2, status = "done", tests = ["a_grid_with_an_accuracy"] }
+"CApi.proj_create_vertical_crs_ex_implied_accuracy" = { phase = 2, status = "done", tests = ["a_grid_gets_its_accuracy_from_the_catalog"] }
+"CApi.proj_create_vertical_crs_ex_with_geog_crs" = { phase = 2, status = "done", tests = ["a_grid_in_another_geographic_crs"] }
 "CApi.proj_crs" = { phase = 1, status = "done", tests = ["parts_of_a_projected_crs"] }
 "CApi.proj_crs_add_horizontal_derived_conversion" = { phase = 1, status = "done", tests = ["a_conversion_after_a_projection"] }
 "CApi.proj_crs_alter_cs_angular_unit" = { phase = 1, status = "done", tests = ["another_angle_unit"] }
@@ -85,12 +107,12 @@
 "CApi.proj_crs_alter_geodetic_crs" = { phase = 1, status = "done", tests = ["another_geodetic_crs_in_a_projection"] }
 "CApi.proj_crs_alter_parameters_linear_unit" = { phase = 1, status = "done", tests = ["another_length_unit_of_the_parameters"] }
 "CApi.proj_crs_compound" = { phase = 1, status = "done", tests = ["parts_of_a_compound_crs"] }
-"CApi.proj_crs_create_bound_crs_to_WGS84" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_crs_create_bound_crs_to_WGS84_on_invalid_type" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
+"CApi.proj_crs_create_bound_crs_to_WGS84" = { phase = 2, status = "done", tests = ["the_parts_of_a_new_bound_crs"] }
+"CApi.proj_crs_create_bound_crs_to_WGS84_on_invalid_type" = { phase = 2, reason = "the function only takes a `Crs`; the Rust compiler rejects the call", status = "dropped" }
 "CApi.proj_crs_create_bound_vertical_crs" = { phase = 1, status = "done", tests = ["a_height_with_a_geoid_grid"] }
 "CApi.proj_crs_create_projected_3D_crs_from_2D" = { phase = 1, status = "done", tests = ["a_projection_gets_a_height"] }
 "CApi.proj_crs_demote_to_2D" = { phase = 1, status = "done", tests = ["a_crs_loses_its_height"] }
-"CApi.proj_crs_has_point_motion_operation" = { phase = 2, reason = "needs point motion operations", status = "done", tests = ["static_crs_with_point_motion_takes_an_epoch"] }
+"CApi.proj_crs_has_point_motion_operation" = { phase = 2, status = "done", tests = ["static_crs_with_point_motion_takes_an_epoch"] }
 "CApi.proj_crs_is_derived" = { phase = 1, status = "done", tests = ["a_projected_crs_is_derived"] }
 "CApi.proj_crs_is_dynamic" = { phase = 1, status = "done", tests = ["dynamic_crss"] }
 "CApi.proj_crs_promote_to_3D" = { phase = 1, status = "done", tests = ["a_crs_gets_a_height"] }
@@ -100,7 +122,7 @@
 "CApi.proj_get_authorities_from_database" = { phase = 1, status = "done", tests = ["authorities"] }
 "CApi.proj_get_celestial_body_list_from_database" = { phase = 1, status = "done", tests = ["bodies"] }
 "CApi.proj_get_celestial_body_name" = { phase = 1, status = "done", tests = ["the_body_of_each_object"] }
-"CApi.proj_get_codes_from_database" = { phase = 1, status = "done", tests = ["codes_of_each_type"] }
+"CApi.proj_get_codes_from_database" = { phase = 1, status = "done", tests = ["codes_of_an_authority", "codes_of_each_type"] }
 "CApi.proj_get_crs_info_list_from_database" = { phase = 1, status = "done", tests = ["filters_of_the_crs_list", "list_of_all_crs"] }
 "CApi.proj_get_domain_count" = { phase = 1, status = "done", tests = ["the_domains_of_a_crs"] }
 "CApi.proj_get_geoid_models_from_database" = { phase = 1, status = "done", tests = ["geoid_models"] }
@@ -111,21 +133,21 @@
 "CApi.proj_get_non_deprecated" = { phase = 1, status = "done", tests = ["replacements_of_a_deprecated_crs"] }
 "CApi.proj_get_prime_meridian" = { phase = 1, status = "done", tests = ["the_prime_meridian_of_a_crs"] }
 "CApi.proj_get_remarks" = { phase = 1, status = "done", tests = ["remarks_of_operations"] }
-"CApi.proj_get_scope" = { phase = 1, reason = "the noop operation of a PROJ string comes in Phase 2", status = "planned", tests = ["scope_of_operations"] }
+"CApi.proj_get_scope" = { phase = 1, status = "done", tests = ["noop_has_no_scope", "scope_of_operations"] }
 "CApi.proj_get_source_crs_of_projected_crs" = { phase = 1, status = "done", tests = ["the_base_of_a_projected_crs"] }
 "CApi.proj_get_source_target_crs_bound_crs" = { phase = 1, status = "done", tests = ["parts_of_a_bound_crs"] }
 "CApi.proj_get_source_target_crs_conversion_without_crs" = { phase = 1, reason = "a conversion has no source or target CRS; the Rust compiler rejects the call", status = "dropped" }
 "CApi.proj_get_source_target_crs_invalid_object" = { phase = 1, reason = "an ellipsoid has no source or target CRS; the Rust compiler rejects the call", status = "dropped" }
 "CApi.proj_get_source_target_crs_transformation" = { phase = 1, status = "done", tests = ["ends_of_a_transformation"] }
-"CApi.proj_get_suggested_operation_for_NAD83_to_NAD83_HARN" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"CApi.proj_get_suggested_operation_with_operations_without_area_of_use" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
+"CApi.proj_get_suggested_operation_for_NAD83_to_NAD83_HARN" = { phase = 2, status = "done", tests = ["the_best_operation_can_need_a_missing_grid"] }
+"CApi.proj_get_suggested_operation_with_operations_without_area_of_use" = { phase = 2, status = "done", tests = ["an_operation_without_an_area_of_use_fits_every_point"] }
 "CApi.proj_get_type" = { phase = 1, status = "done", tests = ["each_object_has_its_type"] }
 "CApi.proj_get_units_from_database" = { phase = 1, status = "done", tests = ["units"] }
 "CApi.proj_grid_get_info_from_database" = { phase = 1, status = "done", tests = ["grids_by_name"] }
 "CApi.proj_identify" = { phase = 1, status = "done", tests = ["the_catalog_entries_of_a_crs"] }
 "CApi.proj_is_equivalent_to_with_ctx" = { phase = 1, status = "done", tests = ["a_crs_from_wkt_is_the_same_as_the_catalog_one"] }
 "CApi.proj_normalize_for_visualization" = { phase = 2, status = "done", tests = ["axis_order_of_the_crs"] }
-"CApi.proj_normalize_for_visualization_engineering_crs" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
+"CApi.proj_normalize_for_visualization_engineering_crs" = { phase = 2, status = "done", tests = ["engineering_crs_normalize_axis_order", "normalized_engineering_operations_transform"] }
 "CApi.proj_normalize_for_visualization_on_crs" = { phase = 1, status = "done", tests = ["longitude_first"] }
 "CApi.proj_normalize_for_visualization_with_alternatives" = { phase = 2, status = "done", tests = ["normalized_with_several_operations"] }
 "CApi.proj_normalize_for_visualization_with_alternatives_reverse" = { phase = 2, status = "done", tests = ["normalized_with_several_operations"] }
@@ -177,7 +199,7 @@
 "common.unit_of_measure" = { phase = 1, status = "done", tests = ["measures_convert_between_units"] }
 
 [files."test_coordinates.cpp"]
-"coordinateMetadata.crs_with_point_motion_operation_and_promote_to_3D" = { phase = 2, reason = "needs coordinate operations", status = "done", tests = ["coordinate_metadata_with_point_motion"] }
+"coordinateMetadata.crs_with_point_motion_operation_and_promote_to_3D" = { phase = 2, status = "done", tests = ["coordinate_metadata_with_point_motion"] }
 "coordinateMetadata.dynamic_crs" = { phase = 1, status = "done", tests = ["dynamic_crs_needs_an_epoch", "dynamic_crs_round_trip"] }
 "coordinateMetadata.static_crs" = { phase = 1, status = "done", tests = ["static_crs_needs_no_epoch", "static_crs_round_trip"] }
 
@@ -195,8 +217,8 @@
 "crs.EPSG_2222_projected_unit_foot_as_PROJ_string_and_WKT1" = { phase = 1, status = "done", tests = ["epsg_2222_projected_unit_foot_as_proj_string_and_wkt1"] }
 "crs.EPSG_27561_projected_with_geodetic_in_grad_as_PROJ_string_and_WKT1" = { phase = 1, status = "done", tests = ["epsg_27561_projected_with_geodetic_in_grad_as_proj_string_and_wkt1"] }
 "crs.EPSG_3040_projected_northing_easting_as_PROJ_string" = { phase = 1, status = "done", tests = ["utm_28n_northing_easting_writes"] }
-"crs.EPSG_32661_projected_north_pole_north_east" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned" }
-"crs.EPSG_32761_projected_south_pole_north_east" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned" }
+"crs.EPSG_32661_projected_north_pole_north_east" = { phase = 1, status = "done", tests = ["polar_stereographic_operations"] }
+"crs.EPSG_32761_projected_south_pole_north_east" = { phase = 1, status = "done", tests = ["polar_stereographic_operations"] }
 "crs.EPSG_4267" = { phase = 1, status = "done", tests = ["geographic_crs_writes_nad27"] }
 "crs.EPSG_4267_as_WKT1_ESRI_with_database" = { phase = 1, status = "done", tests = ["epsg_4267_as_wkt1_esri_with_database"] }
 "crs.EPSG_4268_geogcrs_deprecated_as_WKT1_GDAL" = { phase = 1, status = "done", tests = ["epsg_4268_geogcrs_deprecated_as_wkt1_gdal"] }
@@ -227,9 +249,9 @@
 "crs.EPSG_4979_as_WKT1_GDAL_with_ellipsoidal_height_as_vertical_crs" = { phase = 1, status = "done", tests = ["epsg_4979_as_wkt1_gdal_with_ellipsoidal_height_as_vertical_crs"] }
 "crs.EPSG_4979_as_WKT2_2019_SIMPLIFIED" = { phase = 1, status = "done", tests = ["geographic_crs_with_height_are_written"] }
 "crs.EPSG_4979_as_WKT2_SIMPLIFIED" = { phase = 1, status = "done", tests = ["geographic_crs_with_height_are_written"] }
-"crs.EPSG_5041_projected_north_pole_east_north" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned" }
-"crs.EPSG_5042_projected_south_pole_east_north" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned" }
-"crs.EPSG_5482_projected_south_pole_south_west" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned" }
+"crs.EPSG_5041_projected_north_pole_east_north" = { phase = 1, status = "done", tests = ["polar_stereographic_operations"] }
+"crs.EPSG_5042_projected_south_pole_east_north" = { phase = 1, status = "done", tests = ["polar_stereographic_operations"] }
+"crs.EPSG_5482_projected_south_pole_south_west" = { phase = 1, status = "done", tests = ["polar_stereographic_operations"] }
 "crs.ESRI_104971_as_WKT1_ESRI_with_database" = { phase = 1, status = "done", tests = ["esri_104971_as_wkt1_esri_with_database"] }
 "crs.ESRI_WKT1_to_ESRI_WKT1" = { phase = 1, status = "done", tests = ["esri_wkt1_to_esri_wkt1"] }
 "crs.ETRF2000_PL_CS92" = { phase = 1, status = "done", tests = ["etrf2000_pl_cs92"] }
@@ -259,11 +281,11 @@
 "crs.WKT1_VERT_DATUM_EXTENSION_to_WKT1" = { phase = 1, status = "done", tests = ["wkt1_vertical_datum_extension_is_written_back"] }
 "crs.WKT1_VERT_DATUM_EXTENSION_to_WKT2" = { phase = 1, status = "done", tests = ["wkt1_vertical_datum_extension_is_written_as_wkt2"] }
 "crs.alterParametersLinearUnit" = { phase = 1, status = "done", tests = ["projection_parameters_get_another_unit", "units_of_parameters_are_written"] }
-"crs.boundCRS_crs_link" = { phase = 1, reason = "createBoundCRSToWGS84IfPossible needs the operation search of Phase 2", status = "planned" }
+"crs.boundCRS_crs_link" = { phase = 1, status = "done", tests = ["a_base_crs_that_knows_its_bound_crs_needs_no_catalog"] }
 "crs.boundCRS_geographicCRS_to_PROJ_string" = { phase = 1, status = "done", tests = ["bound_crs_with_towgs84_writes"] }
-"crs.boundCRS_identify_db" = { phase = 1, reason = "transformations, and confidences and results that depend on them, need the operation search of Phase 2; see the Partial comment on bound_crs_with_a_catalog", status = "planned" }
-"crs.boundCRS_nadcon_to_PROJ_string_usePROJAlternativeGridNames_false" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned" }
-"crs.boundCRS_nadcon_to_PROJ_string_usePROJAlternativeGridNames_true" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned" }
+"crs.boundCRS_identify_db" = { phase = 1, status = "done", tests = ["bound_crs_with_a_catalog"] }
+"crs.boundCRS_nadcon_to_PROJ_string_usePROJAlternativeGridNames_false" = { phase = 1, status = "done", tests = ["bound_crs_with_nadcon_grids_writes"] }
+"crs.boundCRS_nadcon_to_PROJ_string_usePROJAlternativeGridNames_true" = { phase = 1, status = "done", tests = ["bound_crs_with_a_nadcon_transformation"] }
 "crs.boundCRS_projectedCRS_to_PROJ_string" = { phase = 1, status = "done", tests = ["bound_projected_crs_writes"] }
 "crs.boundCRS_to_WKT1" = { phase = 1, status = "done", tests = ["bound_crs_are_written"] }
 "crs.boundCRS_to_WKT2" = { phase = 1, status = "done", tests = ["bound_crs_contain_both_crs_and_the_transformation"] }
@@ -278,7 +300,7 @@
 "crs.compoundCRS_valid" = { phase = 1, status = "done", tests = ["compound_crs_accepts_usual_combinations"] }
 "crs.crs_alterCSLinearUnit" = { phase = 1, status = "done", tests = ["crs_get_another_linear_unit"] }
 "crs.crs_alterGeodeticCRS" = { phase = 1, status = "done", tests = ["crs_get_another_geodetic_crs"] }
-"crs.crs_createBoundCRSToWGS84IfPossible" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
+"crs.crs_createBoundCRSToWGS84IfPossible" = { phase = 2, status = "done", tests = ["a_crs_with_one_transformation_gets_bound", "a_crs_without_a_clear_transformation_stays"] }
 "crs.crs_stripVerticalComponent" = { phase = 1, status = "done", tests = ["crs_lose_their_height"] }
 "crs.dateTimeTemporalCRS_WKT2" = { phase = 1, status = "done", tests = ["temporal_crs_are_written"] }
 "crs.dateTimeTemporalCRS_WKT2_2019" = { phase = 1, status = "done", tests = ["temporal_crs_are_written"] }
@@ -291,8 +313,8 @@
 "crs.derivedGeographicCRS_WKT2" = { phase = 1, status = "done", tests = ["derived_geodetic_crs_are_written"] }
 "crs.derivedGeographicCRS_WKT2_2019" = { phase = 1, status = "done", tests = ["derived_geodetic_crs_are_written"] }
 "crs.derivedGeographicCRS_basic" = { phase = 1, status = "done", tests = ["derived_crs_differ_from_their_base"] }
-"crs.derivedGeographicCRS_to_PROJ" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned" }
-"crs.derivedGeographicCRS_with_affine_transform_to_PROJ" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned" }
+"crs.derivedGeographicCRS_to_PROJ" = { phase = 1, status = "done", tests = ["derived_geographic_crs_writes_ob_tran", "operation_to_a_rotated_pole"] }
+"crs.derivedGeographicCRS_with_affine_transform_to_PROJ" = { phase = 1, status = "done", tests = ["derived_geographic_affine_conversion_writes", "operation_to_a_translated_crs"] }
 "crs.derivedProjectedCRS_WKT2_2015" = { phase = 1, status = "done", tests = ["derived_projected_crs_are_written"] }
 "crs.derivedProjectedCRS_WKT2_2019" = { phase = 1, status = "done", tests = ["derived_projected_crs_are_written"] }
 "crs.derivedVerticalCRS_basic" = { phase = 1, status = "done", tests = ["derived_crs_differ_from_their_base"] }
@@ -306,8 +328,8 @@
 "crs.geocentricCRS_as_WKT1_GDAL" = { phase = 1, status = "done", tests = ["geocentric_crs_are_written"] }
 "crs.geocentricCRS_as_WKT2" = { phase = 1, status = "done", tests = ["geocentric_crs_are_written"] }
 "crs.geocentricCRS_as_WKT2_simplified" = { phase = 1, status = "done", tests = ["geocentric_crs_are_written"] }
-"crs.geocentricCRS_non_meter_unit_as_PROJ_string" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned" }
-"crs.geocentricCRS_unsupported_unit_as_PROJ_string" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned" }
+"crs.geocentricCRS_non_meter_unit_as_PROJ_string" = { phase = 1, status = "done", tests = ["geocentric_crs_with_kilometre_unit_fails"] }
+"crs.geocentricCRS_unsupported_unit_as_PROJ_string" = { phase = 1, status = "done", tests = ["operations_to_geocentric_units"] }
 "crs.geodetic_crs_both_datum_datum_ensemble_non_null" = { phase = 1, status = "done", tests = ["geocentric_crs_takes_a_datum_or_an_ensemble"] }
 "crs.geodetic_crs_both_datum_datum_ensemble_null" = { phase = 1, status = "done", tests = ["geocentric_crs_takes_a_datum_or_an_ensemble"] }
 "crs.geodeticcrs_identify_db" = { phase = 1, status = "done", tests = ["geodetic_crs_with_a_catalog"] }
@@ -324,17 +346,17 @@
 "crs.mercator_1SP_as_WKT1_ESRI" = { phase = 1, status = "done", tests = ["mercator_1sp_as_wkt1_esri"] }
 "crs.mercator_variant_A_lat0_non_zero_to_WKT1" = { phase = 1, status = "done", tests = ["mercator_variant_a_lat0_non_zero_to_wkt1"] }
 "crs.multiple_ID" = { phase = 1, status = "done", tests = ["several_identifiers_are_written"] }
-"crs.normalizeForVisualization_bound" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned" }
+"crs.normalizeForVisualization_bound" = { phase = 1, status = "done", tests = ["a_bound_crs_with_longitude_first"] }
 "crs.normalizeForVisualization_derivedprojected" = { phase = 1, status = "done", tests = ["derived_projected_crs_puts_easting_first"] }
-"crs.normalizeForVisualization_derivedprojected_operation" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned" }
+"crs.normalizeForVisualization_derivedprojected_operation" = { phase = 1, status = "done", tests = ["operation_to_a_derived_projected_crs"] }
 "crs.norway_ntm" = { phase = 1, status = "done", tests = ["norway_ntm"] }
 "crs.parametricCRS_WKT1" = { phase = 1, status = "done", tests = ["parametric_crs_are_written"] }
 "crs.parametricCRS_WKT2" = { phase = 1, status = "done", tests = ["parametric_crs_are_written"] }
 "crs.projectedCRS_3D_as_WKT1_GDAL_with_ellipsoidal_height_as_vertical_crs" = { phase = 1, status = "done", tests = ["projectedcrs_3d_as_wkt1_gdal_with_ellipsoidal_height_as_vertical_crs"] }
 "crs.projectedCRS_3D_is_WKT1_equivalent_to_WKT2" = { phase = 1, status = "done", tests = ["projectedcrs_3d_is_wkt1_equivalent_to_wkt2"] }
-"crs.projectedCRS_Krovak_EPSG_5221_as_PROJ_string" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned" }
-"crs.projectedCRS_Krovak_with_approximate_alpha_as_PROJ_string" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned" }
-"crs.projectedCRS_as_PROJ_string" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned" }
+"crs.projectedCRS_Krovak_EPSG_5221_as_PROJ_string" = { phase = 1, status = "done", tests = ["operations_to_krovak"] }
+"crs.projectedCRS_Krovak_with_approximate_alpha_as_PROJ_string" = { phase = 1, status = "done", tests = ["operations_to_krovak"] }
+"crs.projectedCRS_as_PROJ_string" = { phase = 1, status = "done", tests = ["operation_to_utm", "projected_crs_writes_utm"] }
 "crs.projectedCRS_as_WKT1_ESRI" = { phase = 1, status = "done", tests = ["projectedcrs_as_wkt1_esri"] }
 "crs.projectedCRS_as_WKT1_GDAL" = { phase = 1, status = "done", tests = ["projected_crs_are_written"] }
 "crs.projectedCRS_as_WKT2" = { phase = 1, status = "done", tests = ["projected_crs_are_written"] }
@@ -348,8 +370,8 @@
 "crs.projectedCRS_from_WKT1_ESRI_as_WKT1_ESRI" = { phase = 1, status = "done", tests = ["projectedcrs_from_wkt1_esri_as_wkt1_esri"] }
 "crs.projectedCRS_from_WKT1_ESRI_as_WKT1_ESRI_s_jtsk03_krovak_east_north" = { phase = 1, status = "done", tests = ["projectedcrs_from_wkt1_esri_s_jtsk03_krovak_east_north"] }
 "crs.projectedCRS_from_WKT1_ETRS89_with_db" = { phase = 1, status = "done", tests = ["projectedcrs_from_wkt1_etrs89_with_db"] }
-"crs.projectedCRS_identify_db" = { phase = 1, status = "done", tests = ["projected_crs_by_code_and_name", "projected_crs_from_text", "projected_crs_from_esri_text", "projected_crs_from_other_text", "esri_crs_and_datum_names_not_official", "esri_state_plane_name_without_feet", "esri_alias_of_two_entries", "esri_datum_name_without_d", "geocentric_base_crs_without_axes", "deprecated_esri_names", "esri_state_plane_in_international_feet"] }
-"crs.projectedCRS_identify_no_db" = { phase = 1, status = "done", tests = ["projected_crs_without_a_catalog", "hard_coded_answers_match_the_entries"] }
+"crs.projectedCRS_identify_db" = { phase = 1, status = "done", tests = ["projected_crs_by_code_and_name", "projected_crs_from_esri_text", "projected_crs_from_other_text", "projected_crs_from_text"] }
+"crs.projectedCRS_identify_no_db" = { phase = 1, status = "done", tests = ["projected_crs_without_a_catalog"] }
 "crs.projectedCRS_identify_wrong_auth_name_case" = { phase = 1, status = "done", tests = ["projected_crs_with_a_lowercase_authority"] }
 "crs.projectedCRS_shallowClone" = { phase = 1, status = "done", tests = ["geocentric_base_of_a_projected_crs_writes", "projected_crs_owns_its_base"] }
 "crs.projectedCRS_spherical_methods_as_WKT1_ESRI" = { phase = 1, status = "done", tests = ["projectedcrs_spherical_methods_as_wkt1_esri"] }
@@ -360,7 +382,7 @@
 "crs.projected_alterParametersLinearUnit_do_not_mess_deriving_conversion" = { phase = 1, reason = "a conversion holds no link back to its CRS, and the method takes the CRS by reference, so it cannot change it", status = "dropped" }
 "crs.projected_demoteTo2D_do_not_mess_deriving_conversion" = { phase = 1, reason = "a conversion holds no link back to its CRS, and the method takes the CRS by reference, so it cannot change it", status = "dropped" }
 "crs.projected_is_equivalent_to_with_proj4_extension" = { phase = 1, status = "done", tests = ["proj4_extensions_take_part_in_equivalence"] }
-"crs.projected_normalizeForVisualization_do_not_mess_deriving_conversion" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned" }
+"crs.projected_normalizeForVisualization_do_not_mess_deriving_conversion" = { phase = 1, status = "done", tests = ["normalizing_leaves_the_crs"] }
 "crs.projected_promoteTo3D_do_not_mess_deriving_conversion" = { phase = 1, reason = "a conversion holds no link back to its CRS, and the method takes the CRS by reference, so it cannot change it", status = "dropped" }
 "crs.projected_with_parameter_unit_different_than_cs_unit_as_WKT1" = { phase = 1, status = "done", tests = ["projected_with_parameter_unit_different_than_cs_unit_as_wkt1"] }
 "crs.promoteTo3D_and_demoteTo2D" = { phase = 1, status = "done", tests = ["crs_gain_and_lose_a_height", "crs_gain_and_lose_a_height_with_a_catalog"] }
@@ -408,58 +430,58 @@
 "datum.unknown_datum" = { phase = 1, status = "done", tests = ["unknown_and_esri_names"] }
 
 [files."test_factory.cpp"]
-"FactoryWithTmpDatabase.AuthorityFactory_createFromCRSCodesWithIntermediates_case_pivot_source_pivot_target" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"FactoryWithTmpDatabase.AuthorityFactory_createFromCRSCodesWithIntermediates_case_pivot_source_target_pivot" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"FactoryWithTmpDatabase.AuthorityFactory_createFromCRSCodesWithIntermediates_case_source_pivot_pivot_target" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"FactoryWithTmpDatabase.AuthorityFactory_createFromCRSCodesWithIntermediates_case_source_pivot_target_pivot" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"FactoryWithTmpDatabase.AuthorityFactory_createFromCRSCodesWithIntermediates_source_equals_target" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"FactoryWithTmpDatabase.AuthorityFactory_proj_based_transformation" = { phase = 2, reason = "needs the search between two CRSs", status = "planned", tests = ["proj_based_transformation"] }
+"FactoryWithTmpDatabase.AuthorityFactory_createFromCRSCodesWithIntermediates_case_pivot_source_pivot_target" = { phase = 2, status = "done", tests = ["pivot_source_pivot_target"] }
+"FactoryWithTmpDatabase.AuthorityFactory_createFromCRSCodesWithIntermediates_case_pivot_source_target_pivot" = { phase = 2, status = "done", tests = ["pivot_source_target_pivot"] }
+"FactoryWithTmpDatabase.AuthorityFactory_createFromCRSCodesWithIntermediates_case_source_pivot_pivot_target" = { phase = 2, status = "done", tests = ["source_pivot_pivot_target"] }
+"FactoryWithTmpDatabase.AuthorityFactory_createFromCRSCodesWithIntermediates_case_source_pivot_target_pivot" = { phase = 2, status = "done", tests = ["source_pivot_target_pivot"] }
+"FactoryWithTmpDatabase.AuthorityFactory_createFromCRSCodesWithIntermediates_source_equals_target" = { phase = 2, status = "done", tests = ["intermediates_between_equal_codes"] }
+"FactoryWithTmpDatabase.AuthorityFactory_proj_based_transformation" = { phase = 2, status = "done", tests = ["proj_based_transformation"] }
 "FactoryWithTmpDatabase.AuthorityFactory_test_inversion_first_and_last_steps_of_concat_op" = { phase = 1, status = "done", tests = ["inversion_of_first_and_last_step"] }
-"FactoryWithTmpDatabase.AuthorityFactory_test_sorting_of_coordinate_operations" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"FactoryWithTmpDatabase.AuthorityFactory_test_with_fake_EPSG_and_OTHER_database" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"FactoryWithTmpDatabase.AuthorityFactory_test_with_fake_EPSG_database" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned" }
-"FactoryWithTmpDatabase.AuthorityFactory_wkt_based_transformation" = { phase = 2, reason = "needs the search between two CRSs", status = "planned", tests = ["wkt_based_transformation"] }
-"FactoryWithTmpDatabase.AuthorityFactory_wkt_based_transformation_not_co_wkt" = { phase = 2, reason = "needs the search between two CRSs", status = "planned", tests = ["wkt_that_is_not_an_operation"] }
-"FactoryWithTmpDatabase.AuthorityFactory_wkt_based_transformation_not_wkt" = { phase = 2, reason = "needs the search between two CRSs", status = "planned", tests = ["text_that_is_not_wkt"] }
+"FactoryWithTmpDatabase.AuthorityFactory_test_sorting_of_coordinate_operations" = { phase = 2, status = "done", tests = ["sorting_of_operations"] }
+"FactoryWithTmpDatabase.AuthorityFactory_test_with_fake_EPSG_and_OTHER_database" = { phase = 2, status = "done", tests = ["operations_of_two_authorities"] }
+"FactoryWithTmpDatabase.AuthorityFactory_test_with_fake_EPSG_database" = { phase = 1, status = "done", tests = ["every_kind_of_object_is_read_by_code"] }
+"FactoryWithTmpDatabase.AuthorityFactory_wkt_based_transformation" = { phase = 2, status = "done", tests = ["wkt_based_transformation"] }
+"FactoryWithTmpDatabase.AuthorityFactory_wkt_based_transformation_not_co_wkt" = { phase = 2, status = "done", tests = ["wkt_that_is_not_an_operation"] }
+"FactoryWithTmpDatabase.AuthorityFactory_wkt_based_transformation_not_wkt" = { phase = 2, status = "done", tests = ["text_that_is_not_wkt"] }
 "FactoryWithTmpDatabase.CoordinateMetadata" = { phase = 1, status = "done", tests = ["coordinate_metadata_by_code_and_urn"] }
-"FactoryWithTmpDatabase.check_fixup_direction_concatenated_inverse_map_projection" = { phase = 2, reason = "the PROJ string of an operation is a text format of Phase 2", status = "planned", tests = ["directions_of_map_projections_in_a_chain"] }
-"FactoryWithTmpDatabase.createOperations_exact_transform_not_whole_area" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
+"FactoryWithTmpDatabase.check_fixup_direction_concatenated_inverse_map_projection" = { phase = 2, status = "done", tests = ["directions_of_map_projections_in_a_chain"] }
+"FactoryWithTmpDatabase.createOperations_exact_transform_not_whole_area" = { phase = 2, status = "done", tests = ["exact_transformation_of_a_part_of_the_area"] }
 "FactoryWithTmpDatabase.custom_derived_projected_crs" = { phase = 1, status = "done", tests = ["derived_projected_crs_of_an_own_database"] }
 "FactoryWithTmpDatabase.custom_geodetic_crs" = { phase = 1, status = "done", tests = ["geodetic_crs_from_text_definitions"] }
 "FactoryWithTmpDatabase.custom_projected_crs" = { phase = 1, status = "done", tests = ["projected_crs_from_text_definitions"] }
 "FactoryWithTmpDatabase.getAuthorities" = { phase = 1, status = "done", tests = ["a_small_database_lists_its_authorities"] }
 "FactoryWithTmpDatabase.lookForGridInfo" = { phase = 3, reason = "needs grid files or network settings", status = "planned" }
 "FactoryWithTmpDatabase.lookForGridInfo_from_old_name_with_new_grid_available" = { phase = 3, reason = "needs grid files or network settings", status = "planned" }
-"factory.AuthorityFactory_10566_issue_4212" = { phase = 2, reason = "the PROJ string of an operation is a text format of Phase 2", status = "planned", tests = ["grid_with_the_name_of_proj"] }
+"factory.AuthorityFactory_10566_issue_4212" = { phase = 2, status = "done", tests = ["grid_with_the_name_of_proj"] }
 "factory.AuthorityFactory_EPSG_4326_approximate_equivalent_to_builtin" = { phase = 1, status = "done", tests = ["wgs84_of_the_catalog_is_the_built_in_one"] }
 "factory.AuthorityFactory_IAU_2015" = { phase = 1, status = "done", tests = ["iau_crs"] }
-"factory.AuthorityFactory_affine_parametric_transform" = { phase = 2, reason = "the PROJ string of an operation is a text format of Phase 2", status = "planned", tests = ["affine"] }
+"factory.AuthorityFactory_affine_parametric_transform" = { phase = 2, status = "done", tests = ["affine"] }
 "factory.AuthorityFactory_build_all_concatenated" = { phase = 1, status = "done", tests = ["build_all_concatenated"] }
 "factory.AuthorityFactory_createCompoundCRS" = { phase = 1, status = "done", tests = ["compound_crs"] }
 "factory.AuthorityFactory_createConversion" = { phase = 1, status = "done", tests = ["conversion"] }
 "factory.AuthorityFactory_createConversion_from_other_transformation" = { phase = 1, status = "done", tests = ["conversion_from_other_transformation"] }
-"factory.AuthorityFactory_createCoordinateOperation_CF_full_matrix_geog3D" = { phase = 2, reason = "the PROJ string of an operation is a text format of Phase 2", status = "planned", tests = ["helmert_full_matrix"] }
+"factory.AuthorityFactory_createCoordinateOperation_CF_full_matrix_geog3D" = { phase = 2, status = "done", tests = ["helmert_full_matrix"] }
 "factory.AuthorityFactory_createCoordinateOperation_concatenated_operation" = { phase = 1, status = "done", tests = ["two_steps"] }
 "factory.AuthorityFactory_createCoordinateOperation_concatenated_operation_epsg_9103" = { phase = 1, status = "done", tests = ["added_geocentric_step"] }
 "factory.AuthorityFactory_createCoordinateOperation_concatenated_operation_inverse_step1" = { phase = 1, status = "done", tests = ["inverse_first_step"] }
 "factory.AuthorityFactory_createCoordinateOperation_concatenated_operation_inverse_step2" = { phase = 1, status = "done", tests = ["inverse_second_step"] }
 "factory.AuthorityFactory_createCoordinateOperation_concatenated_operation_step1_is_conversion" = { phase = 1, status = "done", tests = ["first_step_is_a_conversion"] }
-"factory.AuthorityFactory_createCoordinateOperation_concatenated_operation_step_2_and_3_are_conversion" = { phase = 2, reason = "the PROJ string of an operation is a text format of Phase 2", status = "planned", tests = ["two_conversion_steps"] }
+"factory.AuthorityFactory_createCoordinateOperation_concatenated_operation_step_2_and_3_are_conversion" = { phase = 2, status = "done", tests = ["two_conversion_steps"] }
 "factory.AuthorityFactory_createCoordinateOperation_concatenated_operation_three_steps" = { phase = 1, status = "done", tests = ["three_steps"] }
 "factory.AuthorityFactory_createCoordinateOperation_conversion" = { phase = 1, status = "done", tests = ["conversion_by_operation_code"] }
 "factory.AuthorityFactory_createCoordinateOperation_grid_transformation_one_parameter" = { phase = 1, status = "done", tests = ["grid_of_one_file"] }
 "factory.AuthorityFactory_createCoordinateOperation_grid_transformation_two_parameter" = { phase = 1, status = "done", tests = ["grid_of_two_files"] }
 "factory.AuthorityFactory_createCoordinateOperation_helmert_15_CF" = { phase = 1, status = "done", tests = ["helmert_15"] }
-"factory.AuthorityFactory_createCoordinateOperation_helmert_15_PV" = { phase = 2, reason = "the PROJ string of an operation is a text format of Phase 2", status = "planned", tests = ["helmert_15_pv"] }
-"factory.AuthorityFactory_createCoordinateOperation_helmert_15_PV_rounding_of_drz" = { phase = 2, reason = "the PROJ string of an operation is a text format of Phase 2", status = "planned", tests = ["helmert_15_rounding"] }
-"factory.AuthorityFactory_createCoordinateOperation_helmert_3" = { phase = 2, reason = "the PROJ string of an operation is a text format of Phase 2", status = "planned", tests = ["helmert_3"] }
-"factory.AuthorityFactory_createCoordinateOperation_helmert_7_CF" = { phase = 2, reason = "the PROJ string of an operation is a text format of Phase 2", status = "planned", tests = ["helmert_7_cf"] }
-"factory.AuthorityFactory_createCoordinateOperation_helmert_7_PV" = { phase = 2, reason = "the PROJ string of an operation is a text format of Phase 2", status = "planned", tests = ["helmert_7_pv"] }
-"factory.AuthorityFactory_createCoordinateOperation_helmert_7_PV_geog3D_IGNF" = { phase = 2, reason = "the PROJ string of an operation is a text format of Phase 2", status = "planned", tests = ["helmert_of_ignf"] }
+"factory.AuthorityFactory_createCoordinateOperation_helmert_15_PV" = { phase = 2, status = "done", tests = ["helmert_15_pv"] }
+"factory.AuthorityFactory_createCoordinateOperation_helmert_15_PV_rounding_of_drz" = { phase = 2, status = "done", tests = ["helmert_15_rounding"] }
+"factory.AuthorityFactory_createCoordinateOperation_helmert_3" = { phase = 2, status = "done", tests = ["helmert_3"] }
+"factory.AuthorityFactory_createCoordinateOperation_helmert_7_CF" = { phase = 2, status = "done", tests = ["helmert_7_cf"] }
+"factory.AuthorityFactory_createCoordinateOperation_helmert_7_PV" = { phase = 2, status = "done", tests = ["helmert_7_pv"] }
+"factory.AuthorityFactory_createCoordinateOperation_helmert_7_PV_geog3D_IGNF" = { phase = 2, status = "done", tests = ["helmert_of_ignf"] }
 "factory.AuthorityFactory_createCoordinateOperation_helmert_8_CF" = { phase = 1, status = "done", tests = ["helmert_with_an_epoch"] }
-"factory.AuthorityFactory_createCoordinateOperation_molodensky_badekas_PV" = { phase = 2, reason = "the PROJ string of an operation is a text format of Phase 2", status = "planned", tests = ["molodensky_badekas"] }
+"factory.AuthorityFactory_createCoordinateOperation_molodensky_badekas_PV" = { phase = 2, status = "done", tests = ["molodensky_badekas"] }
 "factory.AuthorityFactory_createCoordinateOperation_other_transformation" = { phase = 1, status = "done", tests = ["other_transformation"] }
-"factory.AuthorityFactory_createCoordinateOperation_point_motion_operation" = { phase = 2, reason = "the WKT of a point motion is a text format of Phase 2", status = "planned", tests = ["point_motion"] }
+"factory.AuthorityFactory_createCoordinateOperation_point_motion_operation" = { phase = 2, status = "done", tests = ["point_motion"] }
 "factory.AuthorityFactory_createCoordinateReferenceSystem" = { phase = 1, status = "done", tests = ["crs_of_any_kind"] }
 "factory.AuthorityFactory_createCoordinateSystem_ellipsoidal_2_axis" = { phase = 1, status = "done", tests = ["ellipsoidal_coordinate_system"] }
 "factory.AuthorityFactory_createCoordinateSystem_ellipsoidal_3_axis" = { phase = 1, status = "done", tests = ["ellipsoidal_3d_coordinate_system"] }
@@ -477,8 +499,8 @@
 "factory.AuthorityFactory_createEngineeringDatum" = { phase = 1, status = "done", tests = ["engineering_datum"] }
 "factory.AuthorityFactory_createExtent" = { phase = 1, status = "done", tests = ["extent_with_box"] }
 "factory.AuthorityFactory_createExtent_no_bbox" = { phase = 1, status = "done", tests = ["extent_without_box"] }
-"factory.AuthorityFactory_createFromCoordinateReferenceSystemCodes" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"factory.AuthorityFactory_createFromCoordinateReferenceSystemCodes_anonymous_authority" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
+"factory.AuthorityFactory_createFromCoordinateReferenceSystemCodes" = { phase = 2, status = "done", tests = ["operations_between_two_codes"] }
+"factory.AuthorityFactory_createFromCoordinateReferenceSystemCodes_anonymous_authority" = { phase = 2, status = "done", tests = ["operations_of_every_authority"] }
 "factory.AuthorityFactory_createGeodeticCRS_after_ensemble_as_datum" = { phase = 1, status = "done", tests = ["crs_keeps_ensemble_after_datum_lookup"] }
 "factory.AuthorityFactory_createGeodeticCRS_geocentric" = { phase = 1, status = "done", tests = ["geocentric_crs"] }
 "factory.AuthorityFactory_createGeodeticCRS_geographic2D" = { phase = 1, status = "done", tests = ["geographic_2d_crs"] }
@@ -516,7 +538,7 @@
 "factory.getCelestialBodyList" = { phase = 1, status = "done", tests = ["bodies"] }
 "factory.getMetadata" = { phase = 1, status = "done", tests = ["metadata"] }
 "factory.getOfficialNameFromAlias" = { phase = 1, status = "done", tests = ["official_name_of_an_alias"] }
-"factory.getPointMotionOperationsFor" = { phase = 2, reason = "needs coordinate operations", status = "done", tests = ["point_motions_of_a_geodetic_crs"] }
+"factory.getPointMotionOperationsFor" = { phase = 2, status = "done", tests = ["point_motions_of_a_geodetic_crs"] }
 "factory.getUnitList" = { phase = 1, status = "done", tests = ["units"] }
 "factory.listAreaOfUseFromName" = { phase = 1, status = "done", tests = ["areas_by_name"] }
 "factory.objectInsertion" = { phase = 1, status = "done", tests = ["insert_geodetic_datum_numeric_code_sql", "insert_geodetic_datum_alpha_code_sql", "insert_vertical_datum_alpha_code_sql", "insert_vertical_datum_anchor_epoch_sql", "insert_geographic_2d_crs_sql", "insert_geographic_3d_crs_known_usage_sql", "insert_bound_geocentric_crs_sql", "insert_geographic_2d_unknown_datum_numeric_sql", "insert_geographic_2d_unknown_datum_alpha_sql", "insert_geographic_2d_unknown_ellipsoid_numeric_sql", "insert_geographic_2d_unknown_ellipsoid_alpha_sql", "insert_geographic_2d_unknown_pm_numeric_sql", "insert_geographic_2d_unknown_pm_alpha_sql", "insert_projected_crs_numeric_sql", "insert_vertical_crs_known_datum_numeric_sql", "insert_vertical_crs_unknown_datum_alpha_sql", "insert_vertical_crs_anchor_epoch_sql", "insert_compound_crs_sql", "insert_dynamic_geodetic_datum_sql", "insert_dynamic_vertical_datum_sql", "insert_geodetic_ensemble_inline_sql", "insert_geodetic_ensemble_reference_sql", "insert_vertical_ensemble_sql", "insert_projected_crs_sinu_sql", "insert_projected_crs_reordered_params_sql", "insert_projected_crs_unknown_method_is_an_error", "insert_projected_crs_unknown_parameter_is_an_error"] }
@@ -527,19 +549,19 @@
 [files."test_io.cpp"]
 "crs.projected_angular_unit_from_primem" = { phase = 1, status = "done", tests = ["the_unit_of_the_prime_meridian_is_used_for_the_base_crs"] }
 "io.EXTENSION_PROJ4" = { phase = 1, status = "done", tests = ["proj_string_is_preserved_in_remarks"] }
-"io.createFromUserInput" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned", tests = ["texts_without_a_catalog", "codes_and_urns", "compound_crs_from_codes", "derived_crs_from_urns", "derived_vertical_crs_from_urns", "names", "coordinate_epochs"] }
+"io.createFromUserInput" = { phase = 1, status = "done", tests = ["codes_and_urns", "compound_crs_from_codes", "coordinate_epochs", "derived_crs_from_urns", "derived_vertical_crs_from_urns", "names", "texts_without_a_catalog"] }
 "io.createFromUserInput_OGC_AUTO" = { phase = 1, status = "done", tests = ["ogc_auto_codes"] }
 "io.createFromUserInput_hack_EPSG_102100" = { phase = 1, status = "done", tests = ["epsg_102100_is_esri"] }
 "io.createFromUserInput_ogc_crs_url" = { phase = 1, status = "done", tests = ["ogc_crs_urls"] }
 "io.guessDialect" = { phase = 1, status = "done", tests = ["dialects_are_guessed"] }
 "io.projcs_TOWGS84_7terms_autocorrect" = { phase = 1, status = "done", tests = ["wrong_sign_of_towgs84_rotations"] }
 "io.projparse_aeqd_guam" = { phase = 1, status = "done", tests = ["aeqd_guam"] }
-"io.projparse_axisswap_unitconvert_longlat_proj" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned", tests = ["axisswap_unitconvert_longlat_proj"] }
-"io.projparse_axisswap_unitconvert_proj_axisswap" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned", tests = ["axisswap_unitconvert_proj_axisswap"] }
-"io.projparse_axisswap_unitconvert_proj_unitconvert" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned", tests = ["axisswap_unitconvert_proj_unitconvert"] }
-"io.projparse_axisswap_unitconvert_proj_unitconvert_numeric_axisswap" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned", tests = ["axisswap_unitconvert_proj_unitconvert_numeric_axisswap"] }
-"io.projparse_cart_unit" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned", tests = ["cart_unit"] }
-"io.projparse_cart_unit_numeric" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned", tests = ["cart_unit_numeric"] }
+"io.projparse_axisswap_unitconvert_longlat_proj" = { phase = 1, status = "done", tests = ["axisswap_unitconvert_longlat_proj"] }
+"io.projparse_axisswap_unitconvert_proj_axisswap" = { phase = 1, status = "done", tests = ["axisswap_unitconvert_proj_axisswap"] }
+"io.projparse_axisswap_unitconvert_proj_unitconvert" = { phase = 1, status = "done", tests = ["axisswap_unitconvert_proj_unitconvert"] }
+"io.projparse_axisswap_unitconvert_proj_unitconvert_numeric_axisswap" = { phase = 1, status = "done", tests = ["axisswap_unitconvert_proj_unitconvert_numeric_axisswap"] }
+"io.projparse_cart_unit" = { phase = 1, status = "done", tests = ["cart_unit"] }
+"io.projparse_cart_unit_numeric" = { phase = 1, status = "done", tests = ["cart_unit_numeric"] }
 "io.projparse_cea_ellipsoidal" = { phase = 1, status = "done", tests = ["cea_ellipsoidal"] }
 "io.projparse_cea_ellipsoidal_with_k_0" = { phase = 1, status = "done", tests = ["cea_ellipsoidal_with_k_0"] }
 "io.projparse_cea_spherical" = { phase = 1, status = "done", tests = ["cea_spherical"] }
@@ -554,7 +576,7 @@
 "io.projparse_geocent_wktext" = { phase = 1, status = "done", tests = ["geocent_wktext"] }
 "io.projparse_geos_sweep_x" = { phase = 1, status = "done", tests = ["geos_sweep_x"] }
 "io.projparse_geos_sweep_y" = { phase = 1, status = "done", tests = ["geos_sweep_y"] }
-"io.projparse_init" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned", tests = ["init_codes_are_read_with_the_axis_order_of_proj4", "init_codes_with_proj4_rules"] }
+"io.projparse_init" = { phase = 1, status = "done", tests = ["init_codes_are_read_with_the_axis_order_of_proj4", "init_codes_with_proj4_rules"] }
 "io.projparse_krovak" = { phase = 1, status = "done", tests = ["krovak"] }
 "io.projparse_krovak_axis_swu" = { phase = 1, status = "done", tests = ["krovak_axis_swu"] }
 "io.projparse_krovak_czech" = { phase = 1, status = "done", tests = ["krovak_czech"] }
@@ -581,11 +603,11 @@
 "io.projparse_longlat_a_override_ellps" = { phase = 1, status = "done", tests = ["longlat_a_override_ellps"] }
 "io.projparse_longlat_a_rf" = { phase = 1, status = "done", tests = ["longlat_a_rf"] }
 "io.projparse_longlat_a_rf_WGS84" = { phase = 1, status = "done", tests = ["longlat_a_rf_wgs84"] }
-"io.projparse_longlat_axis_enu" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned", tests = ["longlat_axis_enu"] }
-"io.projparse_longlat_axis_neu" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned", tests = ["longlat_axis_neu"] }
-"io.projparse_longlat_axis_swu" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned", tests = ["longlat_axis_swu"] }
-"io.projparse_longlat_axisswap" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned", tests = ["longlat_axisswap"] }
-"io.projparse_longlat_complex" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned", tests = ["longlat_complex"] }
+"io.projparse_longlat_axis_enu" = { phase = 1, status = "done", tests = ["longlat_axis_enu"] }
+"io.projparse_longlat_axis_neu" = { phase = 1, status = "done", tests = ["longlat_axis_neu"] }
+"io.projparse_longlat_axis_swu" = { phase = 1, status = "done", tests = ["longlat_axis_swu"] }
+"io.projparse_longlat_axisswap" = { phase = 1, status = "done", tests = ["longlat_axisswap", "operations_to_swapped_axes"] }
+"io.projparse_longlat_complex" = { phase = 1, status = "done", tests = ["longlat_complex", "operation_to_a_pipeline_that_stays"] }
 "io.projparse_longlat_datum_NAD27" = { phase = 1, status = "done", tests = ["longlat_datum_nad27"] }
 "io.projparse_longlat_datum_NAD83" = { phase = 1, status = "done", tests = ["longlat_datum_nad83"] }
 "io.projparse_longlat_datum_other" = { phase = 1, status = "done", tests = ["longlat_datum_other"] }
@@ -604,9 +626,9 @@
 "io.projparse_longlat_towgs84_3_terms" = { phase = 1, status = "done", tests = ["longlat_towgs84_3_terms"] }
 "io.projparse_longlat_towgs84_7_terms" = { phase = 1, status = "done", tests = ["longlat_towgs84_7_terms"] }
 "io.projparse_longlat_towgs84_7_terms_autocorrect" = { phase = 1, status = "done", tests = ["towgs84_of_a_proj_string_is_kept_right"] }
-"io.projparse_longlat_unitconvert_deg" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned", tests = ["longlat_unitconvert_deg"] }
-"io.projparse_longlat_unitconvert_grad" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned", tests = ["longlat_unitconvert_grad"] }
-"io.projparse_longlat_unitconvert_rad" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned", tests = ["longlat_unitconvert_rad"] }
+"io.projparse_longlat_unitconvert_deg" = { phase = 1, status = "done", tests = ["longlat_unitconvert_deg"] }
+"io.projparse_longlat_unitconvert_grad" = { phase = 1, status = "done", tests = ["longlat_unitconvert_grad"] }
+"io.projparse_longlat_unitconvert_rad" = { phase = 1, status = "done", tests = ["longlat_unitconvert_rad"] }
 "io.projparse_longlat_vunits" = { phase = 1, status = "done", tests = ["longlat_vunits"] }
 "io.projparse_longlat_wktext" = { phase = 1, status = "done", tests = ["longlat_wktext"] }
 "io.projparse_merc_google_mercator" = { phase = 1, status = "done", tests = ["merc_google_mercator"] }
@@ -620,7 +642,7 @@
 "io.projparse_merc_stere_polar_variant_B" = { phase = 1, status = "done", tests = ["merc_stere_polar_variant_b"] }
 "io.projparse_merc_variant_B" = { phase = 1, status = "done", tests = ["merc_variant_b"] }
 "io.projparse_non_earth_ellipsoid" = { phase = 1, status = "done", tests = ["non_earth_ellipsoid"] }
-"io.projparse_ob_tran_longlat" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned", tests = ["ob_tran_longlat"] }
+"io.projparse_ob_tran_longlat" = { phase = 1, status = "done", tests = ["ob_tran_longlat", "operations_to_a_rotated_pole"] }
 "io.projparse_ob_tran_rhealpix" = { phase = 1, status = "done", tests = ["ob_tran_rhealpix"] }
 "io.projparse_omerc_nouoff" = { phase = 1, status = "done", tests = ["omerc_nouoff"] }
 "io.projparse_omerc_tpno" = { phase = 1, status = "done", tests = ["omerc_tpno"] }
@@ -677,7 +699,7 @@
 "io.wkt_parsing_with_parenthesis" = { phase = 1, status = "done", tests = ["parentheses_work_like_brackets"] }
 "io.wkt_parsing_with_printed_quotes" = { phase = 1, status = "done", tests = ["printed_quotes"] }
 "json_export.coordinate_system_id" = { phase = 1, status = "done", tests = ["coordinate_systems_are_written_with_their_identifier"] }
-"json_import.PointMotionOperation" = { phase = 2, reason = "needs coordinate operations", status = "done", tests = ["json_import_point_motion_operation"] }
+"json_import.PointMotionOperation" = { phase = 2, status = "done", tests = ["json_import_point_motion_operation"] }
 "json_import.axis_with_invalid_maximum_value" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "json_import.axis_with_invalid_minimum_value" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "json_import.axis_with_invalid_range_meaning_number" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
@@ -689,7 +711,7 @@
 "json_import.bound_crs_with_name_and_usage" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "json_import.bound_crs_with_source_crs_in_transformation" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "json_import.compound_crs" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
-"json_import.concatenated_operation" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
+"json_import.concatenated_operation" = { phase = 2, status = "done", tests = ["chain_as_projjson"] }
 "json_import.conversion_utm_zone_south_wrong_id" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "json_import.datum_ensemble_without_ellipsoid" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "json_import.derived_engineering_crs" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
@@ -764,18 +786,18 @@
 "wkt_parse.COMPOUNDCRS_spatio_parametric_2019" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "wkt_parse.COMPOUNDCRS_spatio_temporal_2015" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "wkt_parse.COMPOUNDCRS_spatio_temporal_2019" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
-"wkt_parse.CONCATENATEDOPERATION" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"wkt_parse.CONCATENATEDOPERATION_with_conversion_and_conversion" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"wkt_parse.CONCATENATEDOPERATION_with_conversion_coordinateoperation_conversion" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"wkt_parse.CONCATENATEDOPERATION_with_conversion_coordinateoperation_to_inverse_conversion" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"wkt_parse.CONCATENATEDOPERATION_with_inverse_conversion_of_compound" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"wkt_parse.COORDINATEOPERATION" = { phase = 2, reason = "needs coordinate operations", status = "done", tests = ["transformations_are_read"] }
-"wkt_parse.COORDINATEOPERATION_with_interpolation_as_parameter" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"wkt_parse.COORDINATEOPERATION_wkt2_2019" = { phase = 2, reason = "needs coordinate operations", status = "done", tests = ["transformations_are_read"] }
+"wkt_parse.CONCATENATEDOPERATION" = { phase = 2, status = "done", tests = ["a_written_chain_is_read_again"] }
+"wkt_parse.CONCATENATEDOPERATION_with_conversion_and_conversion" = { phase = 2, status = "done", tests = ["chain_of_two_conversions"] }
+"wkt_parse.CONCATENATEDOPERATION_with_conversion_coordinateoperation_conversion" = { phase = 2, status = "done", tests = ["chain_with_a_transformation_between_conversions"] }
+"wkt_parse.CONCATENATEDOPERATION_with_conversion_coordinateoperation_to_inverse_conversion" = { phase = 2, status = "done", tests = ["chain_with_a_transformation_used_backwards"] }
+"wkt_parse.CONCATENATEDOPERATION_with_inverse_conversion_of_compound" = { phase = 2, status = "done", tests = ["chain_from_a_compound_crs"] }
+"wkt_parse.COORDINATEOPERATION" = { phase = 2, status = "done", tests = ["transformations_are_read"] }
+"wkt_parse.COORDINATEOPERATION_with_interpolation_as_parameter" = { phase = 2, status = "done", tests = ["interpolation_crs_of_a_transformation"] }
+"wkt_parse.COORDINATEOPERATION_wkt2_2019" = { phase = 2, status = "done", tests = ["transformations_are_read"] }
 "wkt_parse.DerivedEngineeringCRS" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "wkt_parse.DerivedGeodeticCRS" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "wkt_parse.DerivedGeodeticCRS_where_base_is_geocentric" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
-"wkt_parse.DerivedGeographicCRS_GDAL_PROJ4_EXSTENSION_hack" = { phase = 1, reason = "the operation part is checked in Phase 2", status = "planned", tests = ["derived_geographic_crs_from_an_extension"] }
+"wkt_parse.DerivedGeographicCRS_GDAL_PROJ4_EXSTENSION_hack" = { phase = 1, status = "done", tests = ["derived_geographic_crs_from_an_extension"] }
 "wkt_parse.DerivedGeographicCRS_WKT2" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "wkt_parse.DerivedGeographicCRS_WKT2_2019" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "wkt_parse.DerivedParametricCRS" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
@@ -800,7 +822,7 @@
 "wkt_parse.PARAMETRICCRS_PARAMETRICDATUM" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "wkt_parse.PARAMETRICDATUM" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "wkt_parse.PDATUM" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
-"wkt_parse.PointMotionOperation" = { phase = 2, reason = "needs coordinate operations", status = "done", tests = ["wkt_parse_point_motion_operation"] }
+"wkt_parse.PointMotionOperation" = { phase = 2, status = "done", tests = ["wkt_parse_point_motion_operation"] }
 "wkt_parse.TemporalDatum" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "wkt_parse.TemporalDatum_no_calendar" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "wkt_parse.VERTCS_WKT1_ESRI" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
@@ -813,8 +835,8 @@
 "wkt_parse.WKT1_VERT_DATUM_EXTENSION_units_ftUS" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "wkt_parse.boundcrs_of_verticalcrs_to_geog3Dcrs" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "wkt_parse.compoundcrs_WKT1_LAS_only_geoid_name" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
-"wkt_parse.conversion_proj_based" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
-"wkt_parse.conversion_utm_zone_south_wrong_id" = { phase = 2, reason = "needs coordinate operations", status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
+"wkt_parse.conversion_proj_based" = { phase = 2, status = "done", tests = ["conversion_that_a_proj_string_describes"] }
+"wkt_parse.conversion_utm_zone_south_wrong_id" = { phase = 2, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "wkt_parse.cs_with_AXISMINVAL_AXISMAXVAL_RANGEMEANING" = { phase = 1, status = "done", tests = ["axes_have_ranges"] }
 "wkt_parse.cs_with_MERIDIAN" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "wkt_parse.cs_with_invalid_AXISMAXVAL_string" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
@@ -856,7 +878,7 @@
 "wkt_parse.invalid" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "wkt_parse.invalid_BBOX" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "wkt_parse.invalid_BOUNDCRS" = { phase = 1, status = "done", tests = ["bound_crs_need_their_parts"] }
-"wkt_parse.invalid_CONCATENATEDOPERATION" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
+"wkt_parse.invalid_CONCATENATEDOPERATION" = { phase = 2, status = "done", tests = ["chains_that_cannot_be_read"] }
 "wkt_parse.invalid_COORDINATEOPERATION" = { phase = 1, status = "done", tests = ["transformations_need_their_parts"] }
 "wkt_parse.invalid_CS_of_GEODCRS" = { phase = 1, status = "done", tests = ["coordinate_systems_need_matching_axes"] }
 "wkt_parse.invalid_CS_of_GEOGRAPHICCRS" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
@@ -993,6 +1015,451 @@
 "metadata.identifier_code_string" = { phase = 1, status = "done", tests = ["identifiers_have_optional_parts"] }
 "metadata.identifier_empty" = { phase = 1, status = "done", tests = ["identifiers_have_optional_parts"] }
 "metadata.identifier_properties" = { phase = 1, status = "done", tests = ["identifiers_have_optional_parts"] }
+
+[files."test_operation.cpp"]
+"operation.CoordinateFrameRotationFullMatrixGeog2D" = { phase = 2, status = "done", tests = ["coordinate_frame_rotation_with_the_full_matrix"] }
+"operation.Geographic3DToGravityRelatedHeight" = { phase = 2, status = "done", tests = ["geoid_height_as_a_parameter"] }
+"operation.OperationParameter" = { phase = 2, status = "done", tests = ["parameters_are_compared"] }
+"operation.OperationParameterValue" = { phase = 2, status = "done", tests = ["parameter_values_are_compared"] }
+"operation.PROJ_based" = { phase = 2, status = "done", tests = ["proj_based_method_writes_steps"] }
+"operation.PROJ_based_empty" = { phase = 2, status = "done", tests = ["proj_based_empty_method_writes_noop"] }
+"operation.PROJ_based_with_global_parameters" = { phase = 2, status = "done", tests = ["proj_based_pipeline_writes"] }
+"operation.ParameterValue" = { phase = 2, status = "done", tests = ["values_are_compared"] }
+"operation.PointMotionOperation_with_epochs" = { phase = 2, status = "done", tests = ["point_motion_operation_with_epochs"] }
+"operation.SingleOperation" = { phase = 2, status = "done", tests = ["transformations_are_compared"] }
+"operation.SingleOperation_different_order" = { phase = 2, status = "done", tests = ["order_of_parameters_matters_only_in_a_strict_comparison"] }
+"operation.adams_ws2_export" = { phase = 2, status = "done", tests = ["esri_square_projections"] }
+"operation.aea_export" = { phase = 2, status = "done", tests = ["aea_export", "albers_equal_area_writes"] }
+"operation.american_polyconic_export" = { phase = 2, status = "done", tests = ["american_polyconic_export", "american_polyconic_writes"] }
+"operation.azimuthal_equidistant_export" = { phase = 2, status = "done", tests = ["azimuthal_equidistant_export", "azimuthal_equidistant_writes"] }
+"operation.bonne_export" = { phase = 2, status = "done", tests = ["bonne", "bonne_export"] }
+"operation.cassini_soldner_export" = { phase = 2, status = "done", tests = ["cassini_soldner_export", "cassini_soldner_writes"] }
+"operation.concatenated_operation" = { phase = 2, status = "done", tests = ["concatenated_operation_is_written_and_inverted"] }
+"operation.conversion_inverse" = { phase = 2, status = "done", tests = ["inverse_conversion_is_read_as_an_inverse"] }
+"operation.conversion_missing_parameter" = { phase = 2, status = "done", tests = ["missing_zero_parameters_are_the_same"] }
+"operation.conversion_missing_parameter_scale" = { phase = 2, status = "done", tests = ["missing_scale_of_one_is_the_same"] }
+"operation.createAxisOrderReversal" = { phase = 2, status = "done", tests = ["axis_order_reversal_3d_writes", "axis_order_reversal_writes", "axis_reversal_between_same_units_writes", "axis_reversal_between_units_converts", "create_axis_order_reversal"] }
+"operation.createChangeVerticalUnit" = { phase = 2, status = "done", tests = ["create_change_vertical_unit"] }
+"operation.createChangeVerticalUnitNoconvFactor" = { phase = 2, status = "done", tests = ["change_of_vertical_unit_without_a_factor"] }
+"operation.createEquidistantCylindrical" = { phase = 2, status = "done", tests = ["create_equidistant_cylindrical", "equidistant_cylindrical_writes"] }
+"operation.createEquidistantCylindricalSpherical" = { phase = 2, status = "done", tests = ["create_equidistant_cylindrical_spherical", "equidistant_cylindrical_spherical_writes"] }
+"operation.createGeographicGeocentric" = { phase = 2, status = "done", tests = ["create_geographic_geocentric"] }
+"operation.eckert_export" = { phase = 2, status = "done", tests = ["eckert_export", "eckert_writes_its_number"] }
+"operation.eqearth_export" = { phase = 2, status = "done", tests = ["eqearth_export", "equal_earth_writes"] }
+"operation.equidistant_conic_export" = { phase = 2, status = "done", tests = ["equidistant_conic_export", "equidistant_conic_writes"] }
+"operation.equidistant_cylindrical_lat_0" = { phase = 2, status = "done", tests = ["equidistant_cylindrical_with_a_latitude_of_origin"] }
+"operation.export_of_Cartesian_Grid_Offsets_with_EngineeringCRS" = { phase = 2, status = "done", tests = ["grid_offsets_from_an_engineering_crs"] }
+"operation.export_of_Cartesian_Grid_Offsets_with_EngineeringCRS_northing_easting" = { phase = 2, status = "done", tests = ["grid_offsets_from_northing_and_easting"] }
+"operation.export_of_Geographic3D_to_GravityRelatedHeight_gtx_unknown_grid" = { phase = 2, status = "done", tests = ["unknown_geoid_grid_keeps_the_direction"] }
+"operation.export_of_boundCRS_with_proj_string_method" = { phase = 2, status = "done", tests = ["bound_crs_with_a_proj_string_as_method"] }
+"operation.export_of_seismic_bin_grid_I_eq_J_minus_90" = { phase = 2, status = "done", tests = ["seismic_bin_grid_i_eq_j_minus_90_writes"] }
+"operation.export_of_seismic_bin_grid_I_eq_J_plus_90" = { phase = 2, status = "done", tests = ["seismic_bin_grid_i_eq_j_plus_90_writes"] }
+"operation.gall_export" = { phase = 2, status = "done", tests = ["gall_export", "gall_stereographic_writes"] }
+"operation.geocentric_topocentric" = { phase = 2, status = "done", tests = ["geocentric_to_topocentric"] }
+"operation.geographic_topocentric" = { phase = 2, status = "done", tests = ["geographic_topocentric_conversion_writes"] }
+"operation.geostationary_satellite_sweep_x_export" = { phase = 2, status = "done", tests = ["geostationary_satellite_sweep_x", "geostationary_satellite_sweep_x_export", "geostationary_satellite_sweep_x_writes"] }
+"operation.geostationary_satellite_sweep_y_export" = { phase = 2, status = "done", tests = ["geostationary_satellite_sweep_y_export", "geostationary_satellite_sweep_y_writes"] }
+"operation.gnomonic_export" = { phase = 2, status = "done", tests = ["gnomonic_export", "gnomonic_writes"] }
+"operation.goode_homolosine_export" = { phase = 2, status = "done", tests = ["goode_homolosine_export", "goode_homolosine_writes"] }
+"operation.gstmerc_export" = { phase = 2, status = "done", tests = ["gauss_schreiber_writes", "gstmerc_export"] }
+"operation.guam_projection_export" = { phase = 2, status = "done", tests = ["guam_projection_export", "guam_projection_writes"] }
+"operation.helmert_between_geog3D_and_compound" = { phase = 2, status = "done", tests = ["helmert_from_3d_to_a_compound_crs"] }
+"operation.hotine_oblique_mercator_two_point_natural_origin_export" = { phase = 2, status = "done", tests = ["hotine_oblique_mercator_two_point_natural_origin_export", "hotine_two_point_writes"] }
+"operation.hotine_oblique_mercator_variant_A_export" = { phase = 2, status = "done", tests = ["hotine_oblique_mercator_variant_a_export", "hotine_variant_a_without_right_angles_writes_omerc"] }
+"operation.hotine_oblique_mercator_variant_A_export_equivalent_modulo_360" = { phase = 2, status = "done", tests = ["hotine_azimuths_are_equivalent_modulo_360"] }
+"operation.hotine_oblique_mercator_variant_A_export_swiss_mercator" = { phase = 2, status = "done", tests = ["hotine_variant_a_with_right_angles_writes_somerc"] }
+"operation.hotine_oblique_mercator_variant_B_export" = { phase = 2, status = "done", tests = ["hotine_oblique_mercator_variant_b_export", "hotine_variant_b_writes_omerc"] }
+"operation.hotine_oblique_mercator_variant_B_export_swiss_mercator" = { phase = 2, status = "done", tests = ["hotine_variant_b_with_right_angles_writes_somerc"] }
+"operation.hyperbolic_cassini_soldner" = { phase = 2, status = "done", tests = ["hyperbolic_cassini_soldner"] }
+"operation.imw_polyconic_export" = { phase = 2, status = "done", tests = ["imw_polyconic_export", "international_map_world_polyconic_writes"] }
+"operation.interrupted_goode_homolosine_export" = { phase = 2, status = "done", tests = ["interrupted_goode_homolosine_export", "interrupted_goode_homolosine_writes"] }
+"operation.inverse_of_Geographic3DToGravityRelatedHeight" = { phase = 2, status = "done", tests = ["inverse_geoid_height_as_a_parameter"] }
+"operation.krovak_export" = { phase = 2, status = "done", tests = ["krovak_export", "plain_krovak_writes"] }
+"operation.krovak_north_oriented_export" = { phase = 2, status = "done", tests = ["krovak_north_oriented_export", "krovak_north_oriented_writes"] }
+"operation.laborde_oblique_mercator" = { phase = 2, status = "done", tests = ["laborde_grid_round_trip_writes"] }
+"operation.laborde_oblique_mercator_export" = { phase = 2, status = "done", tests = ["laborde_oblique_mercator_export"] }
+"operation.lambert_azimuthal_equal_area_export" = { phase = 2, status = "done", tests = ["lambert_azimuthal_equal_area_export", "lambert_azimuthal_equal_area_writes"] }
+"operation.lambert_cylindrical_equal_area_export" = { phase = 2, status = "done", tests = ["lambert_cylindrical_equal_area_export", "lambert_cylindrical_equal_area_writes"] }
+"operation.lambert_cylindrical_equal_area_spherical_export" = { phase = 2, status = "done", tests = ["lambert_cylindrical_equal_area_spherical_export", "lambert_cylindrical_equal_area_spherical_writes"] }
+"operation.lcc1sp_export" = { phase = 2, status = "done", tests = ["lambert_conic_conformal_1sp_writes", "lcc1sp_export"] }
+"operation.lcc1sp_to_lcc2sp_invalid_eccentricity" = { phase = 2, status = "done", tests = ["conic_needs_valid_parameters"] }
+"operation.lcc1sp_to_lcc2sp_invalid_lat0" = { phase = 2, status = "done", tests = ["conic_needs_valid_parameters"] }
+"operation.lcc1sp_to_lcc2sp_invalid_scale" = { phase = 2, status = "done", tests = ["conic_needs_valid_parameters"] }
+"operation.lcc1sp_to_lcc2sp_null_lat0" = { phase = 2, status = "done", tests = ["conic_needs_valid_parameters"] }
+"operation.lcc1sp_variant_b_export" = { phase = 2, status = "done", tests = ["lambert_conic_conformal_1sp_variant_b_repeats_latitude", "lcc1sp_variant_b", "lcc1sp_variant_b_export"] }
+"operation.lcc2sp_belgium_export" = { phase = 2, status = "done", tests = ["lambert_conic_conformal_2sp_belgium_writes", "lcc2sp_belgium_export"] }
+"operation.lcc2sp_export" = { phase = 2, status = "done", tests = ["lambert_conic_conformal_2sp_writes", "lcc2sp_export"] }
+"operation.lcc2sp_isEquivalentTo_parallels_switched" = { phase = 2, status = "done", tests = ["order_of_parallels_does_not_matter"] }
+"operation.lcc2sp_michigan_export" = { phase = 2, status = "done", tests = ["lambert_conic_conformal_2sp_michigan_writes_scale", "lcc2sp_michigan_export"] }
+"operation.lcc2sp_to_lcc1sp" = { phase = 2, status = "done", tests = ["conic_with_two_parallels_becomes_one"] }
+"operation.lcc2sp_to_lcc1sp_invalid_eccentricity" = { phase = 2, status = "done", tests = ["conic_needs_valid_parameters"] }
+"operation.lcc2sp_to_lcc1sp_invalid_lat0" = { phase = 2, status = "done", tests = ["conic_needs_valid_parameters"] }
+"operation.lcc2sp_to_lcc1sp_invalid_lat1" = { phase = 2, status = "done", tests = ["conic_needs_valid_parameters"] }
+"operation.lcc2sp_to_lcc1sp_invalid_lat1_and_lat2_close_to_zero" = { phase = 2, status = "done", tests = ["conic_needs_valid_parameters"] }
+"operation.lcc2sp_to_lcc1sp_invalid_lat1_opposite_lat2" = { phase = 2, status = "done", tests = ["conic_needs_valid_parameters"] }
+"operation.lcc2sp_to_lcc1sp_invalid_lat2" = { phase = 2, status = "done", tests = ["conic_needs_valid_parameters"] }
+"operation.lcc2sp_to_lcc1sp_phi0_diff_phi1_and_phi1_eq_phi2" = { phase = 2, status = "done", tests = ["conic_with_another_origin_becomes_one"] }
+"operation.lcc2sp_to_lcc1sp_phi0_eq_phi1_eq_phi2" = { phase = 2, status = "done", tests = ["conic_with_equal_parallels_becomes_one"] }
+"operation.local_orthographic_export" = { phase = 2, status = "done", tests = ["local_orthographic_export", "local_orthographic_writes"] }
+"operation.mercator_spherical_export" = { phase = 2, status = "done", tests = ["mercator_spherical_export", "mercator_spherical_writes"] }
+"operation.mercator_spherical_import" = { phase = 2, status = "done", tests = ["spherical_mercator_is_read_and_written"] }
+"operation.mercator_variant_A_export" = { phase = 2, status = "done", tests = ["mercator_variant_a_export", "mercator_variant_a_writes"] }
+"operation.mercator_variant_A_export_latitude_origin_non_zero" = { phase = 2, status = "done", tests = ["mercator_variant_a_with_latitude_fails"] }
+"operation.mercator_variant_A_to_variant_B" = { phase = 2, status = "done", tests = ["mercator_a_becomes_b"] }
+"operation.mercator_variant_A_to_variant_B_invalid_eccentricity" = { phase = 2, status = "done", tests = ["mercator_a_needs_a_valid_scale_and_ellipsoid"] }
+"operation.mercator_variant_A_to_variant_B_invalid_scale" = { phase = 2, status = "done", tests = ["mercator_a_needs_a_valid_scale_and_ellipsoid"] }
+"operation.mercator_variant_A_to_variant_B_no_crs" = { phase = 2, status = "done", tests = ["mercator_a_needs_a_valid_scale_and_ellipsoid"] }
+"operation.mercator_variant_A_to_variant_B_scale_1" = { phase = 2, status = "done", tests = ["mercator_a_needs_a_valid_scale_and_ellipsoid"] }
+"operation.mercator_variant_B_export" = { phase = 2, status = "done", tests = ["mercator_variant_b_export", "mercator_variant_b_writes"] }
+"operation.mercator_variant_B_to_variant_A" = { phase = 2, status = "done", tests = ["mercator_b_becomes_a"] }
+"operation.mercator_variant_B_to_variant_A_invalid_eccentricity" = { phase = 2, status = "done", tests = ["mercator_b_becomes_a"] }
+"operation.mercator_variant_B_to_variant_A_invalid_std1" = { phase = 2, status = "done", tests = ["mercator_b_becomes_a"] }
+"operation.method" = { phase = 2, reason = "a method has no list of parameters; the values of an operation hold them", status = "dropped" }
+"operation.method_parameter_different_order" = { phase = 2, reason = "a method has no list of parameters; the values of an operation hold them", status = "dropped" }
+"operation.miller_cylindrical_export" = { phase = 2, status = "done", tests = ["miller_cylindrical_export", "miller_cylindrical_writes"] }
+"operation.mollweide_export" = { phase = 2, status = "done", tests = ["mollweide_export", "mollweide_writes"] }
+"operation.normalizeForVisualization" = { phase = 2, status = "done", tests = ["from_a_compound_crs", "heights_follow_the_other_end", "nothing_to_swap", "swapped_ends_leave_no_steps"] }
+"operation.nzmg_export" = { phase = 2, status = "done", tests = ["new_zealand_map_grid_writes", "nzmg_export"] }
+"operation.oblique_stereographic_export" = { phase = 2, status = "done", tests = ["oblique_stereographic_export", "oblique_stereographic_writes"] }
+"operation.odd_mercator_1sp_with_non_null_latitude" = { phase = 2, status = "done", tests = ["mercator_1sp_with_latitude_fails"] }
+"operation.odd_mercator_2sp_with_latitude_of_origin" = { phase = 2, status = "done", tests = ["mercator_2sp_with_latitude_fails"] }
+"operation.operation_Geog3D_to_Geog2D_GravityRelatedHeight_with_compoundCRS" = { phase = 2, status = "done", tests = ["geoid_model_of_a_compound_crs_is_a_noop"] }
+"operation.operation_Geographic2D_Offsets_by_TIN_Interpolation_JSON" = { phase = 2, status = "done", tests = ["offsets_by_triangles"] }
+"operation.operation_Position_Vector_geocen_and_geocen_translations_NEU_velocities_gtg_with_source_epoch" = { phase = 2, status = "done", tests = ["helmert_and_velocities_from_a_source_epoch"] }
+"operation.operation_geocen_translations_NEU_velocities_gtg" = { phase = 2, status = "done", tests = ["velocities_from_a_grid"] }
+"operation.operation_geocen_translations_by_grid_and_geocen_translations_NEU_velocities_gtg" = { phase = 2, status = "done", tests = ["translations_and_velocities_from_grids"] }
+"operation.orthographic_export" = { phase = 2, status = "done", tests = ["orthographic_export", "orthographic_writes"] }
+"operation.polar_stereographic_variant_A_export" = { phase = 2, status = "done", tests = ["polar_stereographic_variant_a_export", "polar_stereographic_variant_a_writes"] }
+"operation.polar_stereographic_variant_B_export_negative_lat" = { phase = 2, status = "done", tests = ["polar_stereographic_variant_b_export_negative_lat", "polar_stereographic_variant_b_negative_writes"] }
+"operation.polar_stereographic_variant_B_export_positive_lat" = { phase = 2, status = "done", tests = ["polar_stereographic_variant_b_export_positive_lat", "polar_stereographic_variant_b_positive_writes"] }
+"operation.position_vector_equivalent_coordinate_frame" = { phase = 2, status = "done", tests = ["rotation_conventions_differ_in_sign"] }
+"operation.qsc_export" = { phase = 2, status = "done", tests = ["qsc_export", "quadrilateralized_spherical_cube_writes"] }
+"operation.robinson_export" = { phase = 2, status = "done", tests = ["robinson_export", "robinson_writes"] }
+"operation.sch_export" = { phase = 2, status = "done", tests = ["sch_export", "spherical_cross_track_height_writes"] }
+"operation.sinusoidal_export" = { phase = 2, status = "done", tests = ["sinusoidal_export", "sinusoidal_writes"] }
+"operation.spilhaus_esri_export" = { phase = 2, status = "done", tests = ["esri_square_projections"] }
+"operation.stereographic_export" = { phase = 2, status = "done", tests = ["stereographic_export", "stereographic_writes"] }
+"operation.three_param_equivalent_to_seven_param" = { phase = 2, status = "done", tests = ["translation_is_a_helmert_transformation_without_rotation"] }
+"operation.tmerc_export" = { phase = 2, status = "done", tests = ["tmerc_export", "transverse_mercator_writes"] }
+"operation.tmerc_south_oriented_export" = { phase = 2, status = "done", tests = ["tmerc_south_oriented", "tmerc_south_oriented_export"] }
+"operation.tmerc_south_oriented_export_esri_102470" = { phase = 2, status = "done", tests = ["south_oriented_tmerc_with_negative_scale_writes_axis"] }
+"operation.tmg_export" = { phase = 2, status = "done", tests = ["tmg_export"] }
+"operation.tped_export" = { phase = 2, status = "done", tests = ["tped_export", "two_point_equidistant_writes"] }
+"operation.transformation_createAbridgedMolodensky" = { phase = 2, status = "done", tests = ["abridged_molodensky_and_its_inverse"] }
+"operation.transformation_createCoordinateFrameRotation" = { phase = 2, status = "done", tests = ["coordinate_frame_rotation"] }
+"operation.transformation_createGeocentricTranslations" = { phase = 2, status = "done", tests = ["geocentric_translations"] }
+"operation.transformation_createGeocentricTranslations_between_geocentricCRS" = { phase = 2, status = "done", tests = ["translations_between_geocentric_units"] }
+"operation.transformation_createGeocentricTranslations_neg_zero" = { phase = 2, status = "done", tests = ["inverse_translation_has_no_negative_zero"] }
+"operation.transformation_createGeocentricTranslations_null" = { phase = 2, status = "done", tests = ["null_translation_is_a_noop"] }
+"operation.transformation_createMolodensky" = { phase = 2, status = "done", tests = ["molodensky_and_its_inverse"] }
+"operation.transformation_createPositionVector" = { phase = 2, status = "done", tests = ["position_vector"] }
+"operation.transformation_createTOWGS84" = { phase = 2, status = "done", tests = ["towgs84_needs_3_or_7_values_and_a_geodetic_crs"] }
+"operation.transformation_createTimeDependentCoordinateFrameRotation" = { phase = 2, status = "done", tests = ["time_dependent_coordinate_frame_rotation"] }
+"operation.transformation_createTimeDependentPositionVector" = { phase = 2, status = "done", tests = ["time_dependent_position_vector"] }
+"operation.transformation_inverse" = { phase = 2, status = "done", tests = ["inverse_that_uses_the_same_values"] }
+"operation.transformation_inverse_helmert_json_export" = { phase = 2, status = "done", tests = ["inverse_of_a_helmert_is_read_again"] }
+"operation.transformation_successive_helmert_non_trivial_1" = { phase = 2, status = "done", tests = ["helmerts_with_another_scale_stay"] }
+"operation.transformation_successive_helmert_non_trivial_2" = { phase = 2, status = "done", tests = ["helmerts_with_two_conventions_stay"] }
+"operation.transformation_successive_helmert_noop" = { phase = 2, status = "done", tests = ["opposite_helmerts_are_a_noop"] }
+"operation.transformation_to_wkt" = { phase = 2, status = "done", tests = ["transformation_with_all_parts_is_written"] }
+"operation.utm_export" = { phase = 2, status = "done", tests = ["utm_export", "utm_writes_zone_and_south"] }
+"operation.validateParameters" = { phase = 2, status = "done", tests = ["parameters_are_checked"] }
+"operation.vandergrinten_export" = { phase = 2, status = "done", tests = ["van_der_grinten_writes", "vandergrinten_export"] }
+"operation.vertical_perspective_export" = { phase = 2, status = "done", tests = ["vertical_perspective_export", "vertical_perspective_writes"] }
+"operation.vertical_perspective_export_no_topocentric_height_and_false_easting_northing" = { phase = 2, status = "done", tests = ["vertical_perspective_without_height_and_offsets"] }
+"operation.wagnerIII_export" = { phase = 2, status = "done", tests = ["wagner_iii_export"] }
+"operation.wagner_export" = { phase = 2, status = "done", tests = ["wagner_export", "wagner_writes_its_number"] }
+"operation.webmerc_export" = { phase = 2, status = "done", tests = ["geog_to_web_mercator", "popular_visualisation_pseudo_mercator_writes_webmerc", "webmerc", "webmerc_export"] }
+"operation.webmerc_import_from_GDAL_wkt1" = { phase = 2, status = "done", tests = ["web_mercator_is_read_from_wkt1"] }
+"operation.webmerc_import_from_GDAL_wkt1_EPSG_3785_deprecated" = { phase = 2, status = "done", tests = ["deprecated_web_mercator_from_wkt1"] }
+"operation.webmerc_import_from_GDAL_wkt1_with_EPSG_code" = { phase = 2, status = "done", tests = ["web_mercator_with_a_code_keeps_one_identifier"] }
+"operation.webmerc_import_from_WKT2_EPSG_3785_deprecated" = { phase = 2, status = "done", tests = ["deprecated_web_mercator_from_wkt2"] }
+"operation.webmerc_import_from_broken_esri_WGS_84_Pseudo_Mercator" = { phase = 2, status = "done", tests = ["web_mercator_of_a_broken_export"] }
+"operation.wkt1_import_equivalent_parameters" = { phase = 2, status = "done", tests = ["parameters_with_other_spellings"] }
+"operation.wkt1_import_mercator_variant_A" = { phase = 2, status = "done", tests = ["mercator_with_one_parallel"] }
+"operation.wkt1_import_mercator_variant_A_that_is_variant_B" = { phase = 2, status = "done", tests = ["mercator_that_names_a_standard_parallel"] }
+"operation.wkt1_import_polar_stereographic_ambiguous" = { phase = 2, status = "done", tests = ["polar_stereographic_that_is_neither"] }
+"operation.wkt1_import_polar_stereographic_variantA" = { phase = 2, status = "done", tests = ["polar_stereographic_at_a_pole"] }
+"operation.wkt1_import_polar_stereographic_variantB" = { phase = 2, status = "done", tests = ["polar_stereographic_with_a_standard_parallel"] }
+
+[files."test_operationfactory.cpp"]
+"derivedGeographicCRS_with_to_wgs84_to_geographicCRS.src_from_proj" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"derivedGeographicCRS_with_to_wgs84_to_geographicCRS.src_from_wkt2" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.ETRS89_3D_to_proj_string_with_geoidgrids_nadgrids" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.IGNF_LAMB1_TO_EPSG_4326" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.NAD83_to_projected_CRS_based_on_NAD83_2011" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.WGS84_G1762_to_compoundCRS_with_bound_vertCRS" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.boundCRS_of_clrk_66_geogCRS_to_nad83_geogCRS" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.boundCRS_of_clrk_66_projCRS_to_nad83_geogCRS" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.boundCRS_of_geogCRS_to_geodCRS" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.boundCRS_of_geogCRS_to_geodCRS_not_related_to_hub" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.boundCRS_of_geogCRS_to_geogCRS" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.boundCRS_of_geogCRS_to_geogCRS_with_area" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.boundCRS_of_geogCRS_to_projCRS" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.boundCRS_of_geogCRS_to_unrelated_geogCRS" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.boundCRS_of_geogCRS_to_unrelated_geogCRS_context" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.boundCRS_of_projCRS_to_geogCRS" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.boundCRS_of_projCRS_towgs84_non_metre_unit_to_geocentric" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.boundCRS_of_projCRS_towgs84_to_boundCRS_of_projCRS_nadgrids" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.boundCRS_to_boundCRS" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.boundCRS_to_boundCRS_noop_for_TOWGS84" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.boundCRS_to_boundCRS_unralated_hub" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.boundCRS_to_boundCRS_with_base_geog_crs_different_from_source_of_transf" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.boundCRS_to_compoundCRS" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.boundCRS_to_compoundCRS_with_hubCRS_same_as_compound_geographicCRS" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.boundCRS_to_derived_geog_with_transformation_with_source_crs_being_base_crs_of_source_crs" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.boundCRS_to_geogCRS_hubCRS_and_targetCRS_same_but_baseCRS_not" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.boundCRS_to_geogCRS_same_datum_context" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.boundCRS_with_basecrs_with_extent_to_geogCRS" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.compoundCRS_from_WKT2_no_id_to_geogCRS_3D_context" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.compoundCRS_from_WKT2_to_geogCRS_3D_context" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.compoundCRS_from_wkt_without_id_to_geogCRS" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.compoundCRS_ftUS_to_geogCRS_ft" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.compoundCRS_ft_to_geogCRS_ft" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.compoundCRS_m_to_geogCRS_ft" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.compoundCRS_of_bound_horizCRS_and_bound_vertCRS_to_geogCRS" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.compoundCRS_of_horizCRS_with_TOWGS84_vertCRS_with_geoid_model_to_geogCRS" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.compoundCRS_of_projCRS_from_wkt_without_id_or_extent_to_geogCRS" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.compoundCRS_of_projCRS_to_geogCRS_3D_context" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.compoundCRS_of_vertCRS_with_geoid_model_by_id_to_geogCRS" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.compoundCRS_of_vertCRS_with_geoid_model_by_name_and_datum_ensemble" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.compoundCRS_of_vertCRS_with_geoid_model_by_name_and_several_records_to_geogCRS" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.compoundCRS_of_vertCRS_with_geoid_model_to_geogCRS" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.compoundCRS_to_PROJJSON_with_non_metre_height" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.compoundCRS_to_compoundCRS" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.compoundCRS_to_compoundCRS_GDA94_AHD_to_GDA2020_AVWS" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.compoundCRS_to_compoundCRS_OSGB36_BNG_ODN_height_to_WGS84_EGM96" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.compoundCRS_to_compoundCRS_WGS84_EGM2008_to_RD_new_NAP_height" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.compoundCRS_to_compoundCRS_WGS84_EGM96_to_ETRS89_Belfast" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.compoundCRS_to_compoundCRS_WGS84_EGM96_to_WGS84_Belfast" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.compoundCRS_to_compoundCRS_concatenated_operation_with_two_vert_transformation" = { phase = 2, reason = "upstream does not compile this test: the EPSG data that it needs changed", status = "dropped" }
+"operation.compoundCRS_to_compoundCRS_concatenated_operation_with_two_vert_transformation_and_ballpark_geog" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.compoundCRS_to_compoundCRS_concatenated_operation_with_two_vert_transformation_and_different_source_dest_interp" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.compoundCRS_to_compoundCRS_context" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.compoundCRS_to_compoundCRS_context_extent_use_none" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.compoundCRS_to_compoundCRS_context_helmert" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.compoundCRS_to_compoundCRS_context_helmert_noop" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.compoundCRS_to_compoundCRS_issue_2232" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.compoundCRS_to_compoundCRS_issue_2720" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.compoundCRS_to_compoundCRS_issue_3152_ch1903lv03_ln02_bound" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.compoundCRS_to_compoundCRS_issue_3191_BD72_Ostend_height_to_WGS84_EGM96" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.compoundCRS_to_compoundCRS_issue_3328" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.compoundCRS_to_compoundCRS_issue_4550" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.compoundCRS_to_compoundCRS_same_vert_datum_different_units" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.compoundCRS_to_compoundCRS_using_intermediate_of_horizontal_transform" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.compoundCRS_to_compoundCRS_with_bound_crs_in_horiz_and_vert" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.compoundCRS_to_compoundCRS_with_bound_crs_in_horiz_and_vert_WKT1_same_geoidgrids_context" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.compoundCRS_to_compoundCRS_with_bound_crs_in_horiz_and_vert_same_ellsp_but_different_towgs84_different_geoidgrids" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.compoundCRS_to_compoundCRS_with_bound_crs_in_horiz_and_vert_same_geoidgrids" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.compoundCRS_to_compoundCRS_with_bound_crs_in_horiz_and_vert_same_geoidgrids_different_vunits" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.compoundCRS_to_compoundCRS_with_bound_crs_in_horiz_and_vert_same_nadgrids_same_geoidgrids" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.compoundCRS_to_compoundCRS_with_bound_crs_in_horiz_and_vert_same_towgs84_same_geoidgrids" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.compoundCRS_to_compoundCRS_with_derivedVerticalCRS_ellipsoidal_height" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.compoundCRS_to_compoundCRS_with_vertical_transform" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.compoundCRS_to_geogCRS" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.compoundCRS_to_geogCRS_2D_promote_to_3D_context" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.compoundCRS_to_geogCRS_3D" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.compoundCRS_to_geogCRS_3D_Amersfoort_NAP_height_to_Amersfoort" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.compoundCRS_to_geogCRS_3D_KNOWN_AVAILABLE_context" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.compoundCRS_to_geogCRS_3D_WGS84_to_GDA2020_AHD_Height" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.compoundCRS_to_geogCRS_3D_context" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.compoundCRS_to_geogCRS_3D_using_intermediate_of_horizontal_transform" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.compoundCRS_to_geogCRS_3D_with_3D_helmert_context" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.compoundCRS_to_geogCRS_3D_with_3D_helmert_same_geog_src_target_context" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.compoundCRS_to_geogCRS_3D_with_null_helmert_same_geog_src_target_context" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.compoundCRS_to_geogCRS_3D_with_same_geog_src_target_interp_context" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.compoundCRS_to_geogCRS_with_height_depth_reversal" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.compoundCRS_to_geogCRS_with_vertical_unit_change" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.compoundCRS_to_geogCRS_with_vertical_unit_change_and_complex_horizontal_change" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.compoundCRS_to_geogCRS_with_vertical_unit_change_and_height_depth_reversal" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.compoundCRS_to_proj_string_with_non_metre_height" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.compoundCRS_with_boundGeogCRS_and_boundVerticalCRS_to_geogCRS" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.compoundCRS_with_boundGeogCRS_and_geoid_to_geodCRS_NAD2011_ctxt" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.compoundCRS_with_boundGeogCRS_boundVerticalCRS_from_grids_to_boundGeogCRS_with_ftus_ctxt" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.compoundCRS_with_boundGeogCRS_to_geogCRS" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.compoundCRS_with_boundProjCRS_and_boundVerticalCRS_to_geogCRS" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.compoundCRS_with_boundProjCRS_with_ftus_and_boundVerticalCRS_to_geogCRS" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.compoundCRS_with_boundVerticalCRS_from_geoidgrids_with_ftus_to_geogCRS" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.compoundCRS_with_boundVerticalCRS_from_geoidgrids_with_m_to_geogCRS" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.compoundCRS_with_boundVerticalCRS_from_grids_to_boundGeogCRS_with_ftus_ctxt" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.compoundCRS_with_boundVerticalCRS_from_grids_to_geogCRS_with_ftus_ctxt" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.compoundCRS_with_boundVerticalCRS_to_geogCRS" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.compoundCRS_with_bound_of_projected_and_bound_of_vertical_to_geog3D" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.compoundCRS_with_derivedVerticalCRS_ellipsoidal_height_to_geog" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.compoundCRS_with_derived_vertical_CRS" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.compoundCRS_with_horizontal_boundCRS_to_compoundCRS_and_same_vertical" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.compoundCRS_with_horizontal_boundCRS_to_compoundCRS_with_derived_vertical" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.compoundCRS_with_non_meter_horiz_and_vertical_to_geog" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.compoundCRS_with_vert_bound_to_bound_geog3D" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.createBetweenGeodeticCRSWithDatumBasedIntermediates" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.createOperation_ETRF2000_to_Amersfoort" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.createOperation_ETRS89_XXX_to_ETRS89_YYY_using_ETRF2000" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.createOperation_ETRS89_to_Amersfoort" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.createOperation_Geographic3D_Offset_by_velocity_grid" = { phase = 2, status = "done", tests = ["a_geographic_3d_offset_by_a_velocity_grid"] }
+"operation.createOperation_ITRF2000_to_ETRS89" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.createOperation_ITRF2014_to_ETRS89_DNK" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.createOperation_Vrtical_Offset_by_velocity_grid" = { phase = 2, status = "done", tests = ["a_vertical_offset_by_a_velocity_grid"] }
+"operation.createOperation_boundCRS_identified_by_datum" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.createOperation_bound_of_spherical_ocentric_to_same_type" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.createOperation_compound_to_compound_with_Geographic3D_Offset_by_velocity_grid" = { phase = 2, status = "done", tests = ["compound_crs_with_a_geographic_3d_offset_by_a_velocity_grid"] }
+"operation.createOperation_compound_to_compound_with_epoch_HT2_1997_CGG2013a" = { phase = 2, status = "done", tests = ["compound_crs_at_one_epoch_1997"] }
+"operation.createOperation_compound_to_compound_with_epoch_HT2_2002_CGG2013a" = { phase = 2, status = "done", tests = ["compound_crs_at_one_epoch_2002"] }
+"operation.createOperation_compound_to_compound_with_epoch_HT2_2010_CGG2013a" = { phase = 2, status = "done", tests = ["compound_crs_at_one_epoch_2010"] }
+"operation.createOperation_compound_to_compound_with_point_motion_operation" = { phase = 2, status = "done", tests = ["compound_crs_with_a_point_motion"] }
+"operation.createOperation_compound_to_compound_with_point_motion_operation_special_case_CGVD2013a" = { phase = 2, status = "done", tests = ["compound_crs_with_a_point_motion_between_cgvd2013a_heights"] }
+"operation.createOperation_coordinate_metadata_normalizeForVisualization" = { phase = 2, status = "done", tests = ["a_normalized_operation_keeps_its_epoch"] }
+"operation.createOperation_defmodel_from_database" = { phase = 2, status = "done", tests = ["a_deformation_model_at_the_epoch_of_the_crs"] }
+"operation.createOperation_derived_projected_crs" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.createOperation_ellipsoidal_ocentric_to_projected_of_ellipsoidal_ocentric" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.createOperation_ellipsoidal_ocentric_to_projected_of_ellipsoidal_ographic_west" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.createOperation_ellipsoidal_ographic_west_to_projected_of_ellipsoidal_ocentric" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.createOperation_ellipsoidal_ographic_west_to_projected_of_ellipsoidal_ographic_west" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.createOperation_epsg_10622_local_orthographic" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.createOperation_fallback_to_proj4_strings" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.createOperation_fallback_to_proj4_strings_bound_of_geog" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.createOperation_fallback_to_proj4_strings_geog_NAD83_to_projliteral" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.createOperation_fallback_to_proj4_strings_proj_NAD83_to_projliteral" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.createOperation_fallback_to_proj4_strings_projliteral_to_projliteral" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.createOperation_fallback_to_proj4_strings_regular_to_projliteral_with_towgs84" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.createOperation_fallback_to_proj4_strings_regular_with_datum_to_projliteral" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.createOperation_fallback_to_proj4_strings_regular_with_nadgrids_to_projliteral" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.createOperation_fallback_to_proj4_strings_with_axis_inverted_projCRS" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.createOperation_geographic_to_spherical_ocentric" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.createOperation_on_crs_with_bound_crs_and_wktext" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.createOperation_on_crs_with_canonical_bound_crs" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.createOperation_ossfuzz_18587" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.createOperation_ossfuzz_47873" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.createOperation_ossfuzz_47873_simplified_if_i_might_say" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.createOperation_point_motion_operation_ITRF2014_to_NAD83_CSRS_v7" = { phase = 2, status = "done", tests = ["a_change_from_itrf2014_then_point_motion"] }
+"operation.createOperation_point_motion_operation_NAD83_CSRS_v7_TO_ITRF2014" = { phase = 2, status = "done", tests = ["point_motion_then_a_change_to_itrf2014"] }
+"operation.createOperation_point_motion_operation_geocentric" = { phase = 2, status = "done", tests = ["point_motion_between_geocentric_crs"] }
+"operation.createOperation_point_motion_operation_geocentric_to_geog3D" = { phase = 2, status = "done", tests = ["point_motion_from_geocentric_to_geographic_3d"] }
+"operation.createOperation_point_motion_operation_geog2D" = { phase = 2, status = "done", tests = ["point_motion_between_geographic_2d_crs"] }
+"operation.createOperation_point_motion_operation_geog3D" = { phase = 2, status = "done", tests = ["point_motion_between_geographic_3d_crs"] }
+"operation.createOperation_point_motion_operation_nkg" = { phase = 2, status = "done", tests = ["point_motion_of_the_nkg_model"] }
+"operation.createOperation_spherical_ocentric_spherical_to_ellipsoidal_north_west" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.createOperation_spherical_ocentric_to_geocentric" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.createOperation_spherical_ocentric_to_geographic" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.createOperation_spherical_ocentric_to_projected" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.createOperation_spherical_ocentric_to_projected_of_spherical_ocentric" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.createOperation_test_createOperationsWithDatumPivot_iter_1" = { phase = 2, status = "done", tests = ["a_datum_pivot_between_crs_of_one_kind"] }
+"operation.createOperation_time_dependent_helmert_directly_from_database" = { phase = 2, status = "done", tests = ["a_time_dependent_helmert_at_the_epoch_of_the_crs"] }
+"operation.engineeringCRS_to_other_CRS_through_intermediate_context" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.esri_projectedCRS_to_geogCRS_with_ITRF_intermediate_context" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.geocent_to_compoundCRS" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.geocent_to_compoundCRS_context" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.geocentricCRS_to_geocentricCRS_different_ballpark" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.geocentricCRS_to_geocentricCRS_different_datum_context" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.geocentricCRS_to_geocentricCRS_same_noop" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.geocentricCRS_to_geogCRS_different_datum" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.geocentricCRS_to_geogCRS_different_datum_context" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.geocentricCRS_to_geogCRS_same_datum" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.geocentricCRS_to_geogCRS_same_datum_context" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.geocentricCRS_to_geogCRS_same_datum_context_all_auth" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.geocentricCRS_to_projCRS" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.geocentric_to_geogCRS_3D_different_datum_context" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.geog2D_to_geog3D_same_datum_but_with_potential_other_pivot_context" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.geog3DCRS_to_geog2DCRS_plus_vertCRS_context" = { phase = 2, reason = "upstream does not compile this test: the EPSG data that it needs changed", status = "dropped" }
+"operation.geog3DCRS_to_geog2DCRS_plus_vertCRS_depth_context" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.geog3DCRS_to_vertCRS_depth_context" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.geogCRS_3D_lat_long_non_metre_to_geogCRS_longlat" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.geogCRS_3D_source_datum_name_is_alias_to_geogCRS" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.geogCRS_3D_to_geogCRS_3D_different_datum_context" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.geogCRS_3D_to_projCRS_with_2D_geocentric_translation" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.geogCRS_different_from_baseCRS_to_projCRS" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.geogCRS_different_from_baseCRS_to_projCRS_context_compatible_area" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.geogCRS_geocentricCRS_same_datum_to_context" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.geogCRS_longlat_to_geogCS_latlong" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.geogCRS_longlat_to_geogCS_latlong_database" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.geogCRS_longlat_to_projCRS" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.geogCRS_promoted_to_3D_to_geogCRS_3D_context" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.geogCRS_to_boundCRS_of_geogCRS" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.geogCRS_to_compoundCRS_with_boundVerticalCRS_and_derivedProjected" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.geogCRS_to_derived_geogCRS_3D" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.geogCRS_to_geocentricCRS_different_datum" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.geogCRS_to_geocentricCRS_different_datum_context" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.geogCRS_to_geogCRS" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.geogCRS_to_geogCRS_3D" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.geogCRS_to_geogCRS_CH1903_to_CH1903plus_context" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.geogCRS_to_geogCRS_WGS84_to_GDA2020" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.geogCRS_to_geogCRS_compatible_celestial_body_through_semi_major_axis" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.geogCRS_to_geogCRS_compatible_unknown_celestial_body" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.geogCRS_to_geogCRS_context_ED50_to_WGS72_no_NTF_intermediate" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.geogCRS_to_geogCRS_context_EPSG_4240_Indian1975_to_EPSG_4326" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.geogCRS_to_geogCRS_context_NAD27_to_WGS84" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.geogCRS_to_geogCRS_context_NAD27_to_WGS84_G1762" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.geogCRS_to_geogCRS_context_WGS84_G1674_to_WGS84_G1762" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.geogCRS_to_geogCRS_context_concatenated_operation" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.geogCRS_to_geogCRS_context_concatenated_operation_Egypt1907_to_WGS84" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.geogCRS_to_geogCRS_context_datum_ensemble" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.geogCRS_to_geogCRS_context_default" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.geogCRS_to_geogCRS_context_deprecated" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.geogCRS_to_geogCRS_context_filter_accuracy" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.geogCRS_to_geogCRS_context_filter_bbox" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.geogCRS_to_geogCRS_context_helmert_geocentric_3D" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.geogCRS_to_geogCRS_context_helmert_geog3D_crs" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.geogCRS_to_geogCRS_context_helmert_geog3D_to_geocentirc" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.geogCRS_to_geogCRS_context_incompatible_area" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.geogCRS_to_geogCRS_context_incompatible_celestial_body" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.geogCRS_to_geogCRS_context_incompatible_celestial_body_but_same_radius" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.geogCRS_to_geogCRS_context_invalid_EPSG_ID" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.geogCRS_to_geogCRS_context_inverse_needed" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.geogCRS_to_geogCRS_context_lonlat_vs_latlon_crs" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.geogCRS_to_geogCRS_context_match_by_name" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.geogCRS_to_geogCRS_context_ntv1_ntv2_ctable2" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.geogCRS_to_geogCRS_context_same_grid_name" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.geogCRS_to_geogCRS_different_datum_though_geocentric_transform_context" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.geogCRS_to_geogCRS_geographic_offset_context" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.geogCRS_to_geogCRS_incompatible_unknown_celestial_body" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.geogCRS_to_geogCRS_init_IGNF_to_init_IGNF_context" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.geogCRS_to_geogCRS_longitude_rotation" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.geogCRS_to_geogCRS_longitude_rotation_context" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.geogCRS_to_geogCRS_noop" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.geogCRS_to_geogCRS_with_intermediate_no_ids" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.geogCRS_to_projCRS" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.geogCRS_with_towgs84_to_geocentric" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.geogCRS_without_id_to_geogCRS_3D_context" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.isPROJInstantiable" = { phase = 2, status = "done", tests = ["operations_that_can_run"] }
+"operation.nadgrids_with_pm" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.proj3DCRS_with_non_meter_horiz_and_vertical_to_geog" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.projCRS_3D_to_geogCRS_3D" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.projCRS_3D_to_geogCRS_3D_context" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.projCRS_3D_to_projCRS_2D_context" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.projCRS_no_id_to_geogCRS_context" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.projCRS_to_geogCRS" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.projCRS_to_geogCRS_concatenated_operation_extent_none" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.projCRS_to_geogCRS_crs_extent_use_none" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.projCRS_to_projCRS" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.projCRS_to_projCRS_context_compatible_area" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.projCRS_to_projCRS_context_compatible_area_bis" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.projCRS_to_projCRS_context_grid_offsets" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.projCRS_to_projCRS_context_grid_offsets_non_metre_unit_noop" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.projCRS_to_projCRS_context_incompatible_areas" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.projCRS_to_projCRS_context_incompatible_areas_ballpark" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.projCRS_to_projCRS_context_incompatible_areas_crs_extent_use_intersection" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.projCRS_to_projCRS_context_one_incompatible_area" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.projCRS_to_projCRS_different_baseCRS" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.projCRS_to_projCRS_north_pole_inverted_axis" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.projCRS_to_projCRS_south_pole_inverted_axis" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+"operation.projCRS_to_projCRS_through_geog3D" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.towgs84_pm_3d" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.transform_from_amersfoort_rd_new_to_epsg_4326" = { phase = 2, status = "done", tests = ["searches_of_part_1"] }
+"operation.transformation_BEV_AT_to_PROJ_string" = { phase = 2, status = "done", tests = ["grids_between_heights"] }
+"operation.transformation_Geographic2D_offsets_to_PROJ_string" = { phase = 2, status = "done", tests = ["offsets_of_latitude_and_longitude"] }
+"operation.transformation_Geographic2D_with_height_offsets_to_PROJ_string" = { phase = 2, status = "done", tests = ["offsets_with_a_height_of_a_compound_crs"] }
+"operation.transformation_Geographic3D_offsets_to_PROJ_string" = { phase = 2, status = "done", tests = ["offsets_with_an_ellipsoidal_height"] }
+"operation.transformation_Geographic3D_to_GravityRelatedHeight_gtx" = { phase = 2, status = "done", tests = ["a_gtx_file_is_used_backwards"] }
+"operation.transformation_NZLVD_to_PROJ_string" = { phase = 2, status = "done", tests = ["grids_between_heights"] }
+"operation.transformation_VERTCON_to_PROJ_string" = { phase = 2, status = "done", tests = ["vertcon_counts_in_millimetres"] }
+"operation.transformation_height_to_PROJ_string" = { phase = 3, reason = "the facts about the grid file", status = "planned", tests = ["heights_with_a_geoid_model"] }
+"operation.transformation_longitude_rotation_to_PROJ_string" = { phase = 2, status = "done", tests = ["a_rotation_of_longitudes"] }
+"operation.transformation_ntv2_to_PROJ_string" = { phase = 2, status = "done", tests = ["ntv2_from_grads"] }
+"operation.transformation_vertical_offset_to_PROJ_string" = { phase = 2, status = "done", tests = ["an_offset_of_heights"] }
+"operation.vertCRS_to_geogCRS_context" = { phase = 2, status = "done", tests = ["searches_of_part_6"] }
+"operation.vertCRS_to_vertCRS" = { phase = 2, status = "done", tests = ["searches_of_part_2"] }
+"operation.vertCRS_to_vertCRS_New_Zealand_context" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
+"operation.vertCRS_to_vertCRS_context" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
+"operation.vertCRS_to_vertCRS_pivot_context" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
 
 [files."test_util.cpp"]
 "util.NameFactory" = { phase = 1, reason = "names and aliases are strings; projrs has no name spaces", status = "dropped" }

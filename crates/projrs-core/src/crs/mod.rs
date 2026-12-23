@@ -84,7 +84,7 @@ pub use source::{CrsSource, NamedKind};
 pub use vertical::VerticalCrs;
 
 use crate::CoreError;
-use crate::conversion::Conversion;
+use crate::conversion::{Conversion, ConversionOperation, CoordinateOperation};
 use crate::coordinate_system::{CoordinateSystem, CoordinateSystemKind};
 use crate::datum::{DatumEnsemble, GeodeticDatum, VerticalDatum};
 use crate::object::{ObjectDomain, ObjectProperties};
@@ -273,6 +273,30 @@ impl Crs {
     #[must_use]
     pub fn canonical_bound_crs(&self) -> Option<&Arc<BoundCrs>> {
         self.common().canonical_bound.as_ref()
+    }
+
+    /// The conversion that derives this CRS from its base, or the transformation
+    /// of a bound CRS to its hub.
+    ///
+    /// Upstream: `proj_crs_get_coordoperation`.
+    #[must_use]
+    pub fn coordinate_operation(&self) -> Option<CoordinateOperation> {
+        let derived = |base: Self, conversion: &Conversion| {
+            let operation = ConversionOperation::new(conversion.clone());
+            CoordinateOperation::Conversion(
+                operation.with_crs(Arc::new(base), Arc::new(self.clone())),
+            )
+        };
+        Some(match self {
+            Self::Projected(crs) => derived((**crs.base()).clone().into(), crs.conversion()),
+            Self::DerivedProjected(crs) => derived((**crs.base()).clone().into(), crs.conversion()),
+            Self::Geodetic(crs) => derived((**crs.base()?).clone().into(), crs.conversion()?),
+            Self::Vertical(crs) => derived((**crs.base()?).clone().into(), crs.conversion()?),
+            Self::Bound(crs) => {
+                CoordinateOperation::Transformation((**crs.transformation()).clone())
+            }
+            _ => return None,
+        })
     }
 
     /// The first geodetic CRS inside this one: the CRS itself, the base of a

@@ -14,6 +14,7 @@ use projrs_core::crs::{Crs, GeodeticCrs};
 use projrs_core::object::ObjectProperties;
 use projrs_core::proj_string::writer::{ProjStringExport, ProjStringOptions};
 use projrs_core::unit::{Measure, UnitOfMeasure};
+use projrs_core::wkt::WktReader;
 
 fn shared(crs: GeodeticCrs) -> Arc<Crs> {
     Arc::new(Crs::Geodetic(crs))
@@ -168,4 +169,34 @@ fn simple_methods() {
     assert_eq!(code(&vertcon), Some(9658));
     let file = ParameterValue::FileName("bla.gtx".into());
     assert_eq!(vertcon.values()[0].value, file);
+}
+
+#[test]
+fn heights_with_a_geoid_grid() {
+    let height = "VERTCRS[\"height\",VDATUM[\"datum\"],CS[vertical,1],\
+                  AXIS[\"up\",up],LENGTHUNIT[\"metre\",1]]";
+    let height = Arc::new(WktReader::new().read_crs(height).unwrap().value);
+    let ellipsoid = shared(GeodeticCrs::epsg_4979());
+    let grid = "us_nga_egm08_25.tif";
+    let operation = Transformation::height_to_geographic_3d(unnamed(), height, ellipsoid, grid);
+    assert_eq!(
+        operation.to_proj_string(&ProjStringOptions::new()).unwrap(),
+        "+proj=pipeline \
+         +step +proj=axisswap +order=2,1 \
+         +step +proj=unitconvert +xy_in=deg +xy_out=rad \
+         +step +proj=vgridshift +grids=us_nga_egm08_25.tif +multiplier=1 \
+         +step +proj=unitconvert +xy_in=rad +xy_out=deg \
+         +step +proj=axisswap +order=2,1"
+    );
+}
+
+#[test]
+fn names_of_methods_and_parameters() {
+    use projrs_core::conversion::{OperationMethod, OperationParameter};
+    let method = OperationMethod::from_code(9807).unwrap();
+    assert_eq!(method.properties().name(), "Transverse Mercator");
+    let parameter = OperationParameter::from_code(8805).unwrap();
+    let name = parameter.properties().name();
+    assert_eq!(name, "Scale factor at natural origin");
+    assert!(OperationParameter::from_code(1).is_none());
 }

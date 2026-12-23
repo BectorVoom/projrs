@@ -575,7 +575,7 @@ fn wkt2_2019_projected_utm_3d() {
     assert!(crs.to_wkt(&WktOptions::new(WktVersion::Wkt2_2019)).is_ok());
 }
 
-// Partial: the operations to and from the base CRS are checked in Phase 2.
+// The operations are checked in projrs-db/tests/proj_string_operations.rs.
 // Upstream: test_io.cpp wkt_parse.DerivedGeographicCRS_GDAL_PROJ4_EXSTENSION_hack
 #[test]
 fn derived_geographic_crs_from_an_extension() {

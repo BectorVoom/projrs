@@ -19,6 +19,7 @@ use projrs_core::object::ObjectProperties;
 use projrs_core::proj_string::reader::ProjStringReader;
 use projrs_core::wkt::{WktExport, WktOptions, WktReader, WktVersion};
 use projrs_db::identify::AuthorityCatalog;
+use projrs_ops::planner::OperationPlanner;
 
 fn view<'a>(
     catalog: &'a projrs_db::object_builder::ObjectCatalog<Rows>,
@@ -150,20 +151,22 @@ fn compound_crs_with_a_catalog() {
 }
 
 // Upstream: test_crs.cpp crs.boundCRS_identify_db
-// Partial: upstream compares the transformation with the operations of Phase 2
-// (crs.cpp 6345-6510), which gives these expectations. They are left out:
-//
-// - 5707: the transformation is "NZGD2000 to WGS 84 (1)".
-// - 5744: the method of the transformation is EPSG:9603, not 9606.
-// - 5755: there is one result. Here EPSG:23948 and EPSG:24048 stay too.
-// - 5774: the confidence is 100. Here it is 70.
-// - 5809-5810: the transformation is "NTF to WGS 84 (1)", at 100. Here the
-//   confidence is 70.
 #[test]
 fn bound_crs_with_a_catalog() {
     for catalog in catalogs() {
         let epsg = view(&catalog, "EPSG");
-        let epsg = Some(&epsg as &dyn IdentifyCatalog);
+        let planner = OperationPlanner::builder()
+            .catalog(Arc::new(catalog.clone()))
+            .authority("EPSG")
+            .build();
+        let identify = |crs: &BoundCrs| {
+            // Without the planner, no transformation of the catalog is found.
+            for found in crs.identify(Some(&epsg)).unwrap() {
+                assert!(found.confidence <= 70);
+                assert_eq!(bound_of(&found).transformation(), crs.transformation());
+            }
+            planner.identify_bound(crs, &epsg).unwrap()
+        };
         {
             // A null transformation on a projected CRS.
             let crs = ProjStringReader::new()
@@ -173,10 +176,14 @@ fn bound_crs_with_a_catalog() {
             let Crs::Bound(crs) = crs else {
                 panic!("not a bound CRS: {crs:?}");
             };
-            let found = crs.identify(epsg).unwrap();
+            let found = identify(&crs);
             assert_eq!(found.len(), 1, "{found:?}");
             let bound = bound_of(&found[0]);
             assert_eq!(bound.base().properties().epsg_code(), Some(2106));
+            assert_eq!(
+                bound.transformation().properties().name(),
+                "NZGD2000 to WGS 84 (1)"
+            );
             assert_eq!(found[0].confidence, 70);
         }
         {
@@ -202,10 +209,11 @@ fn bound_crs_with_a_catalog() {
             let Crs::Bound(crs) = crs else {
                 panic!("not a bound CRS: {crs:?}");
             };
-            let found = crs.identify(epsg).unwrap();
+            let found = identify(&crs);
             assert_eq!(found.len(), 1, "{found:?}");
             let bound = bound_of(&found[0]);
             assert_eq!(bound.base().properties().epsg_code(), Some(32122));
+            assert_eq!(bound.transformation().method().epsg_code(), Some(9603));
             assert_eq!(found[0].confidence, 25);
         }
         {
@@ -217,11 +225,11 @@ fn bound_crs_with_a_catalog() {
             let Crs::Bound(crs) = crs else {
                 panic!("not a bound CRS: {crs:?}");
             };
-            let found = crs.identify(epsg).unwrap();
-            let wanted = found
-                .iter()
-                .find(|pair| bound_of(pair).base().properties().epsg_code() == Some(3148));
-            assert_eq!(wanted.map(|pair| pair.confidence), Some(70), "{found:?}");
+            let found = identify(&crs);
+            assert_eq!(found.len(), 1, "{found:?}");
+            let bound = bound_of(&found[0]);
+            assert_eq!(bound.base().properties().epsg_code(), Some(3148));
+            assert_eq!(found[0].confidence, 70);
         }
         {
             // A WKT with the datum of WGS 84 and a null transformation.
@@ -234,10 +242,11 @@ fn bound_crs_with_a_catalog() {
             let Crs::Bound(crs) = crs else {
                 panic!("not a bound CRS: {crs:?}");
             };
-            let found = crs.identify(epsg).unwrap();
+            let found = identify(&crs);
             assert_eq!(found.len(), 1, "{found:?}");
             let bound = bound_of(&found[0]);
             assert_eq!(bound.base().properties().epsg_code(), Some(4326));
+            assert_eq!(found[0].confidence, 100);
             assert_eq!(bound.transformation().method().epsg_code(), Some(9606));
         }
         {
@@ -263,10 +272,15 @@ fn bound_crs_with_a_catalog() {
             let Crs::Bound(crs) = crs else {
                 panic!("not a bound CRS: {crs:?}");
             };
-            let found = crs.identify(epsg).unwrap();
+            let found = identify(&crs);
             assert_eq!(found.len(), 1, "{found:?}");
             let bound = bound_of(&found[0]);
             assert_eq!(bound.base().properties().epsg_code(), Some(27572));
+            assert_eq!(
+                bound.transformation().properties().name(),
+                "NTF to WGS 84 (1)"
+            );
+            assert_eq!(found[0].confidence, 100);
         }
     }
 }

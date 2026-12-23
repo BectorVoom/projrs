@@ -7,7 +7,7 @@
 mod operation_helpers;
 mod proj_db;
 
-use operation_helpers::{build, concatenated};
+use operation_helpers::{build, concatenated, proj_string};
 use proj_db::catalogs;
 use projrs_core::catalog::CatalogError;
 use projrs_core::conversion::{ConcatenatedOperation, CoordinateOperation};
@@ -97,8 +97,6 @@ fn first_step_is_a_conversion() {
 }
 
 // Upstream: test_factory.cpp factory.AuthorityFactory_createCoordinateOperation_concatenated_operation_step_2_and_3_are_conversion
-// Partial: the PROJ strings of the chain and of its inverse (lines 1452-1463) are text
-//  formats of Phase 2.
 #[test]
 fn two_conversion_steps() {
     for catalog in catalogs() {
@@ -114,6 +112,17 @@ fn two_conversion_steps() {
         };
         assert_eq!(name_of(second.target_crs()), "KOC WD depth");
         assert_eq!(name_of(third.source_crs()), name_of(second.target_crs()));
+        let chain = CoordinateOperation::Concatenated(chain);
+        assert_eq!(
+            proj_string(&chain),
+            "+proj=pipeline +step +proj=geogoffset +dh=-4.74 +step +proj=axisswap +order=1,2,-3 \
+             +step +proj=unitconvert +z_in=m +z_out=ft"
+        );
+        assert_eq!(
+            proj_string(&chain.inverse().unwrap()),
+            "+proj=pipeline +step +proj=unitconvert +z_in=ft +z_out=m +step +proj=axisswap \
+             +order=1,2,-3 +step +proj=geogoffset +dh=4.74"
+        );
     }
 }
 

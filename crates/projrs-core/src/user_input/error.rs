@@ -27,9 +27,6 @@ pub enum UserInputError {
     /// More than one object has the name.
     #[error("several objects matching this name: {0}")]
     SeveralMatches(String),
-    /// The result is a coordinate operation other than a conversion.
-    #[error("coordinate operations are not supported yet")]
-    NeedsOperations,
     /// The text after `@` is not a number.
     #[error("non-numeric value after @")]
     BadEpoch,

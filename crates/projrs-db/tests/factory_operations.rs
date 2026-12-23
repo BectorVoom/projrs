@@ -7,11 +7,43 @@
 mod operation_helpers;
 mod proj_db;
 
-use operation_helpers::{build, concatenated, file, numbers, transformation, wkt};
+use operation_helpers::{build, concatenated, file, numbers, proj_string, transformation, wkt};
 use proj_db::catalogs;
 use projrs_core::catalog::CatalogError;
 use projrs_core::conversion::CoordinateOperation;
 use projrs_core::wkt::{WktExport, WktObject, WktOptions, WktReader, WktVersion};
+
+const WKT_9483: &str = r#"POINTMOTIONOPERATION["Canada velocity grid v7",
+    VERSION["NRC-Can cvg7.0"],
+    SOURCECRS[
+        GEOGCRS["NAD83(CSRS)v7",
+            DATUM["North American Datum of 1983 (CSRS) version 7",
+                ELLIPSOID["GRS 1980",6378137,298.257222101,
+                    LENGTHUNIT["metre",1]],
+                ANCHOREPOCH[2010]],
+            PRIMEM["Greenwich",0,
+                ANGLEUNIT["degree",0.0174532925199433]],
+            CS[ellipsoidal,3],
+                AXIS["geodetic latitude (Lat)",north,
+                    ORDER[1],
+                    ANGLEUNIT["degree",0.0174532925199433]],
+                AXIS["geodetic longitude (Lon)",east,
+                    ORDER[2],
+                    ANGLEUNIT["degree",0.0174532925199433]],
+                AXIS["ellipsoidal height (h)",up,
+                    ORDER[3],
+                    LENGTHUNIT["metre",1]],
+            ID["EPSG",8254]]],
+    METHOD["Point motion (geog3D domain) using NEU velocity grid (NTv2_Vel)",
+        ID["EPSG",1141]],
+    PARAMETERFILE["Point motion velocity grid file","NAD83v70VG.gvb"],
+    OPERATIONACCURACY[0.01],
+    USAGE[
+        SCOPE["Change of coordinate epoch for points referenced to NAD83(CSRS)v7."],
+        AREA["Canada - onshore - Alberta; British Columbia (BC); Manitoba; New Brunswick (NB); Newfoundland and Labrador; Northwest Territories (NWT); Nova Scotia (NS); Nunavut; Ontario; Prince Edward Island (PEI); Quebec; Saskatchewan; Yukon."],
+        BBOX[41.67,-141.01,83.17,-52.54]],
+    ID["EPSG",9483],
+    REMARK["File initially published with name cvg70.cvb, later renamed to NAD83v70VG.gvb with no change of content. Replaces Canada velocity grid v6 (code 8676). Replaced by Canada velocity grid v8 (code 10707). Although the interpolation CRS is given as NAD83(CSRS)v7 (also known as NAD83(CSRS) 2010), any version of NAD83(CSRS) may be used for grid interpolation without significant error."]]"#;
 
 const WKT_6276: &str = r#"COORDINATEOPERATION["ITRF2008 to GDA94 (1)",
     VERSION["GA-Aus 2010"],
@@ -196,7 +228,6 @@ const WKT_1884: &str = r#"COORDINATEOPERATION["S-JTSK (Ferro) to S-JTSK (1)",
     ID["EPSG",1884]]"#;
 
 // Upstream: test_factory.cpp factory.AuthorityFactory_createCoordinateOperation_helmert_3
-// Partial: the PROJ string (line 913) is a text format of Phase 2; the data in it is checked.
 #[test]
 fn helmert_3() {
     for catalog in catalogs() {
@@ -204,7 +235,12 @@ fn helmert_3() {
             catalog.coordinate_operation("EPSG", "-1", false),
             Err(CatalogError::NotFound { .. })
         ));
-        let operation = transformation(build(&catalog, "1113"));
+        let built = build(&catalog, "1113");
+        assert_eq!(
+            proj_string(&built),
+            "+proj=pipeline +step +proj=axisswap +order=2,1 +step +proj=unitconvert +xy_in=deg +xy_out=rad +step +inv +proj=longlat +a=6378249.145 +rf=293.4663077 +step +proj=push +v_3 +step +proj=cart +a=6378249.145 +rf=293.4663077 +step +proj=helmert +x=-143 +y=-90 +z=-294 +step +inv +proj=cart +ellps=WGS84 +step +proj=pop +v_3 +step +proj=unitconvert +xy_in=rad +xy_out=deg +step +proj=axisswap +order=2,1"
+        );
+        let operation = transformation(built);
         assert_eq!(
             numbers(&operation, &[8605, 8606, 8607]),
             [-143.0, -90.0, -294.0]
@@ -214,11 +250,15 @@ fn helmert_3() {
 }
 
 // Upstream: test_factory.cpp factory.AuthorityFactory_createCoordinateOperation_helmert_7_CF
-// Partial: the PROJ string (line 928) is a text format of Phase 2; the data in it is checked.
 #[test]
 fn helmert_7_cf() {
     for catalog in catalogs() {
-        let operation = transformation(build(&catalog, "7676"));
+        let built = build(&catalog, "7676");
+        assert_eq!(
+            proj_string(&built),
+            "+proj=pipeline +step +proj=axisswap +order=2,1 +step +proj=unitconvert +xy_in=deg +xy_out=rad +step +proj=push +v_3 +step +proj=cart +ellps=bessel +step +proj=helmert +x=577.88891 +y=165.22205 +z=391.18289 +rx=-4.9145 +ry=0.94729 +rz=13.05098 +s=7.78664 +convention=coordinate_frame +step +inv +proj=cart +ellps=WGS84 +step +proj=pop +v_3 +step +proj=unitconvert +xy_in=rad +xy_out=deg +step +proj=axisswap +order=2,1"
+        );
+        let operation = transformation(built);
         assert_eq!(operation.method().epsg_code(), Some(9607));
         assert_eq!(
             numbers(&operation, &[8605, 8606, 8607, 8608, 8609, 8610, 8611]),
@@ -230,11 +270,15 @@ fn helmert_7_cf() {
 }
 
 // Upstream: test_factory.cpp factory.AuthorityFactory_createCoordinateOperation_helmert_7_PV
-// Partial: the PROJ string (line 943) is a text format of Phase 2; the data in it is checked.
 #[test]
 fn helmert_7_pv() {
     for catalog in catalogs() {
-        let operation = transformation(build(&catalog, "1074"));
+        let built = build(&catalog, "1074");
+        let written = proj_string(&built);
+        let expected = "+proj=helmert +x=-275.7224 +y=94.7824 +z=340.8944 +rx=-8.001 +ry=-4.42 \
+                        +rz=-11.821 +s=1 +convention=position_vector";
+        assert!(written.contains(expected), "{written}");
+        let operation = transformation(built);
         assert_eq!(operation.method().epsg_code(), Some(9606));
         assert_eq!(
             numbers(&operation, &[8605, 8606, 8607, 8608, 8609, 8610, 8611]),
@@ -244,15 +288,18 @@ fn helmert_7_pv() {
 }
 
 // Upstream: test_factory.cpp factory.AuthorityFactory_createCoordinateOperation_helmert_7_PV_geog3D_IGNF
-// Partial: the PROJ string of the inverse (line 965) is a text format of Phase 2.
 #[test]
 fn helmert_of_ignf() {
     for catalog in catalogs() {
-        let operation = transformation(
-            catalog
-                .coordinate_operation("IGNF", "TSG1004_TAHAAGEO_TO_RGPFGEO", false)
-                .unwrap(),
+        let built = catalog
+            .coordinate_operation("IGNF", "TSG1004_TAHAAGEO_TO_RGPFGEO", false)
+            .unwrap();
+        // The inverse must keep the rotations and the scale difference.
+        assert_eq!(
+            proj_string(&built.inverse().unwrap()),
+            "+proj=pipeline +step +proj=unitconvert +xy_in=deg +z_in=m +xy_out=rad +z_out=m +step +proj=cart +ellps=GRS80 +step +inv +proj=helmert +x=72.438 +y=345.918 +z=79.486 +rx=-1.6045 +ry=-0.8823 +rz=-0.5565 +s=1.3746 +convention=position_vector +step +inv +proj=cart +ellps=intl +step +proj=unitconvert +xy_in=rad +z_in=m +xy_out=deg +z_out=m"
         );
+        let operation = transformation(built);
         assert_eq!(
             operation.method().properties().name(),
             "Position Vector transformation (geog3D domain)"
@@ -282,11 +329,15 @@ fn helmert_15() {
 }
 
 // Upstream: test_factory.cpp factory.AuthorityFactory_createCoordinateOperation_helmert_15_PV
-// Partial: the PROJ string (line 1111) is a text format of Phase 2; the data in it is checked. The values here are in the units of the table.
 #[test]
 fn helmert_15_pv() {
     for catalog in catalogs() {
-        let operation = transformation(build(&catalog, "8069"));
+        let built = build(&catalog, "8069");
+        assert_eq!(
+            proj_string(&built),
+            "+proj=helmert +x=-0.0254 +y=0.0005 +z=0.1548 +rx=-0.0001 +ry=0 +rz=-0.00026 +s=-0.01129 +dx=-0.0001 +dy=0.0005 +dz=0.0033 +drx=0 +dry=0 +drz=-2e-05 +ds=-0.00012 +t_epoch=2010 +convention=position_vector"
+        );
+        let operation = transformation(built);
         assert_eq!(operation.method().epsg_code(), Some(1053));
         let codes = [8605, 8606, 8607, 8608, 8609, 8610, 8611];
         assert_eq!(
@@ -302,11 +353,15 @@ fn helmert_15_pv() {
 }
 
 // Upstream: test_factory.cpp factory.AuthorityFactory_createCoordinateOperation_helmert_15_PV_rounding_of_drz
-// Partial: the PROJ string (line 1122) is a text format of Phase 2; the data in it is checked. The rounding is part of the writer.
 #[test]
 fn helmert_15_rounding() {
     for catalog in catalogs() {
-        let operation = transformation(build(&catalog, "7932"));
+        let built = build(&catalog, "7932");
+        assert_eq!(
+            proj_string(&built),
+            "+proj=helmert +x=0 +y=0 +z=0 +rx=0 +ry=0 +rz=0 +s=0 +dx=0 +dy=0 +dz=0 +drx=0.00011 +dry=0.00057 +drz=-0.00071 +ds=0 +t_epoch=1989 +convention=position_vector"
+        );
+        let operation = transformation(built);
         assert_eq!(
             numbers(&operation, &[1043, 1044, 1045, 1047]),
             [0.11, 0.57, -0.71, 1989.0]
@@ -315,13 +370,17 @@ fn helmert_15_rounding() {
 }
 
 // Upstream: test_factory.cpp factory.AuthorityFactory_createCoordinateOperation_CF_full_matrix_geog3D
-// Partial: the PROJ string (line 1137) is a text format of Phase 2; the data in it is checked.
 #[test]
 fn helmert_full_matrix() {
     for catalog in catalogs() {
         // The code is of a concatenated operation. The matrix is in its first
         // step, which is used backwards.
-        let chain = concatenated(build(&catalog, "10675"));
+        let built = build(&catalog, "10675");
+        assert_eq!(
+            proj_string(&built),
+            "+proj=pipeline +step +proj=axisswap +order=2,1 +step +proj=unitconvert +xy_in=deg +z_in=m +xy_out=rad +z_out=m +step +proj=cart +ellps=GRS80 +step +inv +proj=helmert +exact +x=1138.7432 +y=-2064.4761 +z=110.7016 +rx=-214.615206 +ry=479.360036 +rz=-164.703951 +s=-402.32073 +convention=coordinate_frame +step +inv +proj=cart +ellps=intl +step +proj=unitconvert +xy_in=rad +z_in=m +xy_out=deg +z_out=m +step +proj=axisswap +order=2,1"
+        );
+        let chain = concatenated(built);
         let [CoordinateOperation::Inverse(first), _] = chain.operations() else {
             panic!("not an inverse step");
         };
@@ -343,12 +402,16 @@ fn helmert_full_matrix() {
 }
 
 // Upstream: test_factory.cpp factory.AuthorityFactory_createCoordinateOperation_molodensky_badekas_PV
-// Partial: validateParameters (line 1157) is not ported. The PROJ string (line 1159) is
-//  a text format of Phase 2; the data in it is checked.
 #[test]
 fn molodensky_badekas() {
     for catalog in catalogs() {
-        let operation = transformation(build(&catalog, "1066"));
+        let built = build(&catalog, "1066");
+        assert_eq!(
+            proj_string(&built),
+            "+proj=pipeline +step +proj=axisswap +order=2,1 +step +proj=unitconvert +xy_in=deg +xy_out=rad +step +proj=push +v_3 +step +proj=cart +ellps=bessel +step +proj=molobadekas +x=593.032 +y=26 +z=478.741 +rx=0.409394387439237 +ry=-0.359705195614311 +rz=1.86849100035057 +s=4.0772 +px=3903453.148 +py=368135.313 +pz=5012970.306 +convention=coordinate_frame +step +inv +proj=cart +ellps=GRS80 +step +proj=pop +v_3 +step +proj=unitconvert +xy_in=rad +xy_out=deg +step +proj=axisswap +order=2,1"
+        );
+        let operation = transformation(built);
+        assert!(operation.validate_parameters().is_empty());
         assert_eq!(
             numbers(&operation, &[8617, 8618, 8667]),
             [3903453.148, 368135.313, 5012970.306]
@@ -391,11 +454,15 @@ fn other_transformation() {
 }
 
 // Upstream: test_factory.cpp factory.AuthorityFactory_affine_parametric_transform
-// Partial: the PROJ string (line 1326) is a text format of Phase 2; the data in it is checked.
 #[test]
 fn affine() {
     for catalog in catalogs() {
-        let operation = transformation(build(&catalog, "10087"));
+        let built = build(&catalog, "10087");
+        assert_eq!(
+            proj_string(&built),
+            "+proj=affine +xoff=82357.457 +s11=0.304794369 +s12=1.5417425e-05 +yoff=28091.324 +s21=-1.5417425e-05 +s22=0.304794369"
+        );
+        let operation = transformation(built);
         assert_eq!(operation.method().epsg_code(), Some(9624));
         assert_eq!(
             numbers(&operation, &[8623, 8624, 8625, 8639, 8640, 8641]),
@@ -412,12 +479,15 @@ fn affine() {
 }
 
 // Upstream: test_factory.cpp factory.AuthorityFactory_10566_issue_4212
-// Partial: the PROJ string (line 1337) is a text format of Phase 2; the data in it is checked.
 #[test]
 fn grid_with_the_name_of_proj() {
     for catalog in catalogs() {
-        let operation =
-            transformation(catalog.coordinate_operation("EPSG", "10566", true).unwrap());
+        let built = catalog.coordinate_operation("EPSG", "10566", true).unwrap();
+        assert_eq!(
+            proj_string(&built),
+            "+proj=vgridshift +grids=dk_sdfi_gllmsl_2022.tif +multiplier=1"
+        );
+        let operation = transformation(built);
         assert_eq!(file(&operation, 8732), "dk_sdfi_gllmsl_2022.tif");
     }
 }
@@ -441,8 +511,6 @@ fn conversion_by_operation_code() {
 }
 
 // Upstream: test_factory.cpp factory.AuthorityFactory_createCoordinateOperation_point_motion_operation
-// Partial: upstream's WKT and PROJ strings name another method and grid file
-// than this database; the writer output round-trips here.
 #[test]
 fn point_motion() {
     for catalog in catalogs() {
@@ -460,7 +528,7 @@ fn point_motion() {
         let text = CoordinateOperation::PointMotion(motion.clone())
             .to_wkt(&WktOptions::new(WktVersion::Wkt2_2019))
             .unwrap();
-        assert!(text.starts_with("POINTMOTIONOPERATION[\"Canada velocity grid v7\""));
+        assert_eq!(text, WKT_9483);
         let WktObject::PointMotion(back) = WktReader::new().read(&text).unwrap().value else {
             panic!("no round trip");
         };

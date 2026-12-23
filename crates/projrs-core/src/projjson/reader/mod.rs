@@ -15,7 +15,7 @@ use serde_json::Value;
 
 use crate::catalog::NameCatalog;
 use crate::catalog::lookup::Lookup;
-use crate::conversion::{Conversion, Transformation};
+use crate::conversion::{ConcatenatedOperation, Conversion, CoordinateOperation, Transformation};
 use crate::coordinate_system::{Axis, CoordinateSystem};
 use crate::crs::Crs;
 use crate::datum::{Datum, DatumEnsemble, EllipsoidDefinition, PrimeMeridian};
@@ -51,6 +51,10 @@ pub enum ProjJsonObject {
     Transformation(Transformation),
     /// A point motion: a transformation with the same source and target CRS.
     PointMotion(Transformation),
+    /// Several operations, one after the other.
+    ConcatenatedOperation(ConcatenatedOperation),
+    /// A conversion used backwards. Its names start with `Inverse of`.
+    InverseConversion(CoordinateOperation),
 }
 
 /// Reads PROJJSON.
@@ -158,9 +162,21 @@ impl State<'_> {
             "PrimeMeridian" => ProjJsonObject::PrimeMeridian(datum::prime_meridian(json)?),
             "CoordinateSystem" => ProjJsonObject::CoordinateSystem(self.coordinate_system(json)?),
             "Axis" => ProjJsonObject::Axis(datum::axis(json)?),
-            "Conversion" => ProjJsonObject::Conversion(operation::conversion(json, self.lookup)?),
+            "Conversion" => {
+                let conversion = operation::conversion(json, self.lookup)?;
+                let operation = CoordinateOperation::from_written_conversion(conversion);
+                match checked(operation)? {
+                    CoordinateOperation::Conversion(operation) => {
+                        ProjJsonObject::Conversion(operation.conversion().clone())
+                    }
+                    inverse => ProjJsonObject::InverseConversion(inverse),
+                }
+            }
             "Transformation" => ProjJsonObject::Transformation(self.transformation(json)?),
             "PointMotionOperation" => ProjJsonObject::PointMotion(self.point_motion(json)?),
+            "ConcatenatedOperation" => {
+                ProjJsonObject::ConcatenatedOperation(self.concatenated(json)?)
+            }
             _ => return Err(error(ParseErrorKind::UnknownType)),
         })
     }

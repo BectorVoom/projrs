@@ -16,7 +16,7 @@ use super::settings::{ExtentUse, Settings};
 use super::{Operations, PlannerError};
 
 /// A CRS and its area of use.
-type Resolved = (Arc<Crs>, Option<Extent>);
+pub(super) type Resolved = (Arc<Crs>, Option<Extent>);
 
 fn found(result: Result<Crs, CatalogError>) -> Result<Option<Crs>, PlannerError> {
     match result {
@@ -28,7 +28,7 @@ fn found(result: Result<Crs, CatalogError>) -> Result<Option<Crs>, PlannerError>
 
 /// Upstream's `CRS::getResolvedCRS`: the catalog object that a CRS is, which
 /// can know its area of use.
-fn resolve(settings: &Settings, crs: &Arc<Crs>) -> Result<Resolved, PlannerError> {
+pub(super) fn resolve(settings: &Settings, crs: &Arc<Crs>) -> Result<Resolved, PlannerError> {
     let has_over = match &**crs {
         Crs::Geodetic(crs) => crs.has_over(),
         Crs::Projected(crs) => crs.has_over(),

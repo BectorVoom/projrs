@@ -6,14 +6,19 @@
 use std::sync::Arc;
 
 use projrs_core::catalog::{AuthorityCode, NameSearch, NameType, OperationCatalog};
-use projrs_core::conversion::CoordinateOperation;
+use projrs_core::conversion::{CoordinateOperation, Transformation, operation_name};
+use projrs_core::coordinate_system::{AxisDirection, CoordinateSystem};
 use projrs_core::crs::{Crs, DatumRef, VerticalCrs};
 use projrs_core::datum::{Datum, VerticalDatum};
-use projrs_core::object::{Criterion, ObjectProperties};
+use projrs_core::metadata::PositionalAccuracy;
+use projrs_core::number_format::format_number;
+use projrs_core::object::{Criterion, ObjectDomain, ObjectProperties};
+use projrs_core::unit::UnitOfMeasure;
 
 use super::PlannerError;
 use super::database::has_identifiers;
 use super::dispatch::{Session, inverted, is_equivalent};
+use super::measures::{accuracy, extent_of};
 use super::{Operations, arc};
 
 /// The parts of the search that must not call themselves.
@@ -22,6 +27,32 @@ pub(super) struct HeightSearches {
     pub geographic_over_vertical: bool,
     pub vertical_over_vertical: bool,
     pub over_other_geographic: bool,
+}
+
+/// The datum of a vertical CRS. An ensemble counts as one datum.
+fn single_datum(crs: &VerticalCrs) -> Datum {
+    match crs.datum() {
+        DatumRef::Datum(datum) => Datum::Vertical((**datum).clone()),
+        DatumRef::Ensemble(ensemble) => ensemble.as_datum(),
+    }
+}
+
+/// The name of a vertical CRS after a change to heights in metres.
+fn name_in_metres(name: &str) -> String {
+    if name.is_empty() {
+        return "unnamed".to_owned();
+    }
+    let without_unit = name
+        .strip_suffix(')')
+        .and_then(|name| name.rsplit_once(" ("));
+    let mut result = without_unit.map_or(name, |(name, _)| name).to_owned();
+    if let Some((start, _)) = result.rsplit_once(" depth") {
+        result = format!("{start} height");
+    }
+    if without_unit.is_none() {
+        result += " (metre)";
+    }
+    result
 }
 
 /// The geographic CRS with another height axis, if its unit is not the metre.
@@ -60,12 +91,10 @@ impl Session<'_> {
                     let id = AuthorityCode::new(id.code_space().unwrap_or(""), id.code());
                     vec![catalog.coordinate_operation(&id, names)?]
                 }
-                None if properties.name().starts_with("PROJ ") => {
-                    return Err(PlannerError::Unsupported(
-                        "a geoid model from a PROJ.4 grid",
-                    ));
-                }
-                None => catalog.transformations_for_geoid(properties.name(), names)?,
+                None => match properties.name().strip_prefix("PROJ ") {
+                    Some(file) => vec![self.over_grid(source, target, vertical, model, file)?],
+                    None => catalog.transformations_for_geoid(properties.name(), names)?,
+                },
             };
             for operation in found {
                 let ends = (
@@ -85,6 +114,85 @@ impl Session<'_> {
             }
         }
         Ok(results)
+    }
+
+    /// Upstream's `getProjGeoidTransformation`: the transformation with the grid
+    /// of a geoid model. The catalog can know its accuracy and area.
+    fn over_grid(
+        &self,
+        source: &Arc<Crs>,
+        target: &Arc<Crs>,
+        vertical: &VerticalCrs,
+        model: &Arc<Transformation>,
+        file: &str,
+    ) -> Result<CoordinateOperation, PlannerError> {
+        let geographic = match model.interpolation_crs() {
+            Some(crs) if matches!(&**crs, Crs::Geodetic(crs) if crs.is_geographic()) => {
+                Arc::clone(crs)
+            }
+            _ => {
+                let aliases = self.crs_source();
+                let flat = source.demote_to_2d(None, aliases)?;
+                arc(flat.promote_to_3d(None, aliases)?)
+            }
+        };
+        let axis = vertical.coordinate_system().axes().first();
+        let is_metre_up = axis.is_some_and(|axis| {
+            *axis.unit() == UnitOfMeasure::METRE && axis.direction() == AxisDirection::Up
+        });
+        let height = if is_metre_up {
+            Arc::clone(target)
+        } else {
+            arc(VerticalCrs::new(
+                ObjectProperties::new(name_in_metres(target.properties().name())),
+                vertical.datum().clone(),
+                CoordinateSystem::gravity_related_height(UnitOfMeasure::METRE),
+            )?)
+        };
+
+        let mut known = match self.catalog() {
+            Some(catalog) => catalog.transformations_for_grid(file)?,
+            None => Vec::new(),
+        };
+        // A grid can have records for several areas, each with its own datum.
+        let datum = single_datum(vertical);
+        let is_on_datum = |operation: &CoordinateOperation| {
+            let Some(Crs::Vertical(crs)) = operation.target_crs().map(|crs| &**crs) else {
+                return false;
+            };
+            single_datum(crs).is_equivalent_to(&datum, Criterion::Equivalent, None)
+        };
+        if known.iter().any(is_on_datum) {
+            known.retain(is_on_datum);
+        }
+        let mut accuracies = model.accuracies().to_vec();
+        let mut worst: Option<(f64, &CoordinateOperation)> = None;
+        if accuracies.is_empty() {
+            for operation in &known {
+                let accuracy = accuracy(operation);
+                if accuracy - worst.map_or(-1.0, |(worst, _)| worst) > 1e-10 {
+                    worst = Some((accuracy, operation));
+                }
+            }
+            accuracies.extend(
+                worst.map(|(accuracy, _)| PositionalAccuracy::new(format_number(accuracy))),
+            );
+        }
+        let own = CoordinateOperation::Transformation((**model).clone());
+        let similar = worst.map(|(_, operation)| operation).or(known.first());
+        let extent = extent_of(&own).or_else(|| similar.and_then(extent_of));
+
+        let name = operation_name("Transformation", &height, &geographic);
+        let properties = ObjectProperties::new(name);
+        let mut result =
+            Transformation::height_to_geographic_3d(properties, height, geographic, file);
+        for accuracy in accuracies {
+            result = result.with_accuracy(accuracy);
+        }
+        if extent.is_some() {
+            result = result.with_domain(ObjectDomain::new(None, extent));
+        }
+        Ok(CoordinateOperation::Transformation(result))
     }
 
     /// Adds the change of the height unit of the source and the change from

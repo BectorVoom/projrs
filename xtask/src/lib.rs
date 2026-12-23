@@ -8,9 +8,11 @@ pub mod build_db;
 pub mod check;
 pub mod lint_source;
 pub mod models;
+mod operation_texts;
 pub mod reference;
 mod reference_inputs;
 pub mod rust_index;
+mod searches;
 pub mod test_coverage;
 pub mod text_samples;
 

@@ -8,6 +8,7 @@ use std::sync::Arc;
 use super::codes::{crs, first_of, single_crs};
 use super::{Read, UserInputError, UserObject, wms};
 use crate::catalog::{AuthorityCode, CatalogError, NameCatalog};
+use crate::conversion::join::join_operations;
 use crate::conversion::{Conversion, CoordinateOperation, codes};
 use crate::coordinate_system::{CoordinateSystem, CoordinateSystemKind};
 use crate::crs::{CompoundCrs, Crs, DerivedProjectedCrs, GeodeticCrs, ProjectedCrs, VerticalCrs};
@@ -291,15 +292,16 @@ fn vertical_name(base: &str, conversion: &Conversion, system: &CoordinateSystem)
     }
 }
 
-/// `urn:ogc:def:coordinateOperation,...` (OGC 07-092r2, 7.5.3). Joining the
-/// operations is not ported; only wrong parts are reported.
+/// `urn:ogc:def:coordinateOperation,...` (OGC 07-092r2, 7.5.3): the
+/// operations one after the other.
 pub(super) fn concatenated(catalog: &dyn NameCatalog, text: &str) -> Read<UserObject> {
+    let mut parts = Vec::new();
     for part in text.split(',').skip(1) {
         let [kind, authority, _, code] = component("coordinateOperation", part)?;
         if kind != "coordinateOperation" {
             return Err(UserInputError::ObjectType(kind.to_owned()));
         }
-        catalog.coordinate_operation(&AuthorityCode::new(authority, code), false)?;
+        parts.push(catalog.coordinate_operation(&AuthorityCode::new(authority, code), false)?);
     }
-    Err(UserInputError::NeedsOperations)
+    Ok(join_operations(parts, true)?.into())
 }

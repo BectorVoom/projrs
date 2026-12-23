@@ -17,7 +17,9 @@ use super::grammar;
 use super::{WktDialect, WktNode};
 use crate::catalog::NameCatalog;
 use crate::catalog::lookup::Lookup;
-use crate::conversion::{Conversion, Transformation};
+use crate::conversion::{
+    ConcatenatedOperation, Conversion, CoordinateOperation, ProjBasedOperation, Transformation,
+};
 use crate::crs::{CompoundCrs, Crs, GeodeticCrs};
 use crate::datum::{Datum, DatumEnsemble, EllipsoidDefinition};
 use crate::metadata::Identifier;
@@ -49,6 +51,12 @@ pub enum WktObject {
     Transformation(Transformation),
     /// A point motion: a transformation with the same source and target CRS.
     PointMotion(Transformation),
+    /// Several operations, one after the other.
+    ConcatenatedOperation(ConcatenatedOperation),
+    /// A conversion used backwards. Its names start with `Inverse of`.
+    InverseConversion(CoordinateOperation),
+    /// A transformation whose method holds a PROJ string.
+    ProjBased(ProjBasedOperation),
     /// An identifier.
     Identifier(Identifier),
 }
@@ -95,6 +103,14 @@ fn parameter_problems(object: &WktObject) -> Vec<String> {
             Crs::Compound(_) | Crs::Bound(_) => None,
         },
         WktObject::Conversion(conversion) => return conversion.validate_parameters(),
+        WktObject::InverseConversion(operation) => {
+            return operation
+                .as_conversion()
+                .map_or_else(Vec::new, Conversion::validate_parameters);
+        }
+        WktObject::ProjBased(operation) => {
+            return operation.as_conversion().validate_parameters();
+        }
         WktObject::Transformation(operation) | WktObject::PointMotion(operation) => {
             return operation.validate_parameters();
         }
@@ -359,13 +375,26 @@ impl State<'_> {
                 WktObject::Datum(Datum::Parametric(self.parametric_datum(node)?))
             }
             "ELLIPSOID" | "SPHEROID" => WktObject::Ellipsoid(self.ellipsoid(node)?),
-            "COORDINATEOPERATION" => WktObject::Transformation(self.transformation(node)?),
+            "COORDINATEOPERATION" => {
+                let operation = self.transformation(node)?;
+                match checked(node, operation::proj_based(&operation))? {
+                    Some(based) => WktObject::ProjBased(based),
+                    None => WktObject::Transformation(operation),
+                }
+            }
             "POINTMOTIONOPERATION" => WktObject::PointMotion(self.point_motion(node)?),
-            "CONVERSION" => WktObject::Conversion(self.conversion(
-                node,
-                &UnitOfMeasure::METRE,
-                &UnitOfMeasure::DEGREE,
-            )?),
+            "CONCATENATEDOPERATION" => WktObject::ConcatenatedOperation(self.concatenated(node)?),
+            "CONVERSION" => {
+                let conversion =
+                    self.conversion(node, &UnitOfMeasure::METRE, &UnitOfMeasure::DEGREE)?;
+                let operation = CoordinateOperation::from_written_conversion(conversion);
+                match checked(node, operation)? {
+                    CoordinateOperation::Conversion(operation) => {
+                        WktObject::Conversion(operation.conversion().clone())
+                    }
+                    inverse => WktObject::InverseConversion(inverse),
+                }
+            }
             "ID" | "AUTHORITY" => WktObject::Identifier(
                 property::identifier(None, node, self.lookup)
                     .ok_or_else(|| error(node, ParseErrorKind::NotEnoughChildren))?,

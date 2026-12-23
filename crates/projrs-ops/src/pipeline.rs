@@ -194,10 +194,13 @@ pub(crate) fn create_pipeline(
     }
     let input = steps.first().map_or(Units::Any, PipelineStep::input);
     let output = steps.last().map_or(Units::Any, PipelineStep::output);
-    let general = Parameters::from_words(general);
-    let ellipsoid = match read_ellipsoid(&general) {
+    // Upstream reads the ellipsoid from the whole text first, so a pipeline
+    // without its own one has the ellipsoid that its steps name first.
+    let ellipsoid = read_ellipsoid(&Parameters::from_words(general))
+        .or_else(|_| read_ellipsoid(&Parameters::from_words(words.iter().copied())));
+    let ellipsoid = match ellipsoid {
         Ok(ellipsoid) => ellipsoid,
-        Err(_) => Ellipsoid::from_inverse_flattening(6_378_137.0, 298.257_222_101)?,
+        Err(_) => Ellipsoid::from_inverse_flattening(6_378_137.0, 298.257_223_563)?,
     };
     let kernel = Pipeline { steps, has_inverse };
     Ok(Step {

@@ -50,6 +50,11 @@ def unitLine (program : List (Char × Pipeline.Ends)) : String :=
   | none, some first, some last => s!"{name} {unitName first.input} {unitName last.output}"
   | _, _, _ => name
 
+/-- All lists of `n` operations out of two operations and their inverses. -/
+def chains : Nat → List (List Int)
+  | 0 => [[]]
+  | n + 1 => (chains n).flatMap fun start => [1, -1, 2, -2].map fun step => start ++ [step]
+
 def main (arguments : List String) : IO UInt32 := do
   let [directory] := arguments | do
     IO.eprintln "usage: cases <directory>"
@@ -61,4 +66,6 @@ def main (arguments : List String) : IO UInt32 := do
     ([2, 3, 4].flatMap orders |>.map axisLine)
   write "units.txt" "Steps, then input and output units, or the mismatch."
     ([1, 2, 3, 4].flatMap programs |>.map unitLine)
+  write "joined.txt" "Joined operations, then those that are left."
+    ([1, 2, 3, 4, 5].flatMap chains |>.map fun list => s!"{joined list} {joined (Join.join list)}")
   return 0

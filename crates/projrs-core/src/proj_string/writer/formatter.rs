@@ -191,9 +191,12 @@ impl ProjStringWriter {
         self.legacy_context
     }
 
-    /// Sets whether old names for datums are used.
+    /// Sets whether the PROJ strings of CRSs become steps of an operation, as
+    /// for the first versions of `proj_create_crs_to_crs`. Datums then have old
+    /// names, and the caller adds the units and axis order of geographic CRSs.
     pub fn set_legacy_context(&mut self, legacy_context: bool) {
         self.legacy_context = legacy_context;
+        self.crs_export = legacy_context;
     }
 
     /// Sorts the parameters of each step when the text is finished.

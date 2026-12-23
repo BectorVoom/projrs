@@ -75,6 +75,8 @@ fn round_trip(operation: &dyn Operation, point: Coord) -> f64 {
     distance(back, point)
 }
 
+// Upstream: gie_self_tests.cpp gie.horner_selftest
+// Upstream: gie_self_tests.cpp gie.horner_only_fwd_selftest
 #[test]
 fn real_polynomials() {
     let point = Coord::from_xy(878_354.853_9, 6_125_305.424_5);
@@ -82,6 +84,7 @@ fn real_polynomials() {
     assert!(round_trip(&create(TC32_FORWARD), point) <= 0.01);
 }
 
+// Upstream: gie_self_tests.cpp gie.horner_selftest
 #[test]
 fn complex_polynomials() {
     let local = Coord::from_xy(495_136.854_4, 6_130_821.294_5);
@@ -94,6 +97,7 @@ fn complex_polynomials() {
     }
 }
 
+// Upstream: gie_self_tests.cpp gie.horner_only_fwd_selftest
 #[test]
 fn an_iterated_inverse() {
     let operation = create(HATT);

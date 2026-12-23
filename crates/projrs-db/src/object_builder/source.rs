@@ -14,7 +14,7 @@ use crate::identify::AuthorityCatalog;
 use crate::row::{RowSource, TableId};
 use crate::search::{AliasOrigin, NameQuery, NameTable, ObjectType};
 
-use super::ObjectCatalog;
+use super::{ObjectCatalog, cached_search};
 
 const DATUMS: NameTable = NameTable::Table(TableId::GeodeticDatum);
 
@@ -211,8 +211,12 @@ impl<R: RowSource> AliasSource for ObjectCatalog<R> {
     }
 
     fn datum_aliases_by_name(&self, name: &str) -> Vec<String> {
-        self.search("")
-            .aliases_of_name(DATUMS, name, None)
-            .unwrap_or_default()
+        cached_search(
+            &self.cache,
+            name.to_owned(),
+            |cache| &mut cache.datum_aliases,
+            || self.search("").aliases_of_name(DATUMS, name, None),
+        )
+        .unwrap_or_default()
     }
 }

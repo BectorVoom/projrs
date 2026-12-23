@@ -22,6 +22,7 @@ const DEFAULT_PHASE: u8 = 5;
 
 /// Upstream files in `PROJ/test/unit` whose tests are listed.
 const FILES: &[&str] = &[
+    "gie_self_tests.cpp",
     "test_c_api.cpp",
     "test_common.cpp",
     "test_coordinates.cpp",
@@ -30,6 +31,8 @@ const FILES: &[&str] = &[
     "test_factory.cpp",
     "test_io.cpp",
     "test_metadata.cpp",
+    "test_operation.cpp",
+    "test_operationfactory.cpp",
     "test_util.cpp",
 ];
 
@@ -196,6 +199,7 @@ fn mark_ported(coverage: &mut TestCoverage, ported: &BTreeMap<(String, String), 
         for (name, test) in tests {
             if let Some(rust_tests) = ported.get(&(file.clone(), name.clone())) {
                 test.status = TestStatus::Done;
+                test.reason = None;
                 test.tests = rust_tests.iter().cloned().collect();
             }
         }

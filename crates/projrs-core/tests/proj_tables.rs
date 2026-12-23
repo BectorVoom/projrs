@@ -28,6 +28,7 @@ fn rows(file: &str, start: &str) -> Vec<Vec<String>> {
         .collect()
 }
 
+// Upstream: gie_self_tests.cpp gie.list_functions
 #[test]
 fn ellipsoids() {
     let expected = rows("ellps.cpp", "pj_ellps[] =");
@@ -47,6 +48,7 @@ fn ellipsoids() {
     }
 }
 
+// Upstream: gie_self_tests.cpp gie.list_functions
 #[test]
 fn prime_meridians() {
     let expected = rows("datums.cpp", "pj_prime_meridians[] =");

@@ -31,6 +31,7 @@ fn catalog() -> Arc<dyn OperationCatalog> {
     sqlite
 }
 
+// Upstream: test_operation.cpp operation.normalizeForVisualization
 #[test]
 fn swapped_ends_leave_no_steps() {
     let catalog = catalog();
@@ -61,6 +62,7 @@ fn swapped_ends_leave_no_steps() {
     }
 }
 
+// Upstream: test_operation.cpp operation.normalizeForVisualization
 #[test]
 fn nothing_to_swap() {
     let catalog = catalog();
@@ -68,6 +70,7 @@ fn nothing_to_swap() {
     assert_eq!(operation.normalize_axis_order().unwrap(), operation);
 }
 
+// Upstream: test_operation.cpp operation.normalizeForVisualization
 #[test]
 fn from_a_compound_crs() {
     let catalog = catalog();
@@ -79,10 +82,15 @@ fn from_a_compound_crs() {
         ],
     )
     .unwrap();
-    let planner = builder(&catalog, "EPSG").use_proj_grid_names(false).build();
-    let operations = planner
-        .operations(&source.into(), &crs(&catalog, "EPSG:4979"))
-        .unwrap();
+    let source = Crs::from(source);
+    let target = crs(&catalog, "EPSG:4979");
+    let find = |has_proj_names| {
+        let planner = builder(&catalog, "EPSG")
+            .use_proj_grid_names(has_proj_names)
+            .build();
+        planner.operations(&source, &target).unwrap()
+    };
+    let operations = find(false);
     assert!(operations.len() >= 3);
     // Upstream writes `us_nga_egm08_25.tif`, because its writer looks up the grid
     // in the database. Here, only the planner renames grids.
@@ -93,9 +101,18 @@ fn from_a_compound_crs() {
          +grids=Und_min2.5x2.5_egm2008_isw=82_WGS84_TideFree +multiplier=1 +step \
          +proj=unitconvert +xy_in=rad +xy_out=deg"
     );
+    // The same operation with PROJ's names comes first, as in upstream.
+    let renamed = &find(true)[0];
+    assert_eq!(name(renamed), name(&operations[1]));
+    assert_eq!(
+        proj(&renamed.normalize_axis_order().unwrap()),
+        "+proj=pipeline +step +proj=unitconvert +xy_in=deg +xy_out=rad +step +proj=vgridshift \
+         +grids=us_nga_egm08_25.tif +multiplier=1 +step +proj=unitconvert +xy_in=rad +xy_out=deg"
+    );
 }
 
 /// A height has no horizontal axes, so the other end decides for both.
+// Upstream: test_operation.cpp operation.normalizeForVisualization
 #[test]
 fn heights_follow_the_other_end() {
     let catalog = catalog();

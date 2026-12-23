@@ -20,6 +20,7 @@ mod source;
 mod system;
 
 use std::collections::HashMap;
+use std::hash::Hash;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 
 use projrs_core::catalog::{AuthorityCode, Catalog, CatalogError, ObjectKind};
@@ -216,6 +217,51 @@ struct Cache {
     projected_crs: HashMap<Key, Arc<projrs_core::crs::ProjectedCrs>>,
     derived_crs: HashMap<Key, Arc<projrs_core::crs::DerivedProjectedCrs>>,
     compound_crs: HashMap<Key, Arc<projrs_core::crs::CompoundCrs>>,
+    /// The geodetic CRSs on a datum, by the authority of the search and the
+    /// datum.
+    crs_on_datum: HashMap<(String, AuthorityCode), Vec<AuthorityCode>>,
+    /// The aliases of the datum with a name.
+    datum_aliases: HashMap<String, Vec<String>>,
+}
+
+/// How many results of a search are kept. Their keys can come from a user.
+const MAX_CACHED_SEARCHES: usize = 4096;
+
+impl<R: RowSource> ObjectCatalog<R> {
+    /// The geodetic CRSs on a datum, of any kind.
+    fn crs_ids_on_datum(
+        &self,
+        authority: &str,
+        datum: &AuthorityCode,
+    ) -> Result<Vec<AuthorityCode>, CatalogError> {
+        cached_search(
+            &self.cache,
+            (authority.to_owned(), datum.clone()),
+            |cache| &mut cache.crs_on_datum,
+            || self.search(authority).geodetic_ids_from_datum(datum, ""),
+        )
+        .map_err(source)
+    }
+}
+
+/// Returns the stored result of a search, or runs it.
+fn cached_search<K: Eq + Hash, T: Clone>(
+    cache: &Mutex<Cache>,
+    key: K,
+    field: impl Fn(&mut Cache) -> &mut HashMap<K, T>,
+    search: impl FnOnce() -> Result<T, DatabaseError>,
+) -> Result<T, DatabaseError> {
+    if let Some(found) = field(&mut lock(cache)).get(&key) {
+        return Ok(found.clone());
+    }
+    let found = search()?;
+    let mut cache = lock(cache);
+    let entries = field(&mut cache);
+    if entries.len() >= MAX_CACHED_SEARCHES {
+        entries.clear();
+    }
+    entries.insert(key, found.clone());
+    Ok(found)
 }
 
 /// A cache key.

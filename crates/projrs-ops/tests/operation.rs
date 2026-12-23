@@ -24,6 +24,7 @@ fn xy_gap(first: Coord, second: Coord) -> f64 {
     hypot(first.x - second.x, first.y - second.y)
 }
 
+// Upstream: gie_self_tests.cpp gie.cart_selftest
 #[test]
 fn utm_keeps_a_point_on_a_round_trip() {
     let operation = operation("+proj=utm; +zone=32; +ellps=GRS80");
@@ -34,6 +35,7 @@ fn utm_keeps_a_point_on_a_round_trip() {
     assert!(xy_gap(again, there) <= 2e-9);
 }
 
+// Upstream: gie_self_tests.cpp gie.cart_selftest
 #[test]
 fn cart_keeps_height_on_a_round_trip() {
     let operation = operation("+proj=cart +ellps=GRS80");
@@ -47,8 +49,18 @@ fn cart_keeps_height_on_a_round_trip() {
     assert!(major * (back.x - start.x).abs() <= 4e-9);
     assert!(major * (back.y - start.y).abs() <= 4e-9);
     assert!((back.z - start.z).abs() <= 4e-9);
+    let start = operation.forward(start).unwrap();
+    let mut there = start;
+    for _ in 0..10_000 {
+        there = operation
+            .forward(operation.inverse(there).unwrap())
+            .unwrap();
+    }
+    let gap = hypot(xy_gap(there, start), there.z - start.z);
+    assert!(gap <= 4e-9, "{gap}");
 }
 
+// Upstream: gie_self_tests.cpp gie.cart_selftest
 #[test]
 fn cart_survives_the_poles() {
     let operation = operation("+proj=cart +ellps=GRS80");
@@ -64,13 +76,32 @@ fn cart_survives_the_poles() {
     assert!((back.z - south.z).abs() <= 4e-9);
 }
 
+// Upstream: gie_self_tests.cpp gie.io_predicates
 #[test]
 fn cart_reads_angles_and_writes_lengths() {
     let operation = operation("+proj=cart +ellps=GRS80");
     assert_eq!(operation.input_units(), IoUnits::Radians);
     assert_eq!(operation.output_units(), IoUnits::Cartesian);
+    let angles = self::operation(
+        "+proj=molodensky +a=6378160 +rf=298.25 +da=-23 +df=-8.120449e-8 +dx=-134 +dy=-48 \
+         +dz=149 +abridged",
+    );
+    assert_eq!(angles.input_units(), IoUnits::Radians);
+    assert_eq!(angles.output_units(), IoUnits::Radians);
+    let lengths = self::operation(
+        "+proj=helmert +x=0.0127 +y=0.0065 +z=-0.0209 +s=0.00195 +rx=-0.00039 +ry=0.00080 \
+         +rz=-0.00114 +dx=-0.0029 +dy=-0.0002 +dz=-0.0006 +ds=0.00001 +drx=-0.00011 \
+         +dry=-0.00019 +drz=0.00007 +t_epoch=1988.0 +convention=coordinate_frame",
+    );
+    assert_ne!(lengths.input_units(), IoUnits::Radians);
+    assert_ne!(lengths.output_units(), IoUnits::Radians);
+    // The default is GRS80.
+    let ellipsoid = lengths.ellipsoid();
+    assert_eq!(ellipsoid.semi_major(), 6_378_137.0);
+    assert_eq!(ellipsoid.flattening(), 1.0 / 298.257_222_101);
 }
 
+// Upstream: gie_self_tests.cpp gie.io_predicates
 #[test]
 fn nan_stays_nan() {
     let operation = operation("+proj=merc +ellps=WGS84");
@@ -81,6 +112,7 @@ fn nan_stays_nan() {
     assert!(back.x.is_nan() && back.y.is_nan() && back.z.is_nan() && back.t.is_nan());
 }
 
+// Upstream: gie_self_tests.cpp gie.list_functions
 #[test]
 fn operations_are_listed_once() {
     let names: Vec<_> = projrs_ops::operations().map(|found| found.name).collect();

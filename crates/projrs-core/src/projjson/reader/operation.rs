@@ -10,11 +10,13 @@ use super::member::{
     Details, Object, details, details_without_name, integer, measure, object, objects, optional,
     properties, text,
 };
-use super::{Read, State, checked};
+use super::{ProjJsonObject, Read, State, checked, error};
+use crate::ParseErrorKind;
 use crate::catalog::lookup::Lookup;
 use crate::conversion::{
-    Conversion, Epochs, OperationMethod, OperationParameter, OperationParameterValue,
-    ParameterValue, Transformation, epochs_from_name, is_crs_code_parameter,
+    ConcatenatedOperation, Conversion, ConversionOperation, CoordinateOperation, Epochs,
+    OperationMethod, OperationParameter, OperationParameterValue, ParameterValue, Transformation,
+    epochs_from_name, fix_steps, is_crs_code_parameter,
 };
 use crate::crs::{BoundCrs, Crs};
 use crate::metadata::PositionalAccuracy;
@@ -127,6 +129,42 @@ impl State<'_> {
         }
         let add = Transformation::with_domain;
         Ok(Details::add_domains(details.domains, transformation, add))
+    }
+
+    /// Reads a chain of operations, and gives its steps their CRSs and
+    /// directions.
+    pub(super) fn concatenated(&mut self, json: &Object) -> Read<ConcatenatedOperation> {
+        let source = Arc::new(self.crs(object(json, "source_crs")?)?);
+        let target = Arc::new(self.crs(object(json, "target_crs")?)?);
+        let mut steps = Vec::new();
+        for step in objects(json, "steps")? {
+            steps.push(match self.object(step)? {
+                ProjJsonObject::Conversion(conversion) => {
+                    CoordinateOperation::Conversion(ConversionOperation::new(conversion))
+                }
+                ProjJsonObject::InverseConversion(operation) => operation,
+                ProjJsonObject::Transformation(operation) => {
+                    CoordinateOperation::Transformation(operation)
+                }
+                ProjJsonObject::PointMotion(operation) => {
+                    CoordinateOperation::PointMotion(operation)
+                }
+                ProjJsonObject::ConcatenatedOperation(chain) => {
+                    CoordinateOperation::Concatenated(chain)
+                }
+                _ => return Err(error(ParseErrorKind::UnexpectedContent)),
+            });
+        }
+        checked(fix_steps(&source, &target, &mut steps, true))?;
+        let accuracies = optional(json, "accuracy", text)?
+            .map(PositionalAccuracy::new)
+            .into_iter()
+            .collect();
+        let details = details(json)?;
+        let chain = ConcatenatedOperation::new(details.properties, steps, accuracies);
+        let chain = checked(chain)?;
+        let add = ConcatenatedOperation::with_domain;
+        Ok(Details::add_domains(details.domains, chain, add))
     }
 
     pub(super) fn bound_crs(&mut self, json: &Object) -> Read<BoundCrs> {

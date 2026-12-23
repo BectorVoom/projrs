@@ -161,6 +161,23 @@ impl Candidates {
     /// Position of the best operation for the point, without the `excluded` ones.
     #[must_use]
     pub fn best(&self, is_forward: bool, coord: Coord, excluded: &[usize]) -> Option<usize> {
+        self.find(is_forward, coord, |index, candidate| {
+            !excluded.contains(&index) && (self.only_best || candidate.operation.is_some())
+        })
+    }
+
+    /// Position of the best operation for the point, also if it cannot run.
+    #[must_use]
+    pub fn suggested(&self, is_forward: bool, coord: Coord) -> Option<usize> {
+        self.find(is_forward, coord, |_, _| true)
+    }
+
+    fn find(
+        &self,
+        is_forward: bool,
+        coord: Coord,
+        is_allowed: impl Fn(usize, &Candidate) -> bool,
+    ) -> Option<usize> {
         let mut best: Option<(usize, &Candidate)> = None;
         for (index, candidate) in self.list.iter().enumerate() {
             let extent = if is_forward {
@@ -168,9 +185,7 @@ impl Candidates {
             } else {
                 &candidate.target
             };
-            let is_usable = self.only_best || candidate.operation.is_some();
-            if !excluded.contains(&index)
-                && is_usable
+            if is_allowed(index, candidate)
                 && extent.contains(coord)
                 && best.is_none_or(|(_, best)| candidate.replaces(best))
             {

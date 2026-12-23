@@ -118,7 +118,10 @@ impl Session<'_> {
         };
         if vertical(source) || vertical(target) {
             if results.is_empty() {
-                had_direct |= self.direct_with_height(source, target, results)?;
+                // Upstream's second search overwrites the flag.
+                if let Some(found) = self.direct_with_height(source, target, results)? {
+                    had_direct = found;
+                }
             }
             if results.is_empty() {
                 self.search_heights(source, target, results)?;
@@ -233,13 +236,13 @@ impl Session<'_> {
     }
 
     /// For a geographic 2D CRS and a vertical CRS, the operations of the
-    /// geographic 3D CRS.
+    /// geographic 3D CRS. `None` for other pairs.
     fn direct_with_height(
         &mut self,
         source: &Arc<Crs>,
         target: &Arc<Crs>,
         results: &mut Vec<CoordinateOperation>,
-    ) -> Result<bool, PlannerError> {
+    ) -> Result<Option<bool>, PlannerError> {
         let is_flat = |crs: &Crs| {
             matches!(
                 crs,
@@ -257,13 +260,13 @@ impl Session<'_> {
             let target = raised(self, target)?;
             self.direct(source, &target)?
         } else {
-            return Ok(false);
+            return Ok(None);
         };
         results.extend(
             found
                 .iter()
                 .map(|operation| make::with_crs(operation, source, target)),
         );
-        Ok(had_direct)
+        Ok(Some(had_direct))
     }
 }

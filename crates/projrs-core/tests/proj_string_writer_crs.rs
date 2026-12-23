@@ -159,8 +159,7 @@ fn ntf_paris_writes_ellipsoid_and_meridian() {
 }
 
 // Upstream: test_crs.cpp crs.projectedCRS_as_PROJ_string
-// Partial: the operation needs a search; the same steps run in
-// utm_operation_writes_source_and_target.
+// The operation is checked in projrs-db/tests/crs_operations.rs.
 #[test]
 fn projected_crs_writes_utm() {
     let crs = projected();
@@ -513,7 +512,7 @@ fn wkt1_vertical_datum_extension_writes_grids() {
 }
 
 // Upstream: test_crs.cpp crs.geocentricCRS_non_meter_unit_as_PROJ_string
-// Partial: only the error for a non-metre unit in a CRS is checked.
+// The operation is checked in projrs-db/tests/crs_operations.rs.
 #[test]
 fn geocentric_crs_with_kilometre_unit_fails() {
     use projrs_core::coordinate_system::{Axis, AxisDirection, CoordinateSystemKind};
@@ -533,8 +532,7 @@ fn geocentric_crs_with_kilometre_unit_fails() {
 }
 
 // Upstream: test_crs.cpp crs.boundCRS_nadcon_to_PROJ_string_usePROJAlternativeGridNames_false
-// Partial: the grid name comes from the database upstream; the export is
-// checked here with that name.
+// The grid name is given here; upstream reads it from the database.
 #[test]
 fn bound_crs_with_nadcon_grids_writes() {
     use projrs_core::conversion::{
@@ -570,8 +568,7 @@ fn bound_crs_with_nadcon_grids_writes() {
 }
 
 // Upstream: test_crs.cpp crs.derivedGeographicCRS_to_PROJ
-// Partial: the operation half is checked on the conversion with both CRSs,
-// without the operation search of upstream.
+// The planner's operation is checked in projrs-db/tests/crs_operations.rs.
 #[test]
 fn derived_geographic_crs_writes_ob_tran() {
     let crs = WktReader::new()
@@ -625,8 +622,7 @@ fn derived_geographic_crs_writes_ob_tran() {
 }
 
 // Upstream: test_crs.cpp crs.derivedGeographicCRS_with_affine_transform_to_PROJ
-// Partial: only the affine step is checked; the operation half needs a
-// search.
+// The planner's operation is checked in projrs-db/tests/crs_operations.rs.
 #[test]
 fn derived_geographic_affine_conversion_writes() {
     let crs = WktReader::new()

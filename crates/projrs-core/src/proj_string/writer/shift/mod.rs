@@ -305,6 +305,29 @@ pub(super) fn write_shift(
             write_vertical_offset(conversion, code, ends, writer)?;
         }
         9615 | 9614 => return write_grid(conversion, writer, ends, interpolation, epochs),
+        // The method of an inverse that was read on its own.
+        _ if matches!(
+            name.to_ascii_lowercase().as_str(),
+            "inverse of geographic3d to gravityrelatedheight"
+                | "inverse of geog3d to geog2d+gravityrelatedheight"
+        ) =>
+        {
+            let source = match source {
+                Some(Crs::Compound(compound)) => compound.components().get(1).map(AsRef::as_ref),
+                other => other,
+            };
+            let Some(Crs::Vertical(source)) = source else {
+                return Err(unsupported());
+            };
+            let height = si(conversion, GEOID_HEIGHT);
+            writer.start_inversion();
+            write_height_unit(source, writer);
+            writer.stop_inversion();
+            if height != 0.0 {
+                writer.add_step("affine");
+                writer.add_number("zoff", height);
+            }
+        }
         _ => {
             if matches!(code, 1136 | 1131)
                 || lower.starts_with("geographic3d to gravityrelatedheight")

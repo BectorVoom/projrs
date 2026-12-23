@@ -7,6 +7,7 @@
 use projrs_core::conversion::{
     ConcatenatedOperation, Conversion, CoordinateOperation, ParameterValue, Transformation,
 };
+use projrs_core::proj_string::{ProjStringExport, ProjStringOptions};
 use projrs_core::wkt::{WktExport, WktOptions, WktVersion};
 use projrs_db::object_builder::ObjectCatalog;
 
@@ -38,6 +39,10 @@ pub fn conversion(operation: &CoordinateOperation) -> &Conversion {
         CoordinateOperation::Conversion(conversion) => conversion.conversion(),
         other => panic!("{other:?}"),
     }
+}
+
+pub fn proj_string(operation: &CoordinateOperation) -> String {
+    operation.to_proj_string(&ProjStringOptions::new()).unwrap()
 }
 
 pub fn wkt(transformation: &Transformation) -> String {

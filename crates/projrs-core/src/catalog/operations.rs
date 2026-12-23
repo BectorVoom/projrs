@@ -140,6 +140,18 @@ pub trait OperationCatalog: NameCatalog + CrsSource + AliasSource {
         use_proj_grid_names: bool,
     ) -> Result<Vec<CoordinateOperation>, CatalogError>;
 
+    /// The transformations that use a grid file with this PROJ name, in the
+    /// order of authority and code.
+    ///
+    /// Upstream: `DatabaseContext::getTransformationsForGridName`.
+    ///
+    /// # Errors
+    /// Returns [`CatalogError`] if the rows cannot be read.
+    fn transformations_for_grid(
+        &self,
+        name: &str,
+    ) -> Result<Vec<CoordinateOperation>, CatalogError>;
+
     /// The point motions of the CRSs on the datum of a CRS, without the
     /// deprecated ones. An empty authority means all.
     ///

@@ -199,6 +199,46 @@ impl CoordinateOperation {
         operation
     }
 
+    /// The operations that a planner put together into this one, in the order
+    /// in which they are used. Only an operation from a PROJ string can have
+    /// them: the steps of a chain are in [`Self::Concatenated`].
+    ///
+    /// They tell where the operation comes from. A chain of them need not give
+    /// the same coordinates.
+    ///
+    /// # Errors
+    /// Returns an error if one of them cannot be inverted.
+    pub fn constituents(&self) -> Result<Vec<Self>, CoreError> {
+        let Self::ProjBased(operation) = self else {
+            return Ok(Vec::new());
+        };
+        if operation.has_inverse_constituents {
+            let backwards = operation.constituents.iter().rev();
+            backwards.map(Self::inverse).collect()
+        } else {
+            Ok(operation.constituents.clone())
+        }
+    }
+
+    /// The transformation, in the form that a [`BoundCrs`] can hold. The
+    /// inverse of a Helmert transformation with 7 parameters gets the negated
+    /// parameters, which is not exact.
+    ///
+    /// [`BoundCrs`]: crate::crs::BoundCrs
+    #[must_use]
+    pub fn bound_transformation(&self) -> Option<Transformation> {
+        match self {
+            Self::Transformation(operation) => Some(operation.clone()),
+            Self::Inverse(forward) => match &**forward {
+                Self::Transformation(operation) => {
+                    inversion::approximate_inverse(operation, self.properties())
+                }
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
     /// The conversion, also of an inverse conversion.
     #[must_use]
     pub fn as_conversion(&self) -> Option<&Conversion> {
@@ -331,7 +371,13 @@ impl CoordinateOperation {
                         .zip(b.operations())
                         .all(|(a, b)| a.is_equivalent_to(b, criterion))
             }
-            (Self::Inverse(a), Self::Inverse(b)) => a.is_equivalent_to(b, criterion),
+            // Upstream compares the names of inverses as well, so transformations
+            // with the same values between other CRSs stay apart.
+            (Self::Inverse(a), Self::Inverse(b)) => {
+                self.properties()
+                    .is_equivalent_to(&other.properties(), criterion)
+                    && a.is_equivalent_to(b, criterion)
+            }
             _ => false,
         }
     }
@@ -614,6 +660,9 @@ pub struct ProjBasedOperation {
     pub(super) version: Option<String>,
     pub(super) ballpark: bool,
     pub(super) epochs: Epochs,
+    /// What the operation was made from, before any inversion.
+    pub(super) constituents: Vec<CoordinateOperation>,
+    pub(super) has_inverse_constituents: bool,
 }
 
 impl ProjBasedOperation {
@@ -666,6 +715,8 @@ impl ProjBasedOperation {
             version: None,
             ballpark: false,
             epochs: Epochs::NONE,
+            constituents: Vec::new(),
+            has_inverse_constituents: false,
         })
     }
 
@@ -690,6 +741,15 @@ impl ProjBasedOperation {
     #[must_use]
     pub fn with_interpolation_crs(mut self, crs: Arc<Crs>) -> Self {
         self.interpolation = Some(crs);
+        self
+    }
+
+    /// Sets the operations that this one was made from, in the order in which
+    /// they are used.
+    #[must_use]
+    pub fn with_constituents(mut self, constituents: Vec<CoordinateOperation>) -> Self {
+        self.constituents = constituents;
+        self.has_inverse_constituents = false;
         self
     }
 

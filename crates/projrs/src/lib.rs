@@ -10,7 +10,9 @@
 #![deny(unsafe_code)]
 
 mod context;
+mod crs_factors;
 mod error;
+mod info;
 mod resources;
 mod transformer;
 
@@ -23,10 +25,12 @@ pub mod testing {
     pub use crate::context::builder_from_env;
     pub use crate::transformer::{bounds, candidates};
 }
+pub use crs_factors::CrsFactors;
 pub use error::Error;
+pub use info::{InitInfo, PROJ_VERSION};
 pub use projrs_core::file_system::{Access, File, FileFinder, FileSystem, StdFileSystem};
 pub use projrs_core::{Coord, DEG_TO_RAD, Ellipsoid, IoUnits, Operation, TransformError};
-pub use projrs_ops::{NoResources, ProjOperation, Resources, projection};
+pub use projrs_ops::{Factors, NoResources, ProjOperation, Resources, projection};
 pub use transformer::bounds::Bounds;
 pub use transformer::{
     AreaOfInterest, BatchError, Direction, PlannedOperation, Transformer, TransformerBuilder,

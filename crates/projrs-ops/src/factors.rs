@@ -62,6 +62,23 @@ impl ProjOperation {
     /// Returns [`TransformError::InvalidCoordinate`] if the point is not a
     /// valid longitude and latitude, or if the derivatives fail there.
     pub fn factors(&self, point: Coord) -> Result<Factors, TransformError> {
+        self.measure(point, 1.0 / self.step().frame.to_metre)
+    }
+
+    /// As [`Self::factors`], for a pipeline whose output has another unit than
+    /// the metre. Other operations know their unit, so they ignore it.
+    ///
+    /// # Errors
+    /// As [`Self::factors`].
+    pub fn factors_with_output_unit(
+        &self,
+        point: Coord,
+        metres_per_unit: f64,
+    ) -> Result<Factors, TransformError> {
+        self.measure(point, metres_per_unit)
+    }
+
+    fn measure(&self, point: Coord, pipeline_scale: f64) -> Result<Factors, TransformError> {
         let step = self.step();
         let Action::Calculate(kernel) = &step.setup.action else {
             return Err(TransformError::OutsideDomain);
@@ -144,7 +161,7 @@ impl ProjOperation {
         dx_dphi /= step_size;
         dy_dlam /= step_size;
         if is_pipeline {
-            let undo = 1.0 / frame.ellipsoid.semi_major() / frame.to_metre;
+            let undo = 1.0 / frame.ellipsoid.semi_major() * pipeline_scale;
             dx_dlam *= undo;
             dx_dphi *= undo;
             dy_dlam *= undo;
@@ -173,7 +190,8 @@ impl ProjOperation {
         let major = (sum + 2.0 * areal).sqrt();
         let rest = sum - 2.0 * areal;
         let minor = if rest > 0.0 { rest.sqrt() } else { 0.0 };
-        let distortion = 2.0 * clamped_asin(minor / major);
+        let (major, minor) = (0.5 * (major + minor), 0.5 * (major - minor));
+        let distortion = 2.0 * clamped_asin((major - minor) / (major + minor));
         Ok(Factors {
             meridional_scale: meridian,
             parallel_scale: parallel,
@@ -181,8 +199,8 @@ impl ProjOperation {
             angular_distortion: distortion,
             meridian_parallel_angle: angle,
             meridian_convergence: convergence,
-            tissot_semimajor: 0.5 * (major + minor),
-            tissot_semiminor: 0.5 * (major - minor),
+            tissot_semimajor: major,
+            tissot_semiminor: minor,
             dx_dlam,
             dx_dphi,
             dy_dlam,

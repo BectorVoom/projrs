@@ -5,7 +5,10 @@
 
 use std::collections::BTreeSet;
 
-use projrs_core::conversion::{CoordinateOperation, OperationMethod, ParameterValue};
+pub(super) use projrs_core::conversion::join::{
+    Area, accuracy, area_of, common_area, sum_of_accuracies,
+};
+use projrs_core::conversion::{CoordinateOperation, ParameterValue};
 use projrs_core::crs::Crs;
 use projrs_core::float_math;
 use projrs_core::metadata::Extent;
@@ -16,19 +19,12 @@ use projrs_core::unit::UnitOfMeasure;
 
 /// Whether an operation is a conversion, maybe used backwards.
 pub(super) fn is_conversion(operation: &CoordinateOperation) -> bool {
-    match operation {
-        CoordinateOperation::Conversion(_) => true,
-        CoordinateOperation::Inverse(forward) => is_conversion(forward),
-        _ => false,
-    }
+    operation.is_conversion()
 }
 
 /// The steps of a concatenated operation.
 pub(super) fn steps(operation: &CoordinateOperation) -> Option<&[CoordinateOperation]> {
-    match operation {
-        CoordinateOperation::Concatenated(chain) => Some(chain.operations()),
-        _ => None,
-    }
+    operation.steps()
 }
 
 /// The PROJ string, or `None` if the operation has none.
@@ -44,59 +40,8 @@ pub(super) fn proj_writer(text: &str) -> Option<ProjStringWriter> {
     Some(writer)
 }
 
-/// An area of use, or `Disjoint` if the areas of the steps have nothing in
-/// common.
-pub(super) enum Area {
-    Unknown,
-    Known(Extent),
-    Disjoint,
-}
-
-impl Area {
-    pub fn known(self) -> Option<Extent> {
-        match self {
-            Self::Known(extent) => Some(extent),
-            _ => None,
-        }
-    }
-}
-
-/// Upstream's `getExtent` of an operation. A conversion is used everywhere.
-pub(super) fn area_of(operation: &CoordinateOperation) -> Area {
-    if is_conversion(operation) {
-        return Area::Known(Extent::world());
-    }
-    if let Some(domain) = operation.domains().first() {
-        return domain
-            .domain_of_validity()
-            .map_or(Area::Unknown, |extent| Area::Known(extent.clone()));
-    }
-    steps(operation).map_or(Area::Unknown, common_area)
-}
-
 pub(super) fn extent_of(operation: &CoordinateOperation) -> Option<Extent> {
     area_of(operation).known()
-}
-
-/// The common area of the steps.
-pub(super) fn common_area(operations: &[CoordinateOperation]) -> Area {
-    let mut common: Option<Extent> = None;
-    for operation in operations {
-        match area_of(operation) {
-            Area::Disjoint => return Area::Disjoint,
-            Area::Unknown => {}
-            Area::Known(extent) => {
-                common = match common {
-                    None => Some(extent),
-                    Some(common) => match common.intersection(&extent) {
-                        Some(both) => Some(both),
-                        None => return Area::Disjoint,
-                    },
-                }
-            }
-        }
-    }
-    common.map_or(Area::Unknown, Area::Known)
 }
 
 /// The area of use of a CRS.
@@ -145,69 +90,6 @@ pub(super) fn pseudo_area(extent: Option<&Extent>) -> f64 {
     (east - area.west()) * (sine(area.north()) - sine(area.south()))
 }
 
-/// Upstream's `getAccuracy`: in metres, or -1 if it is not known.
-pub(super) fn accuracy(operation: &CoordinateOperation) -> f64 {
-    if is_conversion(operation) {
-        return 0.0;
-    }
-    match operation.accuracies().first() {
-        Some(accuracy) => accuracy.value().trim().parse().unwrap_or(-1.0),
-        None => steps(operation).map_or(-1.0, sum_of_accuracies),
-    }
-}
-
-/// The accuracy of operations that are used one after the other.
-pub(super) fn sum_of_accuracies(operations: &[CoordinateOperation]) -> f64 {
-    const ENSEMBLE_ETRS89: f64 = 0.1;
-    let mut total = -1.0;
-    let mut next = None;
-    let mut rest = operations.iter().peekable();
-    while let Some(operation) = rest.next() {
-        let own = next.take().unwrap_or_else(|| accuracy(operation));
-        if own < 0.0 {
-            return -1.0;
-        }
-        if total < 0.0 {
-            total = 0.0;
-        }
-        if own > 0.0
-            && let Some(following) = rest.peek()
-        {
-            let other = accuracy(following);
-            if other >= 0.0 {
-                next = Some(other);
-            }
-            // Two changes between realizations of ETRS89 count once.
-            if other > 0.0
-                && own.max(other) <= ENSEMBLE_ETRS89
-                && is_within_etrs89(operation, following)
-                && [operation, following]
-                    .iter()
-                    .any(|step| proj_string(step).as_deref() == Some("+proj=noop"))
-            {
-                total += own.max(other);
-                next = None;
-                rest.next();
-                continue;
-            }
-        }
-        total += own;
-    }
-    total
-}
-
-fn is_within_etrs89(first: &CoordinateOperation, second: &CoordinateOperation) -> bool {
-    let (Some(from), Some(middle), Some(to)) =
-        (first.source_crs(), first.target_crs(), second.target_crs())
-    else {
-        return false;
-    };
-    let middle = middle.properties().name();
-    (middle == "ETRS89" || middle.starts_with("ETRF"))
-        && from.properties().name().starts_with("ETRS89-")
-        && to.properties().name().starts_with("ETRS89-")
-}
-
 /// The names of the grid files that an operation reads.
 #[must_use]
 pub fn grid_names(operation: &CoordinateOperation) -> BTreeSet<String> {
@@ -243,48 +125,8 @@ fn add_grid_names(operation: &CoordinateOperation, names: &mut BTreeSet<String>)
     }
 }
 
-/// Whether an operation needs the epoch of each coordinate. Without one, a
-/// time-dependent Helmert transformation uses its central epoch. An operation
-/// that knows the epoch of its source coordinates does not need it.
+/// See [`CoordinateOperation::requires_input_time`].
 #[must_use]
 pub fn requires_input_time(operation: &CoordinateOperation) -> bool {
-    operation.source_epoch().is_none() && is_time_using(operation)
-}
-
-/// Upstream's flag, before the source epoch of the operation is taken into
-/// account. An inverse takes the flag of its forward operation.
-fn is_time_using(operation: &CoordinateOperation) -> bool {
-    match operation {
-        CoordinateOperation::Transformation(operation)
-        | CoordinateOperation::PointMotion(operation) => is_time_dependent(operation.method()),
-        CoordinateOperation::Concatenated(operation) => {
-            operation.operations().iter().any(requires_input_time)
-        }
-        CoordinateOperation::Inverse(forward) => is_time_using(forward),
-        CoordinateOperation::ProjBased(operation) => {
-            ProjString::parse(operation.proj_string()).is_ok_and(|text| steps_need_time(&text))
-        }
-        _ => false,
-    }
-}
-
-/// Upstream's `PROJStringFormatter::requiresPerCoordinateInputTime`.
-fn steps_need_time(text: &ProjString) -> bool {
-    for step in &text.steps {
-        let has = |key: &str| step.parameters.iter().any(|found| found.key == key);
-        match step.name.as_str() {
-            "set" if !step.is_inverted && has("v_4") => return false,
-            "helmert" | "deformation" if has("t_epoch") => return true,
-            "defmodel" => return true,
-            _ => {}
-        }
-    }
-    false
-}
-
-fn is_time_dependent(method: &OperationMethod) -> bool {
-    let name = method.properties().name().to_ascii_lowercase();
-    name.contains("time dependent")
-        || name.contains("time-dependent")
-        || matches!(method.epsg_code(), Some(1053..=1058))
+    operation.requires_input_time()
 }

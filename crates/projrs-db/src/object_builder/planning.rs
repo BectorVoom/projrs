@@ -149,11 +149,7 @@ impl<R: RowSource> ObjectCatalog<R> {
     ) -> Result<Vec<CoordinateOperation>, CatalogError> {
         let mut ids = Vec::new();
         for datum in self.known_ids_of_datum(&crs.single_datum(), authority)? {
-            ids.extend(
-                self.search(authority)
-                    .geodetic_ids_from_datum(&datum, "")
-                    .map_err(source)?,
-            );
+            ids.extend(self.crs_ids_on_datum(authority, &datum)?);
         }
         if ids.is_empty() {
             return Ok(Vec::new());
@@ -542,10 +538,7 @@ impl<R: RowSource + Send + Sync> OperationCatalog for ObjectCatalog<R> {
         authority: &str,
         datum: &AuthorityCode,
     ) -> Result<Vec<AuthorityCode>, CatalogError> {
-        let mut ids = self
-            .search(authority)
-            .geodetic_ids_from_datum(datum, "")
-            .map_err(source)?;
+        let mut ids = self.crs_ids_on_datum(authority, datum)?;
         ids.sort_by(|a, b| {
             a.authority()
                 .cmp(b.authority())
@@ -578,6 +571,31 @@ impl<R: RowSource + Send + Sync> OperationCatalog for ObjectCatalog<R> {
                     id.code(),
                     use_proj_grid_names,
                 )?);
+            }
+        }
+        Ok(operations)
+    }
+
+    fn transformations_for_grid(
+        &self,
+        name: &str,
+    ) -> Result<Vec<CoordinateOperation>, CatalogError> {
+        let alternatives = self
+            .rows
+            .rows_by(IndexId::GridByProjName, &[Value::text(name)])
+            .map_err(source)?;
+        let mut names: HashSet<&str> = alternatives.iter().map(|row| text(row.value(0))).collect();
+        names.insert(name);
+        let position = TableId::GridTransformation.position("grid_name");
+        let mut operations = Vec::new();
+        for row in self
+            .rows
+            .scan(TableId::GridTransformation)
+            .map_err(source)?
+        {
+            if names.contains(text(row.value(position))) {
+                let id = id_at(&row, 0);
+                operations.push(self.coordinate_operation(id.authority(), id.code(), true)?);
             }
         }
         Ok(operations)

@@ -63,9 +63,6 @@ fn name(crs: &Crs) -> &str {
     crs.properties().name()
 }
 
-// Partial: the concatenated and other coordinate operations need Phase 2
-// (test_io.cpp 13764, 13774-13775, 14095-14104): `+proj=longlat` without
-// `+type=crs` is an operation.
 // Upstream: test_io.cpp io.createFromUserInput
 #[test]
 fn texts_without_a_catalog() {
@@ -83,6 +80,10 @@ fn texts_without_a_catalog() {
     ] {
         check_rejected(reader.read(text));
     }
+    assert!(matches!(
+        reader.read("+proj=longlat").unwrap(),
+        UserObject::Operation(_)
+    ));
     reader
         .read(
             " \n\t\rGEOGCRS[\"WGS 84\",\n    DATUM[\"World Geodetic System 1984\",\n        \
@@ -145,13 +146,15 @@ fn codes_and_urns() {
             read(&catalog, text);
         }
         read(&catalog, "urn:ogc:def:coordinateOperation:EPSG::1671");
-        // Not yet: joining operations into a new one.
         let text = "urn:ogc:def:coordinateOperation,coordinateOperation:EPSG::3895,\
                     coordinateOperation:EPSG::1618";
-        assert!(matches!(
-            try_read(&catalog, text),
-            Err(UserInputError::NeedsOperations)
-        ));
+        let UserObject::Operation(joined) = read(&catalog, text) else {
+            panic!("no operation");
+        };
+        assert_eq!(
+            joined.properties().name(),
+            "MGI (Ferro) to MGI (1) + MGI to WGS 84 (3)"
+        );
     }
 }
 

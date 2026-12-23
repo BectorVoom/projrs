@@ -349,6 +349,18 @@ impl<R: RowSource> Builder<'_, R> {
                     ConversionOperation::new(conversion).with_crs(source_crs, target_crs),
                 )
             }
+            WktObject::InverseConversion(mut operation) => {
+                if let Some(crs) = interpolation {
+                    operation.set_interpolation_crs(crs);
+                }
+                operation.set_crs(source_crs, target_crs);
+                operation
+            }
+            WktObject::ConcatenatedOperation(chain) => {
+                let mut operation = CoordinateOperation::Concatenated(chain);
+                operation.set_crs(source_crs, target_crs);
+                operation
+            }
             _ => {
                 let reason = "WKT string does not express a coordinate operation";
                 return Err(self.invalid(code, KIND, reason));

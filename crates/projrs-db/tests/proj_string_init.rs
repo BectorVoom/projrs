@@ -49,9 +49,7 @@ fn has_axes(crs: &Crs, expected: &CoordinateSystem) -> bool {
 }
 
 // Upstream: test_io.cpp io.projparse_init
-// Partial: the two operations, `+init=ITRF2000:ITRF2005` and the pipeline,
-// need coordinate operations (Phase 2). Upstream has 14 expectations in 7
-// blocks, and these two blocks have 4 of them.
+// The two operations are checked in proj_string_operations.rs.
 #[test]
 fn init_codes_are_read_with_the_axis_order_of_proj4() {
     let degree = CoordinateSystem::longitude_latitude(UnitOfMeasure::DEGREE);

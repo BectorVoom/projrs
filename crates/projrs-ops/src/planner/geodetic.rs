@@ -89,7 +89,7 @@ impl Session<'_> {
         const SAME_BODY_ERROR: f64 = 0.007;
         let (a, b) = (from.ellipsoid(), to.ellipsoid());
         let (body_a, body_b) = (a.celestial_body(), b.celestial_body());
-        if !(body_a == body_b && body_a != NON_EARTH) {
+        if !self.settings.ignore_celestial_body && !(body_a == body_b && body_a != NON_EARTH) {
             let (radius_a, radius_b) = (
                 a.semi_major_axis().si_value(),
                 b.semi_major_axis().si_value(),

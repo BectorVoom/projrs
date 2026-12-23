@@ -12,7 +12,7 @@ mod read_text;
 use export::{gdal, options};
 use projrs_core::crs::Crs;
 use projrs_core::unit::UnitOfMeasure;
-use projrs_core::wkt::{WktExport, WktOptions, WktReader, WktVersion};
+use projrs_core::wkt::{WktExport, WktObject, WktOptions, WktReader, WktVersion};
 use read_text::{catalogs, crs, geodetic, projected, wkt};
 
 #[track_caller]
@@ -517,5 +517,25 @@ fn projected_crs_with_a_geocentric_base_from_the_catalog() {
     ID["EPSG",5820]]"#;
         let crs = projected(crs(wkt(&catalog, text)));
         assert!(crs.base().is_geocentric());
+    }
+}
+
+// Upstream: test_io.cpp wkt_parse.COORDINATEOPERATION_with_interpolation_as_parameter
+#[test]
+fn interpolation_crs_of_a_transformation() {
+    let text = include_str!("data/interpolation_parameter.wkt");
+    let transformation = |reader: WktReader<'_>| match reader.read(text).unwrap().value {
+        WktObject::Transformation(transformation) => transformation,
+        other => panic!("{other:?}"),
+    };
+    let read = transformation(WktReader::new());
+    assert!(read.interpolation_crs().is_none());
+    assert_eq!(read.values().len(), 2);
+
+    // A catalog resolves the interpolation CRS EPSG:7886.
+    for catalog in catalogs() {
+        let read = transformation(WktReader::new().with_catalog(&catalog));
+        assert!(read.interpolation_crs().is_some());
+        assert_eq!(read.values().len(), 1);
     }
 }

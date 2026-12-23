@@ -41,9 +41,8 @@ fn code_of(crs: &Crs) -> Option<&str> {
 }
 
 // Upstream: test_c_api.cpp CApi.proj_create_from_database
-// Partial: the id and definition of proj_pj_info for the two coordinate
-// operations (lines 1094 to 1098 and 1112 to 1128) are PROJ strings of
-// operations, which come with Phase 2.
+// The definitions of the two operations are checked in the crate `projrs`, in
+// `definitions_of_operations_by_code`.
 #[test]
 fn objects_by_code() {
     for catalog in catalogs() {
@@ -264,8 +263,8 @@ fn remarks_of_operations() {
 }
 
 // Upstream: test_c_api.cpp CApi.proj_get_scope
-// Partial: the operation `+proj=noop` (lines 4757-4761) comes with the
-// operations of Phase 2.
+// The operation `+proj=noop` is checked in the crate `projrs`, in
+// `noop_has_no_scope`.
 #[test]
 fn scope_of_operations() {
     for catalog in catalogs() {

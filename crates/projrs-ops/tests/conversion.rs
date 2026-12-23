@@ -83,8 +83,7 @@ fn wrong_units_are_errors() {
     }
 }
 
-// PROJ/test/unit/gie_self_tests.cpp, unitconvert_selftest
-
+// Upstream: gie_self_tests.cpp gie.unitconvert_selftest
 #[test]
 fn times_go_forward_and_back() {
     for (units, input, expected) in [
@@ -102,8 +101,7 @@ fn times_go_forward_and_back() {
     }
 }
 
-// PROJ/test/unit/gie_self_tests.cpp, unitconvert_selftest_date
-
+// Upstream: gie_self_tests.cpp gie.unitconvert_selftest_date
 #[test]
 fn dates_and_decimal_years() {
     let operation = create("+proj=unitconvert +t_in=decimalyear +t_out=yyyymmdd");

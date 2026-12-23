@@ -8,8 +8,6 @@
 //!
 //! Coordinates can have epochs. If the source and the target epoch differ, the
 //! search uses the point motions of the catalog.
-//!
-//! Not supported yet: geoid models from PROJ.4 grids.
 
 mod bound;
 mod combine;
@@ -20,6 +18,7 @@ mod dispatch;
 mod epochs;
 mod filter;
 mod geodetic;
+mod identify;
 mod make;
 mod measures;
 mod pivot;
@@ -27,13 +26,15 @@ mod registry;
 mod resolve;
 mod settings;
 mod sort;
+mod to_wgs84;
 mod vertical;
 
 use std::sync::Arc;
 
 use projrs_core::conversion::CoordinateOperation;
 use projrs_core::coordinate_metadata::CoordinateMetadata;
-use projrs_core::crs::Crs;
+use projrs_core::crs::{BoundCrs, Crs};
+use projrs_core::identification::{Found, IdentifyCatalog};
 use thiserror::Error;
 
 pub use measures::{grid_names, requires_input_time};
@@ -110,6 +111,40 @@ impl OperationPlanner {
         settings.source_epoch = source.epoch();
         settings.target_epoch = target.epoch();
         resolve::operations(&settings, source.crs(), target.crs())
+    }
+
+    /// The CRS with its transformation to WGS 84, if the catalog has exactly
+    /// one that a `TOWGS84` or a geoid grid can hold. Otherwise the CRS itself.
+    ///
+    /// Of the settings, only the catalog, the grid check, and the use of
+    /// intermediate CRSs count.
+    ///
+    /// Upstream: `CRS::createBoundCRSToWGS84IfPossible`.
+    ///
+    /// # Errors
+    /// Returns [`PlannerError`] if the catalog cannot be read.
+    pub fn bound_to_wgs84(&self, crs: &Crs) -> Result<Crs, PlannerError> {
+        to_wgs84::bound(&self.settings, crs)
+    }
+
+    /// Lists catalog entries for a bound CRS, with a confidence from 0 to 100.
+    /// If the catalog has the same transformation to WGS 84, the entries get
+    /// it. [`BoundCrs::identify`] does not look for it.
+    ///
+    /// Of the settings, only the catalog, its authority, and the grid check
+    /// count.
+    ///
+    /// Upstream: `BoundCRS::identify`.
+    ///
+    /// # Errors
+    /// Returns [`PlannerError`] if a catalog cannot be read, or if the
+    /// operations of an entry cannot be found.
+    pub fn identify_bound(
+        &self,
+        crs: &BoundCrs,
+        catalog: &dyn IdentifyCatalog,
+    ) -> Result<Vec<Found>, PlannerError> {
+        identify::identify(&self.settings, crs, catalog)
     }
 }
 

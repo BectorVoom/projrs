@@ -75,6 +75,7 @@ struct Parts {
     domain: Option<ObjectDomain>,
     accuracy: f64,
     ballpark: bool,
+    constituents: Vec<CoordinateOperation>,
 }
 
 fn proj_based(
@@ -92,7 +93,8 @@ fn proj_based(
         writer,
         Arc::clone(source),
         Arc::clone(target),
-    )?;
+    )?
+    .with_constituents(parts.constituents);
     if let Some(domain) = parts.domain {
         operation = operation.with_domain(domain);
     }
@@ -180,6 +182,7 @@ pub(super) fn horizontal_then_vertical(
             domain: domain_of(extent_of(vertical)),
             accuracy,
             ballpark: vertical.has_ballpark_transformation(),
+            constituents: vec![vertical.clone()],
         };
         return proj_based(writer, parts, source, target);
     }
@@ -195,6 +198,7 @@ pub(super) fn horizontal_then_vertical(
         accuracy: sum_of_accuracies(&both),
         ballpark: horizontal.has_ballpark_transformation()
             || vertical.has_ballpark_transformation(),
+        constituents: both.to_vec(),
     };
     proj_based(writer, parts, source, target)
 }
@@ -305,6 +309,7 @@ pub(super) fn horizontal_around_vertical(
         ballpark: operations
             .iter()
             .any(CoordinateOperation::has_ballpark_transformation),
+        constituents: operations,
     };
     proj_based(writer, parts, source, target)
 }
@@ -325,6 +330,7 @@ pub(super) fn horizontal_without_vertical(
         domain: domain_of(common_area(&both).known()),
         accuracy: -1.0,
         ballpark: true,
+        constituents: both.to_vec(),
     };
     proj_based(writer, parts, source, target)
 }

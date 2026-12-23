@@ -9,6 +9,9 @@ use crate::datum::EnsembleProblem;
 #[derive(Clone, Copy, Debug, Error, PartialEq)]
 #[non_exhaustive]
 pub enum CoreError {
+    /// The areas of use of joined operations have nothing in common.
+    #[error("the areas of use of the operations have nothing in common")]
+    EmptyIntersection,
     /// The semi-major axis is not a positive finite number.
     #[error("semi-major axis {semi_major} must be positive and finite")]
     InvalidSemiMajorAxis {

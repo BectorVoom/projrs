@@ -6,12 +6,12 @@
 use std::sync::Arc;
 
 use super::property::Details;
-use super::{Read, State, checked, child_text, error, number, only_child, required};
-use crate::ParseErrorKind;
+use super::{Read, State, WktObject, checked, child_text, error, number, only_child, required};
 use crate::conversion::{
-    Conversion, Epochs, OperationMethod, OperationParameter, OperationParameterValue,
-    ParameterValue, Transformation, codes, epochs_from_name, is_crs_code_parameter, only_epsg_code,
-    parameter_name,
+    ConcatenatedOperation, Conversion, ConversionOperation, CoordinateOperation, Epochs,
+    OperationMethod, OperationParameter, OperationParameterValue, ParameterValue,
+    ProjBasedOperation, Transformation, codes, epochs_from_name, fix_steps, is_crs_code_parameter,
+    only_epsg_code, parameter_name,
 };
 use crate::crs::{BoundCrs, Crs};
 use crate::metadata::{Identifier, PositionalAccuracy, is_equivalent_name};
@@ -19,6 +19,7 @@ use crate::number_format::leading_integer;
 use crate::object::ObjectProperties;
 use crate::unit::{Measure, UnitKind, UnitOfMeasure};
 use crate::wkt::WktNode;
+use crate::{CoreError, ParseErrorKind};
 
 /// Parameters that have fixed units in an abridged transformation.
 static ABRIDGED_PARAMETERS: [(i32, UnitOfMeasure); 7] = [
@@ -269,6 +270,47 @@ impl State<'_> {
         ))
     }
 
+    /// Reads a chain of operations, and gives its steps their CRSs and
+    /// directions.
+    pub(super) fn concatenated(&mut self, node: &WktNode) -> Read<ConcatenatedOperation> {
+        let source = Arc::new(wrapped_crs(self, node, "SOURCECRS")?);
+        let target = Arc::new(wrapped_crs(self, node, "TARGETCRS")?);
+        let mut steps = Vec::new();
+        for child in node.children_named("STEP") {
+            let step =
+                only_child(child).ok_or_else(|| error(child, ParseErrorKind::WrongChildCount))?;
+            steps.push(match self.object(step)? {
+                WktObject::Conversion(conversion) => {
+                    CoordinateOperation::Conversion(ConversionOperation::new(conversion))
+                }
+                WktObject::InverseConversion(operation) => operation,
+                WktObject::Transformation(operation) => {
+                    CoordinateOperation::Transformation(operation)
+                }
+                WktObject::ProjBased(operation) => CoordinateOperation::ProjBased(operation),
+                WktObject::PointMotion(operation) => CoordinateOperation::PointMotion(operation),
+                WktObject::ConcatenatedOperation(chain) => CoordinateOperation::Concatenated(chain),
+                _ => return Err(error(step, ParseErrorKind::UnexpectedContent)),
+            });
+        }
+        checked(node, fix_steps(&source, &target, &mut steps, true))?;
+        let accuracies = child_text(node, "OPERATIONACCURACY")
+            .map(PositionalAccuracy::new)
+            .into_iter()
+            .collect();
+        let details = self.details(node)?;
+        let chain = ConcatenatedOperation::new(details.properties, steps, accuracies);
+        let mut chain = checked(node, chain)?;
+        if let Some(version) = details.version {
+            chain = chain.with_version(version);
+        }
+        Ok(Details::add_domains(
+            details.domains,
+            chain,
+            ConcatenatedOperation::with_domain,
+        ))
+    }
+
     pub(super) fn bound_crs(&mut self, node: &WktNode) -> Read<BoundCrs> {
         let abridged = required(node, &["ABRIDGEDTRANSFORMATION"])?;
         let method = self.method(abridged, &["METHOD"])?;
@@ -297,4 +339,31 @@ impl State<'_> {
             BoundCrs::with_domain,
         ))
     }
+}
+
+/// Upstream reads a transformation whose method holds a PROJ string as an
+/// operation of that string. Only the CRSs and the accuracies are kept.
+pub(super) fn proj_based(
+    operation: &Transformation,
+) -> Result<Option<ProjBasedOperation>, CoreError> {
+    let name = operation.method().properties().name();
+    let text = [
+        "PROJ-based operation method: ",
+        "PROJ-based operation method (approximate): ",
+    ]
+    .iter()
+    .find_map(|prefix| name.strip_prefix(prefix));
+    let Some(text) = text else {
+        return Ok(None);
+    };
+    let mut based = ProjBasedOperation::new(
+        ObjectProperties::new(""),
+        text,
+        Arc::clone(operation.source_crs()),
+        Arc::clone(operation.target_crs()),
+    )?;
+    for accuracy in operation.accuracies() {
+        based = based.with_accuracy(accuracy.clone());
+    }
+    Ok(Some(based))
 }

@@ -91,9 +91,12 @@ impl PlannedOperation {
         self.definition.as_deref()
     }
 
-    /// The accuracy in metres, if it is known.
+    /// The accuracy in metres, if it is known. A conversion is exact.
     #[must_use]
     pub fn accuracy(&self) -> Option<f64> {
+        if matches!(self.operation, CoordinateOperation::Conversion(_)) {
+            return Some(0.0);
+        }
         let accuracy = self.operation.accuracies().first()?;
         accuracy.value().trim().parse().ok()
     }
@@ -332,6 +335,25 @@ impl Transformer {
         };
         let operation = self.operations.get(index);
         Ok((coord, operation.ok_or(TransformError::NoOperation)?))
+    }
+
+    /// The best operation for a point, or `None` if the point is outside all
+    /// areas of use. The operation may be one that cannot run, because its grids
+    /// are missing.
+    ///
+    /// Such operations are only in the list with
+    /// [`TransformerBuilder::only_best`].
+    ///
+    /// Upstream: `proj_get_suggested_operation`.
+    #[must_use]
+    pub fn best_operation(&self, direction: Direction, coord: Coord) -> Option<&PlannedOperation> {
+        let index = match &self.choice {
+            Choice::Several(candidates) => {
+                candidates.suggested(direction == Direction::Forward, coord)?
+            }
+            Choice::Single => 0,
+        };
+        self.operations.get(index).map(|operation| &**operation)
     }
 
     /// Transforms all points in place.

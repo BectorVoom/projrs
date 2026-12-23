@@ -1,0 +1,12 @@
+PROJCS["test",
+    GEOGCS["WGS 84",
+        DATUM["WGS 1984",
+            SPHEROID["WGS 84",6378137,298.257223563]],
+        PRIMEM["Greenwich",0],
+        UNIT["degree",0.0174532925199433]],
+    PROJECTION["Mercator_1SP"],
+    PARAMETER["latitude_of_origin",-1],
+    PARAMETER["central_meridian",2],
+    PARAMETER["false_easting",3],
+    PARAMETER["false_northing",4],
+    UNIT["metre",1]]

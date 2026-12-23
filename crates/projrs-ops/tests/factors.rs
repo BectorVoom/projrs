@@ -19,6 +19,7 @@ fn operation(definition: &str) -> ProjOperation {
     ProjOperation::new(definition).unwrap()
 }
 
+// Upstream: gie_self_tests.cpp gie.proj_factors
 #[test]
 fn mercator_has_no_distortion() {
     let operation = operation("+proj=merc +ellps=WGS84");
@@ -29,6 +30,7 @@ fn mercator_has_no_distortion() {
     assert_eq!(factors.meridian_convergence, 0.0);
 }
 
+// Upstream: gie_self_tests.cpp gie.proj_factors
 #[test]
 fn feet_keep_the_same_scales() {
     let operation = operation(
@@ -42,6 +44,7 @@ fn feet_keep_the_same_scales() {
     assert!((factors.meridian_parallel_angle - FRAC_PI_2).abs() < 1e-7);
 }
 
+// Upstream: gie_self_tests.cpp gie.proj_factors
 #[test]
 fn utm_scales_match_at_the_equator() {
     let operation = operation("+proj=utm +zone=32 +ellps=GRS80");
@@ -53,6 +56,7 @@ fn utm_scales_match_at_the_equator() {
     assert!((factors.areal_scale - 0.99920016).abs() < 1e-7);
 }
 
+// Upstream: gie_self_tests.cpp gie.proj_factors
 #[test]
 fn bad_points_have_no_factors() {
     let operation = operation("+proj=merc +ellps=WGS84");

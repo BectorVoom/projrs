@@ -2,12 +2,10 @@
 
 //! Finding catalog entries for a bound CRS.
 //!
-//! Upstream compares the transformation with the operations of Phase 2 from
-//! the base CRS to WGS 84. When an operation matches, the entry gets the
-//! confidence of the base, and often the transformation of the catalog. This
-//! port does what upstream does when no operation matches: it keeps the
-//! transformation of the input, with a confidence of at most 70.
-//! `docs/test-coverage.toml` lists what this leaves out.
+//! Upstream also searches the operations from the base CRS to WGS 84. This
+//! crate has no such search, so it does what upstream does when no operation
+//! matches: it keeps the transformation of the input, with a confidence of at
+//! most 70. `OperationPlanner::identify_bound` in `projrs-ops` has the search.
 
 use std::sync::Arc;
 
@@ -22,8 +20,7 @@ impl BoundCrs {
     /// Without a catalog, or when the hub is not WGS 84, the list is empty.
     /// Each entry has a geodetic or projected base CRS that
     /// [`Crs::identify`] found, and the transformation of this CRS, with a
-    /// confidence of at most 70. Upstream can give more confidence and other
-    /// transformations, through operations that are not ported yet.
+    /// confidence of at most 70.
     ///
     /// # Errors
     /// Returns [`CatalogError`] if the catalog cannot be read.

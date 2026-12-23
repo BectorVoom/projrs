@@ -5,9 +5,8 @@
 #![cfg(feature = "sqlite")]
 #![allow(clippy::panic, clippy::unwrap_used)]
 
+mod fake_database;
 mod proj_db;
-
-use std::path::PathBuf;
 
 use projrs_core::catalog::{AuthorityCode, Catalog, CatalogError};
 use projrs_core::coordinate_metadata::CoordinateMetadata;
@@ -19,46 +18,14 @@ use projrs_core::unit::{Measure, UnitOfMeasure};
 use projrs_core::user_input::{UserInputReader, UserObject};
 use projrs_db::identify::AuthorityCatalog;
 use projrs_db::search::{CrsFilter, ObjectType};
-use projrs_db::sqlite::SqliteRows;
-use rusqlite::Connection;
 
 use projrs_core::proj_string::reader::ProjStringReader;
 
-use proj_db::{database, open_both};
+use fake_database::FakeDatabase;
+use proj_db::open_both;
 
 fn from_proj_string(text: &str) -> Crs {
     ProjStringReader::new().read(text).unwrap().value
-}
-
-/// A database with the layout of the real one and only upstream's fake rows.
-struct FakeDatabase {
-    directory: tempfile::TempDir,
-    connection: Connection,
-}
-
-impl FakeDatabase {
-    fn new() -> Self {
-        let directory = tempfile::tempdir().unwrap();
-        let structure = SqliteRows::open(database(), &[])
-            .unwrap()
-            .structure()
-            .unwrap();
-        let connection = Connection::open(directory.path().join("fake.db")).unwrap();
-        for sql in structure {
-            connection.execute_batch(&sql).unwrap();
-        }
-        connection
-            .execute_batch(include_str!("data/fake_epsg.sql"))
-            .unwrap();
-        Self {
-            directory,
-            connection,
-        }
-    }
-
-    fn path(&self) -> PathBuf {
-        self.directory.path().join("fake.db")
-    }
 }
 
 // Upstream: test_factory.cpp FactoryWithTmpDatabase.getAuthorities

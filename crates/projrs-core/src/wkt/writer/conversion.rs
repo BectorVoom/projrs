@@ -12,8 +12,8 @@ use std::mem::replace;
 use super::{WktExport, WktWriter, Written};
 use crate::CoreError;
 use crate::conversion::{
-    Conversion, CoordinateOperation, EsriMethod, EsriParameter, EsriValue, MethodMapping,
-    OperationMethod, OperationParameterValue, ParameterValue, Transformation, codes,
+    Conversion, EsriMethod, EsriParameter, EsriValue, MethodMapping, OperationMethod,
+    OperationParameterValue, ParameterValue, Transformation, codes,
 };
 use crate::crs::{Crs, ProjectedCrs};
 use crate::error::ExportProblem;
@@ -325,7 +325,7 @@ impl WktWriter<'_> {
         }
     }
 
-    fn end_point(&mut self, keyword: &str, crs: &Crs) -> Written {
+    pub(super) fn end_point(&mut self, keyword: &str, crs: &Crs) -> Written {
         self.node(keyword, false, |w| {
             let old = w.has_id;
             if w.writes_base_id() && !crs.properties().identifiers().is_empty() {
@@ -512,21 +512,12 @@ impl WktExport for Transformation {
     }
 }
 
-impl WktExport for CoordinateOperation {
-    fn write_wkt(&self, w: &mut WktWriter<'_>) -> Result<(), CoreError> {
-        match self {
-            Self::Conversion(operation) => operation.conversion().write_wkt(w),
-            Self::Transformation(operation) => operation.write_wkt(w),
-            // Upstream: `PointMotionOperation::_exportToWKT`.
-            Self::PointMotion(operation) => write_point_motion(operation, w),
-            _ => Err(ExportProblem::UnsupportedConversion.into()),
-        }
-    }
-}
-
 /// Writes a point motion, as upstream's `PointMotionOperation::_exportToWKT`
 /// does: only WKT 2 from 2019, with one source CRS and no interpolation CRS.
-fn write_point_motion(motion: &Transformation, w: &mut WktWriter<'_>) -> Result<(), CoreError> {
+pub(super) fn write_point_motion(
+    motion: &Transformation,
+    w: &mut WktWriter<'_>,
+) -> Result<(), CoreError> {
     if !w.is_wkt2() || !w.is_2019() {
         return Err(ExportProblem::NeedsWkt2_2019.into());
     }

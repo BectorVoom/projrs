@@ -77,6 +77,7 @@ pub(super) struct Settings {
     pub use_proj_grid_names: bool,
     pub discard_superseded: bool,
     pub allow_ballpark: bool,
+    pub ignore_celestial_body: bool,
     pub intermediate_use: IntermediateUse,
     pub intermediates: Vec<AuthorityCode>,
     pub source_epoch: Option<f64>,
@@ -113,6 +114,7 @@ impl Default for Settings {
             use_proj_grid_names: true,
             discard_superseded: true,
             allow_ballpark: true,
+            ignore_celestial_body: false,
             intermediate_use: IntermediateUse::default(),
             intermediates: Vec::new(),
             source_epoch: None,
@@ -206,6 +208,16 @@ impl PlannerBuilder {
     #[must_use]
     pub fn allow_ballpark(mut self, allow: bool) -> Self {
         self.settings.allow_ballpark = allow;
+        self
+    }
+
+    /// Whether to connect CRSs on different bodies, such as the Earth and the
+    /// Moon. Off by default: they give an error.
+    ///
+    /// Upstream: the environment variable `PROJ_IGNORE_CELESTIAL_BODY`.
+    #[must_use]
+    pub fn ignore_celestial_body(mut self, ignore: bool) -> Self {
+        self.settings.ignore_celestial_body = ignore;
         self
     }
 

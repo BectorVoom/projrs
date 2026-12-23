@@ -9,6 +9,7 @@ mod coordinate_metadata;
 mod crs;
 mod datum;
 mod esri;
+mod operation;
 
 use std::mem::replace;
 

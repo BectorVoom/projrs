@@ -564,7 +564,7 @@ fn longlat_pm_overriding_datum() {
     assert_eq!(datum.prime_meridian().properties().name(), "Ferro");
 }
 
-// Partial: the operation from EPSG:4326 is checked in Phase 2.
+// The operation from EPSG:4326 is checked in projrs-db/tests/proj_string_operations.rs.
 // Upstream: test_io.cpp io.projparse_longlat_complex
 #[test]
 fn longlat_complex() {
@@ -698,7 +698,7 @@ fn vto_meter() {
     assert_eq!(proj5(&crs), "+vto_meter=2 +no_defs +type=crs");
 }
 
-// Partial: the operation from EPSG:4326 is checked in Phase 2.
+// The operation from EPSG:4326 is checked in projrs-db/tests/proj_string_operations.rs.
 // Upstream: test_io.cpp io.projparse_longlat_axis_enu
 #[test]
 fn longlat_axis_enu() {
@@ -708,7 +708,7 @@ fn longlat_axis_enu() {
     contains(&line_inside(&crs), r#"AXIS["latitude",north,ORDER[2]"#);
 }
 
-// Partial: the operation from EPSG:4326 is checked in Phase 2.
+// The operation from EPSG:4326 is checked in projrs-db/tests/proj_string_operations.rs.
 // Upstream: test_io.cpp io.projparse_longlat_axis_neu
 #[test]
 fn longlat_axis_neu() {
@@ -718,7 +718,7 @@ fn longlat_axis_neu() {
     contains(&line_inside(&crs), r#"AXIS["longitude",east,ORDER[2]"#);
 }
 
-// Partial: the operation from EPSG:4326 is checked in Phase 2.
+// The operation from EPSG:4326 is checked in projrs-db/tests/proj_string_operations.rs.
 // Upstream: test_io.cpp io.projparse_longlat_axis_swu
 #[test]
 fn longlat_axis_swu() {
@@ -728,7 +728,7 @@ fn longlat_axis_swu() {
     contains(&line_inside(&crs), r#"AXIS["longitude",west,ORDER[2]"#);
 }
 
-// Partial: the operation from EPSG:4326 is checked in Phase 2.
+// The operation from EPSG:4326 is checked in projrs-db/tests/proj_string_operations.rs.
 // Upstream: test_io.cpp io.projparse_longlat_unitconvert_deg
 #[test]
 fn longlat_unitconvert_deg() {
@@ -738,7 +738,7 @@ fn longlat_unitconvert_deg() {
     is_kind(&crs, CrsKind::Geodetic);
 }
 
-// Partial: the operation from EPSG:4326 is checked in Phase 2.
+// The operation from EPSG:4326 is checked in projrs-db/tests/proj_string_operations.rs.
 // Upstream: test_io.cpp io.projparse_longlat_unitconvert_grad
 #[test]
 fn longlat_unitconvert_grad() {
@@ -748,7 +748,7 @@ fn longlat_unitconvert_grad() {
     is_kind(&crs, CrsKind::Geodetic);
 }
 
-// Partial: the operation from EPSG:4326 is checked in Phase 2.
+// The operation from EPSG:4326 is checked in projrs-db/tests/proj_string_operations.rs.
 // Upstream: test_io.cpp io.projparse_longlat_unitconvert_rad
 #[test]
 fn longlat_unitconvert_rad() {
@@ -758,7 +758,7 @@ fn longlat_unitconvert_rad() {
     is_kind(&crs, CrsKind::Geodetic);
 }
 
-// Partial: the operation from EPSG:4326 is checked in Phase 2.
+// The operation from EPSG:4326 is checked in projrs-db/tests/proj_string_operations.rs.
 // Upstream: test_io.cpp io.projparse_longlat_axisswap
 #[test]
 fn longlat_axisswap() {
@@ -1565,7 +1565,7 @@ fn peirce_q_invalid_k_0() {
     refuse_proj4(&crs);
 }
 
-// Partial: the operation from EPSG:4326 is checked in Phase 2.
+// The operation from EPSG:4326 is checked in projrs-db/tests/proj_string_operations.rs.
 // Upstream: test_io.cpp io.projparse_axisswap_unitconvert_longlat_proj
 #[test]
 fn axisswap_unitconvert_longlat_proj() {
@@ -1575,7 +1575,7 @@ fn axisswap_unitconvert_longlat_proj() {
     is_kind(&crs, CrsKind::Projected);
 }
 
-// Partial: the operation from EPSG:4326 is checked in Phase 2.
+// The operation from EPSG:4326 is checked in projrs-db/tests/proj_string_operations.rs.
 // Upstream: test_io.cpp io.projparse_axisswap_unitconvert_proj_axisswap
 #[test]
 fn axisswap_unitconvert_proj_axisswap() {
@@ -1585,7 +1585,7 @@ fn axisswap_unitconvert_proj_axisswap() {
     is_kind(&crs, CrsKind::Projected);
 }
 
-// Partial: the operation from EPSG:4326 is checked in Phase 2.
+// The operation from EPSG:4326 is checked in projrs-db/tests/proj_string_operations.rs.
 // Upstream: test_io.cpp io.projparse_axisswap_unitconvert_proj_unitconvert
 #[test]
 fn axisswap_unitconvert_proj_unitconvert() {
@@ -1595,7 +1595,7 @@ fn axisswap_unitconvert_proj_unitconvert() {
     is_kind(&crs, CrsKind::Projected);
 }
 
-// Partial: the operation from EPSG:4326 is checked in Phase 2.
+// The operation from EPSG:4326 is checked in projrs-db/tests/proj_string_operations.rs.
 // Upstream: test_io.cpp io.projparse_axisswap_unitconvert_proj_unitconvert_numeric_axisswap
 #[test]
 fn axisswap_unitconvert_proj_unitconvert_numeric_axisswap() {
@@ -1706,7 +1706,7 @@ fn geocent_towgs84() {
     );
 }
 
-// Partial: the operation from EPSG:4326 is checked in Phase 2.
+// The operation from EPSG:4326 is checked in projrs-db/tests/proj_string_operations.rs.
 // Upstream: test_io.cpp io.projparse_cart_unit
 #[test]
 fn cart_unit() {
@@ -1716,7 +1716,7 @@ fn cart_unit() {
     is_kind(&crs, CrsKind::Geodetic);
 }
 
-// Partial: the operation from EPSG:4326 is checked in Phase 2.
+// The operation from EPSG:4326 is checked in projrs-db/tests/proj_string_operations.rs.
 // Upstream: test_io.cpp io.projparse_cart_unit_numeric
 #[test]
 fn cart_unit_numeric() {
@@ -1810,7 +1810,7 @@ fn projected_wktext() {
     );
 }
 
-// Partial: the operation from EPSG:4326 is checked in Phase 2.
+// The operation from EPSG:4326 is checked in projrs-db/tests/proj_string_operations.rs.
 // Upstream: test_io.cpp io.projparse_ob_tran_longlat
 #[test]
 fn ob_tran_longlat() {

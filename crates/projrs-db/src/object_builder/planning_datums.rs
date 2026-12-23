@@ -43,10 +43,7 @@ impl<R: RowSource + Send + Sync> ObjectCatalog<R> {
         });
         let mut ids = Vec::new();
         if let Some(datum) = datum_id {
-            ids = self
-                .search("")
-                .geodetic_ids_from_datum(&datum, "")
-                .map_err(source)?;
+            ids = self.crs_ids_on_datum("", &datum)?;
         }
         if ids.is_empty() {
             ids.push(id.clone());

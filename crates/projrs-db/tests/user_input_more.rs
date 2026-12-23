@@ -270,9 +270,8 @@ fn towgs84_of_a_proj_string_is_kept_right() {
     }
 }
 
-// Partial: the two coordinate operations need Phase 2 (test_io.cpp
-// 13547-13556, 13568-13577).
 // Upstream: test_io.cpp io.projparse_init
+// The two operations are checked in proj_string_operations.rs.
 #[test]
 fn init_codes_with_proj4_rules() {
     let mut settings = Settings::default();

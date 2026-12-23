@@ -13,7 +13,7 @@ use crate::crs::{Crs, GeodeticCrs, ProjectedCrs};
 use crate::object::{ObjectDomain, ObjectProperties};
 use crate::parse_error::{Outcome, ParseError, ParseErrorKind};
 use crate::proj_string::steps::{double_quote_string_param_if_needed, shrink_text};
-use crate::proj_string::{Parameter, ProjStringExport, ProjStringOptions, Step};
+use crate::proj_string::{Parameter, ProjString, ProjStringExport, ProjStringOptions, Step};
 use crate::settings::Settings;
 use crate::unit::UnitOfMeasure;
 
@@ -76,6 +76,22 @@ impl ProjStringReader<'_> {
 
     /// Reads an `+init=` step that an init file defines.
     fn read_file(&self, title: &str, step: &Step) -> Result<Outcome<Crs>, ParseError> {
+        ProjStringReader::new().read(&self.expand_file(title, step)?)
+    }
+
+    /// The string that an init file gives for a text that is one `+init=` step,
+    /// if there is such a file.
+    pub(crate) fn expanded_init(&self, text: &str) -> Option<String> {
+        let parsed = ProjString::parse(text).ok()?;
+        match parsed.steps.as_slice() {
+            [step] if step.is_init && !step.is_inverted => {
+                self.expand_file(&parsed.title, step).ok()
+            }
+            _ => None,
+        }
+    }
+
+    fn expand_file(&self, title: &str, step: &Step) -> Result<String, ParseError> {
         let cannot_expand = || error(ParseErrorKind::CannotExpandInit);
         let (file, section) = step.name.rsplit_once(':').ok_or_else(cannot_expand)?;
         let content = self.init_file(file).ok_or_else(cannot_expand)?;
@@ -96,7 +112,7 @@ impl ProjStringReader<'_> {
             expanded.push_str(word);
         }
         add_parameters(&mut expanded, &step.parameters);
-        ProjStringReader::new().read(&expanded)
+        Ok(expanded)
     }
 
     /// The content of an init file: a path, or a name that the settings find.

@@ -13,7 +13,7 @@ use sha2::{Digest, Sha256};
 use walkdir::WalkDir;
 
 use crate::reference_inputs::{Case, Point};
-use crate::{output, repository_root, run, text_samples};
+use crate::{operation_texts, output, repository_root, run, searches, text_samples};
 
 const IMAGE: &str = "localhost/projrs-reference";
 const REFERENCE_DIRECTORY: &str = "tests/data/reference";
@@ -27,6 +27,8 @@ const EPOCH_PAIRS: &str = "tests/data/epoch_pairs.txt";
 const PAIR_LISTS: [(&str, &str, usize); 2] = [(CRS_PAIRS, "part", 4), (EPOCH_PAIRS, "epochs", 2)];
 /// Full CRS texts, for finding differences. Too large for the repository.
 const CRS_TEXT_DIRECTORY: &str = "target/reference-build/crs";
+/// The texts of the operations in the database, for finding differences.
+const OPERATION_TEXT_DIRECTORY: &str = "target/reference-build/operations";
 /// What upstream makes of the texts in its unit tests, for finding differences.
 const SAMPLE_DIRECTORY: &str = "target/reference-build/text";
 
@@ -117,6 +119,14 @@ pub fn generate(jobs: usize) -> Result<()> {
     }
     generate_crs(&root, "EPSG")?;
     generate_pairs(&root)?;
+    operation_texts::generate(
+        &directory.join("operations"),
+        &root.join(OPERATION_TEXT_DIRECTORY),
+        || container(&root, "/build:ro"),
+    )?;
+    searches::generate(&directory.join("searches"), || {
+        container(&root, "/build:ro")
+    })?;
     text_samples::generate(
         &root.join("PROJ/test/unit"),
         &root.join("tests/data/text_samples.txt"),
@@ -236,7 +246,7 @@ fn generate_pairs(root: &Path) -> Result<()> {
     Ok(())
 }
 
-fn hash(bytes: &[u8]) -> Result<String> {
+pub(crate) fn hash(bytes: &[u8]) -> Result<String> {
     let mut text = String::new();
     for byte in Sha256::digest(bytes) {
         write!(text, "{byte:02x}")?;

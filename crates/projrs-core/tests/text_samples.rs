@@ -38,9 +38,6 @@ fn expected_difference(text: &str) -> Option<Difference> {
     if has_keyword("CONVERSION") && text.contains("PROJ-based operation method") {
         return Some(Difference::OtherKind);
     }
-    if has_keyword("CONCATENATEDOPERATION") {
-        return Some(Difference::OtherKind);
-    }
     if is_proj_string(text) {
         // Upstream reads a string that is no CRS as an operation.
         let error = ProjStringReader::new().read(text).err()?;
@@ -62,12 +59,15 @@ fn write(object: &(impl WktExport + ProjJsonExport)) -> Vec<Option<String>> {
     texts
 }
 
-fn write_point_motion(motion: &Transformation) -> Vec<Option<String>> {
-    let operation = CoordinateOperation::PointMotion(motion.clone());
-    let mut texts = write_wkt(&operation);
+fn write_operation(operation: &CoordinateOperation) -> Vec<Option<String>> {
+    let mut texts = write_wkt(operation);
     let options = ProjJsonOptions::new().with_multi_line(false);
     texts.push(operation.to_projjson(&options).ok());
     texts
+}
+
+fn write_point_motion(motion: &Transformation) -> Vec<Option<String>> {
+    write_operation(&CoordinateOperation::PointMotion(motion.clone()))
 }
 
 fn write_wkt(object: &impl WktExport) -> Vec<Option<String>> {
@@ -106,6 +106,10 @@ fn convert(text: &str) -> Option<Vec<Option<String>>> {
         ProjJsonObject::Conversion(object) => write(&object),
         ProjJsonObject::Transformation(object) => write(&object),
         ProjJsonObject::PointMotion(motion) => write_point_motion(&motion),
+        ProjJsonObject::InverseConversion(operation) => write_operation(&operation),
+        ProjJsonObject::ConcatenatedOperation(chain) => {
+            write_operation(&CoordinateOperation::Concatenated(chain))
+        }
         _ => return None,
     })
 }
@@ -120,6 +124,10 @@ fn write_wkt_object(object: &WktObject) -> Vec<Option<String>> {
         WktObject::Transformation(object) => write(object),
         WktObject::PointMotion(motion) => write_point_motion(motion),
         WktObject::Identifier(object) => write(object),
+        WktObject::InverseConversion(operation) => write_operation(operation),
+        WktObject::ConcatenatedOperation(chain) => {
+            write_operation(&CoordinateOperation::Concatenated(chain.clone()))
+        }
         _ => Vec::new(),
     }
 }
@@ -490,6 +498,14 @@ fn write_json_with(object: &ProjJsonObject, options: &ProjJsonOptions) -> String
         ProjJsonObject::PointMotion(motion) => CoordinateOperation::PointMotion(motion.clone())
             .to_projjson(options)
             .unwrap_or_default(),
+        ProjJsonObject::ConcatenatedOperation(chain) => {
+            CoordinateOperation::Concatenated(chain.clone())
+                .to_projjson(options)
+                .unwrap_or_default()
+        }
+        ProjJsonObject::InverseConversion(operation) => {
+            operation.to_projjson(options).unwrap_or_default()
+        }
         _ => String::new(),
     }
 }

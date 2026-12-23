@@ -46,6 +46,7 @@ fn check(
     );
 }
 
+// Upstream: gie_self_tests.cpp gieTest.proj_create_crs_to_crs
 #[test]
 fn from_utm_to_utm() {
     let transformer = between("epsg:25832", "epsg:25833");
@@ -72,6 +73,8 @@ fn texts_that_are_no_crs() {
     assert!(matches!(crs, Err(Error::WrongObject { .. })));
 }
 
+// Upstream: gie_self_tests.cpp gieTest.proj_create_crs_to_crs_EPSG_4326
+// Upstream: gie_self_tests.cpp gieTest.proj_create_crs_to_crs_proj_longlat
 #[test]
 fn axis_order_of_the_crs() {
     let latitude_first = between("EPSG:4326", "EPSG:32631");
@@ -147,6 +150,7 @@ fn between_two_crs_objects() {
 }
 
 /// The best operation depends on the point.
+// Upstream: gie_self_tests.cpp gie.proj_create_crs_to_crs_PULKOVO42_ETRS89
 #[test]
 fn an_operation_for_each_country() {
     let transformer = between("EPSG:4179", "EPSG:4258");
@@ -186,8 +190,22 @@ fn an_operation_for_each_country() {
         19.998_187_811,
         1e-9,
     );
+    let (_, operation) = transformer
+        .transform_with_operation(Forward, poland)
+        .unwrap();
+    assert_eq!(
+        operation.definition(),
+        Some(
+            "+proj=pipeline +step +proj=axisswap +order=2,1 +step +proj=unitconvert +xy_in=deg \
+             +xy_out=rad +step +proj=push +v_3 +step +proj=cart +ellps=krass +step +proj=helmert \
+             +x=33.4 +y=-146.6 +z=-76.3 +rx=-0.359 +ry=-0.053 +rz=0.844 +s=-0.84 \
+             +convention=position_vector +step +inv +proj=cart +ellps=GRS80 +step +proj=pop +v_3 \
+             +step +proj=unitconvert +xy_in=rad +xy_out=deg +step +proj=axisswap +order=2,1"
+        )
+    );
 }
 
+// Upstream: gie_self_tests.cpp gie.proj_create_crs_to_crs_WGS84_EGM08_to_WGS84
 #[test]
 fn a_guess_about_heights_says_so() {
     let transformer = between("EPSG:4326+3855", "EPSG:4979");
@@ -200,6 +218,7 @@ fn a_guess_about_heights_says_so() {
 }
 
 /// The first operation without grids is used outside all areas.
+// Upstream: gie_self_tests.cpp gie.proj_create_crs_to_crs_outside_area_of_use
 #[test]
 fn outside_the_area_of_use() {
     let transformer = between("EPSG:4275", "EPSG:4807");
@@ -214,6 +233,7 @@ fn outside_the_area_of_use() {
     );
 }
 
+// Upstream: gie_self_tests.cpp gie.proj_create_crs_to_crs_with_area_large
 #[test]
 fn an_area_of_interest() {
     let area = AreaOfInterest::new(-14.1324, 49.5614, 3.76488, 62.1463).unwrap();
@@ -232,6 +252,7 @@ fn an_area_of_interest() {
     assert!(AreaOfInterest::new(0.0, 50.0, 10.0, 40.0).is_err());
 }
 
+// Upstream: gie_self_tests.cpp gie.proj_create_crs_to_crs_with_longitude_outside_minus_180_180
 #[test]
 fn longitudes_with_another_turn() {
     let transformer = between("EPSG:4277", "EPSG:4326");
@@ -345,6 +366,7 @@ fn the_epoch_of_a_crs_is_the_time() {
     check(&back, Forward, point(new.0, new.1), old.0, old.1, 1e-10);
 }
 
+// Upstream: gie_self_tests.cpp gie.proj_create_crs_to_crs_from_pj_force_over
 #[test]
 fn longitudes_beyond_the_antimeridian() {
     let transformer = Transformer::builder(&context())
@@ -361,8 +383,23 @@ fn longitudes_beyond_the_antimeridian() {
     // Without the option, both are the same place.
     let usual = between("EPSG:4326", "EPSG:3857");
     check(&usual, Forward, point(0.0, -220.0), east, 0.0, 1e-8);
+    // Several operations. The option does not change this projection.
+    let (x, y) = (4_980_122.749_364_435, 14_467_212.882_603_768);
+    for force_over in [true, false] {
+        let transformer = Transformer::builder(&context())
+            .force_over(force_over)
+            .between("EPSG:4326", "EPSG:27700")
+            .unwrap();
+        assert!(transformer.operations().len() > 1);
+        let normalized = transformer.normalize_axis_order().unwrap();
+        for longitude in [140.0, -220.0] {
+            check(&transformer, Forward, point(0.0, longitude), x, y, 1e-8);
+            check(&normalized, Forward, point(longitude, 0.0), x, y, 1e-8);
+        }
+    }
 }
 
+// Upstream: gie_self_tests.cpp gie.proj_trans_generic
 #[test]
 fn one_operation_from_a_text() {
     let context = context();
@@ -392,6 +429,7 @@ fn one_operation_from_a_text() {
     );
 }
 
+// Upstream: gie_self_tests.cpp gie.cart_selftest
 #[test]
 fn failures_in_a_batch() {
     let context = context();
@@ -435,4 +473,38 @@ fn there_and_back() {
     assert_eq!(mercator.round_trip(Forward, 1, Coord::NAN), Ok(0.0));
     let outside = mercator.round_trip(Forward, 1, Coord::from_xy(0.1, 5.0));
     assert_eq!(outside, Err(TransformError::InvalidCoordinate));
+}
+
+// Upstream: test_c_api.cpp CApi.proj_get_suggested_operation_for_NAD83_to_NAD83_HARN
+#[test]
+fn the_best_operation_can_need_a_missing_grid() {
+    let transformer = Transformer::builder(&context())
+        .only_best(true)
+        .between("EPSG:4269", "EPSG:4152")
+        .unwrap();
+    let input = point(40.0, -100.0);
+    let best = transformer.best_operation(Forward, input).unwrap();
+    // The one for the contiguous United States.
+    assert_eq!(best.name(), "NAD83 to NAD83(HARN) (47)");
+    assert!(transformer.transform(Forward, input).is_err());
+}
+
+// Upstream: test_c_api.cpp CApi.proj_get_suggested_operation_with_operations_without_area_of_use
+#[test]
+fn an_operation_without_an_area_of_use_fits_every_point() {
+    let transformer = between("EPSG:6317", "EPSG:6318");
+    let input = Coord::new(-463_930.0, -4_414_006.0, 4_562_247.0, f64::INFINITY);
+    assert!(transformer.best_operation(Forward, input).is_some());
+}
+
+// Upstream: test_c_api.cpp CApi.proj_create_operations
+#[test]
+fn the_best_operation_from_nad27() {
+    let transformer = Transformer::builder(&context())
+        .only_best(true)
+        .between("EPSG:4267", "EPSG:4269")
+        .unwrap();
+    let best = transformer.best_operation(Forward, point(40.0, -100.0));
+    // The one for the USA with the grids of NADCON5.
+    assert_eq!(best.unwrap().name(), "NAD27 to NAD83 (7)");
 }

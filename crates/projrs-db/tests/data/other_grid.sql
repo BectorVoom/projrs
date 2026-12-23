@@ -1,0 +1,3 @@
+-- Upstream: PROJ/test/unit/test_factory.cpp FactoryWithTmpDatabase.AuthorityFactory_test_with_fake_EPSG_and_OTHER_database
+INSERT INTO grid_transformation VALUES('OTHER','OTHER_GRID_TRANSFORMATION','other_grid_transformation_2',NULL,'EPSG','9615','NTv2','EPSG','4326','OTHER','OTHER_4326',1.0,'EPSG','8656','Latitude and longitude difference file','nzgd2kgrid0005.gsb',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,0);
+INSERT INTO usage VALUES('OTHER','grid_transformation_OTHER_GRID_TRANSFORMATION_usage','grid_transformation','OTHER','OTHER_GRID_TRANSFORMATION','EPSG','1262','EPSG','1024');

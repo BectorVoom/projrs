@@ -1,23 +1,23 @@
 // Upstream: PROJ/src/iso19111/operation/coordinateoperationfactory.cpp
-// Upstream: PROJ/src/iso19111/operation/concatenatedoperation.cpp
 
 //! The operations that the planner makes itself.
 
 use std::sync::Arc;
 
+use projrs_core::CoreError;
+use projrs_core::conversion::join::join_operations;
 use projrs_core::conversion::{
-    ConcatenatedOperation, Conversion, ConversionOperation, CoordinateOperation, HelmertConvention,
-    OperationMethod, OperationParameter, OperationParameterValue, ParameterValue,
-    ProjBasedOperation, Transformation, codes, operation_name,
+    Conversion, ConversionOperation, CoordinateOperation, HelmertConvention, OperationMethod,
+    OperationParameter, OperationParameterValue, ParameterValue, ProjBasedOperation,
+    Transformation, codes, operation_name,
 };
 use projrs_core::crs::Crs;
 use projrs_core::metadata::{Extent, Identifier, PositionalAccuracy};
-use projrs_core::number_format::format_number;
-use projrs_core::object::{Criterion, ObjectDomain, ObjectProperties};
+use projrs_core::object::{ObjectDomain, ObjectProperties};
 use projrs_core::unit::{Measure, UnitOfMeasure};
 
 use super::PlannerError;
-use super::measures::{Area, common_area, proj_string, steps, sum_of_accuracies};
+use super::measures::proj_string;
 
 pub(super) const BALLPARK_GEOCENTRIC: &str = "Ballpark geocentric translation";
 pub(super) const BALLPARK_GEOGRAPHIC: &str = "Ballpark geographic offset";
@@ -257,83 +257,15 @@ pub(super) fn with_crs(
     operation
 }
 
-fn is_inverse_pair(
-    first: &CoordinateOperation,
-    second: &CoordinateOperation,
-) -> Result<bool, PlannerError> {
-    if !first.is_equivalent_to(&second.inverse()?, Criterion::Equivalent) {
-        return Ok(false);
-    }
-    Ok(match (first.source_crs(), second.target_crs()) {
-        (Some(from), Some(to)) => from.is_equivalent_to(to, Criterion::Equivalent, None),
-        _ => false,
-    })
-}
-
-/// Upstream's `ConcatenatedOperation::createComputeMetadata`. A single step is
-/// returned as it is, and a step that undoes the one before it is left out.
+/// Joins steps, see [`join_operations`].
 pub(super) fn concatenate(
     parts: Vec<CoordinateOperation>,
     check_extent: bool,
 ) -> Result<CoordinateOperation, PlannerError> {
-    if parts.len() == 1
-        && let Some(only) = parts.first()
-    {
-        return Ok(only.clone());
-    }
-    let is_ballpark = parts
-        .iter()
-        .any(CoordinateOperation::has_ballpark_transformation);
-    let mut flat = Vec::with_capacity(parts.len());
-    for part in parts {
-        match steps(&part) {
-            Some(inner) => flat.extend_from_slice(inner),
-            None => flat.push(part),
-        }
-    }
-    if flat.len() > 2 {
-        loop {
-            let mut pair = None;
-            for (i, both) in flat.windows(2).enumerate() {
-                if let [first, second] = both
-                    && is_inverse_pair(first, second)?
-                {
-                    pair = Some(i);
-                    break;
-                }
-            }
-            let Some(at) = pair else {
-                break;
-            };
-            flat.drain(at..at + 2);
-            if flat.len() <= 2 {
-                break;
-            }
-        }
-    }
-    if flat.len() == 1
-        && let Some(only) = flat.first()
-    {
-        return Ok(only.clone());
-    }
-    let extent = match common_area(&flat) {
-        Area::Disjoint if check_extent => return Err(PlannerError::EmptyIntersection),
-        area => area.known(),
-    };
-    let accuracy = sum_of_accuracies(&flat);
-    let accuracies = if accuracy >= 0.0 {
-        vec![PositionalAccuracy::new(format_number(accuracy))]
-    } else {
-        Vec::new()
-    };
-    let mut chain = ConcatenatedOperation::new(ObjectProperties::default(), flat, accuracies)?
-        .with_computed_name();
-    if let Some(extent) = extent {
-        chain = chain.with_domain(ObjectDomain::new(None, Some(extent)));
-    }
-    let mut operation = CoordinateOperation::Concatenated(chain);
-    operation.set_ballpark_transformation(is_ballpark);
-    Ok(operation)
+    join_operations(parts, check_extent).map_err(|error| match error {
+        CoreError::EmptyIntersection => PlannerError::EmptyIntersection,
+        error => error.into(),
+    })
 }
 
 /// Whether the name is one of a change that does nothing.

@@ -20,7 +20,7 @@ use super::sort::{Facts, sort};
 /// What is known about one grid file of an operation.
 pub(super) struct Grid {
     pub is_available: bool,
-    is_known: bool,
+    pub(super) is_known: bool,
 }
 
 pub(super) fn grid_state(
