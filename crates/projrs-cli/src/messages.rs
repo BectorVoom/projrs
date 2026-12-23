@@ -74,9 +74,7 @@ impl Reporter {
             None => writeln!(errors)?,
         }
         if let Some(error) = system {
-            let number = error.raw_os_error().unwrap_or(0);
-            let message = error.to_string();
-            let message = message.split(" (os error").next().unwrap_or_default();
+            let (number, message) = system_message(error);
             writeln!(errors, "Sys errno: {number}: {message}")?;
         }
         errors.write_all(text.as_bytes())
@@ -209,5 +207,19 @@ pub(crate) fn error_code(error: &projrs::Error) -> i32 {
         projrs::Error::Grid(error) => error.upstream_code(),
         projrs::Error::UserInput(_) | projrs::Error::Parse(_) => 1025,
         _ => 0,
+    }
+}
+
+/// The number and the text of the C library for an error of the system. Windows has
+/// other ones for its own calls, so the common errors are named here.
+fn system_message(error: &io::Error) -> (i32, String) {
+    match error.kind() {
+        io::ErrorKind::NotFound => (2, "No such file or directory".to_owned()),
+        io::ErrorKind::PermissionDenied if cfg!(windows) => (13, "Permission denied".to_owned()),
+        _ => {
+            let message = error.to_string();
+            let message = message.split(" (os error").next().unwrap_or_default();
+            (error.raw_os_error().unwrap_or(0), message.to_owned())
+        }
     }
 }
