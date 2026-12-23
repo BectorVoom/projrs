@@ -685,6 +685,8 @@ mod http_tests {
         }
 
         fn answer(&self, mut stream: std::net::TcpStream) {
+            // On macOS and Windows, the stream takes this setting from the listener.
+            let _ = stream.set_nonblocking(false);
             let _ = stream.set_read_timeout(Some(Duration::from_secs(10)));
             let mut request = Vec::new();
             let mut chunk = [0; 4096];

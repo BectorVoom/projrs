@@ -47,5 +47,7 @@ fn an_additional_database_adds_a_crs() {
             .crs(&AuthorityCode::new("OTHER", "OTHER_4326"))
             .is_ok()
     );
+    // Windows does not remove an open file.
+    drop(catalog);
     std::fs::remove_file(path).unwrap();
 }
