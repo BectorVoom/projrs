@@ -28,11 +28,15 @@ const FILES: &[&str] = &[
     "test_coordinates.cpp",
     "test_crs.cpp",
     "test_datum.cpp",
+    "test_defmodel.cpp",
     "test_factory.cpp",
+    "test_grids.cpp",
     "test_io.cpp",
     "test_metadata.cpp",
+    "test_network.cpp",
     "test_operation.cpp",
     "test_operationfactory.cpp",
+    "test_tinshift.cpp",
     "test_util.cpp",
 ];
 

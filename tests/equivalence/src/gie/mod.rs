@@ -10,9 +10,15 @@ mod block;
 pub mod compare;
 
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 pub use block::{run_all, run_file};
+use projrs_core::file_system::{Access, FileSystem, StdFileSystem};
+use projrs_core::triangulation::TriangleTables;
+use projrs_core::user_input::{UserInputReader, UserObject};
+use projrs_grids::{BlockCache, GridError, GridFile, GridFiles, LocalFile};
 use projrs_ops::{OperationError, Resources, operations};
+use projrs_test_support::data_file;
 /// Operations that may wait because they are not ported yet.
 ///
 /// A block that waits for another reason fails the test. When an operation is
@@ -41,8 +47,6 @@ pub const WAITING_OPERATIONS: &[&str] = &[
     "collg",
     "comill",
     "crast",
-    "defmodel",
-    "deformation",
     "denoy",
     "dsea",
     "eck1",
@@ -63,7 +67,6 @@ pub const WAITING_OPERATIONS: &[&str] = &[
     "gn_sinu",
     "gnom",
     "goode",
-    "gridshift",
     "gs48",
     "gs50",
     "gstmerc",
@@ -72,7 +75,6 @@ pub const WAITING_OPERATIONS: &[&str] = &[
     "hatano",
     "healpix",
     "helmert",
-    "hgridshift",
     "hourglass",
     "igh",
     "igh_o",
@@ -145,7 +147,6 @@ pub const WAITING_OPERATIONS: &[&str] = &[
     "tcc",
     "tcea",
     "times",
-    "tinshift",
     "tissot",
     "tobmerc",
     "tpeqd",
@@ -158,7 +159,6 @@ pub const WAITING_OPERATIONS: &[&str] = &[
     "vandg2",
     "vandg3",
     "vandg4",
-    "vgridshift",
     "vitk1",
     "wag1",
     "wag2",
@@ -171,7 +171,6 @@ pub const WAITING_OPERATIONS: &[&str] = &[
     "wink1",
     "wink2",
     "wintri",
-    "xyzgridshift",
 ];
 
 /// One block that was not run, with why.
@@ -233,22 +232,63 @@ pub fn gie_files() -> Vec<PathBuf> {
     files
 }
 
-/// Files that `+init=` reads: `PROJ/data` and `PROJ/test`.
-#[derive(Debug, Default)]
+/// Files that `+init=` and `+grids=` read: `PROJ/data` and `PROJ/test`.
+#[derive(Clone, Debug, Default)]
 pub(crate) struct GieResources {
     roots: Vec<PathBuf>,
+    cache: Arc<BlockCache>,
+}
+
+/// Whether a grid is in this repository.
+fn has_grid(name: &str) -> bool {
+    name == "null" || data_file(name).is_some()
+}
+
+impl GridFiles for GieResources {
+    fn open(&self, name: &str) -> Result<Arc<dyn GridFile>, GridError> {
+        if let Some(path) = data_file(name)
+            && let Ok(file) = StdFileSystem.open(&path, Access::Read)
+        {
+            return Ok(Arc::new(LocalFile::new(name.to_owned(), file)));
+        }
+        Err(GridError::NotFound {
+            name: name.to_owned(),
+        })
+    }
+
+    fn cache(&self) -> &Arc<BlockCache> {
+        &self.cache
+    }
 }
 
 impl GieResources {
-    fn new() -> Self {
+    pub(crate) fn new() -> Self {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../PROJ");
         Self {
             roots: vec![root.join("data"), root.join("test")],
+            cache: Arc::default(),
         }
     }
 }
 
 impl Resources for GieResources {
+    fn read_definition(&self, text: &str) -> Option<UserObject> {
+        // These tests have no database. Only the kind of the CRS matters here.
+        let text = match text {
+            "EPSG:2193" => "+proj=tmerc +lon_0=173 +k=0.9996 +ellps=GRS80 +type=crs",
+            text => text,
+        };
+        UserInputReader::new().read(text).ok()
+    }
+
+    fn read_geopackage(&self, content: &[u8]) -> Result<TriangleTables, String> {
+        projrs_db::geopackage::read_triangulation(content).map_err(|error| error.to_string())
+    }
+
+    fn grid_files(&self) -> Arc<dyn GridFiles> {
+        Arc::new(self.clone())
+    }
+
     fn init_words(&self, name: &str) -> Result<Vec<String>, OperationError> {
         let missing = || OperationError::ResourceNotFound {
             name: name.to_owned(),
@@ -277,7 +317,7 @@ pub(crate) fn datum_grids(id: &str) -> Option<&str> {
             if let Some(name) = names
                 .split(',')
                 .map(|name| name.trim_start_matches('@'))
-                .find(|name| !name.is_empty() && *name != "null")
+                .find(|name| !name.is_empty() && !has_grid(name))
             {
                 return Some(name);
             }
@@ -316,7 +356,7 @@ pub(crate) fn static_waiting_reason(definition: &str) -> Option<String> {
             if let Some(name) = names
                 .split(',')
                 .map(|name| name.trim_start_matches('@'))
-                .find(|name| !name.is_empty() && *name != "null")
+                .find(|name| !name.is_empty() && !has_grid(name))
             {
                 return Some("grid:".to_owned() + name);
             }
@@ -328,7 +368,7 @@ pub(crate) fn static_waiting_reason(definition: &str) -> Option<String> {
             }
             continue;
         }
-        if word.contains("http://") || word.contains("https://") {
+        if word.contains("file=fi_nls_") || word.contains("http://") || word.contains("https://") {
             return Some("network".to_owned());
         }
     }

@@ -3,9 +3,9 @@
 A pure-Rust port of [PROJ](https://proj.org), the coordinate transformation
 library.
 
-**Status: Phase 2 (operations) is in progress.** CRSs can be read, written, and
-looked up; points can be transformed between two CRSs, for now without grid files. [docs/DESIGN.md](docs/DESIGN.md)
-describes the plan.
+**Status: Phases 0 to 3 are done; other projections and faster batches come next.** CRSs can be read, written,
+and looked up. Points can be transformed between two CRSs, also with grid files from this
+computer or from a server. [docs/DESIGN.md](docs/DESIGN.md) describes the plan.
 
 ```rust
 use projrs::{Coord, DEG_TO_RAD, Operation, ProjOperation};
@@ -40,7 +40,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 | Command | Purpose |
 | --- | --- |
-| `cargo nextest run --workspace` | Run all tests |
+| `cargo nextest run --workspace --features projrs/network` | Run all tests |
 | `cargo xtask check --clippy` | Lint, and check crate dependencies and the C-free build |
 | `cargo xtask lint-source` | Check project rules |
 | `cargo xtask api-coverage` | Compare API coverage with the PROJ headers |

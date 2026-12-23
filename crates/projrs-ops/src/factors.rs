@@ -12,9 +12,9 @@ use std::f64::consts::FRAC_PI_2;
 use projrs_core::float_math::{asin, atan2, cos, hypot, sin};
 use projrs_core::{Coord, TransformError};
 
-use crate::frame::normalize_longitude;
 use crate::operation::ProjOperation;
 use crate::step::{Action, scaled_latitude};
+use projrs_core::normalize_longitude;
 
 /// How far a latitude may exceed 90 degrees, in radians.
 const LATITUDE_LIMIT: f64 = 1e-12;

@@ -3,6 +3,7 @@
 #![deny(unsafe_code)]
 
 pub mod catalog;
+pub mod chunk_store;
 pub mod conversion;
 mod coord;
 pub mod coordinate_metadata;
@@ -16,7 +17,9 @@ pub mod float_math;
 pub mod geodesic;
 pub mod identification;
 pub mod latitude;
+mod longitude;
 pub mod metadata;
+pub mod network_settings;
 pub mod number_format;
 pub mod object;
 pub mod operation;
@@ -25,6 +28,7 @@ pub mod proj_string;
 pub mod projjson;
 pub mod settings;
 pub mod sexagesimal;
+pub mod triangulation;
 pub mod unit;
 pub mod user_input;
 pub mod wkt;
@@ -32,6 +36,7 @@ pub mod wkt;
 pub use coord::Coord;
 pub use ellipsoid::{Ellipsoid, EllipsoidParts};
 pub use error::{CoreError, ExportProblem, TransformError};
+pub use longitude::normalize_longitude;
 pub use operation::{IoUnits, Operation};
 pub use parse_error::{Outcome, ParseError, ParseErrorKind, TextFormat};
 

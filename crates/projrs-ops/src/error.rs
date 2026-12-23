@@ -72,6 +72,17 @@ pub enum OperationError {
         /// Squared eccentricity of the ellipsoid.
         eccentricity_squared: f64,
     },
+    /// A grid cannot be used.
+    #[error(transparent)]
+    Grid(#[from] projrs_grids::GridError),
+    /// The model in a JSON file is wrong.
+    #[error("the model in `{file}` is wrong: {problem}")]
+    InvalidModel {
+        /// The value of the parameter that names the file.
+        file: String,
+        /// What is wrong.
+        problem: String,
+    },
     /// An error from `projrs-core`.
     #[error(transparent)]
     Core(#[from] projrs_core::CoreError),
@@ -90,7 +101,8 @@ impl OperationError {
             | Self::UnsupportedEccentricity { .. }
             | Self::Core(_) => 1027,
             Self::ExclusiveParameters { .. } => 1028,
-            Self::ResourceNotFound { .. } => 1029,
+            Self::ResourceNotFound { .. } | Self::InvalidModel { .. } => 1029,
+            Self::Grid(error) => error.upstream_code(),
             Self::NoInverse { .. } => 4098,
         }
     }

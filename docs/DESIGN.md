@@ -60,7 +60,7 @@ The MSRV is set by CubeCL 0.11.4, whose dependency tree declares `rust-version =
 | `proj_create_crs_to_crs` candidate selection | `src/crs_to_crs.cpp`, `src/trans.cpp` | `projrs::Transformer` |
 | `proj_trans_bounds`, `proj_factors` | `src/{trans_bounds,factors,deriv}.cpp` | `projrs::bounds`, `projrs::factors` |
 | Grid formats | `src/grids.cpp` | `projrs_grids::format::{ntv1, ntv2, ctable2, gtx, geotiff}` |
-| Remote files and chunk cache | `src/networkfilemanager.cpp` | `projrs_grids::vfs::{local, http, chunk_cache}` |
+| Remote files and chunk cache | `src/networkfilemanager.cpp` | `projrs_grids::network`, `projrs_db::chunk_database` |
 | `cs2cs`, `proj`, `invproj`, `projinfo`, `cct`, `gie`, `geod`, `projsync` | `src/apps/` | `projrs-cli`, one binary each |
 
 ### 2.2 Translation Principles

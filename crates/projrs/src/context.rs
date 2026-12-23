@@ -23,27 +23,33 @@
 //! The opened rows can be used through [`Context::catalog`], which builds
 //! objects and gives name/area searches from the same rows.
 
+use std::collections::HashMap;
 use std::ffi::OsString;
 use std::fmt;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock};
 
 use projrs_core::crs::Crs;
 use projrs_core::file_system::{FileFinder, FileSystem};
+use projrs_core::network_settings::{GridCacheSettings, is_yes};
 use projrs_core::parse_error::Outcome as Parsed;
 use projrs_core::proj_string::ProjString;
 use projrs_core::proj_string::reader::ProjStringReader;
-use projrs_core::settings::Settings;
+use projrs_core::settings::{Settings, ini_entries};
 use projrs_core::user_input::{UserInputError, UserInputReader, UserObject};
 use projrs_db::DatabaseError;
 use projrs_db::compact::CompactRows;
 use projrs_db::object_builder::ObjectCatalog;
 use projrs_db::row::{RowSource, TableId, Value};
+use projrs_db::search::GridRecord;
+use projrs_grids::network::NetworkClient;
+use projrs_grids::{BlockCache, DEFAULT_CACHE_BYTES};
 
 #[cfg(feature = "sqlite")]
 use projrs_db::sqlite::SqliteRows;
 
 use crate::Error;
+use crate::network::Network;
 
 /// The catalog file tried first in one search path, with `sqlite`.
 #[cfg(feature = "sqlite")]
@@ -56,6 +62,10 @@ const COMPACT_CATALOG: &str = "projrs.catalog";
 pub struct ContextBuilder {
     settings: Settings,
     only_best_default: bool,
+    grid_cache_bytes: Option<u64>,
+    network_client: Option<Arc<dyn NetworkClient>>,
+    #[cfg(feature = "mmap")]
+    maps_grids: bool,
     database_path: Option<PathBuf>,
     #[cfg(feature = "sqlite")]
     auxiliary_paths: Vec<PathBuf>,
@@ -179,6 +189,90 @@ impl ContextBuilder {
         self
     }
 
+    /// Whether files may be loaded from a server, as upstream's
+    /// `proj_context_set_enable_network`. Off by default.
+    #[must_use]
+    pub fn network(mut self, is_enabled: bool) -> Self {
+        self.settings.network_mut().is_enabled = is_enabled;
+        self
+    }
+
+    /// Loads files through `client`, as upstream's
+    /// `proj_context_set_network_callbacks`. [`Self::network`] must be on too.
+    ///
+    /// Without it, the feature `network` gives a client for HTTP. If there is no client,
+    /// nothing is loaded.
+    #[must_use]
+    pub fn network_client(mut self, client: Arc<dyn NetworkClient>) -> Self {
+        self.network_client = Some(client);
+        self
+    }
+
+    /// The server that has the grids of PROJ, as upstream's
+    /// `proj_context_set_url_endpoint`.
+    #[must_use]
+    pub fn network_endpoint(mut self, address: impl Into<String>) -> Self {
+        self.settings.network_mut().endpoint = address.into();
+        self
+    }
+
+    /// A file with the certificates that are trusted, as upstream's
+    /// `proj_context_set_ca_bundle_path`.
+    #[must_use]
+    pub fn ca_bundle(mut self, path: Option<PathBuf>) -> Self {
+        self.settings.network_mut().ca_bundle = path;
+        self
+    }
+
+    /// What is kept on disk of files from a server, as upstream's
+    /// `proj_grid_cache_set_enable`, `_filename`, `_max_size`, and `_ttl`.
+    #[must_use]
+    pub fn download_cache(mut self, cache: GridCacheSettings) -> Self {
+        self.settings.network_mut().cache = cache;
+        self
+    }
+
+    /// The largest number of bytes that values of grids take in memory. All grids of
+    /// the context share it. 256 MiB by default.
+    #[must_use]
+    pub fn grid_cache_bytes(mut self, bytes: u64) -> Self {
+        self.grid_cache_bytes = Some(bytes);
+        self
+    }
+
+    /// Whether local grid files are mapped into memory instead of being read. Off by
+    /// default. It does nothing with another [`Self::file_system`].
+    ///
+    /// No other process may shorten a file while the context uses it: the operating
+    /// system can stop this process then.
+    #[cfg(feature = "mmap")]
+    #[must_use]
+    pub fn mmap_grids(mut self, is_enabled: bool) -> Self {
+        self.maps_grids = is_enabled;
+        self
+    }
+
+    /// Reads `proj.ini` from the search paths, and takes over its settings. Without
+    /// the file, nothing changes.
+    ///
+    /// Upstream: `pj_load_ini`. `tmerc_default_algo` and `native_ca` are not used.
+    #[must_use]
+    pub fn read_ini_file(mut self) -> Self {
+        const LARGEST: usize = 100 * 1024;
+        let content = self.settings.read_file("proj.ini");
+        let Some(content) = content.filter(|content| content.len() <= LARGEST) else {
+            return self;
+        };
+        for (key, value) in ini_entries(&String::from_utf8_lossy(&content)) {
+            if key == "only_best_default" {
+                self.only_best_default = is_yes(&value);
+            } else {
+                self.settings.network_mut().set_ini_value(&key, &value);
+            }
+        }
+        self
+    }
+
     /// The plain settings.
     #[must_use]
     pub fn settings(&self) -> &Settings {
@@ -191,6 +285,14 @@ impl ContextBuilder {
     pub fn build(self) -> Context {
         Context {
             shared: Arc::new(Shared {
+                grid_cache: Arc::new(BlockCache::new(
+                    self.grid_cache_bytes.unwrap_or(DEFAULT_CACHE_BYTES),
+                )),
+                known_grids: Mutex::default(),
+                network_client: self.network_client,
+                network: OnceLock::new(),
+                #[cfg(feature = "mmap")]
+                maps_grids: self.maps_grids && !self.settings.has_custom_file_system(),
                 settings: self.settings,
                 only_best_default: self.only_best_default,
                 explicit: self.database_path,
@@ -226,8 +328,17 @@ impl fmt::Debug for Context {
     }
 }
 
-struct Shared {
+pub(crate) struct Shared {
     settings: Settings,
+    /// Values of all grids.
+    pub(crate) grid_cache: Arc<BlockCache>,
+    /// Grid files that were looked up, by name.
+    pub(crate) known_grids: Mutex<HashMap<String, GridRecord>>,
+    pub(crate) network_client: Option<Arc<dyn NetworkClient>>,
+    /// What loads files, or why that is not possible. Created for the first file.
+    pub(crate) network: OnceLock<Result<Network, String>>,
+    #[cfg(feature = "mmap")]
+    pub(crate) maps_grids: bool,
     only_best_default: bool,
     explicit: Option<PathBuf>,
     #[cfg(feature = "sqlite")]
@@ -524,7 +635,24 @@ pub fn builder_from_env(
     } else {
         paths.extend(listed);
     }
-    builder = builder.search_paths(paths);
+    // Variables win over `proj.ini`.
+    builder = builder.search_paths(paths).read_ini_file();
+    // A variable that is set but empty does not count.
+    let text = |name: &str| {
+        let value = get(name)?.into_string().ok()?;
+        (!value.is_empty()).then_some(value)
+    };
+    if let Some(network) = text("PROJ_NETWORK") {
+        builder = builder.network(is_yes(&network));
+    }
+    if let Some(endpoint) = text("PROJ_NETWORK_ENDPOINT") {
+        builder = builder.network_endpoint(endpoint);
+    }
+    let bundles = ["PROJ_CURL_CA_BUNDLE", "CURL_CA_BUNDLE", "SSL_CERT_FILE"];
+    if let Some(bundle) = bundles.into_iter().find_map(get) {
+        let bundle = Some(bundle).filter(|path| !path.is_empty());
+        builder = builder.ca_bundle(bundle.map(PathBuf::from));
+    }
     // Another value is ignored (ctx.cpp 360-385).
     if let Some(rules) = get("PROJ_USE_PROJ4_INIT_RULES")
         && let Some(text) = rules.to_str()
@@ -537,12 +665,8 @@ pub fn builder_from_env(
         }
     }
     // Any other value means no (filemanager.cpp 2025-2032).
-    if let Some(only_best) = get("PROJ_ONLY_BEST_DEFAULT")
-        && let Some(text) = only_best.to_str()
-    {
-        let yes = ["on", "yes", "true"];
-        let only_best = yes.iter().any(|yes| text.eq_ignore_ascii_case(yes));
-        builder = builder.only_best_default(only_best);
+    if let Some(only_best) = text("PROJ_ONLY_BEST_DEFAULT") {
+        builder = builder.only_best_default(is_yes(&only_best));
     }
     #[cfg(feature = "sqlite")]
     if let Some(aux) = get("PROJ_AUX_DB") {
@@ -571,6 +695,10 @@ impl Context {
             .ok()
             .and_then(|program| program.parent().map(Path::to_path_buf));
         builder_from_env(&|name| std::env::var_os(name), program_dir.as_deref()).build()
+    }
+
+    pub(crate) fn shared(&self) -> &Shared {
+        &self.shared
     }
 
     /// The plain settings this context was built with.

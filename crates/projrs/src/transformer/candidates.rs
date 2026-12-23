@@ -198,7 +198,8 @@ impl Candidates {
     /// Transforms a point, and says which operation did it.
     ///
     /// If the best operation fails, the next best ones follow, and then the first
-    /// operation without grids, wherever its area of use is.
+    /// operation without grids, wherever its area of use is. Nothing follows if a file
+    /// could not be loaded from the server.
     ///
     /// # Errors
     /// Returns an error if no operation can transform the point.
@@ -214,6 +215,9 @@ impl Candidates {
         {
             match candidate.transform(is_forward, coord) {
                 Ok(result) => return Ok((index, result)),
+                // Another operation could give a less accurate result without a sign that
+                // the server was the problem.
+                Err(error @ TransformError::NetworkFailure) => return Err(error),
                 Err(_) if self.only_best => return Err(TransformError::NoOperation),
                 Err(_) => tried.push(index),
             }

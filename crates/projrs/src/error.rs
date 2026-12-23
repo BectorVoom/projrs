@@ -34,6 +34,17 @@ pub enum Error {
     /// An error from opening or reading a catalog.
     #[error(transparent)]
     Database(#[from] projrs_db::DatabaseError),
+    /// An error from a grid file.
+    #[error(transparent)]
+    Grid(#[from] projrs_grids::GridError),
+    /// A file could not be downloaded.
+    #[error("cannot download `{name}`: {problem}")]
+    Download {
+        /// The name or address of the file.
+        name: String,
+        /// What went wrong.
+        problem: String,
+    },
     /// An area cannot be transformed as it was asked for.
     #[error("wrong bounds: {0}")]
     InvalidBounds(&'static str),

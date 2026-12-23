@@ -7,7 +7,9 @@ use projrs_core::{Ellipsoid, TransformError};
 
 use super::{Projection, relative_setup};
 use crate::OperationError;
-use crate::frame::{Frame, normalize_longitude};
+use projrs_core::normalize_longitude;
+
+use crate::frame::Frame;
 use crate::parameters::Parameters;
 use crate::step::Setup;
 

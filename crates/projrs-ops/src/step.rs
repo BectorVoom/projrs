@@ -13,7 +13,9 @@ use projrs_core::{Coord, IoUnits, TransformError};
 
 use crate::OperationError;
 use crate::conversion::Cartesian;
-use crate::frame::{Frame, normalize_longitude};
+use projrs_core::normalize_longitude;
+
+use crate::frame::Frame;
 use crate::pipeline::{Mask, Stacks};
 
 /// How far a latitude may exceed 90° through rounding, in radians.
@@ -142,6 +144,10 @@ pub(crate) struct Extras {
     pub(crate) axis_swap: Option<Box<dyn Kernel>>,
     /// The datum shift to WGS 84.
     pub(crate) datum_shift: Option<DatumShift>,
+    /// The datum shift of `+nadgrids`. It replaces `datum_shift`.
+    pub(crate) grid_shift: Option<Box<dyn Kernel>>,
+    /// The shift of the height of `+geoidgrids`.
+    pub(crate) geoid_shift: Option<Box<dyn Kernel>>,
     /// Converts between geographic and geocentric coordinates (`geocent`).
     pub(crate) geocentric: Option<Cartesian>,
 }
@@ -309,8 +315,13 @@ impl Step {
             let factor = 1.0 / frame.ellipsoid.one_minus_eccentricity_squared();
             coord.y = scaled_latitude(coord.y, factor);
         }
-        if let Some(shift) = &self.extras.datum_shift {
+        if let Some(shift) = &self.extras.grid_shift {
+            coord = run(shift.as_ref(), false, coord)?;
+        } else if let Some(shift) = &self.extras.datum_shift {
             coord = shift.leave_wgs84(coord)?;
+        }
+        if let Some(shift) = &self.extras.geoid_shift {
+            coord = run(shift.as_ref(), true, coord)?;
         }
         coord.x = self.in_range((coord.x - frame.prime_meridian) - frame.central_meridian);
         Ok(coord)
@@ -405,7 +416,12 @@ impl Step {
         let frame = &self.frame;
         let mut coord = coord;
         coord.x = self.in_range(coord.x + frame.prime_meridian + frame.central_meridian);
-        if let Some(shift) = &self.extras.datum_shift {
+        if let Some(shift) = &self.extras.geoid_shift {
+            coord = run(shift.as_ref(), false, coord)?;
+        }
+        if let Some(shift) = &self.extras.grid_shift {
+            coord = run(shift.as_ref(), true, coord)?;
+        } else if let Some(shift) = &self.extras.datum_shift {
             coord = shift.enter_wgs84(coord)?;
         }
         if frame.has_geocentric_latitude {

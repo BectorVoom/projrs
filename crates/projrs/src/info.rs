@@ -1,9 +1,12 @@
 // Upstream: PROJ/src/info.cpp
 // Upstream: PROJ/src/grids.cpp
 
-//! Facts about the library and about init files.
+//! Facts about the library, init files, and grid files.
+
+use std::path::PathBuf;
 
 use projrs_core::proj_string::init_file_words;
+use projrs_grids::{Extent, GridError, GridKind, Horizontal, Vertical};
 
 use crate::{Context, Error};
 
@@ -54,6 +57,52 @@ impl Context {
             version: self.database_info(&format!("{authority}.VERSION"))?,
             last_update: self.database_info(&format!("{authority}.DATE"))?,
         }))
+    }
+}
+
+/// Facts about a grid file.
+///
+/// Upstream: `PJ_GRID_INFO`.
+#[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct GridFileInfo {
+    /// The path, or `None` for a file on a server and for the grid `null`.
+    pub path: Option<PathBuf>,
+    /// The format: `gtx`, `ntv1`, `ntv2`, `ctable2`, `gtiff`, or `null`.
+    pub format: &'static str,
+    /// The number of columns of the first grid.
+    pub width: usize,
+    /// The number of rows of the first grid.
+    pub height: usize,
+    /// The area of the first grid.
+    pub extent: Extent,
+}
+
+impl Context {
+    /// Opens a grid file and describes its first grid.
+    ///
+    /// Upstream: `proj_grid_info`.
+    ///
+    /// # Errors
+    /// Returns an error if the file is missing or is neither a grid with shifts of the
+    /// height nor one with shifts of longitude and latitude.
+    pub fn grid_info(&self, name: &str) -> Result<GridFileInfo, GridError> {
+        self.describe_grid::<Vertical>(name)
+            .or_else(|_| self.describe_grid::<Horizontal>(name))
+    }
+
+    fn describe_grid<K: GridKind>(&self, name: &str) -> Result<GridFileInfo, GridError> {
+        let set = K::open(self, name)?;
+        let grid = set.grids().first().ok_or(GridError::NotFound {
+            name: name.to_owned(),
+        })?;
+        Ok(GridFileInfo {
+            path: self.find_grid(name),
+            format: set.format(),
+            width: grid.width(),
+            height: grid.height(),
+            extent: *grid.extent(),
+        })
     }
 }
 

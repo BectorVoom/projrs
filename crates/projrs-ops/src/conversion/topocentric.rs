@@ -7,7 +7,9 @@ use projrs_core::{Coord, Ellipsoid, TransformError};
 
 use super::Cartesian;
 use crate::OperationError;
-use crate::frame::{Frame, normalize_longitude};
+use projrs_core::normalize_longitude;
+
+use crate::frame::Frame;
 use crate::parameters::Parameters;
 use crate::step::{Kernel, Setup, Units};
 

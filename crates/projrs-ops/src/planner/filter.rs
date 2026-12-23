@@ -41,11 +41,12 @@ pub(super) fn grid_state(
     let can_be_had = facts.is_some_and(|facts| {
         !facts.package_name.is_empty() || (!facts.url.is_empty() && facts.open_license)
     });
-    let is_available = settings
-        .grid_available
-        .as_ref()
-        .is_some_and(|check| check(name))
-        || (consider_known && can_be_had);
+    // The check comes last, because it can use the network.
+    let is_available = (consider_known && can_be_had)
+        || settings
+            .grid_available
+            .as_ref()
+            .is_some_and(|check| check(name));
     Ok(Grid {
         is_available,
         is_known: can_be_had || is_available,

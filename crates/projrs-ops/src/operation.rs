@@ -5,10 +5,15 @@
 
 //! Creating an operation from a PROJ string.
 
+use std::sync::Arc;
+
 use projrs_core::datum::PROJ_DATUMS;
 use projrs_core::proj_string::definition_words;
 use projrs_core::sexagesimal::leading_number;
+use projrs_core::triangulation::TriangleTables;
+use projrs_core::user_input::{UserInputReader, UserObject};
 use projrs_core::{Coord, Ellipsoid, IoUnits, Operation, TransformError};
+use projrs_grids::{BlockCache, GridError, GridFile, GridFiles};
 
 use crate::OperationError;
 use crate::conversion::Cartesian;
@@ -18,6 +23,7 @@ use crate::pipeline::{Stacks, create_pipeline, is_pipeline};
 use crate::projection::{PlaneKernel, Projection};
 use crate::registry::find_operation;
 use crate::step::{Action, DatumShift, Extras, Kernel, Setup, Step, Units};
+use crate::transformation::{HorizontalGridShift, VerticalGridShift};
 
 /// Stops the search for old parameters in operations that stand for them.
 const WITHOUT_EXTRAS: &str = "break_cs2cs_recursion";
@@ -33,6 +39,48 @@ pub trait Resources: Send + Sync {
         Err(OperationError::ResourceNotFound {
             name: name.to_owned(),
         })
+    }
+
+    /// The files with grids. Without them, only the grid `null` can be used.
+    fn grid_files(&self) -> Arc<dyn GridFiles> {
+        Arc::new(NoGridFiles::default())
+    }
+
+    /// Whether grids are opened for the first point instead of when the operation is
+    /// created. A missing grid is an error of the point then.
+    fn defers_grids(&self) -> bool {
+        false
+    }
+
+    /// The object that a text such as `EPSG:2193` stands for, or `None` if it cannot be
+    /// read. Without a catalog, only texts with the whole definition can be read.
+    fn read_definition(&self, text: &str) -> Option<UserObject> {
+        UserInputReader::new().read(text).ok()
+    }
+
+    /// Reads the triangulation in the content of a GeoPackage file. That needs a
+    /// database library, so it is not possible by default.
+    ///
+    /// # Errors
+    /// Returns a description of the problem.
+    fn read_geopackage(&self, _content: &[u8]) -> Result<TriangleTables, String> {
+        Err("GeoPackage files cannot be read".to_owned())
+    }
+}
+
+/// Opens no file.
+#[derive(Debug, Default)]
+struct NoGridFiles(Arc<BlockCache>);
+
+impl GridFiles for NoGridFiles {
+    fn open(&self, name: &str) -> Result<Arc<dyn GridFile>, GridError> {
+        Err(GridError::NotFound {
+            name: name.to_owned(),
+        })
+    }
+
+    fn cache(&self) -> &Arc<BlockCache> {
+        &self.0
     }
 }
 
@@ -199,7 +247,7 @@ fn create_expanded(
         Err(_) => Ellipsoid::from_inverse_flattening(6_378_137.0, 298.257_223_563)?,
     };
     let mut frame = Frame::read(&parameters, ellipsoid)?;
-    let setup = (entry.create)(&parameters, &mut frame)?;
+    let setup = entry.create(&parameters, &mut frame, resources)?;
     let extras = if parameters.has(WITHOUT_EXTRAS) {
         Extras::default()
     } else {
@@ -257,13 +305,18 @@ fn create_extras(
     {
         extras.axis_swap = Some(create(&format!("proj=axisswap axis={axis}"))?);
     }
-    let checks_grids = !parameters.has("disable_grid_presence_check");
-    for key in ["geoidgrids", "nadgrids"] {
-        if let Some(names) = parameters.text(key).filter(|_| checks_grids) {
-            require_only_optional(names)?;
-        }
+    // An empty list of grids is no shift.
+    let grid_names = |key| {
+        let names = parameters.text(key).filter(|names| !names.is_empty());
+        names.filter(|_| !parameters.has("disable_grid_presence_check"))
+    };
+    if let Some(names) = grid_names("geoidgrids") {
+        extras.geoid_shift = Some(Box::new(VerticalGridShift::from_geoid(names, resources)?));
     }
-    let helmert = if parameters.has("nadgrids") && checks_grids {
+    if let Some(names) = grid_names("nadgrids") {
+        extras.grid_shift = Some(Box::new(HorizontalGridShift::new(names, resources)?));
+    }
+    let helmert = if extras.grid_shift.is_some() {
         None
     } else {
         parameters.text("towgs84")
@@ -296,15 +349,4 @@ fn create_extras(
         });
     }
     Ok(extras)
-}
-
-/// Grids are not read yet. A missing grid with an `@` in front is no error, and
-/// then there is no shift.
-fn require_only_optional(names: &str) -> Result<(), OperationError> {
-    match names.split(',').find(|name| !name.starts_with('@')) {
-        Some(name) if !names.is_empty() => Err(OperationError::ResourceNotFound {
-            name: name.to_owned(),
-        }),
-        _ => Ok(()),
-    }
 }

@@ -2,13 +2,37 @@
 
 //! What operations load through a [`Context`].
 
+use std::sync::Arc;
+
 use projrs_core::proj_string::reader::ProjStringReader;
 use projrs_core::proj_string::{ProjStringExport, ProjStringOptions, init_file_words};
+#[cfg(feature = "sqlite")]
+use projrs_core::triangulation::TriangleTables;
+use projrs_core::user_input::UserObject;
+use projrs_grids::GridFiles;
 use projrs_ops::{OperationError, Resources};
 
 use crate::Context;
 
 impl Resources for Context {
+    fn grid_files(&self) -> Arc<dyn GridFiles> {
+        Arc::new(self.clone())
+    }
+
+    fn read_definition(&self, text: &str) -> Option<UserObject> {
+        self.create_from_user_input(text).ok()
+    }
+
+    /// As upstream, a grid is not loaded from the server before a point needs it.
+    fn defers_grids(&self) -> bool {
+        self.uses_network()
+    }
+
+    #[cfg(feature = "sqlite")]
+    fn read_geopackage(&self, content: &[u8]) -> Result<TriangleTables, String> {
+        projrs_db::geopackage::read_triangulation(content).map_err(|error| error.to_string())
+    }
+
     /// Reads the section of an init file. `epsg:` and `IGNF:` names come from the
     /// catalog if there is no file with this name, but only if the context uses
     /// the init rules of PROJ 4.

@@ -15,5 +15,5 @@ RUN printf '%s\n' \
       'Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp' \
       > /etc/apt/sources.list.d/debian.sources \
  && apt-get -o Acquire::Check-Valid-Until=false -o Acquire::Retries=5 update \
- && apt-get install -y --no-install-recommends g++ make cmake sqlite3 libsqlite3-dev \
+ && apt-get install -y --no-install-recommends g++ make cmake sqlite3 libsqlite3-dev libtiff-dev \
  && rm -rf /var/lib/apt/lists/*

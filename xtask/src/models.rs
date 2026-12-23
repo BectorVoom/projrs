@@ -1,7 +1,7 @@
 //! `cargo xtask gen-models`: test cases from the models in `docs/design`.
 //!
 //! Quint gives random runs of its models. Of these, only the ones that use a new
-//! pair of rules are kept. Lean writes tables of everything up to a small size.
+//! pair of rules are kept, and some more for models with long runs. Lean writes tables of everything up to a small size.
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -20,20 +20,36 @@ type Rules = BTreeSet<String>;
 struct Model {
     name: &'static str,
     max_steps: u32,
+    /// This many runs are kept even if they use no new pair of rules.
+    min_cases: usize,
     /// Turns the last state of a run into a test case, or skips the run.
     to_case: fn(&Value) -> Result<Option<Value>>,
 }
 
-const MODELS: [Model; 2] = [
+const MODELS: [Model; 4] = [
     Model {
         name: "pipeline",
         max_steps: 25,
+        min_cases: 0,
         to_case: pipeline_case,
     },
     Model {
         name: "operation_choice",
         max_steps: 10,
+        min_cases: 0,
         to_case: choice_case,
+    },
+    Model {
+        name: "block_cache",
+        max_steps: 25,
+        min_cases: 60,
+        to_case: cache_case,
+    },
+    Model {
+        name: "remote_file",
+        max_steps: 50,
+        min_cases: 60,
+        to_case: remote_case,
     },
 ];
 
@@ -100,7 +116,7 @@ fn generate_model(root: &Path, model: &Model) -> Result<String> {
         });
         let known = seen_pairs.len();
         seen_pairs.extend(pairs);
-        if seen_pairs.len() > known {
+        if seen_pairs.len() > known || cases.len() < model.min_cases {
             seen_rules.extend(rules.iter().cloned());
             case["rules"] = json!(rules);
             cases.push(case);
@@ -217,5 +233,36 @@ fn choice_case(state: &Value) -> Result<Option<Value>> {
         "candidates": state["candidates"],
         "tried": state["tried"],
         "chosen": if outcome["tag"] == "Chosen" { &outcome["value"] } else { &Value::Null },
+    })))
+}
+
+fn cache_case(state: &Value) -> Result<Option<Value>> {
+    // A run that stops during a load cannot be replayed.
+    if !array(&state["open"])?.is_empty() {
+        return Ok(None);
+    }
+    let kept = array(&state["blocks"])?.iter();
+    let kept: Vec<_> = kept
+        .map(|block| json!([block["key"], block["load"]]))
+        .collect();
+    Ok(Some(json!({
+        "limit": state["limit"],
+        "events": state["events"],
+        "kept": kept,
+    })))
+}
+
+fn remote_case(state: &Value) -> Result<Option<Value>> {
+    if state["points"].as_array().is_none_or(Vec::is_empty) || state["position"] != 0 {
+        return Ok(None);
+    }
+    let points = array(&state["points"])?.iter();
+    let points: Vec<_> = points
+        .map(|point| json!({"result": point["result"], "opens": point["opens"]}))
+        .collect();
+    Ok(Some(json!({
+        "fails_after_change": state["failsAfterChange"],
+        "changes": state["changes"],
+        "points": points,
     })))
 }

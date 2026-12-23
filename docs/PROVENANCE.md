@@ -25,7 +25,6 @@ without a notice fall under `PROJ/COPYING`.
 | `crates/projrs-ops/src/parameters.rs` | `PROJ/src/param.cpp` | |
 | `crates/projrs-ops/src/frame.rs` | `PROJ/src/init.cpp` | |
 | `crates/projrs-ops/src/frame.rs` | `PROJ/src/ell_set.cpp` | |
-| `crates/projrs-ops/src/frame.rs` | `PROJ/src/adjlon.cpp` | |
 | `crates/projrs-ops/src/step.rs` | `PROJ/src/fwd.cpp` | |
 | `crates/projrs-ops/src/step.rs` | `PROJ/src/inv.cpp` | |
 | `crates/projrs-ops/src/step.rs` | `PROJ/src/internal.cpp` | |
@@ -44,6 +43,61 @@ without a notice fall under `PROJ/COPYING`.
 | `crates/projrs-ops/src/conversion/cartesian.rs` | `PROJ/src/conversions/geocent.cpp` | |
 | `crates/projrs-ops/src/conversion/axis_swap.rs` | `PROJ/src/conversions/axisswap.cpp` | |
 | `crates/projrs/src/resources.rs` | `PROJ/src/init.cpp` | |
+| `crates/projrs-core/src/chunk_store.rs` | `PROJ/src/networkfilemanager.cpp` | © 2019-2020 Even Rouault. |
+| `crates/projrs-db/src/chunk_database.rs` | `PROJ/src/networkfilemanager.cpp` | © 2019-2020 Even Rouault. |
+| `crates/projrs-db/tests/chunk_database.rs` | `PROJ/test/unit/test_network.cpp` | © 2019 Even Rouault. |
+| `crates/projrs-grids/src/format/geotiff/blocks.rs` | `PROJ/src/grids.cpp` | © 2000 Frank Warmerdam, © 2019 Even Rouault. |
+| `crates/projrs-grids/src/format/geotiff/decode.rs` | `PROJ/src/grids.cpp` | © 2000 Frank Warmerdam, © 2019 Even Rouault. |
+| `crates/projrs-grids/src/format/geotiff/georef.rs` | `PROJ/src/grids.cpp` | © 2000 Frank Warmerdam, © 2019 Even Rouault. |
+| `crates/projrs-grids/src/format/geotiff/mod.rs` | `PROJ/src/grids.cpp` | © 2000 Frank Warmerdam, © 2019 Even Rouault. |
+| `crates/projrs-grids/src/format/geotiff/tiff.rs` | `PROJ/src/grids.cpp` | © 2000 Frank Warmerdam, © 2019 Even Rouault. |
+| `crates/projrs-grids/src/format/geotiff/values.rs` | `PROJ/src/grids.cpp` | © 2000 Frank Warmerdam, © 2019 Even Rouault. |
+| `crates/projrs-grids/src/network/cache.rs` | `PROJ/src/networkfilemanager.cpp` | © 2019-2020 Even Rouault. |
+| `crates/projrs-grids/src/network/client.rs` | `PROJ/src/networkfilemanager.cpp` | © 2019-2020 Even Rouault. |
+| `crates/projrs-grids/src/network/http.rs` | `PROJ/src/networkfilemanager.cpp` | © 2019-2020 Even Rouault. |
+| `crates/projrs-grids/src/network/mod.rs` | `PROJ/src/networkfilemanager.cpp` | © 2019-2020 Even Rouault. |
+| `crates/projrs-grids/src/network/remote.rs` | `PROJ/src/networkfilemanager.cpp` | © 2019-2020 Even Rouault. |
+| `crates/projrs-grids/tests/network.rs` | `PROJ/test/unit/test_network.cpp` | © 2019 Even Rouault. |
+| `crates/projrs-ops/src/transformation/defmodel/evaluator.rs` | `PROJ/src/transformations/defmodel.hpp` | © 2020 Even Rouault. |
+| `crates/projrs-ops/src/transformation/defmodel/evaluator.rs` | `PROJ/src/transformations/defmodel_impl.hpp` | © 2020 Even Rouault. |
+| `crates/projrs-ops/src/transformation/defmodel/file.rs` | `PROJ/src/transformations/defmodel.hpp` | © 2020 Even Rouault. |
+| `crates/projrs-ops/src/transformation/defmodel/file.rs` | `PROJ/src/transformations/defmodel_impl.hpp` | © 2020 Even Rouault. |
+| `crates/projrs-ops/src/transformation/defmodel/file.rs` | `PROJ/src/transformations/defmodel_exceptions.hpp` | © 2020 Even Rouault. |
+| `crates/projrs-ops/src/transformation/defmodel/grid.rs` | `PROJ/src/transformations/defmodel.cpp` | © 2020 Even Rouault. |
+| `crates/projrs-ops/src/transformation/defmodel/mod.rs` | `PROJ/src/transformations/defmodel.cpp` | © 2020 Even Rouault. |
+| `crates/projrs-ops/src/transformation/defmodel/time.rs` | `PROJ/src/transformations/defmodel.hpp` | © 2020 Even Rouault. |
+| `crates/projrs-ops/src/transformation/defmodel/time.rs` | `PROJ/src/transformations/defmodel_impl.hpp` | © 2020 Even Rouault. |
+| `crates/projrs/src/network.rs` | `PROJ/src/networkfilemanager.cpp` | © 2019-2020 Even Rouault. |
+| `crates/projrs/tests/network.rs` | `PROJ/test/unit/test_network.cpp` | © 2019 Even Rouault. |
+| `crates/projrs-core/src/longitude.rs` | `PROJ/src/adjlon.cpp` | |
+| `crates/projrs-core/src/network_settings.rs` | `PROJ/src/filemanager.cpp` | © 2019 Even Rouault. |
+| `crates/projrs-core/src/network_settings.rs` | `PROJ/src/ctx.cpp` | © 2010 Frank Warmerdam. |
+| `crates/projrs-core/src/network_settings.rs` | `PROJ/data/proj.ini` | |
+| `crates/projrs-grids/src/extent.rs` | `PROJ/src/grids.cpp` | © 2000 Frank Warmerdam, © 2019 Even Rouault. |
+| `crates/projrs-grids/src/extent.rs` | `PROJ/src/grids.hpp` | © 2019 Even Rouault. |
+| `crates/projrs-grids/src/file.rs` | `PROJ/src/filemanager.hpp` | © 2019 Even Rouault. |
+| `crates/projrs-grids/src/file.rs` | `PROJ/src/filemanager.cpp` | © 2019 Even Rouault. |
+| `crates/projrs-grids/src/format/ctable2.rs` | `PROJ/src/grids.cpp` | © 2000 Frank Warmerdam, © 2019 Even Rouault. |
+| `crates/projrs-grids/src/format/gtx.rs` | `PROJ/src/grids.cpp` | © 2000 Frank Warmerdam, © 2019 Even Rouault. |
+| `crates/projrs-grids/src/format/mod.rs` | `PROJ/src/grids.cpp` | © 2000 Frank Warmerdam, © 2019 Even Rouault. |
+| `crates/projrs-grids/src/format/ntv1.rs` | `PROJ/src/grids.cpp` | © 2000 Frank Warmerdam, © 2019 Even Rouault. |
+| `crates/projrs-grids/src/format/ntv2.rs` | `PROJ/src/grids.cpp` | © 2000 Frank Warmerdam, © 2019 Even Rouault. |
+| `crates/projrs-grids/src/format/rows.rs` | `PROJ/src/grids.cpp` | © 2000 Frank Warmerdam, © 2019 Even Rouault. |
+| `crates/projrs-grids/src/grid.rs` | `PROJ/src/grids.cpp` | © 2000 Frank Warmerdam, © 2019 Even Rouault. |
+| `crates/projrs-grids/src/grid.rs` | `PROJ/src/grids.hpp` | © 2019 Even Rouault. |
+| `crates/projrs-grids/src/interpolation/horizontal.rs` | `PROJ/src/grids.cpp` | © 2000 Frank Warmerdam, © 2019 Even Rouault. |
+| `crates/projrs-grids/src/interpolation/three_samples.rs` | `PROJ/src/grids.cpp` | © 2000 Frank Warmerdam, © 2019 Even Rouault. |
+| `crates/projrs-grids/src/interpolation/vertical.rs` | `PROJ/src/grids.cpp` | © 2000 Frank Warmerdam, © 2019 Even Rouault. |
+| `crates/projrs-grids/src/list.rs` | `PROJ/src/grids.cpp` | © 2000 Frank Warmerdam, © 2019 Even Rouault. |
+| `crates/projrs-grids/tests/upstream_grids.rs` | `PROJ/test/unit/test_grids.cpp` | © 2020 Even Rouault. |
+| `crates/projrs-ops/src/transformation/grid_shift.rs` | `PROJ/src/transformations/hgridshift.cpp` | |
+| `crates/projrs-ops/src/transformation/grid_shift.rs` | `PROJ/src/transformations/vgridshift.cpp` | |
+| `crates/projrs-ops/src/transformation/grid_shift.rs` | `PROJ/src/param.cpp` | |
+| `crates/projrs-test-support/src/data_files.rs` | `PROJ/data/CMakeLists.txt` | |
+| `crates/projrs/src/grid_files.rs` | `PROJ/src/filemanager.cpp` | © 2019 Even Rouault. |
+| `crates/projrs/src/grid_files.rs` | `PROJ/src/iso19111/factory.cpp` | © 2018 Even Rouault. |
+| `crates/projrs/src/grid_files.rs` | `PROJ/src/networkfilemanager.cpp` | © 2019-2020 Even Rouault. |
+| `crates/projrs-ops/src/frame.rs` | `PROJ/src/adjlon.cpp` | |
 | `crates/projrs/src/info.rs` | `PROJ/src/info.cpp` | |
 | `crates/projrs/src/info.rs` | `PROJ/src/grids.cpp` | |
 | `crates/projrs/src/transformer/bounds.rs` | `PROJ/src/trans_bounds.cpp` | |
@@ -64,6 +118,19 @@ without a notice fall under `PROJ/COPYING`.
 | `crates/projrs-ops/src/transformation/affine.rs` | `PROJ/src/transformations/affine.cpp` | © 2018 Even Rouault. |
 | `crates/projrs-ops/src/transformation/vertoffset.rs` | `PROJ/src/transformations/vertoffset.cpp` | © 2022 Even Rouault. |
 | `crates/projrs-ops/src/transformation/horner.rs` | `PROJ/src/transformations/horner.cpp` | © 2016 SDFE / Thomas Knudsen / Karsten Engsager. Algorithms by K. Poder and K. Engsager. |
+| `crates/projrs-ops/src/transformation/gridshift/mod.rs` | `PROJ/src/transformations/gridshift.cpp` | © 2022 Even Rouault. |
+| `crates/projrs-ops/src/transformation/gridshift/mod.rs` | `PROJ/src/grids.cpp` | © 2000 Frank Warmerdam, © 2019 Even Rouault. Search by grid type. |
+| `crates/projrs-ops/src/transformation/gridshift/types.rs` | `PROJ/src/transformations/gridshift.cpp` | © 2022 Even Rouault. |
+| `crates/projrs-ops/src/transformation/gridshift/interpolation.rs` | `PROJ/src/transformations/gridshift.cpp` | © 2022 Even Rouault. |
+| `crates/projrs-ops/src/transformation/xyzgridshift.rs` | `PROJ/src/transformations/xyzgridshift.cpp` | © 2019 Even Rouault. |
+| `crates/projrs-ops/src/transformation/deformation.rs` | `PROJ/src/transformations/deformation.cpp` | © 2017 Kristian Evers. |
+| `crates/projrs-ops/src/transformation/deformation.rs` | `PROJ/src/grids.cpp` | © 2000 Frank Warmerdam, © 2019 Even Rouault. Errors of the separate grids. |
+| `crates/projrs-ops/src/transformation/tinshift/mod.rs` | `PROJ/src/transformations/tinshift.cpp` | © 2020 Even Rouault. |
+| `crates/projrs-ops/src/transformation/tinshift/file.rs` | `PROJ/src/transformations/tinshift_json.hpp`, `PROJ/src/transformations/tinshift_json_impl.hpp`, `PROJ/src/transformations/tinshift_json_exceptions.hpp`, `PROJ/src/transformations/tinshift_gpkg.cpp` | © 2020, 2025 Even Rouault. |
+| `crates/projrs-ops/src/transformation/tinshift/evaluator.rs` | `PROJ/src/transformations/tinshift_json_impl.hpp`, `PROJ/src/transformations/tinshift_gpkg.cpp`, `PROJ/src/transformations/tinshift_iface.hpp` | © 2020, 2025 Even Rouault. |
+| `crates/projrs-core/src/triangulation.rs` | `PROJ/src/transformations/tinshift_gpkg.hpp` | © 2025 Even Rouault. |
+| `crates/projrs-db/src/geopackage.rs` | `PROJ/src/transformations/tinshift_gpkg.cpp` | © 2025 Even Rouault. |
+| `crates/projrs-ops/src/transformation/tinshift/quadtree.rs` | `PROJ/src/quadtree.hpp` | © 1999-2008 Frank Warmerdam, © 2008-2020 Even Rouault. |
 | `crates/projrs-core/src/ellipsoid.rs` | `PROJ/src/ell_set.cpp` | |
 | `crates/projrs-core/src/latitude.rs` | `PROJ/src/latitudes.cpp` | © 2025 Javier Jimenez Shaw. Series from C. F. F. Karney (2024). |
 | `crates/projrs-core/src/latitude.rs` | `PROJ/src/mlfn.cpp` | |
@@ -348,6 +415,7 @@ without a notice fall under `PROJ/COPYING`.
 | `crates/projrs-ops/tests/horner.rs` | `PROJ/test/unit/gie_self_tests.cpp` | © 2017 Thomas Knudsen, © 2017 SDFE. Coefficients and values. |
 | `tests/equivalence/cases/transformation.toml` | `PROJ/test/unit/gie_self_tests.cpp`, `PROJ/test/gie/` | Coefficients and parameters of the cases. |
 | `tests/data/reference/text/` | `PROJ/test/unit/*.cpp` | © 2018 Even Rouault. The WKT and PROJJSON texts of the tests. |
+| `tests/data/grids/*.json` | `PROJ/data/tests/simple_model_metre_3d.json` | © 2020 Even Rouault. Changed: other components. |
 | `crates/projrs-core/tests/string_parsing_upstream.rs` | `PROJ/test/unit/gie_self_tests.cpp` | © 2017 Thomas Knudsen, © 2017 SDFE. `pj_shrink` normalization from `gie.info_functions`. |
 | `crates/projrs-db/tests/catalog.rs` | `PROJ/test/unit/test_factory.cpp` | © 2018 Even Rouault. Object tests of the factory. |
 | `crates/projrs-db/tests/search.rs` | `PROJ/test/unit/test_factory.cpp`, `PROJ/test/unit/test_c_api.cpp` | © 2018 Even Rouault. Lists and search by name. |
@@ -373,6 +441,7 @@ without a notice fall under `PROJ/COPYING`.
 | Files | Origin |
 | --- | --- |
 | `tests/data/reference/*.txt` | Output of the upstream snapshot, made by `cargo xtask gen-reference` from `tests/equivalence/cases/`. `tests/data/MANIFEST.json` records the compiler, glibc, and file hashes. |
+| `tests/data/reference/tiff/*.tif` | Written by libtiff in the same container, with `xtask/reference-driver/tiff_writer.c`. |
 
 | `crates/projrs-db/tests/insert_statements.rs` | `PROJ/test/unit/test_factory.cpp`, `PROJ/test/unit/test_c_api.cpp` | © 2018 Even Rouault. Model replay, upstream `objectInsertion` blocks with exact SQL, and SQLite round trips. |
 | `crates/projrs-core/src/catalog/names.rs` | `PROJ/src/iso19111/factory.cpp` | © 2018 Even Rouault. What reading a text asks of a catalog. |

@@ -11,7 +11,7 @@ cargo xtask lint-source
 cargo xtask api-coverage
 cargo xtask test-coverage
 cargo xtask check --clippy
-cargo nextest run --workspace
+cargo nextest run --workspace --features projrs/network
 cargo test --workspace --doc
 ```
 

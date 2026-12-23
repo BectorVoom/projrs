@@ -55,6 +55,36 @@ def chains : Nat → List (List Int)
   | 0 => [[]]
   | n + 1 => (chains n).flatMap fun start => [1, -1, 2, -2].map fun step => start ++ [step]
 
+/-- The node values of a small grid with no symmetry. -/
+def nodeValue (column row : Nat) : Int := [3, -7, 12, 5, 0, -4, -9, 8, 1].getD (row * 3 + column) 0
+
+/-- Points in quarters of a cell, on a grid of three by three nodes. -/
+def bilinearLines : List String :=
+  (List.range 9).flatMap fun y => (List.range 9).map fun x =>
+    s!"{x} {y} {Bilinear.gridValue 4 3 3 nodeValue x y}"
+
+/-- All extents between the positions 0 and 3. -/
+def extents : List GridTree.Extent :=
+  (List.range 4).flatMap fun low =>
+    ((List.range 4).filter (low < ·)).map fun high => ⟨low, high⟩
+
+def files : Nat → List (List GridTree.Extent)
+  | 0 => [[]]
+  | n + 1 => (files n).flatMap fun start => extents.map fun extent => start ++ [extent]
+
+/-- Files in which each grid lies inside the one before it. -/
+def nestedFiles (count : Nat) : List (List GridTree.Extent) :=
+  (files count).filter fun file =>
+    (file.zip (file.drop 1)).all fun (outer, inner) => outer.contains inner
+
+/-- The extents in halves of a step, and the grid for each half, or `-`. -/
+def gridLine (file : List GridTree.Extent) : String :=
+  let doubled := file.map fun e => (⟨2 * e.low, 2 * e.high⟩ : GridTree.Extent)
+  let trees := GridTree.build doubled
+  let found := (List.range 7).map fun p =>
+    ((GridTree.find p trees).map (toString ·.id)).getD "-"
+  s!"{",".intercalate (file.map fun e => s!"{e.low}-{e.high}")} {",".intercalate found}"
+
 def main (arguments : List String) : IO UInt32 := do
   let [directory] := arguments | do
     IO.eprintln "usage: cases <directory>"
@@ -68,4 +98,8 @@ def main (arguments : List String) : IO UInt32 := do
     ([1, 2, 3, 4].flatMap programs |>.map unitLine)
   write "joined.txt" "Joined operations, then those that are left."
     ([1, 2, 3, 4, 5].flatMap chains |>.map fun list => s!"{joined list} {joined (Join.join list)}")
+  write "bilinear.txt" "Quarters to the east and north, and 16 times the value there."
+    bilinearLines
+  write "grid_tree.txt" "Extents of the grids, then the finest one at 0, 0.5, ... 3."
+    ([1, 2, 3].flatMap files ++ nestedFiles 4 |>.map gridLine)
   return 0

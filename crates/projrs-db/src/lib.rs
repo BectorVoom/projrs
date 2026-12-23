@@ -2,8 +2,12 @@
 
 #![deny(unsafe_code)]
 
+#[cfg(feature = "sqlite")]
+pub mod chunk_database;
 pub mod compact;
 mod error;
+#[cfg(feature = "sqlite")]
+pub mod geopackage;
 pub mod identify;
 pub mod insert;
 pub mod object_builder;

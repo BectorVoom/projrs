@@ -18,7 +18,7 @@ use projrs_core::{Coord, Operation};
 use projrs_ops::planner::{GridUse, OperationPlanner, SpatialCriterion, grid_names};
 
 use super::candidates::{Candidate, Extent, LongitudeAxis};
-use super::{PlannedOperation, create};
+use super::{PlannedOperation, create, grid_check};
 use crate::{Context, Error};
 
 /// Steps along one edge of an area of use.
@@ -72,7 +72,8 @@ impl Way {
         let degrees = Crs::Geodetic(longitude_latitude(geodetic)?);
         let mut planner = OperationPlanner::builder()
             .spatial_criterion(SpatialCriterion::PartialIntersection)
-            .grid_use(GridUse::DiscardMissing);
+            .grid_use(GridUse::DiscardMissing)
+            .grid_available(grid_check(context));
         if let Some(catalog) = catalog {
             planner = planner.catalog(Arc::clone(catalog));
         }

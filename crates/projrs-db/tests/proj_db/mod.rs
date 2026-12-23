@@ -3,13 +3,14 @@
 #![allow(dead_code, clippy::unwrap_used)]
 
 use std::path::PathBuf;
-use std::sync::OnceLock;
+use std::sync::{Arc, OnceLock};
 
 use projrs_db::DatabaseError;
 use projrs_db::compact::CompactRows;
 use projrs_db::object_builder::ObjectCatalog;
 use projrs_db::row::{IndexId, Row, RowSource, TableId, Value};
 use projrs_db::sqlite::SqliteRows;
+use tempfile::TempDir;
 
 /// The database, built once for all tests.
 ///
@@ -49,7 +50,8 @@ pub fn database() -> &'static PathBuf {
 }
 
 /// Rows of any source, so that one test can run with both.
-pub struct Rows(Box<dyn RowSource>);
+/// Also keeps the folder of the file, if it is a temporary one.
+pub struct Rows(Box<dyn RowSource>, Option<Arc<TempDir>>);
 
 impl RowSource for Rows {
     fn row(&self, table: TableId, key: &[Value]) -> Result<Option<Row>, DatabaseError> {
@@ -67,7 +69,7 @@ impl RowSource for Rows {
 
 pub fn sqlite() -> ObjectCatalog<Rows> {
     let rows = SqliteRows::open(database(), &[]).unwrap();
-    ObjectCatalog::new(Rows(Box::new(rows)))
+    ObjectCatalog::new(Rows(Box::new(rows), None))
 }
 
 pub fn compact() -> ObjectCatalog<Rows> {
@@ -82,7 +84,7 @@ pub fn compact() -> ObjectCatalog<Rows> {
         }
         path
     });
-    ObjectCatalog::new(Rows(Box::new(CompactRows::open(path).unwrap())))
+    ObjectCatalog::new(Rows(Box::new(CompactRows::open(path).unwrap()), None))
 }
 
 /// The same catalog over each row source.
@@ -114,21 +116,23 @@ pub fn changed(sql: &str) -> [ObjectCatalog<Rows>; 2] {
     }
     connection.execute_batch(sql).unwrap();
     drop(connection);
-    let catalogs = open_both(&path);
     // SQLite may open the file again, so it must outlive this function.
-    std::mem::forget(directory);
-    catalogs
+    open_both_in(&path, Some(Arc::new(directory)))
 }
 
 /// Opens a database file with both row sources. The compact catalog is written
 /// next to it.
 pub fn open_both(path: &std::path::Path) -> [ObjectCatalog<Rows>; 2] {
+    open_both_in(path, None)
+}
+
+fn open_both_in(path: &std::path::Path, folder: Option<Arc<TempDir>>) -> [ObjectCatalog<Rows>; 2] {
     let compact = path.with_extension("catalog");
     xtask::build_db::build_catalog(path, &compact).unwrap();
     let sqlite = SqliteRows::open(path, &[]).unwrap();
     let compact = CompactRows::open(&compact).unwrap();
     [
-        ObjectCatalog::new(Rows(Box::new(sqlite))),
-        ObjectCatalog::new(Rows(Box::new(compact))),
+        ObjectCatalog::new(Rows(Box::new(sqlite), folder.clone())),
+        ObjectCatalog::new(Rows(Box::new(compact), folder)),
     ]
 }

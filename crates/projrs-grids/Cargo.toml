@@ -10,3 +10,27 @@ publish.workspace = true
 
 [lints]
 workspace = true
+
+[features]
+default = ["geotiff", "mmap"]
+# Reads GeoTIFF grids.
+geotiff = ["dep:flate2", "dep:weezl"]
+# Maps local files into memory.
+mmap = ["dep:memmap2"]
+# Loads grids from a server.
+network = ["dep:ureq"]
+
+[dependencies]
+memmap2 = { workspace = true, optional = true }
+flate2 = { workspace = true, optional = true }
+projrs-core.workspace = true
+thiserror.workspace = true
+ureq = { workspace = true, optional = true }
+weezl = { workspace = true, optional = true }
+
+[dev-dependencies]
+projrs-test-support.workspace = true
+proptest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true

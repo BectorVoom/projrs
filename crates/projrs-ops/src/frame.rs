@@ -4,7 +4,7 @@
 
 //! The general parameters that every operation shares.
 
-use std::f64::consts::{FRAC_PI_2, PI, TAU};
+use std::f64::consts::{FRAC_PI_2, TAU};
 
 use projrs_core::datum::{ELLIPSOIDS, PRIME_MERIDIANS, ProjShape};
 use projrs_core::float_math::sin;
@@ -321,14 +321,4 @@ fn sphere_radius(
         }
     };
     Ok(Some(radius))
-}
-
-/// Moves a longitude into `[-π, π]` (`adjlon`).
-pub(crate) fn normalize_longitude(longitude: f64) -> f64 {
-    // The margin avoids sign changes at the antimeridian.
-    if longitude.abs() < PI + 1e-12 {
-        return longitude;
-    }
-    let shifted = longitude + PI;
-    shifted - TAU * (shifted / TAU).floor() - PI
 }

@@ -26,6 +26,7 @@ use Direction::{Forward, Inverse};
 
 fn context() -> Context {
     Context::builder()
+        .file_finder(Arc::new(|name: &str| projrs_test_support::data_file(name)))
         .database_path(database("operations").clone())
         .build()
 }
@@ -160,6 +161,29 @@ fn only_ballpark_transformations_transform() {
         .unwrap();
     assert!((output.x - 3.0).abs() <= 1e-9, "{output:?}");
     assert!((output.y - 40.65085651660555).abs() <= 1e-9, "{output:?}");
+    assert!(
+        (output.z - 47.726_000_236_085_7).abs() <= 1e-3,
+        "{output:?}"
+    );
+}
+
+// Upstream: test_c_api.cpp CApi.proj_create_operations_prime_meridian_non_greenwich
+#[test]
+fn a_shift_from_the_meridian_of_paris_uses_a_grid() {
+    // The grid is there under its old name.
+    let transformer = between("EPSG:27562", "EPSG:4258");
+    let place = Coord::new(136_555.582_889_92, 463_344.518_942_96, 0.0, 0.0);
+    let best = transformer.best_operation(Forward, place).unwrap();
+    assert!(
+        best.definition()
+            .unwrap()
+            .contains("grids=fr_ign_ntf_r93.tif")
+    );
+    let output = transformer.transform(Forward, place).unwrap();
+    assert!(
+        (output.x - 49.0).abs() < 1e-8 && (output.y + 4.0).abs() < 1e-8,
+        "{output:?}"
+    );
 }
 
 /// A compound of a horizontal CRS and a bound vertical CRS over a geoid grid,
@@ -188,27 +212,36 @@ fn custom_compound(horizontal: &str, hub: &str) -> (Crs, Crs) {
 }
 
 // Upstream: test_c_api.cpp CApi.proj_create_crs_to_crs_from_custom_compound_crs_with_NAD83_2011_and_geoidgrid_ref_against_WGS84_to_WGS84_G1762
-// Partial: the coordinates need the egm96_15.gtx grid file, so they come with
-// Phase 3.
 #[test]
-fn a_custom_compound_against_wgs84_builds() {
+fn a_custom_compound_against_wgs84() {
     let (compound, target) = custom_compound("EPSG:6340", "EPSG:4979");
     let transformer = Transformer::builder(&context())
         .between_crs(&compound, &target)
         .unwrap();
-    assert!(transformer.operations().count() > 0);
+    let output = transformer.transform(
+        Forward,
+        Coord::new(350_499.911, 3_884_807.956, 150.072, 2010.0),
+    );
+    let output = output.unwrap();
+    let expected = [35.094_993_072_71, -118.640_148_689_21, 117.655];
+    assert!((output.x - expected[0]).abs() <= 1e-9, "{output:?}");
+    assert!((output.y - expected[1]).abs() <= 1e-9, "{output:?}");
+    assert!((output.z - expected[2]).abs() <= 1e-3, "{output:?}");
 }
 
 // Upstream: test_c_api.cpp CApi.proj_create_crs_to_crs_from_custom_compound_crs_with_NAD83_2011_and_geoidgrid_ref_against_NAD83_2011_to_WGS84_G1762
-// Partial: the coordinates need the egm96_15.gtx grid file, so they come with
-// Phase 3.
 #[test]
-fn a_custom_compound_against_nad83_builds() {
+fn a_custom_compound_against_nad83() {
     let (compound, target) = custom_compound("EPSG:6318", "EPSG:6319");
     let transformer = Transformer::builder(&context())
         .between_crs(&compound, &target)
         .unwrap();
-    assert!(transformer.operations().count() > 0);
+    let output = transformer.transform(Forward, Coord::new(35.0, -118.0, 0.0, 2010.0));
+    let output = output.unwrap();
+    let expected = [35.000_003_665_064_8, -118.000_014_142_212_14, -32.8110];
+    assert!((output.x - expected[0]).abs() <= 1e-9, "{output:?}");
+    assert!((output.y - expected[1]).abs() <= 1e-9, "{output:?}");
+    assert!((output.z - expected[2]).abs() <= 1e-3, "{output:?}");
 }
 
 // Upstream: test_c_api.cpp CApi.proj_normalize_for_visualization_engineering_crs

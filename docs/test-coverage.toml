@@ -58,8 +58,8 @@
 "CApi.proj_coordoperation_create_inverse" = { phase = 2, status = "done", tests = ["an_operation_inverts_to_its_pipeline"] }
 "CApi.proj_coordoperation_get_accuracy" = { phase = 2, status = "done", tests = ["accuracies_of_operations"] }
 "CApi.proj_coordoperation_get_constituent" = { phase = 2, status = "done", tests = ["constituents_of_an_operation"] }
-"CApi.proj_coordoperation_get_grid_used" = { phase = 3, reason = "needs grid files or network settings", status = "planned" }
-"CApi.proj_coordoperation_get_grid_used_fullname_caching" = { phase = 3, reason = "needs grid files or network settings", status = "planned" }
+"CApi.proj_coordoperation_get_grid_used" = { phase = 3, status = "done", tests = ["a_record_has_the_address_on_the_server_of_the_settings"] }
+"CApi.proj_coordoperation_get_grid_used_fullname_caching" = { phase = 3, status = "done", tests = ["a_record_has_the_path_each_time"] }
 "CApi.proj_coordoperation_is_instantiable" = { phase = 2, status = "done", tests = ["one_operation_from_a_text"] }
 "CApi.proj_coordoperation_requires_per_coordinate_input_time" = { phase = 2, status = "done", tests = ["a_proj_string_can_need_the_time_of_each_point"] }
 "CApi.proj_create" = { phase = 1, status = "done", tests = ["a_crs_is_not_an_operation"] }
@@ -69,12 +69,12 @@
 "CApi.proj_create_crs_to_crs_coordinate_metadata_in_src_normalized" = { phase = 2, status = "done", tests = ["the_epoch_of_a_crs_is_the_time"] }
 "CApi.proj_create_crs_to_crs_coordinate_metadata_in_target" = { phase = 2, status = "done", tests = ["the_epoch_of_a_crs_is_the_time"] }
 "CApi.proj_create_crs_to_crs_engineering_crs" = { phase = 2, status = "done", tests = ["only_the_best_operation"] }
-"CApi.proj_create_crs_to_crs_from_custom_compound_crs_with_NAD83_2011_and_geoidgrid_ref_against_NAD83_2011_to_WGS84_G1762" = { phase = 3, reason = "the coordinates need the egm96_15.gtx grid file", status = "planned", tests = ["a_custom_compound_against_nad83_builds"] }
-"CApi.proj_create_crs_to_crs_from_custom_compound_crs_with_NAD83_2011_and_geoidgrid_ref_against_WGS84_to_WGS84_G1762" = { phase = 3, reason = "the coordinates need the egm96_15.gtx grid file", status = "planned", tests = ["a_custom_compound_against_wgs84_builds"] }
+"CApi.proj_create_crs_to_crs_from_custom_compound_crs_with_NAD83_2011_and_geoidgrid_ref_against_NAD83_2011_to_WGS84_G1762" = { phase = 3, status = "done", tests = ["a_custom_compound_against_nad83"] }
+"CApi.proj_create_crs_to_crs_from_custom_compound_crs_with_NAD83_2011_and_geoidgrid_ref_against_WGS84_to_WGS84_G1762" = { phase = 3, status = "done", tests = ["a_custom_compound_against_wgs84"] }
 "CApi.proj_create_crs_to_crs_from_pj" = { phase = 2, status = "done", tests = ["from_utm_to_utm"] }
 "CApi.proj_create_crs_to_crs_from_pj_accuracy_filter" = { phase = 2, status = "done", tests = ["accuracy_and_ballpark_options"] }
 "CApi.proj_create_crs_to_crs_from_pj_ballpark_filter" = { phase = 2, status = "done", tests = ["accuracy_and_ballpark_options"] }
-"CApi.proj_create_crs_to_crs_with_only_ballpark_transformations" = { phase = 3, reason = "the height needs the EGM96 grid file", status = "planned", tests = ["only_ballpark_transformations_transform"] }
+"CApi.proj_create_crs_to_crs_with_only_ballpark_transformations" = { phase = 3, status = "done", tests = ["only_ballpark_transformations_transform"] }
 "CApi.proj_create_derived_geographic_crs" = { phase = 1, status = "done", tests = ["a_rotated_pole_grib", "pole_rotation_grib_convention"] }
 "CApi.proj_create_derived_geographic_crs_netcdf_cf" = { phase = 1, status = "done", tests = ["a_rotated_pole_netcdf", "pole_rotation_netcdf_cf_convention"] }
 "CApi.proj_create_derived_projected_crs" = { phase = 1, status = "done", tests = ["a_derived_projected_crs"] }
@@ -92,7 +92,7 @@
 "CApi.proj_create_operations_allow_ballpark_transformations" = { phase = 2, status = "done", tests = ["ballpark_operations"] }
 "CApi.proj_create_operations_discard_superseded" = { phase = 2, status = "done", tests = ["superseded_operations"] }
 "CApi.proj_create_operations_dont_discard_superseded" = { phase = 2, status = "done", tests = ["superseded_operations"] }
-"CApi.proj_create_operations_prime_meridian_non_greenwich" = { phase = 3, reason = "needs grid files or network settings", status = "planned" }
+"CApi.proj_create_operations_prime_meridian_non_greenwich" = { phase = 3, status = "done", tests = ["a_shift_from_the_meridian_of_paris_uses_a_grid"] }
 "CApi.proj_create_operations_with_pivot" = { phase = 2, status = "done", tests = ["crs_in_the_middle"] }
 "CApi.proj_create_projected_crs" = { phase = 1, status = "done", tests = ["a_projected_crs_from_parts"] }
 "CApi.proj_create_projections" = { phase = 2, status = "done", tests = ["all_projection_constructors"] }
@@ -429,6 +429,21 @@
 "datum.temporal_datum_time_origin_non_ISO8601" = { phase = 1, status = "done", tests = ["other_datums_are_written"] }
 "datum.unknown_datum" = { phase = 1, status = "done", tests = ["unknown_and_esri_names"] }
 
+[files."test_defmodel.cpp"]
+"defmodel.ISO8601ToDecimalYear" = { phase = 3, status = "done", tests = ["iso_8601"] }
+"defmodel.basic" = { phase = 3, status = "done", tests = ["basic"] }
+"defmodel.error_cases" = { phase = 3, status = "done", tests = ["error_cases"] }
+"defmodel.evaluate_constant" = { phase = 3, status = "done", tests = ["simple_time_functions"] }
+"defmodel.evaluate_exponential" = { phase = 3, status = "done", tests = ["simple_time_functions"] }
+"defmodel.evaluate_piecewise" = { phase = 3, status = "done", tests = ["piecewise_time_function"] }
+"defmodel.evaluate_reverse_step" = { phase = 3, status = "done", tests = ["simple_time_functions"] }
+"defmodel.evaluate_step" = { phase = 3, status = "done", tests = ["simple_time_functions"] }
+"defmodel.evaluate_velocity" = { phase = 3, status = "done", tests = ["simple_time_functions"] }
+"defmodel.evaluator_horizontal_unit_degree" = { phase = 3, status = "done", tests = ["offsets_in_degrees"] }
+"defmodel.evaluator_horizontal_unit_metre" = { phase = 3, status = "done", tests = ["offsets_in_metres", "inverse_and_geocentric_method"] }
+"defmodel.evaluator_projected_crs" = { phase = 3, status = "done", tests = ["projected_crs"] }
+"defmodel.full" = { phase = 3, status = "done", tests = ["every_member"] }
+
 [files."test_factory.cpp"]
 "FactoryWithTmpDatabase.AuthorityFactory_createFromCRSCodesWithIntermediates_case_pivot_source_pivot_target" = { phase = 2, status = "done", tests = ["pivot_source_pivot_target"] }
 "FactoryWithTmpDatabase.AuthorityFactory_createFromCRSCodesWithIntermediates_case_pivot_source_target_pivot" = { phase = 2, status = "done", tests = ["pivot_source_target_pivot"] }
@@ -450,8 +465,8 @@
 "FactoryWithTmpDatabase.custom_geodetic_crs" = { phase = 1, status = "done", tests = ["geodetic_crs_from_text_definitions"] }
 "FactoryWithTmpDatabase.custom_projected_crs" = { phase = 1, status = "done", tests = ["projected_crs_from_text_definitions"] }
 "FactoryWithTmpDatabase.getAuthorities" = { phase = 1, status = "done", tests = ["a_small_database_lists_its_authorities"] }
-"FactoryWithTmpDatabase.lookForGridInfo" = { phase = 3, reason = "needs grid files or network settings", status = "planned" }
-"FactoryWithTmpDatabase.lookForGridInfo_from_old_name_with_new_grid_available" = { phase = 3, reason = "needs grid files or network settings", status = "planned" }
+"FactoryWithTmpDatabase.lookForGridInfo" = { phase = 3, status = "done", tests = ["a_record_of_a_grid_that_is_not_here"] }
+"FactoryWithTmpDatabase.lookForGridInfo_from_old_name_with_new_grid_available" = { phase = 3, status = "done", tests = ["a_grid_is_found_under_its_other_name"] }
 "factory.AuthorityFactory_10566_issue_4212" = { phase = 2, status = "done", tests = ["grid_with_the_name_of_proj"] }
 "factory.AuthorityFactory_EPSG_4326_approximate_equivalent_to_builtin" = { phase = 1, status = "done", tests = ["wgs84_of_the_catalog_is_the_built_in_one"] }
 "factory.AuthorityFactory_IAU_2015" = { phase = 1, status = "done", tests = ["iau_crs"] }
@@ -545,6 +560,20 @@
 "factory.ogc_crs" = { phase = 1, status = "done", tests = ["ogc_codes_are_crss"] }
 "factory.ogc_timecrs" = { phase = 1, status = "done", tests = ["ogc_codes_are_crss"] }
 "factory.toWGS84AutocorrectWrongValues" = { phase = 1, status = "done", tests = ["rotations_with_the_wrong_sign_are_corrected"] }
+
+[files."test_grids.cpp"]
+"GridTest.GenericShiftGridSet_gtiff" = { phase = 3, status = "done", tests = ["a_velocity_grid"] }
+"GridTest.GenericShiftGridSet_gtiff_metadata_sample_out_of_range" = { phase = 3, status = "done", tests = ["metadata_for_a_missing_sample_is_ignored"] }
+"GridTest.GenericShiftGridSet_gtiff_projected" = { phase = 3, status = "done", tests = ["a_grid_in_metres"] }
+"GridTest.GenericShiftGridSet_gtiff_valuesAt_tiled_optim" = { phase = 3, status = "done", tests = ["a_velocity_grid"] }
+"GridTest.GenericShiftGridSet_gtiff_with_subgrid" = { phase = 3, status = "done", tests = ["grids_inside_of_grids"] }
+"GridTest.GenericShiftGridSet_gtiff_with_two_level_of_subgrids_no_grid_name" = { phase = 3, status = "done", tests = ["grids_inside_of_grids"] }
+"GridTest.GenericShiftGridSet_null" = { phase = 3, status = "done", tests = ["the_null_grid_covers_the_world"] }
+"GridTest.HorizontalShiftGridSet_gtiff" = { phase = 3, status = "done", tests = ["a_horizontal_grid"] }
+"GridTest.HorizontalShiftGridSet_ntv1_oversized_dimensions" = { phase = 3, status = "done", tests = ["an_ntv1_grid_with_too_many_columns_is_refused"] }
+"GridTest.HorizontalShiftGridSet_null" = { phase = 3, status = "done", tests = ["the_null_grid_covers_the_world"] }
+"GridTest.VerticalShiftGridSet_gtx" = { phase = 3, status = "done", tests = ["a_gtx_grid_has_missing_values"] }
+"GridTest.VerticalShiftGridSet_null" = { phase = 3, status = "done", tests = ["the_null_grid_covers_the_world"] }
 
 [files."test_io.cpp"]
 "crs.projected_angular_unit_from_primem" = { phase = 1, status = "done", tests = ["the_unit_of_the_prime_meridian_is_used_for_the_base_crs"] }
@@ -1016,6 +1045,35 @@
 "metadata.identifier_empty" = { phase = 1, status = "done", tests = ["identifiers_have_optional_parts"] }
 "metadata.identifier_properties" = { phase = 1, status = "done", tests = ["identifiers_have_optional_parts"] }
 
+[files."test_network.cpp"]
+"networking.basic" = { phase = 3, status = "done", tests = ["files_are_loaded_only_if_that_is_allowed"] }
+"networking.cache_basic" = { phase = 3, status = "done", tests = ["parts_are_kept_on_disk", "chunks_are_there_after_opening_again"] }
+"networking.cache_lock" = { phase = 3, status = "done", tests = ["another_process_can_have_the_lock"] }
+"networking.cache_saturation" = { phase = 3, status = "done", tests = ["a_new_chunk_replaces_the_oldest_one"] }
+"networking.cache_ttl" = { phase = 3, status = "done", tests = ["a_new_version_replaces_the_old_parts", "old_properties_are_not_used"] }
+"networking.curl_hgridshift" = { phase = 3, status = "done", tests = ["geotiff_files_from_the_server_give_the_same_as_local_ones"] }
+"networking.curl_invalid_resource" = { phase = 3, status = "done", tests = ["a_file_that_the_server_lacks"] }
+"networking.curl_vgridshift" = { phase = 3, status = "done", tests = ["geotiff_files_from_the_server_give_the_same_as_local_ones"] }
+"networking.curl_vgridshift_vertcon" = { phase = 3, status = "done", tests = ["geotiff_files_from_the_server_give_the_same_as_local_ones"] }
+"networking.custom" = { phase = 3, status = "done", tests = ["geotiff_files_from_the_server_give_the_same_as_local_ones", "consecutive_read_doubles_the_request"] }
+"networking.do_not_attempt_network_access_known_available_network_on" = { phase = 3, status = "done", tests = ["searching_for_operations_loads_nothing"] }
+"networking.download_whole_files" = { phase = 3, status = "done", tests = ["whole_files"] }
+"networking.file_api" = { phase = 3, status = "done", tests = ["whole_files"] }
+"networking.getfilesize" = { phase = 3, status = "done", tests = ["geotiff_files_from_the_server_give_the_same_as_local_ones", "reads_at_the_end_are_short_or_empty"] }
+"networking.initial_check" = { phase = 3, reason = "only finds out whether cdn.proj.org can be reached; the tests here use no other computer", status = "dropped" }
+"networking.network_endpoint_api_and_not_reachable_gridshift" = { phase = 3, status = "done", tests = ["a_server_without_the_grid_is_an_error_of_the_point"] }
+"networking.network_endpoint_api_and_not_reachable_hgridshift" = { phase = 3, status = "done", tests = ["a_server_without_the_grid_is_an_error_of_the_point"] }
+"networking.network_endpoint_api_and_not_reachable_vgridshift" = { phase = 3, status = "done", tests = ["a_server_without_the_grid_is_an_error_of_the_point"] }
+"networking.network_endpoint_api_and_not_reachable_xyzgridshift" = { phase = 3, status = "done", tests = ["a_server_without_the_grid_is_an_error_of_the_point"] }
+"networking.network_endpoint_env_variable" = { phase = 3, status = "done", tests = ["settings_from_the_environment"] }
+"networking.proj_coordoperation_get_grid_used" = { phase = 3, status = "done", tests = ["a_record_of_a_grid_that_only_the_server_knows"] }
+"networking.proj_grid_cache_clear" = { phase = 3, status = "done", tests = ["parts_are_kept_on_disk", "clearing_removes_the_file"] }
+"networking.pyproj_issue_1192" = { phase = 3, status = "done", tests = ["operations_have_names_with_and_without_the_network"] }
+"networking.simul_file_change_while_opened" = { phase = 3, status = "done", tests = ["a_file_that_changes_while_it_is_used", "changed_file_is_reported_and_opened_again"] }
+"networking.simul_open_error" = { phase = 3, status = "done", tests = ["open_error_is_a_network_error"] }
+"networking.simul_read_range_error" = { phase = 3, status = "done", tests = ["read_range_error_is_a_network_error"] }
+"networking.simul_short_range_response" = { phase = 3, status = "done", tests = ["short_response_is_a_network_error", "empty_response_is_a_network_error"] }
+
 [files."test_operation.cpp"]
 "operation.CoordinateFrameRotationFullMatrixGeog2D" = { phase = 2, status = "done", tests = ["coordinate_frame_rotation_with_the_full_matrix"] }
 "operation.Geographic3DToGravityRelatedHeight" = { phase = 2, status = "done", tests = ["geoid_height_as_a_parameter"] }
@@ -1451,7 +1509,7 @@
 "operation.transformation_Geographic3D_to_GravityRelatedHeight_gtx" = { phase = 2, status = "done", tests = ["a_gtx_file_is_used_backwards"] }
 "operation.transformation_NZLVD_to_PROJ_string" = { phase = 2, status = "done", tests = ["grids_between_heights"] }
 "operation.transformation_VERTCON_to_PROJ_string" = { phase = 2, status = "done", tests = ["vertcon_counts_in_millimetres"] }
-"operation.transformation_height_to_PROJ_string" = { phase = 3, reason = "the facts about the grid file", status = "planned", tests = ["heights_with_a_geoid_model"] }
+"operation.transformation_height_to_PROJ_string" = { phase = 3, status = "done", tests = ["a_record_has_the_address_on_the_server_of_the_settings", "heights_with_a_geoid_model"] }
 "operation.transformation_longitude_rotation_to_PROJ_string" = { phase = 2, status = "done", tests = ["a_rotation_of_longitudes"] }
 "operation.transformation_ntv2_to_PROJ_string" = { phase = 2, status = "done", tests = ["ntv2_from_grads"] }
 "operation.transformation_vertical_offset_to_PROJ_string" = { phase = 2, status = "done", tests = ["an_offset_of_heights"] }
@@ -1460,6 +1518,9 @@
 "operation.vertCRS_to_vertCRS_New_Zealand_context" = { phase = 2, status = "done", tests = ["searches_of_part_4"] }
 "operation.vertCRS_to_vertCRS_context" = { phase = 2, status = "done", tests = ["searches_of_part_3"] }
 "operation.vertCRS_to_vertCRS_pivot_context" = { phase = 2, status = "done", tests = ["searches_of_part_5"] }
+
+[files."test_tinshift.cpp"]
+"tinshift.basic" = { phase = 3, status = "done", tests = ["a_triangle_changes_heights", "a_triangle_moves_points", "without_usable_triangles_there_is_no_nearest_one", "wrong_files_are_refused"] }
 
 [files."test_util.cpp"]
 "util.NameFactory" = { phase = 1, reason = "names and aliases are strings; projrs has no name spaces", status = "dropped" }

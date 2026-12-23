@@ -14,6 +14,8 @@ workspace = true
 [dependencies]
 anyhow.workspace = true
 projrs-core.workspace = true
+projrs-db = { workspace = true, features = ["sqlite"] }
+projrs-grids = { workspace = true, features = ["geotiff"] }
 projrs-ops.workspace = true
 projrs-test-support.workspace = true
 

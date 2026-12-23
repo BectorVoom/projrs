@@ -43,7 +43,7 @@ jobs:
         with:
           tool: nextest
       - run: cargo xtask check --minimal
-      - run: cargo nextest run --workspace
+      - run: cargo nextest run --workspace --features projrs/network
       - run: cargo test --workspace --doc
       - run: cargo run --package projrs-equivalence --example digest > digest.txt
         shell: bash

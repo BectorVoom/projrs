@@ -117,6 +117,7 @@ pub fn generate(jobs: usize) -> Result<()> {
             inverse.len()
         );
     }
+    generate_tiff_files(&root)?;
     generate_crs(&root, "EPSG")?;
     generate_pairs(&root)?;
     operation_texts::generate(
@@ -147,6 +148,21 @@ pub fn generate(jobs: usize) -> Result<()> {
         root.join(MANIFEST),
         serde_json::to_string_pretty(&manifest)? + "\n",
     )?;
+    Ok(())
+}
+
+/// Writes GeoTIFF grids with all supported kinds of blocks, which upstream's test files
+/// do not have.
+fn generate_tiff_files(root: &Path) -> Result<()> {
+    let written = root.join("target/reference-build/tiff");
+    fs::create_dir_all(&written)?;
+    run(container(root, "/build").args(["/build/tiff_writer", "/build/tiff"]))?;
+    let directory = root.join(REFERENCE_DIRECTORY).join("tiff");
+    fs::create_dir_all(&directory)?;
+    for entry in fs::read_dir(&written)? {
+        let entry = entry?;
+        fs::copy(entry.path(), directory.join(entry.file_name()))?;
+    }
     Ok(())
 }
 
@@ -380,11 +396,12 @@ fn container(root: &Path, build_mount: &str) -> Command {
         "--security-opt",
         "label=disable",
         "--env",
-        "PROJ_DATA=/build/proj/data",
+        "PROJ_DATA=/build/proj/data:/src/data:/grids",
     ]);
     for (source, target) in [
         ("PROJ", "/src:ro"),
         ("xtask/reference-driver", "/driver:ro"),
+        ("tests/data/grids", "/grids:ro"),
         ("target/reference-build", build_mount),
     ] {
         command

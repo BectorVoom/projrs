@@ -11,7 +11,9 @@ use super::{
     Projection, needs_eccentricity, relative_setup, validate_origin_latitude, validate_scale,
 };
 use crate::OperationError;
-use crate::frame::{Frame, normalize_longitude};
+use projrs_core::normalize_longitude;
+
+use crate::frame::Frame;
 use crate::parameters::{Parameters, invalid_text};
 use crate::step::Setup;
 

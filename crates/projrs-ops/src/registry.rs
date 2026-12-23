@@ -4,12 +4,23 @@
 //! The operations that `+proj` can name.
 
 use crate::frame::Frame;
+use crate::operation::Resources;
 use crate::parameters::Parameters;
 use crate::step::Setup;
 use crate::{OperationError, conversion, projection, transformation};
 
 /// Creates an operation. It can change the frame.
 pub(crate) type Constructor = fn(&Parameters, &mut Frame) -> Result<Setup, OperationError>;
+
+/// Creates an operation that reads files.
+pub(crate) type FileConstructor =
+    fn(&Parameters, &mut Frame, &dyn Resources) -> Result<Setup, OperationError>;
+
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum Create {
+    Plain(Constructor),
+    WithFiles(FileConstructor),
+}
 
 /// An operation that `+proj` can name.
 #[derive(Debug)]
@@ -20,7 +31,7 @@ pub struct RegisteredOperation {
     pub description: &'static str,
     /// Whether the ellipsoid must be valid.
     pub(crate) needs_ellipsoid: bool,
-    pub(crate) create: Constructor,
+    create: Create,
 }
 
 impl RegisteredOperation {
@@ -34,7 +45,7 @@ impl RegisteredOperation {
             name,
             description,
             needs_ellipsoid: true,
-            create,
+            create: Create::Plain(create),
         }
     }
 
@@ -47,6 +58,32 @@ impl RegisteredOperation {
         Self {
             needs_ellipsoid: false,
             ..Self::new(name, description, create)
+        }
+    }
+
+    /// An entry for an operation that reads files.
+    pub(crate) const fn with_files(
+        name: &'static str,
+        description: &'static str,
+        create: FileConstructor,
+    ) -> Self {
+        Self {
+            name,
+            description,
+            needs_ellipsoid: true,
+            create: Create::WithFiles(create),
+        }
+    }
+
+    pub(crate) fn create(
+        &self,
+        parameters: &Parameters,
+        frame: &mut Frame,
+        resources: &dyn Resources,
+    ) -> Result<Setup, OperationError> {
+        match self.create {
+            Create::Plain(create) => create(parameters, frame),
+            Create::WithFiles(create) => create(parameters, frame, resources),
         }
     }
 }

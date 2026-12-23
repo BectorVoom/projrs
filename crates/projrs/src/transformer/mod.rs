@@ -20,6 +20,7 @@ use projrs_core::proj_string::{ProjStringExport, ProjStringOptions};
 use projrs_core::user_input::UserObject;
 use projrs_core::{Coord, IoUnits, Operation, TransformError};
 use projrs_ops::ProjOperation;
+use projrs_ops::planner::grid_names;
 
 use self::bounds::{Bounds, BoundsTransform, HorizontalAxes};
 use self::candidates::{Candidates, LongitudeAxis};
@@ -116,6 +117,12 @@ impl PlannedOperation {
     }
 }
 
+/// Tells the planner which grids are there.
+fn grid_check(context: &Context) -> impl Fn(&str) -> bool + Send + Sync + 'static {
+    let context = context.clone();
+    move |name| context.has_grid(name)
+}
+
 /// Creates what runs an operation, and its PROJ string.
 fn create(
     context: &Context,
@@ -136,7 +143,15 @@ fn create(
     } else {
         ProjOperation::with_resources(&definition, context)
     };
-    (Some(definition), runnable.ok().map(Arc::new))
+    // With the network, a missing grid shows only at the first point.
+    let runnable = runnable.ok().filter(|_| {
+        let has_network = context.uses_network();
+        !has_network
+            || grid_names(operation)
+                .iter()
+                .all(|name| context.can_use_grid(name))
+    });
+    (Some(definition), runnable.map(Arc::new))
 }
 
 /// An operation whose coordinates all have the same time.

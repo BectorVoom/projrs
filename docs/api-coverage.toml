@@ -689,21 +689,21 @@ finished_phase = 0
 "proj_context_get_database_metadata" = { phase = 1, rust = "projrs::Context::database_info", status = "done", test = "database_metadata_reports_known_keys_only" }
 "proj_context_get_database_path" = { phase = 1, rust = "projrs::Context::database_path", status = "done", test = "the_first_file_that_exists_wins" }
 "proj_context_get_database_structure" = { phase = 1, rust = "projrs::Context::database_structure", status = "done", test = "database_structure_lists_the_tables" }
-"proj_context_get_url_endpoint" = { phase = 3, status = "planned" }
+"proj_context_get_url_endpoint" = { phase = 3, rust = "projrs_core::network_settings::NetworkSettings::endpoint", status = "done", test = "settings_from_the_environment" }
 "proj_context_get_use_proj4_init_rules" = { phase = 1, rust = "projrs_core::settings::Settings::resolve_proj4_init_rules", status = "done", test = "proj4_init_rules_default_to_the_legacy_path" }
 "proj_context_get_user_writable_directory" = { phase = 1, rust = "projrs_core::settings::Settings::resolve_user_writable_directory", status = "done", test = "user_writable_directory_comes_from_the_environment" }
 "proj_context_guess_wkt_dialect" = { phase = 1, rust = "projrs_core::wkt::WktDialect::guess", status = "done", test = "dialects_are_guessed" }
-"proj_context_is_network_enabled" = { phase = 3, status = "planned" }
+"proj_context_is_network_enabled" = { phase = 3, rust = "projrs_core::network_settings::NetworkSettings::is_enabled", status = "done", test = "settings_from_the_environment" }
 "proj_context_set_autoclose_database" = { phase = 1, reason = "upstream does nothing here (c_api.cpp 343-346)", status = "language" }
-"proj_context_set_ca_bundle_path" = { phase = 3, status = "planned" }
+"proj_context_set_ca_bundle_path" = { phase = 3, rust = "projrs::ContextBuilder::ca_bundle", status = "done", test = "a_wrong_ca_bundle_is_an_error" }
 "proj_context_set_database_path" = { phase = 1, rust = "projrs::ContextBuilder::database_path", status = "done", test = "auxiliary_databases_join_the_main_one" }
-"proj_context_set_enable_network" = { phase = 3, status = "planned" }
+"proj_context_set_enable_network" = { phase = 3, rust = "projrs::ContextBuilder::network", status = "done", test = "files_are_loaded_only_if_that_is_allowed" }
 "proj_context_set_file_finder" = { phase = 1, rust = "projrs::ContextBuilder::file_finder", status = "done", test = "the_finder_gives_init_files" }
 "proj_context_set_fileapi" = { phase = 1, rust = "projrs::ContextBuilder::file_system", status = "done", test = "the_catalog_is_found_and_read_through_the_file_system" }
-"proj_context_set_network_callbacks" = { phase = 3, status = "planned" }
+"proj_context_set_network_callbacks" = { phase = 3, rust = "projrs::ContextBuilder::network_client", status = "done", test = "files_are_loaded_only_if_that_is_allowed" }
 "proj_context_set_search_paths" = { phase = 1, rust = "projrs_core::settings::Settings::set_search_paths", status = "done", test = "search_paths_start_empty_and_grow" }
 "proj_context_set_sqlite3_vfs_name" = { phase = 1, rust = "projrs::ContextBuilder::sqlite_vfs", status = "done", test = "an_unknown_vfs_fails_and_the_default_one_works" }
-"proj_context_set_url_endpoint" = { phase = 3, status = "planned" }
+"proj_context_set_url_endpoint" = { phase = 3, rust = "projrs::ContextBuilder::network_endpoint", status = "done", test = "files_are_loaded_only_if_that_is_allowed" }
 "proj_context_set_user_writable_directory" = { phase = 1, rust = "projrs::ContextBuilder::user_writable_directory", status = "done", test = "the_builder_keeps_plain_settings" }
 "proj_context_use_proj4_init_rules" = { phase = 1, rust = "projrs_core::settings::Settings::set_use_proj4_init_rules", status = "done", test = "proj4_init_rules_default_to_the_legacy_path" }
 "proj_convert_conversion_to_other_method" = { phase = 2, rust = "projrs_core::conversion::Conversion::to_method", status = "done", test = "mercator_a_becomes_b" }
@@ -856,7 +856,7 @@ finished_phase = 0
 "proj_degree_output" = { phase = 2, rust = "projrs::Operation::output_units", status = "done", test = "normalized_with_several_operations" }
 "proj_destroy" = { phase = 1, reason = "`Drop`", status = "language" }
 "proj_dmstor" = { phase = 2, rust = "projrs_core::sexagesimal::parse_angle", status = "done", test = "angles_are_written" }
-"proj_download_file" = { phase = 3, status = "planned" }
+"proj_download_file" = { phase = 3, rust = "projrs::Context::download_file", status = "done", test = "whole_files" }
 "proj_dynamic_datum_get_frame_reference_epoch" = { phase = 1, rust = "projrs_core::datum::GeodeticDatum::frame_reference_epoch", status = "done", test = "objects_by_code" }
 "proj_ellipsoid_get_parameters" = { phase = 1, rust = "projrs_core::datum::EllipsoidDefinition::computed_inverse_flattening", status = "done", test = "parts_of_a_projected_crs" }
 "proj_errno" = { phase = 1, reason = "`Result` carries the error of each call", status = "language" }
@@ -893,13 +893,13 @@ finished_phase = 0
 "proj_get_target_crs" = { phase = 1, rust = "projrs_core::conversion::Transformation::target_crs", status = "done", test = "ends_of_a_transformation" }
 "proj_get_type" = { phase = 1, reason = "`match` on `WktObject`, `ObjectValue`, `Crs`, or `Datum`", status = "language" }
 "proj_get_units_from_database" = { phase = 1, rust = "projrs_db::search::Search::units", status = "done", test = "units" }
-"proj_grid_cache_clear" = { phase = 3, status = "planned" }
-"proj_grid_cache_set_enable" = { phase = 3, status = "planned" }
-"proj_grid_cache_set_filename" = { phase = 3, status = "planned" }
-"proj_grid_cache_set_max_size" = { phase = 3, status = "planned" }
-"proj_grid_cache_set_ttl" = { phase = 3, status = "planned" }
+"proj_grid_cache_clear" = { phase = 3, rust = "projrs::Context::clear_download_cache", status = "done", test = "parts_are_kept_on_disk" }
+"proj_grid_cache_set_enable" = { phase = 3, rust = "projrs::ContextBuilder::download_cache", status = "done", test = "parts_are_kept_on_disk" }
+"proj_grid_cache_set_filename" = { phase = 3, rust = "projrs::ContextBuilder::download_cache", status = "done", test = "settings_of_the_cache" }
+"proj_grid_cache_set_max_size" = { phase = 3, rust = "projrs::ContextBuilder::download_cache", status = "done", test = "settings_of_the_cache" }
+"proj_grid_cache_set_ttl" = { phase = 3, rust = "projrs::ContextBuilder::download_cache", status = "done", test = "settings_of_the_cache" }
 "proj_grid_get_info_from_database" = { phase = 1, rust = "projrs_db::search::Search::grid", status = "done", test = "grids_by_name" }
-"proj_grid_info" = { phase = 3, status = "planned" }
+"proj_grid_info" = { phase = 3, rust = "projrs::Context::grid_info", status = "done", test = "a_record_of_a_grid_that_only_the_server_knows" }
 "proj_identify" = { phase = 1, rust = "projrs_core::crs::Crs::identify", status = "done", test = "the_catalog_entries_of_a_crs" }
 "proj_info" = { phase = 2, rust = "projrs::PROJ_VERSION", status = "done", test = "the_version_is_the_one_of_upstream" }
 "proj_init_info" = { phase = 2, rust = "projrs::Context::init_info", status = "done", test = "facts_about_init_files" }
@@ -909,7 +909,7 @@ finished_phase = 0
 "proj_is_crs" = { phase = 1, reason = "`match` on `WktObject`, `ObjectValue`, `Crs`, or `Datum`", status = "language" }
 "proj_is_deprecated" = { phase = 1, rust = "projrs_core::object::ObjectProperties::is_deprecated", status = "done", test = "another_name" }
 "proj_is_derived_crs" = { phase = 1, rust = "projrs_core::crs::Crs::is_derived", status = "done", test = "a_projected_crs_is_derived" }
-"proj_is_download_needed" = { phase = 3, status = "planned" }
+"proj_is_download_needed" = { phase = 3, rust = "projrs::Context::is_download_needed", status = "done", test = "whole_files" }
 "proj_is_equivalent_to" = { phase = 1, rust = "projrs_core::crs::Crs::is_equivalent_to", status = "done", test = "a_crs_from_wkt_is_the_same_as_the_catalog_one" }
 "proj_is_equivalent_to_with_ctx" = { phase = 1, rust = "projrs_core::crs::Crs::is_equivalent_to", status = "done", test = "a_crs_from_wkt_is_the_same_as_the_catalog_one" }
 "proj_list_angular_units" = { phase = 2, rust = "projrs_core::unit::ANGULAR_UNITS", status = "done", test = "units" }

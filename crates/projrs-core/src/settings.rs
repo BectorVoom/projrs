@@ -5,16 +5,16 @@
 //! Settings, search paths, and the files that are found through them.
 //!
 //! Nothing here reads the environment; see `Context::from_env` of the facade.
-//! Files are read only through the [`FileSystem`] of the settings. `proj.ini`
-//! holds no keys of this phase: it sets network, grid cache, and operation
-//! values, which belong to later phases. [`ini_entries`] keeps its text shape
-//! so later phases reuse the same parse.
+//! Files are read only through the [`FileSystem`] of the settings. [`ini_entries`]
+//! reads `proj.ini`, which has settings for the network and for operations.
 
 use std::ffi::{OsStr, OsString};
+use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use crate::file_system::{FileFinder, FileSystem, Handle, StdFileSystem};
+use crate::file_system::{Access, File, FileFinder, FileSystem, Handle, StdFileSystem};
+use crate::network_settings::NetworkSettings;
 
 /// Settings of a context: search paths, files, and legacy PROJ4 rules.
 ///
@@ -27,19 +27,25 @@ pub struct Settings {
     user_writable_directory: Option<PathBuf>,
     file_system: Option<Handle<dyn FileSystem>>,
     file_finder: Option<Handle<dyn FileFinder>>,
+    network: NetworkSettings,
 }
 
 impl Settings {
     /// Empty settings: default search paths and the legacy rule of the caller.
     #[must_use]
-    pub const fn new() -> Self {
-        Self {
-            search_paths: Vec::new(),
-            use_proj4_init_rules: None,
-            user_writable_directory: None,
-            file_system: None,
-            file_finder: None,
-        }
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// What may be loaded from a server.
+    #[must_use]
+    pub const fn network(&self) -> &NetworkSettings {
+        &self.network
+    }
+
+    /// Changes what may be loaded from a server.
+    pub const fn network_mut(&mut self) -> &mut NetworkSettings {
+        &mut self.network
     }
 
     /// The files that are read. [`StdFileSystem`] if none was set.
@@ -49,6 +55,12 @@ impl Settings {
             Some(files) => &*files.0,
             None => &StdFileSystem,
         }
+    }
+
+    /// Whether other files than those of the operating system are set.
+    #[must_use]
+    pub const fn has_custom_file_system(&self) -> bool {
+        self.file_system.is_some()
     }
 
     /// Replaces the files, as upstream's `proj_context_set_fileapi`.
@@ -75,25 +87,41 @@ impl Settings {
 
     /// The content of the resource file `name`, or `None` if it cannot be read.
     ///
+    /// The file is searched as in [`Self::open_file`].
+    #[must_use]
+    pub fn read_file(&self, name: &str) -> Option<Vec<u8>> {
+        let files = self.file_system();
+        self.first_file(name, |path| files.read(path))
+            .map(|(_, content)| content)
+    }
+
+    /// Opens the resource file `name` and returns its path too, or `None` if it cannot
+    /// be opened.
+    ///
     /// A path (absolute, or starting with `./` or `../`) is used as it is.
     /// Otherwise the finder is asked, and then the search paths are tried in
     /// order, as upstream's `pj_open_lib_internal` does. `~` is not expanded.
     #[must_use]
-    pub fn read_file(&self, name: &str) -> Option<Vec<u8>> {
-        let is_path = ["/", "./", "../"]
-            .iter()
-            .any(|start| name.starts_with(start))
-            || Path::new(name).is_absolute();
+    pub fn open_file(&self, name: &str) -> Option<(PathBuf, Box<dyn File>)> {
         let files = self.file_system();
-        if is_path {
-            return files.read(Path::new(name)).ok();
+        self.first_file(name, |path| files.open(path, Access::Read))
+    }
+
+    fn first_file<T>(
+        &self,
+        name: &str,
+        read: impl Fn(&Path) -> io::Result<T>,
+    ) -> Option<(PathBuf, T)> {
+        let try_path = |path: PathBuf| read(&path).ok().map(|content| (path, content));
+        if is_path(name) {
+            return try_path(PathBuf::from(name));
         }
         if let Some(path) = self.find_file(name) {
-            return files.read(&path).ok();
+            return try_path(path);
         }
         self.search_paths
             .iter()
-            .find_map(|folder| files.read(&folder.join(name)).ok())
+            .find_map(|folder| try_path(folder.join(name)))
     }
 
     /// The paths that are tried in order when a file is opened.
@@ -168,6 +196,15 @@ impl Settings {
             .clone()
             .unwrap_or_else(|| default_user_writable_directory(get))
     }
+}
+
+/// Whether a file name says where the file is, so that it is not searched.
+#[must_use]
+pub fn is_path(name: &str) -> bool {
+    ["/", "./", "../"]
+        .iter()
+        .any(|start| name.starts_with(start))
+        || Path::new(name).is_absolute()
 }
 
 /// The separator of a path list such as `PROJ_DATA`: `;` on Windows and `:`

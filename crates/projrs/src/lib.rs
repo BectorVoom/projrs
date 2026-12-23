@@ -4,15 +4,16 @@
 //! (CRS) to another. It finds the CRSs and the operations between them in the
 //! catalog of a [`Context`].
 //!
-//! This is an early development version. Operations that read grid files are not
-//! ported yet. `docs/DESIGN.md` describes the plan.
+//! This is an early development version. `docs/DESIGN.md` describes the plan.
 
 #![deny(unsafe_code)]
 
 mod context;
 mod crs_factors;
 mod error;
+mod grid_files;
 mod info;
+mod network;
 mod resources;
 mod transformer;
 
@@ -27,9 +28,13 @@ pub mod testing {
 }
 pub use crs_factors::CrsFactors;
 pub use error::Error;
-pub use info::{InitInfo, PROJ_VERSION};
+pub use info::{GridFileInfo, InitInfo, PROJ_VERSION};
 pub use projrs_core::file_system::{Access, File, FileFinder, FileSystem, StdFileSystem};
+pub use projrs_core::network_settings::{GridCacheSettings, NetworkSettings};
 pub use projrs_core::{Coord, DEG_TO_RAD, Ellipsoid, IoUnits, Operation, TransformError};
+pub use projrs_db::search::GridRecord;
+pub use projrs_grids::network::{NetworkClient, NetworkError, RemoteHandle};
+pub use projrs_grids::{Extent as GridExtent, GridError};
 pub use projrs_ops::{Factors, NoResources, ProjOperation, Resources, projection};
 pub use transformer::bounds::Bounds;
 pub use transformer::{

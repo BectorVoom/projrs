@@ -13,9 +13,13 @@ workspace = true
 
 [dependencies]
 projrs-core.workspace = true
+projrs-grids.workspace = true
+serde_json.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
+projrs-grids = { workspace = true, features = ["geotiff"] }
+projrs-test-support.workspace = true
 proptest.workspace = true
 serde.workspace = true
 serde_json.workspace = true

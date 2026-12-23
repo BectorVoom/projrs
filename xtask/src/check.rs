@@ -158,7 +158,7 @@ pub fn run(options: Options) -> Result<()> {
             "projrs",
             "--all-targets",
             "--features",
-            "embedded-db,testing",
+            "embedded-db,network,testing",
         ])?;
     }
     Ok(())

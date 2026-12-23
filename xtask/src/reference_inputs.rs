@@ -31,6 +31,10 @@ pub struct Case {
     /// end with some time units.
     #[serde(default)]
     usual_times_only: bool,
+    /// Leaves out points with an `x` farther from zero. Upstream's `defmodel` adds turns
+    /// to infinite ones without an end, and grids around the whole globe turn them into
+    /// a column that depends on the processor.
+    largest_x: Option<f64>,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize)]
@@ -171,6 +175,7 @@ impl Case {
         points.extend(specials.iter().map(|[x, y]| [x * factor, y * factor, z, t]));
         let middle = |range: Range| (range.start + range.end) / 2.0 * factor;
         points.extend(self.special_heights_and_times(middle(first), middle(second)));
+        self.leave_out(&mut points);
         Ok(points)
     }
 
@@ -193,6 +198,13 @@ impl Case {
         let (z, t) = (self.first_height(), self.first_time());
         points.extend(LINEAR_SPECIALS.iter().map(|&[x, y]| [x, y, z, t]));
         points.extend(self.special_heights_and_times(1000.0, 1000.0));
+        self.leave_out(&mut points);
         points
+    }
+
+    fn leave_out(&self, points: &mut Vec<Point>) {
+        if let Some(largest) = self.largest_x {
+            points.retain(|point| point[0].is_nan() || point[0].abs() <= largest);
+        }
     }
 }

@@ -228,6 +228,24 @@ pub enum TransformError {
     /// The iteration for the inverse of a polynomial did not converge.
     #[error("polynomial iteration did not converge")]
     PolynomialNotConverged,
+    /// No grid of the operation covers the point.
+    #[error("point is outside the grids")]
+    OutsideGrid,
+    /// The grid has no values around the point.
+    #[error("the grid has no value at the point")]
+    GridWithoutValue,
+    /// An iteration of a grid operation did not converge.
+    #[error("grid iteration did not converge")]
+    GridNotConverged,
+    /// The operation depends on time, but the point has none.
+    #[error("the point needs a time")]
+    MissingTime,
+    /// A grid file is missing, damaged, or not usable for the operation.
+    #[error("a grid file cannot be used")]
+    UnusableGrid,
+    /// Part of a remote grid could not be loaded.
+    #[error("a remote grid cannot be read")]
+    NetworkFailure,
 }
 
 impl TransformError {
@@ -244,6 +262,12 @@ impl TransformError {
             Self::LatitudeNotConverged => 1027,
             // `PROJ_ERR_COORD_TRANSFM`.
             Self::PolynomialNotConverged => 2048,
+            Self::OutsideGrid => 2052,
+            Self::GridWithoutValue => 2053,
+            Self::GridNotConverged => 2054,
+            Self::MissingTime => 2055,
+            Self::UnusableGrid => 1029,
+            Self::NetworkFailure => 4099,
         }
     }
 }

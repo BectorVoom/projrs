@@ -27,12 +27,31 @@ pub struct GridRecord {
 }
 
 impl<R: RowSource + ?Sized> Search<'_, R> {
+    /// The other name of a grid file: the new one if `name` is the old one, and the old
+    /// one otherwise.
+    ///
+    /// Upstream: `getProjGridName` for names without `.tif`, and `getOldProjGridName`
+    /// for the others.
+    ///
+    /// # Errors
+    /// Returns an error if reading the rows fails.
+    pub fn other_grid_name(&self, name: &str) -> Result<Option<String>, DatabaseError> {
+        let (index, column) = if name.contains(".tif") {
+            (IndexId::GridByProjName, 2)
+        } else {
+            (IndexId::GridByOldProjName, 1)
+        };
+        let rows = self.rows.rows_by(index, &[Value::text(name)])?;
+        let other = rows.first().map(|row| text(row.value(column)).to_owned());
+        Ok(other.filter(|other| !other.is_empty()))
+    }
+
     /// Looks up a grid by its PROJ name or its old PROJ name. `None` if the
     /// database does not know it. The grid `null` needs no file.
     ///
     /// `find` gives the path of a file that is on this computer. Unlike
-    /// upstream, nothing is looked up on the network, and the address of the
-    /// download server cannot be changed.
+    /// upstream, nothing is looked up on the network; `Context::grid_record` of the
+    /// facade adds that.
     ///
     /// # Errors
     /// Returns an error if reading the rows fails.

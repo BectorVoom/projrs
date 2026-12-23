@@ -13,7 +13,7 @@ use projrs_ops::planner::{GridUse, OperationPlanner, PlannerError, SpatialCriter
 
 use super::areas::{Prepared, prepare};
 use super::candidates::Candidates;
-use super::{Choice, PlannedOperation, Transformer};
+use super::{Choice, PlannedOperation, Transformer, grid_check};
 use crate::{Context, Error};
 
 /// Where coordinates will be transformed.
@@ -185,7 +185,8 @@ impl TransformerBuilder {
         let mut planner = OperationPlanner::builder()
             .spatial_criterion(SpatialCriterion::PartialIntersection)
             .allow_ballpark(self.allow_ballpark)
-            .grid_use(grid_use);
+            .grid_use(grid_use)
+            .grid_available(grid_check(&self.context));
         if let Some(catalog) = catalog {
             planner = planner.catalog(Arc::clone(catalog));
         }
@@ -232,7 +233,8 @@ impl TransformerBuilder {
         let only_best = self
             .only_best
             .unwrap_or_else(|| context.is_only_best_default());
-        let grid_use = if only_best {
+        let has_network = context.uses_network();
+        let grid_use = if only_best || has_network {
             GridUse::KnownAvailable
         } else {
             GridUse::DiscardMissing
@@ -267,6 +269,7 @@ impl TransformerBuilder {
         // For example NAD27 to NAD83 without any grid: only this search finds the
         // way over WGS 84.
         if only_best
+            && !has_network
             && !has_good_one
             && let Ok(others) = self.plan(catalog, crs, epochs, GridUse::DiscardMissing)
         {

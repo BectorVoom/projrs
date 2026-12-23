@@ -12,9 +12,15 @@ publish.workspace = true
 workspace = true
 
 [features]
-default = ["sqlite"]
+default = ["sqlite", "geotiff", "mmap"]
 # Reads `proj.db`. Links C code for SQLite.
 sqlite = ["projrs-db/sqlite"]
+# Reads GeoTIFF grids.
+geotiff = ["projrs-grids/geotiff"]
+# Can map local grids into memory.
+mmap = ["projrs-grids/mmap"]
+# Loads grids from a server.
+network = ["projrs-grids/network"]
 # Uses a catalog compiled into the binary when no file is found.
 embedded-db = ["dep:projrs-data", "projrs-data/catalog"]
 # Private items for tests. Not covered by semantic versioning.
@@ -24,13 +30,16 @@ testing = []
 projrs-core.workspace = true
 projrs-data = { workspace = true, optional = true }
 projrs-db.workspace = true
+projrs-grids.workspace = true
 projrs-ops.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
+projrs-test-support.workspace = true
 projrs = { path = ".", features = ["testing"] }
 projrs-db.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 xtask = { path = "../../xtask" }
+rusqlite.workspace = true
 tempfile.workspace = true
