@@ -423,6 +423,12 @@ without a notice fall under `PROJ/COPYING`.
 | `crates/projrs-core/src/conversion/inversion.rs` | `PROJ/src/iso19111/operation/projbasedoperation.cpp` | © 2018 Even Rouault. Inverse PROJ strings. |
 | `crates/projrs-core/src/conversion/concatenated.rs` | `PROJ/src/iso19111/operation/concatenatedoperation.cpp` | © 2018 Even Rouault. Checks and step directions. |
 | `crates/projrs-core/src/conversion/grid_names.rs` | `PROJ/src/iso19111/operation/singleoperation.cpp` | © 2018 Even Rouault. Grid names of PROJ. |
+| `crates/projrs-core/src/conversion/epochs.rs` | `PROJ/src/iso19111/operation/singleoperation.cpp` | © 2018 Even Rouault. Epochs and point motions. |
+| `crates/projrs-core/src/conversion/epochs.rs` | `PROJ/src/iso19111/operation/concatenatedoperation.cpp` | © 2018 Even Rouault. Epochs of operations. |
+| `crates/projrs-core/src/conversion/epochs.rs` | `PROJ/src/iso19111/operation/projbasedoperation.cpp` | © 2018 Even Rouault. Epochs of operations. |
+| `crates/projrs-core/src/conversion/epochs.rs` | `PROJ/src/iso19111/internal.cpp` | © 2018 Even Rouault. Epochs of operations. |
+| `crates/projrs-core/tests/point_motion.rs` | `PROJ/test/unit/test_operation.cpp` | © 2018 Even Rouault. Point motion tests. |
+| `crates/projrs-core/tests/point_motion.rs` | `PROJ/test/unit/test_io.cpp` | © 2018 Even Rouault. Point motion tests. |
 | `crates/projrs-db/src/object_builder/operation.rs` | `PROJ/src/iso19111/factory.cpp` | © 2018 Even Rouault. Coordinate operations. |
 | `crates/projrs-db/tests/factory_operations.rs` | `PROJ/test/unit/test_factory.cpp` | © 2018 Even Rouault. Operation tests. |
 | `crates/projrs-db/tests/factory_concatenated.rs` | `PROJ/test/unit/test_factory.cpp` | © 2018 Even Rouault. Operation tests. |
@@ -446,6 +452,7 @@ without a notice fall under `PROJ/COPYING`.
 | `crates/projrs-ops/src/planner/vertical.rs` | `PROJ/src/iso19111/operation/coordinateoperationfactory.cpp` | © 2018 Even Rouault. Operation planner. |
 | `crates/projrs-ops/src/planner/database.rs` | `PROJ/src/iso19111/operation/coordinateoperationfactory.cpp` | © 2018 Even Rouault. Operation planner. |
 | `crates/projrs-ops/src/planner/dispatch.rs` | `PROJ/src/iso19111/operation/coordinateoperationfactory.cpp` | © 2018 Even Rouault. Operation planner. |
+| `crates/projrs-ops/src/planner/epochs.rs` | `PROJ/src/iso19111/operation/coordinateoperationfactory.cpp` | © 2018 Even Rouault. Operation planner. |
 | `crates/projrs-ops/src/planner/filter.rs` | `PROJ/src/iso19111/operation/coordinateoperationfactory.cpp` | © 2018 Even Rouault. Operation planner. |
 | `crates/projrs-ops/src/planner/geodetic.rs` | `PROJ/src/iso19111/operation/coordinateoperationfactory.cpp` | © 2018 Even Rouault. Operation planner. |
 | `crates/projrs-ops/src/planner/make.rs` | `PROJ/src/iso19111/operation/coordinateoperationfactory.cpp` | © 2018 Even Rouault. Operation planner. |
@@ -464,6 +471,8 @@ without a notice fall under `PROJ/COPYING`.
 | `crates/projrs-db/tests/planner_geocentric.rs` | `PROJ/test/unit/test_operationfactory.cpp` | © 2018 Even Rouault. Ported tests. |
 | `crates/projrs-db/tests/planner/mod.rs` | `PROJ/test/unit/test_operationfactory.cpp` | © 2018 Even Rouault. Ported tests. |
 | `crates/projrs-db/tests/planner_compound.rs` | `PROJ/test/unit/test_operationfactory.cpp` | © 2018 Even Rouault. Ported tests. |
+| `crates/projrs-db/tests/planner_epochs.rs` | `PROJ/test/unit/test_operationfactory.cpp` | © 2018 Even Rouault. Ported tests. |
+| `crates/projrs-db/tests/planner_epochs_compound.rs` | `PROJ/test/unit/test_operationfactory.cpp` | © 2018 Even Rouault. Ported tests. |
 | `crates/projrs-core/src/catalog/operations.rs` | `PROJ/src/iso19111/factory.cpp` | © 2018 Even Rouault. Lookup of operations. |
 | `crates/projrs-core/src/proj_string/writer/operation.rs` | `PROJ/src/iso19111/operation/singleoperation.cpp` | © 2018 Even Rouault. Export of operations. |
 | `crates/projrs-core/src/proj_string/writer/operation.rs` | `PROJ/src/iso19111/operation/concatenatedoperation.cpp` | © 2018 Even Rouault. Export of operations. |
@@ -473,6 +482,10 @@ without a notice fall under `PROJ/COPYING`.
 | `crates/projrs-core/src/proj_string/writer/shift/grid.rs` | `PROJ/src/iso19111/operation/singleoperation.cpp` | © 2018 Even Rouault. Export of operations. |
 | `crates/projrs-core/src/proj_string/writer/shift/grid.rs` | `PROJ/src/iso19111/operation/transformation.cpp` | © 2018 Even Rouault. Export of operations. |
 | `crates/projrs-core/src/proj_string/writer/shift/model.rs` | `PROJ/src/iso19111/operation/singleoperation.cpp` | © 2018 Even Rouault. Export of operations. |
+| `crates/projrs-core/src/proj_string/writer/shift/point_motion.rs` | `PROJ/src/iso19111/operation/singleoperation.cpp` | © 2018 Even Rouault. Export of operations. |
+| `crates/projrs-db/tests/point_motion.rs` | `PROJ/test/unit/test_factory.cpp` | © 2018 Even Rouault. Point motion tests. |
+| `crates/projrs-db/tests/point_motion.rs` | `PROJ/test/unit/test_coordinates.cpp` | © 2018 Even Rouault. Point motion tests. |
+| `crates/projrs-db/tests/point_motion.rs` | `PROJ/test/unit/test_c_api.cpp` | © 2018 Even Rouault. Point motion tests. |
 | `crates/projrs-core/src/proj_string/writer/shift/mod.rs` | `PROJ/src/iso19111/operation/singleoperation.cpp` | © 2018 Even Rouault. Export of operations. |
 | `crates/projrs-core/src/proj_string/writer/shift/mod.rs` | `PROJ/src/iso19111/operation/transformation.cpp` | © 2018 Even Rouault. Export of operations. |
 | `crates/projrs-core/src/proj_string/writer/shift/mod.rs` | `PROJ/src/iso19111/crs.cpp` | © 2018 Even Rouault. Export of operations. |

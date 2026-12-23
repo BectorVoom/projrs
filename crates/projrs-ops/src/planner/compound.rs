@@ -1,9 +1,6 @@
 // Upstream: PROJ/src/iso19111/operation/coordinateoperationfactory.cpp
 
 //! Operations of compound CRSs: a horizontal and a vertical part.
-//!
-//! Not ported: the steps through a coordinate epoch, and upstream's special
-//! case for NAD83(CSRS)v7.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Arc;
@@ -162,7 +159,7 @@ impl Session<'_> {
         target: &Arc<Crs>,
         results: &mut Vec<CoordinateOperation>,
     ) -> Result<(), PlannerError> {
-        let Some(first) = self.create(source, middle)?.into_iter().next() else {
+        let Some(first) = self.create_at_source(source, middle)?.into_iter().next() else {
             return Ok(());
         };
         for last in self.create(middle, target)? {
@@ -212,6 +209,9 @@ impl Session<'_> {
             self.after_first(source, &middle, target, results)?;
             return Ok(true);
         }
+        if self.nad83_compound_to_geographic(source, target, horizontal, vertical, results)? {
+            return Ok(true);
+        }
 
         let (Some(first), Some(second)) = (as_bound(horizontal), as_bound(vertical)) else {
             return Ok(false);
@@ -229,7 +229,7 @@ impl Session<'_> {
             String::new(),
             vec![Arc::clone(first.base()), Arc::clone(vertical)],
         )?;
-        let firsts = self.create(&inner, &hub)?;
+        let firsts = self.create_without_epochs(&inner, &hub)?;
         let hub3d = self.in_3d(first.hub())?;
         let bound = arc(BoundCrs::new(
             ObjectProperties::new(own.properties().name()),
@@ -238,8 +238,8 @@ impl Session<'_> {
             (**first.transformation()).clone(),
         ));
         let bound = self.in_3d(&bound)?;
-        let seconds = self.create(&bound, &hub3d)?;
-        let thirds = self.create(&hub3d, target)?;
+        let seconds = self.create_without_epochs(&bound, &hub3d)?;
+        let thirds = self.create_without_epochs(&hub3d, target)?;
         let firsts = Self::with_other_ends(&firsts, source, &hub);
         let seconds = Self::with_other_ends(&seconds, &hub, &hub3d);
         self.add_products(results, &[&firsts, &seconds, &thirds])?;
@@ -279,7 +279,7 @@ impl Session<'_> {
     fn vertical_part(&mut self, vertical: &Arc<Crs>, target: &Arc<Crs>) -> Operations {
         let was_skipping = self.skip_horizontal;
         self.skip_horizontal = true;
-        let found = self.create(vertical, target);
+        let found = self.create_without_epochs(vertical, target);
         self.skip_horizontal = was_skipping;
         found
     }
@@ -407,11 +407,15 @@ impl Session<'_> {
             }
         }
         for middle in candidates.values() {
-            if self.create(vertical, middle)?.iter().all(is_ballpark) {
+            if self
+                .create_without_epochs(vertical, middle)?
+                .iter()
+                .all(is_ballpark)
+            {
                 continue;
             }
-            let mut firsts = self.create(source, middle)?;
-            let mut seconds = self.create(middle, target)?;
+            let mut firsts = self.create_without_epochs(source, middle)?;
+            let mut seconds = self.create_without_epochs(middle, target)?;
             firsts.retain(|op| !is_ballpark(op));
             seconds.retain(|op| !is_ballpark(op));
             self.add_products(results, &[&firsts, &seconds])?;
@@ -460,7 +464,7 @@ impl Session<'_> {
         interpolation: &Arc<Crs>,
         target: &Arc<Crs>,
     ) -> Result<(Vec<CoordinateOperation>, Vec<CoordinateOperation>), PlannerError> {
-        let before = self.create(horizontal, interpolation)?;
+        let before = self.create_without_epochs(horizontal, interpolation)?;
         if let Some(bound) = as_bound(horizontal)
             && is_equivalent(bound.base(), &self.flat(target)?)
             && is_equivalent(bound.hub(), &self.flat(interpolation)?)
@@ -480,7 +484,7 @@ impl Session<'_> {
             .ok_or(PlannerError::Unsupported("a height axis"))?,
         };
         let middle = self.raised_with(interpolation, &height)?;
-        let mut after = self.create(&middle, target)?;
+        let mut after = self.create_without_epochs(&middle, target)?;
         after.retain(|operation| {
             steps(operation).is_some()
                 || as_transformation(operation).is_none_or(|transformation| {

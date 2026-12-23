@@ -2,6 +2,7 @@
 
 use std::sync::Arc;
 
+use super::epochs::Epochs;
 use super::mapping::starts_with_ignore_case;
 use super::{
     Conversion, OperationMethod, OperationParameter, OperationParameterValue, ParameterValue,
@@ -84,6 +85,7 @@ pub struct Transformation {
     accuracies: Vec<PositionalAccuracy>,
     version: Option<String>,
     ballpark: bool,
+    epochs: Epochs,
     /// The operation that this one is the inverse of.
     forward: Option<Box<Self>>,
 }
@@ -99,6 +101,7 @@ impl PartialEq for Transformation {
             && self.accuracies == other.accuracies
             && self.version == other.version
             && self.ballpark == other.ballpark
+            && self.epochs == other.epochs
     }
 }
 
@@ -122,6 +125,7 @@ impl Transformation {
             interpolation: None,
             accuracies: Vec::new(),
             version: None,
+            epochs: Epochs::default(),
             forward: None,
         }
     }
@@ -146,6 +150,14 @@ impl Transformation {
 
     pub(super) const fn ballpark(&self) -> bool {
         self.ballpark
+    }
+
+    pub(crate) const fn epochs(&self) -> Epochs {
+        self.epochs
+    }
+
+    pub(super) const fn set_epochs(&mut self, epochs: Epochs) {
+        self.epochs = epochs;
     }
 
     pub(super) const fn set_ballpark(&mut self, ballpark: bool) {
@@ -278,6 +290,13 @@ impl Transformation {
     #[must_use]
     pub fn with_interpolation_crs(mut self, crs: Arc<Crs>) -> Self {
         self.interpolation = Some(crs);
+        self
+    }
+
+    /// Sets the epochs of the source and target coordinates, as decimal years.
+    #[must_use]
+    pub(crate) fn with_epochs(mut self, epochs: Epochs) -> Self {
+        self.epochs = epochs;
         self
     }
 

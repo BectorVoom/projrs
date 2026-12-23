@@ -2,7 +2,9 @@
 
 //! Coordinate metadata, arbitrary objects, and versioned authority names.
 
-use projrs_core::catalog::{AuthorityCode, CatalogError, CoordinateMetadata, ObjectKind};
+use projrs_core::catalog::{
+    AuthorityCode, CatalogError, CoordinateMetadata, NameCatalog, ObjectKind,
+};
 use projrs_core::crs::DatumRef;
 
 use crate::row::{RowSource, TableId};
@@ -44,8 +46,11 @@ impl<R: RowSource> Builder<'_, R> {
             })
             .transpose()?;
         match epoch {
-            Some(epoch) => CoordinateMetadata::create_with_epoch(crs, epoch)
-                .map_err(|error| self.invalid(code, KIND, error)),
+            Some(epoch) => {
+                let takes_epoch = self.catalog.takes_epoch(&crs)?;
+                CoordinateMetadata::create_with_epoch_allowing_point_motion(crs, epoch, takes_epoch)
+                    .map_err(|error| self.invalid(code, KIND, error))
+            }
             None => {
                 CoordinateMetadata::create(crs).map_err(|error| self.invalid(code, KIND, error))
             }

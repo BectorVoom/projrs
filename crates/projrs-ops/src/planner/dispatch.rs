@@ -15,6 +15,7 @@ use projrs_core::metadata::{Extent, PositionalAccuracy};
 use projrs_core::object::{AliasSource, Criterion, ObjectProperties};
 use projrs_core::unit::{Measure, UnitOfMeasure};
 
+use super::epochs::Epochs;
 use super::make::everywhere;
 use super::settings::{ExtentUse, Settings};
 use super::vertical::HeightSearches;
@@ -26,6 +27,8 @@ const MAX_DEPTH: usize = 10;
 /// themselves.
 pub(super) struct Session<'a> {
     pub settings: &'a Settings,
+    /// The epochs of the coordinates of the current search.
+    pub epochs: Epochs,
     /// The areas of use of the two CRSs.
     pub extents: [Option<Extent>; 2],
     depth: usize,
@@ -38,7 +41,7 @@ pub(super) struct Session<'a> {
     pub skip_horizontal: bool,
     /// The geographic CRSs beside the vertical CRSs that are being planned.
     pub geographic_of_vertical: Vec<Arc<Crs>>,
-    pub ids_by_name: HashMap<(NameType, String), Vec<AuthorityCode>>,
+    pub ids_by_name: HashMap<(NameType, Option<usize>, String), Vec<AuthorityCode>>,
 }
 
 /// The inverses of operations.
@@ -72,6 +75,7 @@ impl<'a> Session<'a> {
     pub fn new(settings: &'a Settings, extents: [Option<Extent>; 2]) -> Self {
         Self {
             settings,
+            epochs: [settings.source_epoch, settings.target_epoch],
             extents,
             depth: 0,
             in_datum_pivot: false,
@@ -124,12 +128,8 @@ impl<'a> Session<'a> {
         Ok(())
     }
 
-    /// The operations from the target to the source, inverted.
-    pub fn reverse(&mut self, source: &Arc<Crs>, target: &Arc<Crs>) -> Operations {
-        inverted(self.create(target, source)?)
-    }
-
-    /// Upstream's `createOperations` of the private class.
+    /// Upstream's `createOperations` of the private class, with the current
+    /// epochs.
     pub fn create(&mut self, source: &Arc<Crs>, target: &Arc<Crs>) -> Operations {
         if self.depth == MAX_DEPTH {
             return Err(PlannerError::TooDeep);
@@ -189,14 +189,18 @@ impl<'a> Session<'a> {
             && derived_source.is_none()
             && derived_target.is_none()
         {
-            self.geodetic_to_geodetic(source, target, from, to, &mut found, false)?;
+            self.without_epochs(|session| {
+                session.geodetic_to_geodetic(source, target, from, to, &mut found, false)
+            })?;
             return Ok(found);
         }
 
         let is_planetocentric = |crs: &Arc<Crs>| matches!(&**crs, Crs::Geodetic(crs) if crs.is_spherical_planetocentric());
         if let Some(bound) = bound_source {
             if is_planetocentric(bound.base()) {
-                self.operations_from_bound_planetocentric(source, target, bound, &mut found)?;
+                self.without_epochs(|session| {
+                    session.operations_from_bound_planetocentric(source, target, bound, &mut found)
+                })?;
                 return Ok(found);
             }
         } else if bound_target.is_some_and(|bound| is_planetocentric(bound.base())) {
@@ -216,7 +220,9 @@ impl<'a> Session<'a> {
         let compound = |crs: &Arc<Crs>| matches!(&**crs, Crs::Compound(_));
         match (bound_source, bound_target) {
             (Some(bound), _) if is_geographic(target) => {
-                self.bound_to_geographic(source, target, bound, &mut found)?;
+                self.without_epochs(|session| {
+                    session.bound_to_geographic(source, target, bound, &mut found)
+                })?;
                 return Ok(found);
             }
             (Some(_), _) if geodetic(target) => {
@@ -225,7 +231,7 @@ impl<'a> Session<'a> {
             }
             (_, Some(_)) if geodetic(source) => return self.reverse(source, target),
             (Some(bound), _) if vertical(target) => {
-                return self.bound_to_vertical(target, bound);
+                return self.without_epochs(|session| session.bound_to_vertical(target, bound));
             }
             (_, Some(_)) if vertical(source) => return self.reverse(source, target),
             _ => {}
@@ -244,7 +250,9 @@ impl<'a> Session<'a> {
             return self.reverse(source, target);
         }
         if let (Some(from), Some(to)) = (bound_source, bound_target) {
-            self.bound_to_bound(source, target, from, to, &mut found)?;
+            self.without_epochs(|session| {
+                session.bound_to_bound(source, target, from, to, &mut found)
+            })?;
             return Ok(found);
         }
         if let Crs::Compound(from) = &**source {
@@ -265,7 +273,9 @@ impl<'a> Session<'a> {
             return Ok(found);
         }
         if let (Some(from), Crs::Compound(to)) = (bound_source, &**target) {
-            self.bound_to_compound(source, target, from, to, &mut found)?;
+            self.without_epochs(|session| {
+                session.bound_to_compound(source, target, from, to, &mut found)
+            })?;
             return Ok(found);
         }
         if bound_target.is_some() && compound(source) {

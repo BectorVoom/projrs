@@ -49,6 +49,8 @@ pub enum ProjJsonObject {
     Conversion(Conversion),
     /// A transformation.
     Transformation(Transformation),
+    /// A point motion: a transformation with the same source and target CRS.
+    PointMotion(Transformation),
 }
 
 /// Reads PROJJSON.
@@ -158,6 +160,7 @@ impl State<'_> {
             "Axis" => ProjJsonObject::Axis(datum::axis(json)?),
             "Conversion" => ProjJsonObject::Conversion(operation::conversion(json, self.lookup)?),
             "Transformation" => ProjJsonObject::Transformation(self.transformation(json)?),
+            "PointMotionOperation" => ProjJsonObject::PointMotion(self.point_motion(json)?),
             _ => return Err(error(ParseErrorKind::UnknownType)),
         })
     }

@@ -8,6 +8,7 @@
 use std::sync::Arc;
 
 use super::coordinate_operation::operation_name;
+use super::epochs::Epochs;
 use super::{
     Conversion, ConversionOperation, CoordinateOperation, OperationMethod, Transformation, codes,
 };
@@ -32,6 +33,7 @@ pub struct ConcatenatedOperation {
     accuracies: Vec<PositionalAccuracy>,
     version: Option<String>,
     ballpark: bool,
+    pub(super) epochs: Epochs,
     computed_name: bool,
 }
 
@@ -111,6 +113,7 @@ impl ConcatenatedOperation {
             accuracies,
             version: None,
             ballpark,
+            epochs: Epochs::default(),
             computed_name: false,
         })
     }
@@ -161,6 +164,7 @@ impl ConcatenatedOperation {
             accuracies: self.accuracies.clone(),
             version: None,
             ballpark: self.ballpark,
+            epochs: self.epochs.swapped(),
             computed_name: self.computed_name,
         }
     }

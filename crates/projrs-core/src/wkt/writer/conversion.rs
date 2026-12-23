@@ -12,8 +12,8 @@ use std::mem::replace;
 use super::{WktExport, WktWriter, Written};
 use crate::CoreError;
 use crate::conversion::{
-    Conversion, EsriMethod, EsriParameter, EsriValue, MethodMapping, OperationMethod,
-    OperationParameterValue, ParameterValue, Transformation, codes,
+    Conversion, CoordinateOperation, EsriMethod, EsriParameter, EsriValue, MethodMapping,
+    OperationMethod, OperationParameterValue, ParameterValue, Transformation, codes,
 };
 use crate::crs::{Crs, ProjectedCrs};
 use crate::error::ExportProblem;
@@ -510,4 +510,50 @@ impl WktExport for Transformation {
             w.ending(properties, self.domains())
         })
     }
+}
+
+impl WktExport for CoordinateOperation {
+    fn write_wkt(&self, w: &mut WktWriter<'_>) -> Result<(), CoreError> {
+        match self {
+            Self::Conversion(operation) => operation.conversion().write_wkt(w),
+            Self::Transformation(operation) => operation.write_wkt(w),
+            // Upstream: `PointMotionOperation::_exportToWKT`.
+            Self::PointMotion(operation) => write_point_motion(operation, w),
+            _ => Err(ExportProblem::UnsupportedConversion.into()),
+        }
+    }
+}
+
+/// Writes a point motion, as upstream's `PointMotionOperation::_exportToWKT`
+/// does: only WKT 2 from 2019, with one source CRS and no interpolation CRS.
+fn write_point_motion(motion: &Transformation, w: &mut WktWriter<'_>) -> Result<(), CoreError> {
+    if !w.is_wkt2() || !w.is_2019() {
+        return Err(ExportProblem::NeedsWkt2_2019.into());
+    }
+    let properties = motion.properties();
+    w.node(
+        "POINTMOTIONOPERATION",
+        !properties.identifiers().is_empty(),
+        |w| {
+            w.quoted(properties.name());
+            if let Some(version) = motion.version() {
+                w.text_node("VERSION", version)?;
+            }
+            let omits_usage = w.omits_usage || !motion.domains().is_empty();
+            let old = replace(&mut w.omits_usage, omits_usage);
+            w.end_point("SOURCECRS", motion.source_crs())?;
+            w.omits_usage = old;
+            w.method(motion.method())?;
+            for value in motion.values() {
+                w.parameter_value(value, None)?;
+            }
+            if let Some(accuracy) = motion.accuracies().first() {
+                w.node("OPERATIONACCURACY", false, |w| {
+                    w.raw(accuracy.value());
+                    Ok(())
+                })?;
+            }
+            w.ending(properties, motion.domains())
+        },
+    )
 }

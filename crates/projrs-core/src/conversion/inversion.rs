@@ -4,6 +4,7 @@
 //! The operations whose inverse is an operation of the same kind with other
 //! values, not only the same data used backwards.
 
+use super::epochs::Epochs;
 use super::{
     OperationMethod, OperationParameter, OperationParameterValue, ParameterValue,
     ProjBasedOperation, Transformation, codes,
@@ -143,5 +144,7 @@ pub(super) fn inverse_proj_based(
         accuracies: forward.accuracies.clone(),
         version: None,
         ballpark: forward.ballpark,
+        // Upstream makes the inverse without epochs.
+        epochs: Epochs::NONE,
     })
 }

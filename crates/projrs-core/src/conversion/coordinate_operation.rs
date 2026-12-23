@@ -11,8 +11,8 @@
 use std::sync::Arc;
 
 use super::{
-    ConcatenatedOperation, Conversion, OperationParameterValue, ParameterValue, Transformation,
-    codes, inversion,
+    ConcatenatedOperation, Conversion, Epochs, OperationParameterValue, ParameterValue,
+    Transformation, codes, inversion, point_motion_inverse, point_motion_name,
 };
 use crate::CoreError;
 use crate::crs::Crs;
@@ -146,6 +146,59 @@ impl CoordinateOperation {
         }
     }
 
+    pub(super) fn epochs(&self) -> Epochs {
+        match self {
+            Self::Conversion(operation) => operation.epochs,
+            Self::Transformation(operation) | Self::PointMotion(operation) => operation.epochs(),
+            Self::ProjBased(operation) => operation.epochs,
+            Self::Concatenated(operation) => operation.epochs,
+            Self::Inverse(forward) => forward.epochs().swapped(),
+        }
+    }
+
+    /// The epoch of the source coordinates as a decimal year, if it is known.
+    #[must_use]
+    pub fn source_epoch(&self) -> Option<f64> {
+        self.epochs().source
+    }
+
+    /// The epoch of the target coordinates as a decimal year, if it is known.
+    #[must_use]
+    pub fn target_epoch(&self) -> Option<f64> {
+        self.epochs().target
+    }
+
+    /// Sets the epochs of the source and the target coordinates, as decimal
+    /// years. An inverse gives them to its forward operation.
+    pub fn set_epochs(&mut self, source: Option<f64>, target: Option<f64>) {
+        let epochs = Epochs { source, target };
+        match self {
+            Self::Conversion(operation) => operation.epochs = epochs,
+            Self::Transformation(operation) | Self::PointMotion(operation) => {
+                operation.set_epochs(epochs);
+            }
+            Self::ProjBased(operation) => operation.epochs = epochs,
+            Self::Concatenated(operation) => operation.epochs = epochs,
+            Self::Inverse(forward) => forward.set_epochs(target, source),
+        }
+    }
+
+    /// Returns the operation between two epochs, which are decimal years.
+    /// A point motion also gets them added to its name.
+    ///
+    /// Upstream: `PointMotionOperation::cloneWithEpochs`.
+    #[must_use]
+    pub fn between_epochs(&self, source: f64, target: f64) -> Self {
+        let mut operation = self.clone();
+        operation.set_epochs(Some(source), Some(target));
+        // Upstream's `cloneWithEpochs` names the copy after the whole name.
+        if let Self::PointMotion(motion) = &mut operation {
+            let named = point_motion_name(motion.properties().name(), source, target);
+            *motion.properties_mut() = motion.properties().clone().with_name(named);
+        }
+        operation
+    }
+
     /// The conversion, also of an inverse conversion.
     #[must_use]
     pub fn as_conversion(&self) -> Option<&Conversion> {
@@ -188,9 +241,8 @@ impl CoordinateOperation {
     pub fn inverse(&self) -> Result<Self, CoreError> {
         Ok(match self {
             Self::Inverse(forward) => (**forward).clone(),
-            // Upstream keeps the operation and its name. Both CRSs are the
-            // same, and the epochs are not part of it yet.
-            Self::PointMotion(_) => self.clone(),
+            // Upstream swaps the epochs and rewrites the name.
+            Self::PointMotion(motion) => Self::PointMotion(point_motion_inverse(motion)),
             Self::Conversion(operation) => match self.inverse_conversion(operation)? {
                 Some(inverse) => Self::Conversion(inverse),
                 None => Self::Inverse(Box::new(self.clone())),
@@ -367,6 +419,8 @@ impl CoordinateOperation {
             target: operation.source.clone(),
             version: None,
             ballpark: operation.ballpark,
+            // Upstream makes the inverse without epochs.
+            epochs: Epochs::NONE,
         }))
     }
 
@@ -505,6 +559,7 @@ pub struct ConversionOperation {
     target: Option<Arc<Crs>>,
     version: Option<String>,
     ballpark: bool,
+    epochs: Epochs,
 }
 
 impl ConversionOperation {
@@ -517,6 +572,7 @@ impl ConversionOperation {
             target: None,
             version: None,
             ballpark: false,
+            epochs: Epochs::NONE,
         }
     }
 
@@ -557,6 +613,7 @@ pub struct ProjBasedOperation {
     pub(super) accuracies: Vec<PositionalAccuracy>,
     pub(super) version: Option<String>,
     pub(super) ballpark: bool,
+    pub(super) epochs: Epochs,
 }
 
 impl ProjBasedOperation {
@@ -608,6 +665,7 @@ impl ProjBasedOperation {
             accuracies: Vec::new(),
             version: None,
             ballpark: false,
+            epochs: Epochs::NONE,
         })
     }
 

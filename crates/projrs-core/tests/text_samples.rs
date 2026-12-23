@@ -9,6 +9,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
+use projrs_core::conversion::{CoordinateOperation, Transformation};
 use projrs_core::parse_error::ParseErrorKind;
 use projrs_core::proj_string::reader::ProjStringReader;
 use projrs_core::projjson::{ProjJsonExport, ProjJsonObject, ProjJsonOptions, ProjJsonReader};
@@ -37,7 +38,7 @@ fn expected_difference(text: &str) -> Option<Difference> {
     if has_keyword("CONVERSION") && text.contains("PROJ-based operation method") {
         return Some(Difference::OtherKind);
     }
-    if has_keyword("CONCATENATEDOPERATION") || has_keyword("POINTMOTIONOPERATION") {
+    if has_keyword("CONCATENATEDOPERATION") {
         return Some(Difference::OtherKind);
     }
     if is_proj_string(text) {
@@ -46,11 +47,7 @@ fn expected_difference(text: &str) -> Option<Difference> {
         let is_operation = error.kind() == ParseErrorKind::NeedsCatalogOrOperation;
         return (is_operation && !text.contains("init=")).then_some(Difference::OtherKind);
     }
-    let later_kinds = [
-        "ConcatenatedOperation",
-        "PointMotionOperation",
-        "CoordinateMetadata",
-    ];
+    let later_kinds = ["ConcatenatedOperation", "CoordinateMetadata"];
     if text.starts_with('{') && later_kinds.iter().any(|kind| text.contains(kind)) {
         return Some(Difference::OtherKind);
     }
@@ -62,6 +59,14 @@ fn expected_difference(text: &str) -> Option<Difference> {
 fn write(object: &(impl WktExport + ProjJsonExport)) -> Vec<Option<String>> {
     let mut texts = write_wkt(object);
     texts.push(Some(write_json(object)));
+    texts
+}
+
+fn write_point_motion(motion: &Transformation) -> Vec<Option<String>> {
+    let operation = CoordinateOperation::PointMotion(motion.clone());
+    let mut texts = write_wkt(&operation);
+    let options = ProjJsonOptions::new().with_multi_line(false);
+    texts.push(operation.to_projjson(&options).ok());
     texts
 }
 
@@ -100,6 +105,7 @@ fn convert(text: &str) -> Option<Vec<Option<String>>> {
         ProjJsonObject::Axis(object) => write(&object),
         ProjJsonObject::Conversion(object) => write(&object),
         ProjJsonObject::Transformation(object) => write(&object),
+        ProjJsonObject::PointMotion(motion) => write_point_motion(&motion),
         _ => return None,
     })
 }
@@ -112,6 +118,7 @@ fn write_wkt_object(object: &WktObject) -> Vec<Option<String>> {
         WktObject::Ellipsoid(object) => write(object),
         WktObject::Conversion(object) => write(object),
         WktObject::Transformation(object) => write(object),
+        WktObject::PointMotion(motion) => write_point_motion(motion),
         WktObject::Identifier(object) => write(object),
         _ => Vec::new(),
     }
@@ -480,6 +487,9 @@ fn write_json_with(object: &ProjJsonObject, options: &ProjJsonOptions) -> String
         ProjJsonObject::Axis(object) => object.to_projjson(options),
         ProjJsonObject::Conversion(object) => object.to_projjson(options),
         ProjJsonObject::Transformation(object) => object.to_projjson(options),
+        ProjJsonObject::PointMotion(motion) => CoordinateOperation::PointMotion(motion.clone())
+            .to_projjson(options)
+            .unwrap_or_default(),
         _ => String::new(),
     }
 }

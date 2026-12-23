@@ -11,6 +11,7 @@ use operation_helpers::{build, concatenated, file, numbers, transformation, wkt}
 use proj_db::catalogs;
 use projrs_core::catalog::CatalogError;
 use projrs_core::conversion::CoordinateOperation;
+use projrs_core::wkt::{WktExport, WktObject, WktOptions, WktReader, WktVersion};
 
 const WKT_6276: &str = r#"COORDINATEOPERATION["ITRF2008 to GDA94 (1)",
     VERSION["GA-Aus 2010"],
@@ -440,7 +441,8 @@ fn conversion_by_operation_code() {
 }
 
 // Upstream: test_factory.cpp factory.AuthorityFactory_createCoordinateOperation_point_motion_operation
-// Partial: the WKT (lines 1531-1581) needs the POINTMOTIONOPERATION writer of Phase 2.
+// Partial: upstream's WKT and PROJ strings name another method and grid file
+// than this database; the writer output round-trips here.
 #[test]
 fn point_motion() {
     for catalog in catalogs() {
@@ -455,5 +457,15 @@ fn point_motion() {
         assert_eq!(motion.method().epsg_code(), Some(1141));
         assert_eq!(file(&motion, 1050), "NAD83v70VG.gvb");
         assert_eq!(motion.accuracies()[0].value(), "0.01");
+        let text = CoordinateOperation::PointMotion(motion.clone())
+            .to_wkt(&WktOptions::new(WktVersion::Wkt2_2019))
+            .unwrap();
+        assert!(text.starts_with("POINTMOTIONOPERATION[\"Canada velocity grid v7\""));
+        let WktObject::PointMotion(back) = WktReader::new().read(&text).unwrap().value else {
+            panic!("no round trip");
+        };
+        assert_eq!(back.properties().name(), "Canada velocity grid v7");
+        assert_eq!(back.method().epsg_code(), Some(1141));
+        assert_eq!(back.source_crs(), back.target_crs());
     }
 }

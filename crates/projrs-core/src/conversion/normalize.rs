@@ -92,6 +92,8 @@ impl CoordinateOperation {
         for domain in self.domains() {
             operation = operation.with_domain(domain.clone());
         }
+        // Upstream keeps the epochs of the operation.
+        operation.epochs = self.epochs();
         Ok(Self::Concatenated(operation))
     }
 }

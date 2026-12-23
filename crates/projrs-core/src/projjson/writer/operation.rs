@@ -6,11 +6,14 @@
 
 use std::sync::Arc;
 
-use super::{ProjJsonExport, ProjJsonWriter, has_id};
+use super::{ProjJsonExport, ProjJsonOptions, ProjJsonWriter, has_id};
+use crate::CoreError;
 use crate::conversion::{
-    Conversion, OperationMethod, OperationParameterValue, ParameterValue, Transformation,
+    Conversion, CoordinateOperation, OperationMethod, OperationParameterValue, ParameterValue,
+    Transformation,
 };
 use crate::crs::Crs;
+use crate::error::ExportProblem;
 use crate::unit::UnitOfMeasure;
 
 impl ProjJsonWriter<'_> {
@@ -95,6 +98,44 @@ impl ProjJsonExport for Conversion {
                 w.parameters(&values);
             }
             w.ids_if_needed(properties);
+        });
+    }
+}
+
+impl CoordinateOperation {
+    /// Writes the operation as PROJJSON.
+    ///
+    /// # Errors
+    /// Returns [`CoreError::CannotExport`] for a chain of operations, an
+    /// inverse, or an operation from a PROJ string. They cannot be written yet.
+    pub fn to_projjson(&self, options: &ProjJsonOptions) -> Result<String, CoreError> {
+        Ok(match self {
+            Self::Conversion(operation) => operation.conversion().to_projjson(options),
+            Self::Transformation(operation) => operation.to_projjson(options),
+            Self::PointMotion(operation) => PointMotion(operation).to_projjson(options),
+            Self::Concatenated(_) | Self::ProjBased(_) | Self::Inverse(_) => {
+                return Err(ExportProblem::UnsupportedConversion.into());
+            }
+        })
+    }
+}
+
+/// Upstream's `PointMotionOperation::_exportToJSON`.
+struct PointMotion<'a>(&'a Transformation);
+
+impl ProjJsonExport for PointMotion<'_> {
+    fn write_projjson(&self, w: &mut ProjJsonWriter<'_>) {
+        let operation = self.0;
+        let properties = operation.properties();
+        w.object(Some("PointMotionOperation"), has_id(properties), |w| {
+            w.name_member(properties);
+            w.crs_with_id("source_crs", operation.source_crs());
+            w.method(operation.method());
+            w.parameters(operation.values());
+            if let Some(accuracy) = operation.accuracies().first() {
+                w.text_member("accuracy", accuracy.value());
+            }
+            w.ending(properties, operation.domains());
         });
     }
 }

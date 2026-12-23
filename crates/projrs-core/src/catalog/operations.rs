@@ -4,7 +4,7 @@
 
 use super::{AuthorityCode, CatalogError, NameCatalog};
 use crate::conversion::CoordinateOperation;
-use crate::crs::CrsSource;
+use crate::crs::{CrsSource, GeodeticCrs};
 use crate::metadata::Extent;
 use crate::object::AliasSource;
 
@@ -137,6 +137,20 @@ pub trait OperationCatalog: NameCatalog + CrsSource + AliasSource {
     fn transformations_for_geoid(
         &self,
         model: &str,
+        use_proj_grid_names: bool,
+    ) -> Result<Vec<CoordinateOperation>, CatalogError>;
+
+    /// The point motions of the CRSs on the datum of a CRS, without the
+    /// deprecated ones. An empty authority means all.
+    ///
+    /// Upstream: `getPointMotionOperationsFor`.
+    ///
+    /// # Errors
+    /// Returns [`CatalogError`] if the rows cannot be read.
+    fn point_motions_for(
+        &self,
+        crs: &GeodeticCrs,
+        authority: &str,
         use_proj_grid_names: bool,
     ) -> Result<Vec<CoordinateOperation>, CatalogError>;
 

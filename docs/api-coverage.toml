@@ -160,16 +160,16 @@ finished_phase = 0
 "CoordinateOperation::coordinateTransformer" = { phase = 2, rust = "projrs::Transformer::from_operation", status = "done", test = "one_operation_from_a_text" }
 "CoordinateOperation::gridsNeeded" = { phase = 2, rust = "projrs_ops::planner::grid_names", status = "done", test = "grids_of_a_chain" }
 "CoordinateOperation::hasBallparkTransformation" = { phase = 2, rust = "projrs_core::conversion::CoordinateOperation::has_ballpark_transformation", status = "done", test = "ballpark_operations" }
-"CoordinateOperation::interpolationCRS" = { phase = 2, status = "planned" }
+"CoordinateOperation::interpolationCRS" = { phase = 2, rust = "projrs_core::conversion::CoordinateOperation::interpolation_crs", status = "done", test = "point_motion_epochs_come_from_the_name" }
 "CoordinateOperation::inverse" = { phase = 2, rust = "projrs_core::conversion::CoordinateOperation::inverse", status = "done", test = "a_chain_and_its_inverse" }
 "CoordinateOperation::isPROJInstantiable" = { phase = 2, rust = "projrs::PlannedOperation::is_usable", status = "done", test = "normalized_with_several_operations" }
 "CoordinateOperation::normalizeForVisualization" = { phase = 2, rust = "projrs_core::conversion::CoordinateOperation::normalize_axis_order", status = "done", test = "swapped_ends_leave_no_steps" }
 "CoordinateOperation::operationVersion" = { phase = 2, rust = "projrs_core::conversion::CoordinateOperation::version", status = "done", test = "point_motion" }
 "CoordinateOperation::requiresPerCoordinateInputTime" = { phase = 2, rust = "projrs_ops::planner::requires_input_time", status = "done", test = "a_proj_string_can_need_the_time_of_each_point" }
 "CoordinateOperation::sourceCRS" = { phase = 2, rust = "projrs_core::conversion::CoordinateOperation::source_crs", status = "done", test = "a_chain_and_its_inverse" }
-"CoordinateOperation::sourceCoordinateEpoch" = { phase = 2, status = "planned" }
+"CoordinateOperation::sourceCoordinateEpoch" = { phase = 2, rust = "projrs_core::conversion::CoordinateOperation::source_epoch", status = "done", test = "point_motion_epochs_come_from_the_name" }
 "CoordinateOperation::targetCRS" = { phase = 2, rust = "projrs_core::conversion::CoordinateOperation::target_crs", status = "done", test = "a_chain_and_its_inverse" }
-"CoordinateOperation::targetCoordinateEpoch" = { phase = 2, status = "planned" }
+"CoordinateOperation::targetCoordinateEpoch" = { phase = 2, rust = "projrs_core::conversion::CoordinateOperation::target_epoch", status = "done", test = "point_motion_epochs_come_from_the_name" }
 "CoordinateOperationContext::clone" = { phase = 2, reason = "`Clone`", status = "language" }
 "CoordinateOperationContext::create" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::build", status = "done", test = "context_filter_accuracy" }
 "CoordinateOperationContext::getAllowBallparkTransformations" = { phase = 2, reason = "the caller has the values that it gave to `PlannerBuilder`", status = "language" }
@@ -193,9 +193,9 @@ finished_phase = 0
 "CoordinateOperationContext::setGridAvailabilityUse" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::grid_use", status = "done", test = "context_inverse_needed" }
 "CoordinateOperationContext::setIntermediateCRS" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::intermediates", status = "done", test = "crs_in_the_middle" }
 "CoordinateOperationContext::setSourceAndTargetCRSExtentUse" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::extent_use", status = "done", test = "engineering_crs_to_other_crs_through_intermediate_context" }
-"CoordinateOperationContext::setSourceCoordinateEpoch" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::source_epoch", status = "done", test = "coordinate_epochs_are_not_supported" }
+"CoordinateOperationContext::setSourceCoordinateEpoch" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::source_epoch", status = "done", test = "operations_get_the_epochs_of_the_search" }
 "CoordinateOperationContext::setSpatialCriterion" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::spatial_criterion", status = "done", test = "context_default" }
-"CoordinateOperationContext::setTargetCoordinateEpoch" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::target_epoch", status = "done", test = "coordinate_epochs_are_not_supported" }
+"CoordinateOperationContext::setTargetCoordinateEpoch" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::target_epoch", status = "done", test = "operations_get_the_epochs_of_the_search" }
 "CoordinateOperationContext::setUsePROJAlternativeGridNames" = { phase = 2, rust = "projrs_ops::planner::PlannerBuilder::use_proj_grid_names", status = "done", test = "context_inverse_needed" }
 "CoordinateOperationFactory::create" = { phase = 2, rust = "projrs_ops::planner::OperationPlanner::builder", status = "done", test = "crs_in_the_middle" }
 "CoordinateOperationFactory::createOperation" = { phase = 2, rust = "projrs_ops::planner::OperationPlanner::operations", status = "done", test = "swapped_ends_leave_no_steps" }
@@ -220,8 +220,8 @@ finished_phase = 0
 "ParameterValue::type" = { phase = 2, reason = "`match` on `ParameterValue`", status = "language" }
 "ParameterValue::value" = { phase = 2, rust = "projrs_core::conversion::ParameterValue::as_measure", status = "done", test = "utm_has_the_known_parameters" }
 "ParameterValue::valueFile" = { phase = 2, reason = "`match` on `ParameterValue`", status = "language" }
-"PointMotionOperation::create" = { phase = 2, status = "planned" }
-"PointMotionOperation::inverse" = { phase = 2, status = "planned" }
+"PointMotionOperation::create" = { phase = 2, rust = "projrs_core::wkt::WktReader::read", status = "done", test = "wkt_parse_point_motion_operation" }
+"PointMotionOperation::inverse" = { phase = 2, rust = "projrs_core::conversion::CoordinateOperation::inverse", status = "done", test = "point_motion_operation_with_epochs" }
 "PointMotionOperation::sourceCRS" = { phase = 2, rust = "projrs_core::conversion::CoordinateOperation::source_crs", status = "done", test = "inverses_with_other_values" }
 "PointMotionOperation::substitutePROJAlternativeGridNames" = { phase = 2, rust = "projrs_db::object_builder::ObjectCatalog::coordinate_operation", status = "done", test = "grid_names_of_proj" }
 "SingleOperation::createPROJBased" = { phase = 2, rust = "projrs_core::conversion::ProjBasedOperation::without_crs", status = "done", test = "a_proj_string_can_need_the_time_of_each_point" }
@@ -841,7 +841,7 @@ finished_phase = 0
 "proj_crs_get_geodetic_crs" = { phase = 1, rust = "projrs_core::crs::Crs::geodetic_crs", status = "done", test = "parts_of_a_projected_crs" }
 "proj_crs_get_horizontal_datum" = { phase = 1, rust = "projrs_core::crs::Crs::geodetic_crs", status = "done", test = "parts_of_a_projected_crs" }
 "proj_crs_get_sub_crs" = { phase = 1, rust = "projrs_core::crs::CompoundCrs::components", status = "done", test = "parts_of_a_compound_crs" }
-"proj_crs_has_point_motion_operation" = { phase = 2, status = "planned" }
+"proj_crs_has_point_motion_operation" = { phase = 2, rust = "projrs_db::object_builder::ObjectCatalog::has_point_motion", status = "done", test = "static_crs_with_point_motion_takes_an_epoch" }
 "proj_crs_info_list_destroy" = { phase = 1, reason = "`Drop`", status = "language" }
 "proj_crs_is_derived" = { phase = 1, rust = "projrs_core::crs::Crs::is_derived", status = "done", test = "a_projected_crs_is_derived" }
 "proj_crs_is_dynamic" = { phase = 1, rust = "projrs_core::crs::Crs::is_dynamic", status = "done", test = "dynamic_crss" }

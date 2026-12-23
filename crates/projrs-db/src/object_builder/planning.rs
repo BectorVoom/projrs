@@ -6,12 +6,14 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use projrs_core::catalog::{
-    AuthorityCode, CatalogError, GridFacts, Intermediates, OperationCatalog, OperationPair,
-    OperationQuery,
+    AuthorityCode, CatalogError, GridFacts, Intermediates, NameCatalog, NameSearch, NameType,
+    OperationCatalog, OperationPair, OperationQuery,
 };
 use projrs_core::conversion::{ConversionOperation, CoordinateOperation};
-use projrs_core::crs::Crs;
+use projrs_core::crs::{Crs, GeodeticCrs};
+use projrs_core::datum::GeodeticDatum;
 use projrs_core::metadata::{Extent, GeographicBoundingBox};
+use projrs_core::object::Criterion;
 
 use super::{ObjectCatalog, source};
 use crate::row::{IndexId, Row, RowSource, TableId, Value};
@@ -135,6 +137,107 @@ pub(super) fn key(id: &AuthorityCode) -> [Value; 2] {
 }
 
 impl<R: RowSource> ObjectCatalog<R> {
+    /// The point motions of the CRSs on the datum of a geodetic CRS, in the
+    /// order of the view over operations. An empty authority means all.
+    ///
+    /// Upstream: `getPointMotionOperationsFor`.
+    pub(super) fn point_motion_list(
+        &self,
+        crs: &GeodeticCrs,
+        authority: &str,
+        use_proj_grid_names: bool,
+    ) -> Result<Vec<CoordinateOperation>, CatalogError> {
+        let mut ids = Vec::new();
+        for datum in self.known_ids_of_datum(&crs.single_datum(), authority)? {
+            ids.extend(
+                self.search(authority)
+                    .geodetic_ids_from_datum(&datum, "")
+                    .map_err(source)?,
+            );
+        }
+        if ids.is_empty() {
+            return Ok(Vec::new());
+        }
+        let candidates: HashSet<&AuthorityCode> = ids.iter().collect();
+        let list = self.operation_list()?;
+        let mut motions = Vec::new();
+        for entry in &list.entries {
+            if entry.deprecated
+                || entry.source != entry.target
+                || !candidates.contains(&entry.source)
+                || !(authority.is_empty() || entry.id.authority() == authority)
+            {
+                continue;
+            }
+            let operation = self.coordinate_operation(
+                entry.id.authority(),
+                entry.id.code(),
+                use_proj_grid_names,
+            )?;
+            if matches!(operation, CoordinateOperation::PointMotion(_)) {
+                motions.push(operation);
+            }
+        }
+        Ok(motions)
+    }
+
+    /// The identifiers of a datum. Without any, those of the only datum in the
+    /// catalog with the same name, if it is equivalent.
+    fn known_ids_of_datum(
+        &self,
+        datum: &GeodeticDatum,
+        authority: &str,
+    ) -> Result<Vec<AuthorityCode>, CatalogError> {
+        let properties = datum.properties();
+        if !properties.identifiers().is_empty() {
+            return Ok(properties
+                .identifiers()
+                .iter()
+                .filter_map(|id| Some(AuthorityCode::new(id.code_space()?, id.code())))
+                .filter(|id| !id.authority().is_empty())
+                .collect());
+        }
+        let name = properties.name();
+        if matches!(name, "unknown" | "unnamed") {
+            return Ok(Vec::new());
+        }
+        let search = NameSearch {
+            name,
+            types: &[NameType::GeodeticDatum],
+            is_approximate: false,
+            limit: Some(2),
+        };
+        let hits = self.find_by_name(authority, &search)?;
+        let [hit] = hits.as_slice() else {
+            return Ok(Vec::new());
+        };
+        let known = match self.geodetic_datum(hit.id.authority(), hit.id.code()) {
+            Ok(known) => known,
+            Err(problem @ CatalogError::Source(_)) => return Err(problem),
+            Err(_) => return Ok(Vec::new()),
+        };
+        Ok(
+            if datum.is_equivalent_to(&known, Criterion::Equivalent, Some(self)) {
+                vec![hit.id.clone()]
+            } else {
+                Vec::new()
+            },
+        )
+    }
+
+    /// Whether the CRS has a point motion operation.
+    ///
+    /// Upstream: `proj_crs_has_point_motion_operation`.
+    ///
+    /// # Errors
+    /// Returns [`CatalogError`] if the rows cannot be read.
+    pub fn has_point_motion(&self, crs: &Crs) -> Result<bool, CatalogError> {
+        let Some(geodetic) = crs.geodetic_crs() else {
+            return Ok(false);
+        };
+        Ok(!self.point_motion_list(geodetic, "", false)?.is_empty())
+    }
+
     pub(super) fn operation_list(&self) -> Result<&OperationList, CatalogError> {
         if let Some(list) = self.operations.get() {
             return Ok(list);
@@ -478,6 +581,15 @@ impl<R: RowSource + Send + Sync> OperationCatalog for ObjectCatalog<R> {
             }
         }
         Ok(operations)
+    }
+
+    fn point_motions_for(
+        &self,
+        crs: &GeodeticCrs,
+        authority: &str,
+        use_proj_grid_names: bool,
+    ) -> Result<Vec<CoordinateOperation>, CatalogError> {
+        self.point_motion_list(crs, authority, use_proj_grid_names)
     }
 
     fn grid_facts(&self, name: &str) -> Result<Option<GridFacts>, CatalogError> {

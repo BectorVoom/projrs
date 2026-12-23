@@ -229,17 +229,6 @@ fn needs_a_common_body() {
 }
 
 #[test]
-fn coordinate_epochs_are_not_supported() {
-    let wgs84 = Crs::Geodetic(GeodeticCrs::epsg_4326());
-    let result = OperationPlanner::builder()
-        .source_epoch(2000.0)
-        .target_epoch(2010.0)
-        .build()
-        .operations(&wgs84, &wgs84);
-    assert!(result.is_err());
-}
-
-#[test]
 fn context_ntv1_ntv2_ctable2() {
     for catalog in catalogs() {
         let planner = builder(&catalog, "EPSG")

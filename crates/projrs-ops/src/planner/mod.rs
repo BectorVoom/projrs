@@ -6,8 +6,10 @@
 //! with a `CoordinateOperationContext`. Without a catalog it knows only what
 //! the two CRSs say.
 //!
-//! Not supported yet: changes of coordinate epoch and point motion, geoid
-//! models from PROJ.4 grids, and upstream's special cases for NAD83(CSRS)v7.
+//! Coordinates can have epochs. If the source and the target epoch differ, the
+//! search uses the point motions of the catalog.
+//!
+//! Not supported yet: geoid models from PROJ.4 grids.
 
 mod bound;
 mod combine;
@@ -15,6 +17,7 @@ mod compound;
 mod compound_pairs;
 mod database;
 mod dispatch;
+mod epochs;
 mod filter;
 mod geodetic;
 mod make;
@@ -97,7 +100,7 @@ impl OperationPlanner {
     /// As [`Self::operations`], for coordinates with their epochs.
     ///
     /// # Errors
-    /// As [`Self::operations`], and if the two epochs differ.
+    /// As [`Self::operations`].
     pub fn operations_between_metadata(
         &self,
         source: &CoordinateMetadata,

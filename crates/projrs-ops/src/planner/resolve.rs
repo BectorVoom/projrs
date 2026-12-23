@@ -141,11 +141,6 @@ fn by_name(
 
 /// Upstream's `CoordinateOperationFactory::createOperations`.
 pub(super) fn operations(settings: &Settings, source: &Crs, target: &Crs) -> Operations {
-    if let (Some(from), Some(to)) = (settings.source_epoch, settings.target_epoch)
-        && from != to
-    {
-        return Err(PlannerError::Unsupported("a change of coordinate epoch"));
-    }
     let canonical = |crs: &Crs| {
         Arc::new(
             crs.canonical_bound_crs()
@@ -167,5 +162,12 @@ pub(super) fn operations(settings: &Settings, source: &Crs, target: &Crs) -> Ope
     let extents = [source_extent, target_extent];
     let mut session = Session::new(settings, extents.clone());
     let found = session.create(&source, &target)?;
-    Filtered::new(settings, &extents, &found, false).and_sort()
+    let mut operations = Filtered::new(settings, &extents, &found, false).and_sort()?;
+    let (from, to) = (settings.source_epoch, settings.target_epoch);
+    if from.is_some() || to.is_some() {
+        for operation in &mut operations {
+            operation.set_epochs(from, to);
+        }
+    }
+    Ok(operations)
 }

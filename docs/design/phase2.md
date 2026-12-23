@@ -34,6 +34,16 @@ module. A map projection implements `Projection`; anything else implements `Kern
 An operation does not change after it is made, so threads can share it. The stacks of
 `push` and `pop` belong to one call.
 
+### Coordinate epochs
+
+Upstream passes the two epochs to every inner search. `planner` keeps the current
+pair in its `Session` (`planner/epochs.rs`): `create` keeps it, `create_at` and its
+short forms name another one, and a reversed search exchanges it. Each operation of
+a result gets the epochs of the search. A change of epoch uses the point motions of
+the catalog.
+
+`Transformer` gives the epoch to each point if only one CRS has one.
+
 ## 3. Differences from upstream
 
 | Topic | Upstream | projrs |
@@ -48,6 +58,7 @@ An operation does not change after it is made, so threads can share it. The stac
 | Area where no point can be transformed | Success, with infinite values | `TransformError::OutsideDomain` |
 | Dates of `unitconvert` before 1858-11-17 or after about the year 275000 | Wrong numbers, or a loop that takes very long or does not end | `TransformError::InvalidCoordinate` |
 | Default algorithm of `tmerc` | From `proj.ini` | Always Poder/Engsager |
+| Epochs in the PROJ string of an inverted operation that is made from a PROJ string, such as `EPSG:8254@2010` to `EPSG:9544@2002` | Exchanged: the string starts with the target epoch | The string starts with the source epoch |
 
 ## 4. Formal models
 
@@ -71,3 +82,5 @@ a rule has no case, so the cases cover the whole model.
   conversion constructors.
 - 500 fixed pairs of CRSs that need no grids: the planner must return upstream's
   operations in the same order.
+- 110 fixed pairs with coordinate epochs (`tests/data/epoch_pairs.txt`): the same check,
+  and `Transformer` must give upstream's points.

@@ -129,7 +129,7 @@ impl Session<'_> {
                 let cs = CoordinateSystem::longitude_latitude_height(UnitOfMeasure::DEGREE, metre);
                 let middle = on_same_datum(from, " (geographic)", cs)?;
                 let first = make::geographic_geocentric(source, &middle)?;
-                for second in self.create(&middle, target)? {
+                for second in self.create_without_epochs(&middle, target)? {
                     self.add_chain(results, vec![first.clone(), second])?;
                 }
             } else {
@@ -435,8 +435,8 @@ impl Session<'_> {
             cs,
         )?
         .with_domain(everywhere()));
-        let firsts = self.create(source, &middle)?;
-        let seconds = self.create(&middle, target)?;
+        let firsts = self.create_at_source(source, &middle)?;
+        let seconds = self.create_at_target(&middle, target)?;
         if let Some(second) = seconds.first() {
             for first in firsts {
                 let first = make::with_crs(&first, source, &middle);

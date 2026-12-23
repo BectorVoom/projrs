@@ -80,7 +80,7 @@ impl Session<'_> {
             Crs::Vertical(_) => (NameType::Crs, None),
             _ => return Ok(ids),
         };
-        let key = (name_type, name.to_owned());
+        let key = (name_type, axes, name.to_owned());
         if let Some(known) = self.ids_by_name.get(&key) {
             return Ok(known.clone());
         }
@@ -453,7 +453,7 @@ impl Session<'_> {
                 continue;
             }
             self.in_intermediate = true;
-            let firsts = self.create(source, &candidate);
+            let firsts = self.create_without_epochs(source, &candidate);
             self.in_intermediate = false;
             for first in firsts? {
                 for second in &seconds {

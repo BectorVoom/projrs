@@ -8,6 +8,7 @@
 mod datum;
 mod grid;
 mod model;
+mod point_motion;
 
 use self::datum::{
     helmert_kind, write_grid_offsets, write_helmert, write_molodensky, write_molodensky_badekas,
@@ -28,6 +29,7 @@ use super::linked::number;
 use super::units::write_angular_unit_convert_and_axis_swap;
 use super::units::write_unit_name_or_factor;
 use crate::conversion::Conversion;
+use crate::conversion::Epochs;
 use crate::conversion::codes;
 use crate::coordinate_system::AxisDirection;
 use crate::crs::Crs;
@@ -230,6 +232,15 @@ fn geodetic_target(crs: &Crs, pop: bool, writer: &mut ProjStringWriter) -> Resul
     }
 }
 
+/// Writes a `set` step with a coordinate epoch, as upstream's PROJ string
+/// exports do around the inner step.
+pub(super) fn write_epoch_set(writer: &mut ProjStringWriter, year: f64) {
+    writer.add_step("set");
+    writer.add_number("v_4", year);
+}
+
+pub(super) use point_motion::write_point_motion;
+
 /// Writes a datum shift. Returns whether the method is one of them.
 pub(super) fn write_shift(
     conversion: &Conversion,
@@ -237,6 +248,7 @@ pub(super) fn write_shift(
     source: Option<&Crs>,
     target: Option<&Crs>,
     interpolation: Option<&Arc<Crs>>,
+    epochs: Epochs,
 ) -> Result<bool, CoreError> {
     let ends = Ends { source, target };
     let method = conversion.method();
@@ -246,7 +258,7 @@ pub(super) fn write_shift(
     writer.set_coord_operation_optimizations(true);
 
     if let Some(kind) = helmert_kind(conversion) {
-        write_helmert(conversion, &kind, ends, writer)?;
+        write_helmert(conversion, &kind, ends, epochs, writer)?;
         return Ok(true);
     }
     match code {
@@ -292,7 +304,7 @@ pub(super) fn write_shift(
         9616 | codes::METHOD_VERTICAL_OFFSET_AND_SLOPE => {
             write_vertical_offset(conversion, code, ends, writer)?;
         }
-        9615 | 9614 => return write_grid(conversion, writer, ends, interpolation),
+        9615 | 9614 => return write_grid(conversion, writer, ends, interpolation, epochs),
         _ => {
             if matches!(code, 1136 | 1131)
                 || lower.starts_with("geographic3d to gravityrelatedheight")
@@ -321,7 +333,7 @@ pub(super) fn write_shift(
                 write_height_unit(target, writer);
                 return Ok(true);
             }
-            return write_grid(conversion, writer, ends, interpolation);
+            return write_grid(conversion, writer, ends, interpolation, epochs);
         }
     }
     Ok(true)
@@ -333,6 +345,7 @@ fn write_grid(
     writer: &mut ProjStringWriter,
     ends: Ends<'_>,
     interpolation: Option<&Arc<Crs>>,
+    epochs: Epochs,
 ) -> Result<bool, CoreError> {
     let method = conversion.method();
     let code = method.epsg_code().unwrap_or(0);
@@ -416,7 +429,7 @@ fn write_grid(
     if code == codes_of::NEW_ZEALAND_DEFORMATION
         && let Some(grid) = velocity_file(conversion)
     {
-        write_deformation_model(&grid, ends, is_inverse, writer)?;
+        write_deformation_model(&grid, ends, is_inverse, epochs, writer)?;
         return Ok(true);
     }
     if matches!(code, 1142..=1144) {

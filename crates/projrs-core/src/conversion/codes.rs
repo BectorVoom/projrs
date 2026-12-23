@@ -427,3 +427,18 @@ pub const PARAMETER_SEMI_MAJOR_AXIS_DIFFERENCE: i32 = 8654;
 
 /// `Flattening difference`.
 pub const PARAMETER_FLATTENING_DIFFERENCE: i32 = 8655;
+
+/// `Point motion by grid (Canada NTv2_Vel)`.
+pub const METHOD_POINT_MOTION_BY_GRID_CANADA_NTV2_VEL: i32 = 1070;
+
+/// `Point motion (geog3D domain) using NEU velocity grid (NTv2_Vel)`.
+pub const METHOD_POINT_MOTION_GEOG3D_NEU_NTV2_VEL: i32 = 1141;
+
+/// `Point motion (geocen domain) using NEU velocity grid (Gravsoft)`.
+pub const METHOD_POINT_MOTION_GEOCEN_NEU_GRAVSOFT: i32 = 1139;
+
+/// `Point motion velocity grid file`.
+pub const PARAMETER_POINT_MOTION_VELOCITY_GRID_FILE: i32 = 1050;
+
+/// `Point motion velocity north grid file`.
+pub const PARAMETER_POINT_MOTION_VELOCITY_NORTH_GRID_FILE: i32 = 1072;

@@ -22,7 +22,18 @@ impl State<'_> {
                 return Err(error(epoch_node, ParseErrorKind::UnexpectedContent));
             };
             let epoch = number(value).map_err(|_| error(value, ParseErrorKind::InvalidNumber))?;
-            return checked(node, CoordinateMetadata::create_with_epoch(crs, epoch));
+            let takes_epoch = self
+                .lookup
+                .and_then(|lookup| lookup.get(lookup.catalog().takes_epoch(&crs)))
+                .unwrap_or(false);
+            return checked(
+                node,
+                CoordinateMetadata::create_with_epoch_allowing_point_motion(
+                    crs,
+                    epoch,
+                    takes_epoch,
+                ),
+            );
         }
         checked(node, CoordinateMetadata::create(crs))
     }

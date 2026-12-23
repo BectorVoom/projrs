@@ -5,7 +5,7 @@
 //!
 //! `cargo xtask gen-reference` writes the expected coordinates, and the names
 //! of the operations that made them, for the pairs in
-//! `tests/data/crs_pairs.txt`.
+//! `tests/data/crs_pairs.txt` and `tests/data/epoch_pairs.txt`.
 
 #![cfg(feature = "sqlite")]
 #![allow(clippy::unwrap_used)]
@@ -94,13 +94,13 @@ fn check(line: &str, transformer: &Transformer) -> Result<f64, String> {
     Ok(there.max(back))
 }
 
-fn check_part(part: usize) {
+fn check_file(file: &str) {
     let context = Context::builder()
         .database_path(database::database("transformer-pairs").clone())
         .build();
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join(REFERENCE)
-        .join(format!("part-{part}.txt"));
+        .join(file);
     let text = std::fs::read_to_string(path).unwrap();
     let mut transformer = None;
     let mut problems = Vec::new();
@@ -140,20 +140,30 @@ fn check_part(part: usize) {
 
 #[test]
 fn points_match_upstream_part_1() {
-    check_part(1);
+    check_file("part-1.txt");
 }
 
 #[test]
 fn points_match_upstream_part_2() {
-    check_part(2);
+    check_file("part-2.txt");
 }
 
 #[test]
 fn points_match_upstream_part_3() {
-    check_part(3);
+    check_file("part-3.txt");
 }
 
 #[test]
 fn points_match_upstream_part_4() {
-    check_part(4);
+    check_file("part-4.txt");
+}
+
+#[test]
+fn points_with_epochs_match_upstream_part_1() {
+    check_file("epochs-1.txt");
+}
+
+#[test]
+fn points_with_epochs_match_upstream_part_2() {
+    check_file("epochs-2.txt");
 }

@@ -9,8 +9,9 @@ use super::property::Details;
 use super::{Read, State, checked, child_text, error, number, only_child, required};
 use crate::ParseErrorKind;
 use crate::conversion::{
-    Conversion, OperationMethod, OperationParameter, OperationParameterValue, ParameterValue,
-    Transformation, codes, is_crs_code_parameter, only_epsg_code, parameter_name,
+    Conversion, Epochs, OperationMethod, OperationParameter, OperationParameterValue,
+    ParameterValue, Transformation, codes, epochs_from_name, is_crs_code_parameter, only_epsg_code,
+    parameter_name,
 };
 use crate::crs::{BoundCrs, Crs};
 use crate::metadata::{Identifier, PositionalAccuracy, is_equivalent_name};
@@ -225,6 +226,36 @@ impl State<'_> {
         if let Some(crs) = interpolation {
             transformation = transformation.with_interpolation_crs(Arc::new(crs));
         }
+        if let Some(accuracy) = child_text(node, "OPERATIONACCURACY") {
+            transformation = transformation.with_accuracy(PositionalAccuracy::new(accuracy));
+        }
+        if let Some(version) = details.version {
+            transformation = transformation.with_version(version);
+        }
+        Ok(Details::add_domains(
+            details.domains,
+            transformation,
+            Transformation::with_domain,
+        ))
+    }
+
+    /// Reads a point motion: a transformation whose source and target CRS are
+    /// the same. The epochs come from the end of the name, as upstream's
+    /// `PointMotionOperation::create` reads them.
+    pub(super) fn point_motion(&mut self, node: &WktNode) -> Read<Transformation> {
+        let method = self.method(node, &["METHOD"])?;
+        let source = Arc::new(wrapped_crs(self, node, "SOURCECRS")?);
+        let values = self.parameter_values(node, false, &DefaultUnits::NONE)?;
+        let details = self.details(node)?;
+        let (source_epoch, target_epoch) = epochs_from_name(details.properties.name());
+        let mut transformation = Transformation::new(
+            details.properties,
+            Arc::clone(&source),
+            source,
+            method,
+            values,
+        )
+        .with_epochs(Epochs::new(source_epoch, target_epoch));
         if let Some(accuracy) = child_text(node, "OPERATIONACCURACY") {
             transformation = transformation.with_accuracy(PositionalAccuracy::new(accuracy));
         }

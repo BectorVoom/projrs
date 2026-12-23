@@ -238,6 +238,7 @@ fn write_generic_or_shift(
             source,
             target,
             conversion.interpolation_crs(),
+            crate::conversion::Epochs::NONE,
         )? =>
         {
             Ok(())

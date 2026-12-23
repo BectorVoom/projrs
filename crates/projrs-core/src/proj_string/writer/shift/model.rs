@@ -12,16 +12,18 @@ use super::{
     unsupported,
 };
 use crate::conversion::Conversion;
+use crate::conversion::Epochs;
 use crate::crs::Crs;
 use crate::crs::GeodeticCrs;
 use crate::error::CoreError;
 use crate::unit::UnitOfMeasure;
 
-/// The New Zealand deformation model, without coordinate epochs.
+/// The New Zealand deformation model, with the coordinate epochs around it.
 pub(super) fn write_deformation_model(
     model: &str,
     ends: Ends<'_>,
     is_inverse: bool,
+    epochs: Epochs,
     writer: &mut ProjStringWriter,
 ) -> Result<(), CoreError> {
     let (Some(source), Some(target)) = (
@@ -34,6 +36,10 @@ pub(super) fn write_deformation_model(
         swap(writer, source);
         Ok(())
     })?;
+    let (source_year, target_year) = epochs.years();
+    if source_year > 0.0 {
+        super::write_epoch_set(writer, source_year);
+    }
     // EPSG defines these in the other order than `+proj=defmodel`.
     inverted_if(writer, is_inverse, |writer| {
         inverted(writer, |writer| {
@@ -42,6 +48,9 @@ pub(super) fn write_deformation_model(
             Ok(())
         })
     })?;
+    if target_year > 0.0 {
+        super::write_epoch_set(writer, target_year);
+    }
     swap(writer, target);
     Ok(())
 }

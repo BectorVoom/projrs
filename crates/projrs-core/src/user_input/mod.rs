@@ -73,6 +73,9 @@ impl From<WktObject> for UserObject {
             WktObject::Ellipsoid(ellipsoid) => Self::Ellipsoid(ellipsoid),
             WktObject::Conversion(conversion) => Self::Conversion(conversion),
             WktObject::Transformation(transformation) => Self::Transformation(transformation),
+            WktObject::PointMotion(motion) => {
+                Self::Operation(CoordinateOperation::PointMotion(motion))
+            }
             WktObject::Identifier(id) => Self::Identifier(id),
         }
     }
@@ -105,6 +108,9 @@ impl From<ProjJsonObject> for UserObject {
             ProjJsonObject::Axis(axis) => Self::Axis(axis),
             ProjJsonObject::Conversion(conversion) => Self::Conversion(conversion),
             ProjJsonObject::Transformation(transformation) => Self::Transformation(transformation),
+            ProjJsonObject::PointMotion(motion) => {
+                Self::Operation(CoordinateOperation::PointMotion(motion))
+            }
         }
     }
 }
@@ -178,7 +184,12 @@ impl<'a> UserInputReader<'a> {
             return Err(failure);
         };
         let epoch = number(right).ok_or(UserInputError::BadEpoch)?;
-        let metadata = CoordinateMetadata::create_with_epoch(crs, epoch)?;
+        let takes_epoch = match self.catalog {
+            Some(catalog) => catalog.takes_epoch(&crs)?,
+            None => false,
+        };
+        let metadata =
+            CoordinateMetadata::create_with_epoch_allowing_point_motion(crs, epoch, takes_epoch)?;
         Ok(UserObject::CoordinateMetadata(metadata))
     }
 

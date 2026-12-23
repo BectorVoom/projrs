@@ -12,6 +12,7 @@ use super::{
     write_height_unit,
 };
 use crate::conversion::Conversion;
+use crate::conversion::Epochs;
 use crate::conversion::codes;
 use crate::crs::Crs;
 use crate::crs::GeodeticCrs;
@@ -118,6 +119,7 @@ pub(super) fn write_helmert(
     conversion: &Conversion,
     kind: &Helmert,
     ends: Ends<'_>,
+    epochs: Epochs,
     writer: &mut ProjStringWriter,
 ) -> Result<(), CoreError> {
     let source = ends.source.and_then(geographic);
@@ -135,6 +137,10 @@ pub(super) fn write_helmert(
     if let Some(crs) = ends.source {
         geodetic_source(crs, push, writer)?;
     }
+    let (source_year, target_year) = epochs.years();
+    if source_year > 0.0 {
+        super::write_epoch_set(writer, source_year);
+    }
     writer.add_step("helmert");
     if kind.is_full_matrix {
         writer.add_flag("exact");
@@ -151,6 +157,9 @@ pub(super) fn write_helmert(
             "coordinate_frame"
         };
         writer.add_value("convention", convention);
+    }
+    if target_year > 0.0 {
+        super::write_epoch_set(writer, target_year);
     }
     if let Some(crs) = ends.target {
         geodetic_target(crs, push, writer)?;

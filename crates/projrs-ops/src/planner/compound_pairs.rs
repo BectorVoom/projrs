@@ -56,6 +56,11 @@ impl Session<'_> {
             self.in_3d(&wanted)?
         };
         let geographics = self.create(&own3d, &wanted3d)?;
+        if is_same_geographic
+            && self.compound_over_point_motion(source, target, &own, &own3d, results)?
+        {
+            return Ok(());
+        }
 
         if let ([first, height], [last, other_height]) = (parts, others)
             && let (Some(a), Some(_), Some(c), Some(_)) = (
@@ -68,8 +73,8 @@ impl Session<'_> {
             && !is_equivalent(height, other_height)
         {
             let hub = self.in_3d(a.hub())?;
-            let firsts = self.create(source, &hub)?;
-            let lasts = self.create(&hub, target)?;
+            let firsts = self.create_at_source(source, &hub)?;
+            let lasts = self.create_at_target(&hub, target)?;
             return self.add_products(results, &[&firsts, &lasts]);
         }
 
@@ -108,8 +113,8 @@ impl Session<'_> {
                 _ => None,
             };
             if let Some(middle) = middle {
-                let firsts = self.create(source, &middle)?;
-                let lasts = self.create(&middle, target)?;
+                let firsts = self.create_at_source(source, &middle)?;
+                let lasts = self.create_at_target(&middle, target)?;
                 self.add_products(results, &[&firsts, &lasts])?;
                 if !results.is_empty() {
                     return Ok(());
@@ -137,7 +142,7 @@ impl Session<'_> {
         )?;
 
         if verticals.is_empty() {
-            let found = self.create(horizontal, other)?;
+            let found = self.create_without_epochs(horizontal, other)?;
             results.extend(Self::with_other_ends(&found, source, target));
         }
         Ok(())
@@ -211,8 +216,8 @@ impl Session<'_> {
         is_same_geographic: bool,
         results: &mut Vec<CoordinateOperation>,
     ) -> Result<(), PlannerError> {
-        let firsts = self.create(source, own3d)?;
-        let lasts = self.create(wanted3d, target)?;
+        let firsts = self.create_at_source(source, own3d)?;
+        let lasts = self.create_at_target(wanted3d, target)?;
         let useful_first = self.is_useful(&firsts)?;
         let useful_last = self.is_useful(&lasts)?;
         let mut best = Best::NONE;
@@ -224,7 +229,7 @@ impl Session<'_> {
             return Ok(());
         }
         if has_identifier(own) && has_identifier(wanted3d) && useful_last {
-            let direct = self.create(source, wanted3d)?;
+            let direct = self.create_without_epochs(source, wanted3d)?;
             if self.is_useful(&direct)? {
                 let (chains, found) = self.chains_without_guesses(&direct, None, &lasts)?;
                 if found.is_better_than(best) {
@@ -234,7 +239,7 @@ impl Session<'_> {
             }
         }
         if has_identifier(wanted) && has_identifier(own3d) && useful_first {
-            let direct = self.create(own3d, target)?;
+            let direct = self.create_without_epochs(own3d, target)?;
             if self.is_useful(&direct)? {
                 let (chains, found) = self.chains_without_guesses(&firsts, None, &direct)?;
                 if found.is_better_than(best) {
@@ -288,8 +293,11 @@ impl Session<'_> {
                     _ => {}
                 }
             }
-            let before = self.create(horizontal, &interpolation)?;
-            let after = self.create(&interpolation, other)?;
+            if let Some(named) = self.nad83_interpolation(own, wanted, vertical)? {
+                interpolation = named;
+            }
+            let before = self.create_without_epochs(horizontal, &interpolation)?;
+            let after = self.create_without_epochs(&interpolation, other)?;
             for first in &before {
                 for last in &after {
                     match horizontal_around_vertical(
@@ -314,7 +322,9 @@ impl Session<'_> {
                 && matches!(&**other, Crs::Projected(_))
             {
                 let mut found = Vec::new();
-                self.search_catalog(horizontal, other, &mut found)?;
+                self.without_epochs(|session| {
+                    session.search_catalog(horizontal, other, &mut found)
+                })?;
                 for operation in found {
                     results.push(horizontal_without_vertical(
                         source, target, &operation, vertical,
@@ -323,12 +333,12 @@ impl Session<'_> {
             }
         }
         for interpolation in interpolations {
-            let mut firsts = self.create(source, &interpolation)?;
+            let mut firsts = self.create_at_source(source, &interpolation)?;
             firsts.retain(|op| !is_ballpark(op));
             if firsts.is_empty() {
                 continue;
             }
-            let mut lasts = self.create(&interpolation, target)?;
+            let mut lasts = self.create_at_target(&interpolation, target)?;
             lasts.retain(|op| !is_ballpark(op));
             self.add_products(results, &[&firsts, &lasts])?;
         }

@@ -312,6 +312,13 @@ impl<R: RowSource> Builder<'_, R> {
             .read(definition)
             .map_err(|error| self.invalid(code, KIND, error))?;
         Ok(match parsed.value {
+            WktObject::PointMotion(motion) => {
+                // A point motion has no interpolation CRS; the epochs stay
+                // those of the text.
+                let mut operation = CoordinateOperation::PointMotion(motion);
+                operation.set_crs(source_crs, target_crs);
+                operation
+            }
             WktObject::Transformation(transformation) => {
                 let mut operation = Transformation::new(
                     transformation.properties().clone(),

@@ -10,6 +10,7 @@ pub mod codes;
 mod concatenated;
 mod constructors;
 mod coordinate_operation;
+mod epochs;
 mod equivalence;
 mod esri_table;
 mod grid_names;
@@ -28,6 +29,11 @@ pub use constructors::{
 };
 pub use coordinate_operation::{
     ConversionOperation, CoordinateOperation, ProjBasedOperation, operation_name,
+};
+pub(crate) use epochs::{
+    Epochs, epochs_from_name, is_point_motion_method, missing_source_epoch, missing_target_epoch,
+    missing_velocity_grid, point_motion_inverse, point_motion_name, proj4_point_motion,
+    velocity_grid_file,
 };
 pub use grid_names::{GridAlternative, substitute_grid_names, substitute_velocity_grid};
 pub(crate) use mapping::are_equivalent_parameters;

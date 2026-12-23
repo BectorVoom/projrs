@@ -20,8 +20,11 @@ const REFERENCE_DIRECTORY: &str = "tests/data/reference";
 const MANIFEST: &str = "tests/data/MANIFEST.json";
 /// The pairs of CRSs whose operations upstream lists.
 const CRS_PAIRS: &str = "tests/data/crs_pairs.txt";
-/// The files for these pairs, so that tests can share the work.
-const PAIR_PARTS: usize = 4;
+/// The same with coordinate epochs.
+const EPOCH_PAIRS: &str = "tests/data/epoch_pairs.txt";
+/// The lists of pairs, with the start of the names of the files for them and
+/// the number of these files, so that tests can share the work.
+const PAIR_LISTS: [(&str, &str, usize); 2] = [(CRS_PAIRS, "part", 4), (EPOCH_PAIRS, "epochs", 2)];
 /// Full CRS texts, for finding differences. Too large for the repository.
 const CRS_TEXT_DIRECTORY: &str = "target/reference-build/crs";
 /// What upstream makes of the texts in its unit tests, for finding differences.
@@ -193,19 +196,23 @@ fn generate_crs(root: &Path, authority: &str) -> Result<()> {
 /// Writes what upstream finds between fixed pairs of CRSs: the operations, and
 /// some points that they transform.
 fn generate_pairs(root: &Path) -> Result<()> {
-    let text = fs::read_to_string(root.join(CRS_PAIRS))?;
-    let pairs: Vec<&str> = text.lines().filter(|line| !line.starts_with('#')).collect();
     let mut parts = Vec::new();
-    for (name, program) in [("plans", "plan_driver"), ("transforms", "transform_driver")] {
-        let directory = root.join(REFERENCE_DIRECTORY).join(name);
-        fs::create_dir_all(&directory)?;
-        for part in 0..PAIR_PARTS {
-            let mut commands = String::new();
-            for pair in pairs.iter().skip(part).step_by(PAIR_PARTS) {
-                writeln!(commands, "{pair}")?;
+    let mut count = 0;
+    for (list, prefix, files) in PAIR_LISTS {
+        let text = fs::read_to_string(root.join(list))?;
+        let pairs: Vec<&str> = text.lines().filter(|line| !line.starts_with('#')).collect();
+        count += pairs.len();
+        for (name, program) in [("plans", "plan_driver"), ("transforms", "transform_driver")] {
+            let directory = root.join(REFERENCE_DIRECTORY).join(name);
+            fs::create_dir_all(&directory)?;
+            for part in 0..files {
+                let mut commands = String::new();
+                for pair in pairs.iter().skip(part).step_by(files) {
+                    writeln!(commands, "{pair}")?;
+                }
+                let path = directory.join(format!("{prefix}-{}.txt", part + 1));
+                parts.push((path, program, commands));
             }
-            let path = directory.join(format!("part-{}.txt", part + 1));
-            parts.push((path, program, commands));
         }
     }
     // Upstream needs a few seconds for each part.
@@ -225,7 +232,7 @@ fn generate_pairs(root: &Path) -> Result<()> {
                 Err(_) => bail!("a thread panicked"),
             })
     })?;
-    eprintln!("{} CRS pairs", pairs.len());
+    eprintln!("{count} CRS pairs");
     Ok(())
 }
 

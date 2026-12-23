@@ -244,16 +244,23 @@ fn add_grid_names(operation: &CoordinateOperation, names: &mut BTreeSet<String>)
 }
 
 /// Whether an operation needs the epoch of each coordinate. Without one, a
-/// time-dependent Helmert transformation uses its central epoch.
+/// time-dependent Helmert transformation uses its central epoch. An operation
+/// that knows the epoch of its source coordinates does not need it.
 #[must_use]
 pub fn requires_input_time(operation: &CoordinateOperation) -> bool {
+    operation.source_epoch().is_none() && is_time_using(operation)
+}
+
+/// Upstream's flag, before the source epoch of the operation is taken into
+/// account. An inverse takes the flag of its forward operation.
+fn is_time_using(operation: &CoordinateOperation) -> bool {
     match operation {
         CoordinateOperation::Transformation(operation)
         | CoordinateOperation::PointMotion(operation) => is_time_dependent(operation.method()),
         CoordinateOperation::Concatenated(operation) => {
             operation.operations().iter().any(requires_input_time)
         }
-        CoordinateOperation::Inverse(forward) => requires_input_time(forward),
+        CoordinateOperation::Inverse(forward) => is_time_using(forward),
         CoordinateOperation::ProjBased(operation) => {
             ProjString::parse(operation.proj_string()).is_ok_and(|text| steps_need_time(&text))
         }

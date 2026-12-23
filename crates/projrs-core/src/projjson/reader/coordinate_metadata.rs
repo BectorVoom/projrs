@@ -21,7 +21,15 @@ impl State<'_> {
                     key: "coordinateEpoch",
                 }));
             };
-            return checked(CoordinateMetadata::create_with_epoch(crs, epoch));
+            let takes_epoch = self
+                .lookup
+                .and_then(|lookup| lookup.get(lookup.catalog().takes_epoch(&crs)))
+                .unwrap_or(false);
+            return checked(CoordinateMetadata::create_with_epoch_allowing_point_motion(
+                crs,
+                epoch,
+                takes_epoch,
+            ));
         }
         checked(CoordinateMetadata::create(crs))
     }

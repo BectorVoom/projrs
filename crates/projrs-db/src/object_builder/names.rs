@@ -243,6 +243,10 @@ impl<R: RowSource> NameCatalog for ObjectCatalog<R> {
             Err(problem) => Err(source(problem)),
         }
     }
+
+    fn has_point_motion(&self, crs: &GeodeticCrs) -> Result<bool, CatalogError> {
+        Ok(!self.point_motion_list(crs, "", false)?.is_empty())
+    }
 }
 
 impl<R: RowSource> ObjectCatalog<R> {

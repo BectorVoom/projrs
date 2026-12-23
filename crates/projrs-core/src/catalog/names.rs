@@ -7,7 +7,7 @@ use std::sync::Arc;
 use super::{AuthorityCode, Catalog, CatalogError, ObjectKind};
 use crate::conversion::{Conversion, CoordinateOperation};
 use crate::coordinate_system::CoordinateSystem;
-use crate::crs::{GeodeticCrs, ProjectedCrs};
+use crate::crs::{Crs, GeodeticCrs, ProjectedCrs};
 use crate::datum::{Datum, DatumEnsemble, EllipsoidDefinition, GeodeticDatum, PrimeMeridian};
 
 /// The kinds of objects that a name search looks for.
@@ -219,4 +219,30 @@ pub trait NameCatalog: Catalog {
         radius: f64,
         max_relative_difference: f64,
     ) -> Result<Option<String>, CatalogError>;
+
+    /// Whether the CRSs on the datum of a geodetic CRS have a point motion
+    /// operation, so a static CRS takes an epoch. Catalogs without operations
+    /// answer no.
+    ///
+    /// Upstream: `getPointMotionOperationsFor` behind `CoordinateMetadata::create`.
+    ///
+    /// # Errors
+    /// Returns [`CatalogError`] if the rows cannot be read.
+    fn has_point_motion(&self, crs: &GeodeticCrs) -> Result<bool, CatalogError> {
+        let _ = crs;
+        Ok(false)
+    }
+
+    /// Whether coordinates in a CRS can have an epoch: the CRS is dynamic, or
+    /// point motions apply to it.
+    ///
+    /// # Errors
+    /// Returns [`CatalogError`] if the rows cannot be read.
+    fn takes_epoch(&self, crs: &Crs) -> Result<bool, CatalogError> {
+        if crs.is_dynamic(true) {
+            return Ok(true);
+        }
+        crs.geodetic_crs()
+            .map_or(Ok(false), |crs| self.has_point_motion(crs))
+    }
 }

@@ -111,72 +111,83 @@ impl Session<'_> {
         results: &mut Vec<CoordinateOperation>,
     ) -> Result<(), PlannerError> {
         let is_null_first = is_null_transformation(candidates.first.properties().name());
+        let (source_changes, target_changes) =
+            self.epoch_changes(candidates.source, candidates.target)?;
         let seconds = if only_direct {
             self.direct(candidates.source, candidates.target)?.0
         } else {
-            self.create(candidates.source, candidates.target)?
+            self.create_at_target(candidates.source, candidates.target)?
         };
         let middle = if path.has_height {
             self.raised(candidates.target)?
         } else {
             Arc::clone(candidates.target)
         };
-        let Some(third) = self.create(&middle, &path.target)?.into_iter().next() else {
+        let Some(third) = self
+            .create_at_target(&middle, &path.target)?
+            .into_iter()
+            .next()
+        else {
             return Ok(());
         };
         let is_null_third = is_null_transformation(third.properties().name());
-        for second in seconds {
-            if !has_identifiers(&second) || is_axis_order_reversal(&second) {
-                continue;
-            }
-            let mut second = second;
-            if is_null_first || is_null_third {
-                second.mark_derived();
-            }
-            if path.has_height {
-                second = match steps(&second) {
-                    Some(inner) => {
-                        let raised = inner
-                            .iter()
-                            .map(|step| self.raise_step(step))
-                            .collect::<Result<Vec<_>, _>>()?;
-                        match self.chain(raised) {
-                            Ok(chain) => chain,
-                            Err(PlannerError::EmptyIntersection) => continue,
-                            Err(problem) => return Err(problem),
+        let changes = source_changes.len().max(target_changes.len()).max(1);
+        for change in 0..changes {
+            for second in &seconds {
+                if !has_identifiers(second) || is_axis_order_reversal(second) {
+                    continue;
+                }
+                let mut second = second.clone();
+                if is_null_first || is_null_third {
+                    second.mark_derived();
+                }
+                if path.has_height {
+                    second = match steps(&second) {
+                        Some(inner) => {
+                            let raised = inner
+                                .iter()
+                                .map(|step| self.raise_step(step))
+                                .collect::<Result<Vec<_>, _>>()?;
+                            match self.chain(raised) {
+                                Ok(chain) => chain,
+                                Err(PlannerError::EmptyIntersection) => continue,
+                                Err(problem) => return Err(problem),
+                            }
                         }
-                    }
-                    None => self.raise_step(&second)?,
-                };
+                        None => self.raise_step(&second)?,
+                    };
+                }
+                let mut parts = Vec::new();
+                if !is_null_first {
+                    parts.push(candidates.first.clone());
+                }
+                parts.extend(source_changes.get(change).cloned());
+                parts.push(second);
+                parts.extend(target_changes.get(change).cloned());
+                if !is_null_third {
+                    parts.push(third.clone());
+                }
+                let has_source = parts
+                    .first()
+                    .is_some_and(|part| part.source_crs().is_some());
+                if let Some(first) = parts.first_mut()
+                    && let Some(to) = first.target_crs().cloned()
+                {
+                    first.set_crs(Arc::clone(&path.source), to);
+                }
+                if has_source
+                    && let Some(last) = parts.last_mut()
+                    && let Some(from) = last.source_crs().cloned()
+                {
+                    last.set_crs(from, Arc::clone(&path.target));
+                }
+                self.add_chain(results, parts)?;
             }
-            let mut parts = Vec::new();
-            if !is_null_first {
-                parts.push(candidates.first.clone());
-            }
-            parts.push(second);
-            if !is_null_third {
-                parts.push(third.clone());
-            }
-            let has_source = parts
-                .first()
-                .is_some_and(|part| part.source_crs().is_some());
-            if let Some(first) = parts.first_mut()
-                && let Some(to) = first.target_crs().cloned()
-            {
-                first.set_crs(Arc::clone(&path.source), to);
-            }
-            if has_source
-                && let Some(last) = parts.last_mut()
-                && let Some(from) = last.source_crs().cloned()
-            {
-                last.set_crs(from, Arc::clone(&path.target));
-            }
-            self.add_chain(results, parts)?;
         }
         Ok(())
     }
 
-    /// Upstream's `createOperationsWithDatumPivot`, without changes of epoch.
+    /// Upstream's `createOperationsWithDatumPivot`.
     pub fn over_datum_pivot(
         &mut self,
         source: &Arc<Crs>,
@@ -235,7 +246,8 @@ impl Session<'_> {
                     {
                         continue;
                     }
-                    let Some(first) = self.create(source, &end)?.into_iter().next() else {
+                    let Some(first) = self.create_at_source(source, &end)?.into_iter().next()
+                    else {
                         continue;
                     };
                     let candidates = Candidates {
@@ -256,7 +268,7 @@ impl Session<'_> {
                 } else {
                     Arc::clone(candidate)
                 };
-                let Some(first) = self.create(source, &end)?.into_iter().next() else {
+                let Some(first) = self.create_at_source(source, &end)?.into_iter().next() else {
                     continue;
                 };
                 for other in &targets {
@@ -383,7 +395,10 @@ impl Session<'_> {
             && let Some(geocentric) = self.sibling(to, Nature::Geocentric)?
         {
             operations = self.create(middle, &geocentric)?;
-            last = self.create(&geocentric, target)?.into_iter().next();
+            last = self
+                .create_at_target(&geocentric, target)?
+                .into_iter()
+                .next();
         }
         if operations.is_empty() {
             last = None;
@@ -417,15 +432,18 @@ impl Session<'_> {
             && nature(from) == Nature::WithHeight
             && let Some(geocentric) = self.sibling(from, Nature::Geocentric)?
         {
-            conversion = self.create(source, &geocentric)?.into_iter().next();
+            conversion = self
+                .create_at_source(source, &geocentric)?
+                .into_iter()
+                .next();
             self.in_datum_pivot = false;
-            let found = self.create(&geocentric, middle);
+            let found = self.create_at_source(&geocentric, middle);
             self.in_datum_pivot = true;
             firsts = found?;
         }
         if firsts.is_empty() {
             conversion = None;
-            firsts = self.create(source, middle)?;
+            firsts = self.create_at_source(source, middle)?;
         }
         let Some(first) = firsts
             .into_iter()

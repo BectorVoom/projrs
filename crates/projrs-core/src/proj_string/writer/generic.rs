@@ -31,6 +31,7 @@ impl ProjStringExport for Transformation {
                     source,
                     target,
                     interpolation,
+                    self.epochs(),
                 )? {
                     Ok(())
                 } else {

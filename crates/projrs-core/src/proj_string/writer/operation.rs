@@ -5,9 +5,10 @@
 //! Writes a [`CoordinateOperation`] as a PROJ string.
 
 use super::conversion::write_conversion;
+use super::shift::{write_epoch_set, write_point_motion};
 use super::units::{write_angular_unit_convert_and_axis_swap, write_unit_convert_and_axis_swap};
 use super::{ProjStringExport, ProjStringWriter};
-use crate::conversion::CoordinateOperation;
+use crate::conversion::{CoordinateOperation, Epochs};
 use crate::crs::{GeodeticCrs, ProjectedCrs};
 use crate::error::{CoreError, ExportProblem};
 use crate::proj_string::ProjString;
@@ -20,11 +21,22 @@ impl ProjStringExport for CoordinateOperation {
                 let target = self.target_crs().map(AsRef::as_ref);
                 write_conversion(operation.conversion(), writer, source, target)?;
             }
-            Self::Transformation(operation) | Self::PointMotion(operation) => {
+            Self::Transformation(operation) => {
                 operation.write_proj_string(writer)?;
             }
+            Self::PointMotion(operation) => {
+                write_point_motion(operation, writer)?;
+            }
             Self::ProjBased(operation) if operation.steps().is_some() => {
+                // Upstream wraps the parsed operation in the epochs.
+                let (source_year, target_year) = self.epoch_years();
+                if source_year > 0.0 {
+                    write_epoch_set(writer, source_year);
+                }
                 writer.add_raw_steps(operation.steps().unwrap_or_default());
+                if target_year > 0.0 {
+                    write_epoch_set(writer, target_year);
+                }
             }
             Self::ProjBased(operation) => {
                 let parsed = ProjString::parse(operation.proj_string())
@@ -32,8 +44,16 @@ impl ProjStringExport for CoordinateOperation {
                 writer.ingest(&parsed);
             }
             Self::Concatenated(operation) => {
+                // Upstream wraps the steps in the epochs.
+                let (source_year, target_year) = self.epoch_years();
+                if source_year > 0.0 {
+                    write_epoch_set(writer, source_year);
+                }
                 for step in operation.operations() {
                     step.write_proj_string(writer)?;
+                }
+                if target_year > 0.0 {
+                    write_epoch_set(writer, target_year);
                 }
             }
             Self::Inverse(forward) => {
@@ -44,6 +64,14 @@ impl ProjStringExport for CoordinateOperation {
             }
         }
         Ok(())
+    }
+}
+
+impl CoordinateOperation {
+    /// The rounded coordinate epochs, with a missing one filled in from the
+    /// other. Zero means there is no epoch.
+    fn epoch_years(&self) -> (f64, f64) {
+        Epochs::new(self.source_epoch(), self.target_epoch()).years()
     }
 }
 

@@ -13,8 +13,8 @@ use super::member::{
 use super::{Read, State, checked};
 use crate::catalog::lookup::Lookup;
 use crate::conversion::{
-    Conversion, OperationMethod, OperationParameter, OperationParameterValue, ParameterValue,
-    Transformation, is_crs_code_parameter,
+    Conversion, Epochs, OperationMethod, OperationParameter, OperationParameterValue,
+    ParameterValue, Transformation, epochs_from_name, is_crs_code_parameter,
 };
 use crate::crs::{BoundCrs, Crs};
 use crate::metadata::PositionalAccuracy;
@@ -98,6 +98,30 @@ impl State<'_> {
         if let Some(crs) = interpolation {
             transformation = transformation.with_interpolation_crs(Arc::new(crs));
         }
+        if let Some(accuracy) = optional(json, "accuracy", text)? {
+            transformation = transformation.with_accuracy(PositionalAccuracy::new(accuracy));
+        }
+        let add = Transformation::with_domain;
+        Ok(Details::add_domains(details.domains, transformation, add))
+    }
+
+    /// Reads a point motion: a transformation whose source and target CRS are
+    /// the same. The epochs stay empty here; upstream reads them from the name
+    /// when the name has them.
+    pub(super) fn point_motion(&mut self, json: &Object) -> Read<Transformation> {
+        let source = Arc::new(self.crs(object(json, "source_crs")?)?);
+        let method = method(json)?;
+        let values = transformation_values(json)?;
+        let details = details(json)?;
+        let (source_epoch, target_epoch) = epochs_from_name(details.properties.name());
+        let mut transformation = Transformation::new(
+            details.properties,
+            Arc::clone(&source),
+            source,
+            method,
+            values,
+        )
+        .with_epochs(Epochs::new(source_epoch, target_epoch));
         if let Some(accuracy) = optional(json, "accuracy", text)? {
             transformation = transformation.with_accuracy(PositionalAccuracy::new(accuracy));
         }

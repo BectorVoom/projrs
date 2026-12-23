@@ -78,7 +78,8 @@ impl Session<'_> {
     ) -> Result<bool, PlannerError> {
         let geographic = |crs: &Crs| matches!(crs, Crs::Geodetic(crs) if crs.is_geographic());
         if geographic(source) && matches!(&**target, Crs::Vertical(_)) {
-            let complete = self.search_catalog(target, source, results)?;
+            let complete =
+                self.swapped(|session| session.search_catalog(target, source, results))?;
             *results = inverted(std::mem::take(results))?;
             if !results.is_empty() {
                 return Ok(true);
@@ -86,13 +87,21 @@ impl Session<'_> {
             // Upstream goes on with the CRSs in their own order.
             let _ = complete;
         } else if geographic(target) && matches!(&**source, Crs::Vertical(_)) {
-            *results = inverted(self.over_geoid_models(target, source)?)?;
+            *results = inverted(
+                self.without_epochs(|session| session.over_geoid_models(target, source))?,
+            )?;
             if !results.is_empty() {
                 if let Crs::Vertical(from) = &**source {
                     self.vertical_to_geographic_guessed(source, target, from, results)?;
                 }
                 return Ok(true);
             }
+        }
+
+        if let (Crs::Geodetic(from), Crs::Geodetic(to)) = (&**source, &**target)
+            && self.over_point_motions(source, target, from, to, results)?
+        {
+            return Ok(true);
         }
 
         let (found, mut had_direct) = self.direct(source, target)?;
@@ -213,7 +222,8 @@ impl Session<'_> {
                 if is_ensemble(from) && !to.domains().is_empty() {
                     results.extend(self.over_members(source, target, from, to)?);
                 } else if is_ensemble(to) && !from.domains().is_empty() {
-                    let found = self.over_members(target, source, to, from)?;
+                    let found =
+                        self.swapped(|session| session.over_members(target, source, to, from))?;
                     results.extend(inverted(found)?);
                 }
                 check_perfect = !results.is_empty();

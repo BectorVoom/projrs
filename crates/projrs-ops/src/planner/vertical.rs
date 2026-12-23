@@ -101,7 +101,7 @@ impl Session<'_> {
             && let Some(own) = with_height_of(self, from, source)?
         {
             let from = Arc::clone(from);
-            steps.extend(self.create(&own, &from)?.into_iter().next());
+            steps.extend(self.create_without_epochs(&own, &from)?.into_iter().next());
         }
         let reached = operation.target_crs().cloned();
         steps.push(operation);
@@ -166,7 +166,7 @@ impl Session<'_> {
             return Ok(results);
         };
         for candidate in self.vertical_on_datum(catalog, datum)? {
-            let firsts = self.create(source, &candidate)?;
+            let firsts = self.create_at_source(source, &candidate)?;
             if firsts.is_empty() {
                 continue;
             }
@@ -204,7 +204,7 @@ impl Session<'_> {
                 if is_equivalent(&candidate, target) {
                     continue;
                 }
-                let firsts = self.create(source, &candidate)?;
+                let firsts = self.create_at_source(source, &candidate)?;
                 if firsts.is_empty() {
                     continue;
                 }
@@ -227,7 +227,11 @@ impl Session<'_> {
                 if seconds.is_empty() {
                     continue;
                 }
-                let Some(first) = self.create(source, &candidate)?.into_iter().next() else {
+                let Some(first) = self
+                    .create_at_source(source, &candidate)?
+                    .into_iter()
+                    .next()
+                else {
                     continue;
                 };
                 for second in seconds.into_iter().filter(has_identifiers) {
@@ -251,7 +255,8 @@ impl Session<'_> {
             }
             match with_height_of(self, &from, source)? {
                 Some(own) => {
-                    if let Some(first) = self.create(&own, &from)?.into_iter().next() {
+                    if let Some(first) = self.create_without_epochs(&own, &from)?.into_iter().next()
+                    {
                         results.push(self.chain(vec![first, operation])?);
                     }
                 }
@@ -303,7 +308,7 @@ impl Session<'_> {
                     self.over_vertical_from_geographic(source, target, to)
                 }
                 (Crs::Vertical(from), to) if geographic(to) => self
-                    .over_vertical_from_geographic(target, source, from)
+                    .swapped(|session| session.over_vertical_from_geographic(target, source, from))
                     .and_then(inverted),
                 _ => Ok(Vec::new()),
             };
@@ -374,7 +379,9 @@ impl Session<'_> {
             *results = self.engineering_over_intermediate(source, target)?;
         }
         if results.is_empty() && matches!(&**target, Crs::Engineering(_)) {
-            *results = inverted(self.engineering_over_intermediate(target, source)?)?;
+            *results = inverted(
+                self.swapped(|session| session.engineering_over_intermediate(target, source))?,
+            )?;
         }
         Ok(())
     }

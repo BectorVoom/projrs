@@ -47,6 +47,8 @@ pub enum WktObject {
     Conversion(Conversion),
     /// A transformation.
     Transformation(Transformation),
+    /// A point motion: a transformation with the same source and target CRS.
+    PointMotion(Transformation),
     /// An identifier.
     Identifier(Identifier),
 }
@@ -93,7 +95,9 @@ fn parameter_problems(object: &WktObject) -> Vec<String> {
             Crs::Compound(_) | Crs::Bound(_) => None,
         },
         WktObject::Conversion(conversion) => return conversion.validate_parameters(),
-        WktObject::Transformation(operation) => return operation.validate_parameters(),
+        WktObject::Transformation(operation) | WktObject::PointMotion(operation) => {
+            return operation.validate_parameters();
+        }
         _ => None,
     };
     conversion.map_or_else(Vec::new, |conversion| conversion.validate_parameters())
@@ -356,6 +360,7 @@ impl State<'_> {
             }
             "ELLIPSOID" | "SPHEROID" => WktObject::Ellipsoid(self.ellipsoid(node)?),
             "COORDINATEOPERATION" => WktObject::Transformation(self.transformation(node)?),
+            "POINTMOTIONOPERATION" => WktObject::PointMotion(self.point_motion(node)?),
             "CONVERSION" => WktObject::Conversion(self.conversion(
                 node,
                 &UnitOfMeasure::METRE,

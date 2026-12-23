@@ -90,7 +90,7 @@
 "CApi.proj_crs_create_bound_vertical_crs" = { phase = 1, status = "done", tests = ["a_height_with_a_geoid_grid"] }
 "CApi.proj_crs_create_projected_3D_crs_from_2D" = { phase = 1, status = "done", tests = ["a_projection_gets_a_height"] }
 "CApi.proj_crs_demote_to_2D" = { phase = 1, status = "done", tests = ["a_crs_loses_its_height"] }
-"CApi.proj_crs_has_point_motion_operation" = { phase = 2, reason = "needs point motion operations", status = "planned" }
+"CApi.proj_crs_has_point_motion_operation" = { phase = 2, reason = "needs point motion operations", status = "done", tests = ["static_crs_with_point_motion_takes_an_epoch"] }
 "CApi.proj_crs_is_derived" = { phase = 1, status = "done", tests = ["a_projected_crs_is_derived"] }
 "CApi.proj_crs_is_dynamic" = { phase = 1, status = "done", tests = ["dynamic_crss"] }
 "CApi.proj_crs_promote_to_3D" = { phase = 1, status = "done", tests = ["a_crs_gets_a_height"] }
@@ -177,7 +177,7 @@
 "common.unit_of_measure" = { phase = 1, status = "done", tests = ["measures_convert_between_units"] }
 
 [files."test_coordinates.cpp"]
-"coordinateMetadata.crs_with_point_motion_operation_and_promote_to_3D" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
+"coordinateMetadata.crs_with_point_motion_operation_and_promote_to_3D" = { phase = 2, reason = "needs coordinate operations", status = "done", tests = ["coordinate_metadata_with_point_motion"] }
 "coordinateMetadata.dynamic_crs" = { phase = 1, status = "done", tests = ["dynamic_crs_needs_an_epoch", "dynamic_crs_round_trip"] }
 "coordinateMetadata.static_crs" = { phase = 1, status = "done", tests = ["static_crs_needs_no_epoch", "static_crs_round_trip"] }
 
@@ -516,7 +516,7 @@
 "factory.getCelestialBodyList" = { phase = 1, status = "done", tests = ["bodies"] }
 "factory.getMetadata" = { phase = 1, status = "done", tests = ["metadata"] }
 "factory.getOfficialNameFromAlias" = { phase = 1, status = "done", tests = ["official_name_of_an_alias"] }
-"factory.getPointMotionOperationsFor" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
+"factory.getPointMotionOperationsFor" = { phase = 2, reason = "needs coordinate operations", status = "done", tests = ["point_motions_of_a_geodetic_crs"] }
 "factory.getUnitList" = { phase = 1, status = "done", tests = ["units"] }
 "factory.listAreaOfUseFromName" = { phase = 1, status = "done", tests = ["areas_by_name"] }
 "factory.objectInsertion" = { phase = 1, status = "done", tests = ["insert_geodetic_datum_numeric_code_sql", "insert_geodetic_datum_alpha_code_sql", "insert_vertical_datum_alpha_code_sql", "insert_vertical_datum_anchor_epoch_sql", "insert_geographic_2d_crs_sql", "insert_geographic_3d_crs_known_usage_sql", "insert_bound_geocentric_crs_sql", "insert_geographic_2d_unknown_datum_numeric_sql", "insert_geographic_2d_unknown_datum_alpha_sql", "insert_geographic_2d_unknown_ellipsoid_numeric_sql", "insert_geographic_2d_unknown_ellipsoid_alpha_sql", "insert_geographic_2d_unknown_pm_numeric_sql", "insert_geographic_2d_unknown_pm_alpha_sql", "insert_projected_crs_numeric_sql", "insert_vertical_crs_known_datum_numeric_sql", "insert_vertical_crs_unknown_datum_alpha_sql", "insert_vertical_crs_anchor_epoch_sql", "insert_compound_crs_sql", "insert_dynamic_geodetic_datum_sql", "insert_dynamic_vertical_datum_sql", "insert_geodetic_ensemble_inline_sql", "insert_geodetic_ensemble_reference_sql", "insert_vertical_ensemble_sql", "insert_projected_crs_sinu_sql", "insert_projected_crs_reordered_params_sql", "insert_projected_crs_unknown_method_is_an_error", "insert_projected_crs_unknown_parameter_is_an_error"] }
@@ -677,7 +677,7 @@
 "io.wkt_parsing_with_parenthesis" = { phase = 1, status = "done", tests = ["parentheses_work_like_brackets"] }
 "io.wkt_parsing_with_printed_quotes" = { phase = 1, status = "done", tests = ["printed_quotes"] }
 "json_export.coordinate_system_id" = { phase = 1, status = "done", tests = ["coordinate_systems_are_written_with_their_identifier"] }
-"json_import.PointMotionOperation" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
+"json_import.PointMotionOperation" = { phase = 2, reason = "needs coordinate operations", status = "done", tests = ["json_import_point_motion_operation"] }
 "json_import.axis_with_invalid_maximum_value" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "json_import.axis_with_invalid_minimum_value" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "json_import.axis_with_invalid_range_meaning_number" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
@@ -800,7 +800,7 @@
 "wkt_parse.PARAMETRICCRS_PARAMETRICDATUM" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "wkt_parse.PARAMETRICDATUM" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "wkt_parse.PDATUM" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
-"wkt_parse.PointMotionOperation" = { phase = 2, reason = "needs coordinate operations", status = "planned" }
+"wkt_parse.PointMotionOperation" = { phase = 2, reason = "needs coordinate operations", status = "done", tests = ["wkt_parse_point_motion_operation"] }
 "wkt_parse.TemporalDatum" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "wkt_parse.TemporalDatum_no_calendar" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
 "wkt_parse.VERTCS_WKT1_ESRI" = { phase = 1, status = "done", tests = ["samples_are_written_as_upstream_writes_them"] }
